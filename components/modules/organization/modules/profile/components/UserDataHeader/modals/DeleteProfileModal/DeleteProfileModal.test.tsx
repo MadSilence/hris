@@ -9,7 +9,7 @@ jest.mock("@/components/providers/AppDataProvider", () => ({
   useAppDataContext: () => ({ internalApiClient: { get: () => mockImpact } }),
 }));
 
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ onChange }: { onChange: (user: { id: string }) => void }) => (
     <>
       <button type="button" onClick={() => onChange({ id: "u1" })}>Pick Ada</button>

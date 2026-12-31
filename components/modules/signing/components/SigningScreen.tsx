@@ -20,7 +20,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
@@ -464,7 +463,7 @@ export function SigningScreen({
             <h2 className="mt-4.5 text-section-title text-primary">{t("decline.title")}</h2>
             <p className="mt-2.5 text-body text-secondary">{t("decline.body", { name: senderName })}</p>
             <div className="mt-6.5 flex flex-col gap-1.5">
-              <Label htmlFor="decline-comment">{t("decline.comment")}<RequiredMark /></Label>
+              <Label htmlFor="decline-comment">{t("decline.comment")}</Label>
               <Textarea
                 id="decline-comment"
                 value={comment}

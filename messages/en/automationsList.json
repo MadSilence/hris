@@ -104,7 +104,8 @@
     "fromYou": "Its emails, tasks and requests will come from you, so it can do only what you can.",
     "turnOnNow": "Turn it on now",
     "confirm": "Make me the owner",
-    "busy": "Making you the owner…"
+    "busy": "Making you the owner…",
+    "OWNER_BLOCKED": "{owner}, its owner, has a blocked account, so it needs a new owner."
   },
   "toast": {
     "ownerChanged": "{name} owns it now",

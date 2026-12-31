@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type FC, type FormEvent } from "react";
+import { useId, useState, type FC, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
@@ -11,8 +11,7 @@ import { Switch } from "@/components/desact/switch";
 import { FormError } from "@/components/feedback/FormError";
 import { useCompanyDayImpact, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { EffectLines, strong, type Effect } from "@/components/modules/publicHolidays/RemoveCalendarDialog";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { CompanyDayOff } from "@/models/publicHolidays/holidayCalendars";
@@ -43,7 +42,6 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
   const t = useTranslations("holidays.companyDays");
   const tCommon = useTranslations("common");
   const id = useId();
-  const box = useRef<HTMLDivElement>(null);
   const [name, setName] = useState(day?.name ?? "");
   const [range, setRange] = useState<IsoRange | null>(day ? { start: day.from, end: day.to } : date ? { start: date, end: date } : null);
   const days = range && { from: range.start, to: range.end };
@@ -62,17 +60,13 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
   const nameError = tried && !name.trim() ? t("nameRequired") : error?.fieldErrors?.name;
   const dateError = tried && !days ? t("dateRequired") : error?.fieldErrors?.from;
 
-  const changes = (day
+  const dirty = (day
     ? [name !== day.name, moved, dayPart !== day.dayPart, repeatsYearly !== day.repeatsYearly]
     : [name.trim() !== "", repeatsYearly, dayPart !== PublicHolidayDayPart.FullDay, (days?.from ?? date) !== date || days?.to !== date]
-  ).filter(Boolean).length;
-  const { requestClose, confirmProps } = useConfirmDiscard({
-    dirty: changes > 0,
-    changes,
-    busy: saving,
-    onClose,
-    onSave: () => submitFormIn(box),
-  });
+  ).some(Boolean);
+  const close = () => {
+    if (!saving) onClose();
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -97,81 +91,78 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
   }
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && requestClose()}>
-        <DialogContent ref={box} frame="simple" aria-describedby={undefined}>
-          <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-            <DialogTitle>{day ? t("editTitle") : t("addTitle")}</DialogTitle>
-            <SettingsField label={t("name")} htmlFor={`${id}-name`} error={nameError}>
-              <Input
-                id={`${id}-name`}
-                value={name}
-                maxLength={NAME_MAX}
-                onChange={(event) => setName(event.target.value)}
-                aria-required
-                aria-invalid={Boolean(nameError) || undefined}
-                disabled={saving}
-                autoFocus
-              />
-            </SettingsField>
-            <SettingsField label={t("date")} htmlFor={`${id}-date`} hint={t("dateHint")} error={dateError}>
-              <DateRangePicker
-                singleDay
-                openOnYear={year}
-                id={`${id}-date`}
-                value={range}
-                onChange={setRange}
-                placeholder={t("pickDate")}
-                maxDays={MAX_DAYS}
-                clearable={false}
-                invalid={Boolean(dateError)}
-                disabled={saving}
-              />
-            </SettingsField>
-            <SettingsField
-              label={t("length")}
-              labelId={`${id}-length`}
-              hint={dayPart === PublicHolidayDayPart.HalfDay ? t("halfHint") : undefined}
-            >
-              <SegmentedControl<PublicHolidayDayPart>
-                size="pill"
-                accent
-                fill={false}
-                className="self-start"
-                aria-labelledby={`${id}-length`}
-                value={dayPart}
-                onChange={setDayPart}
-                disabled={saving}
-                options={[
-                  { value: PublicHolidayDayPart.FullDay, label: t("fullDay") },
-                  { value: PublicHolidayDayPart.HalfDay, label: t("halfDay") },
-                ]}
-              />
-            </SettingsField>
-            <div className="flex items-start gap-2.5">
-              <Switch id={`${id}-repeat`} checked={repeatsYearly} onCheckedChange={setRepeats} disabled={saving} />
-              <div className="flex min-w-0 flex-col gap-0.5">
-                <label htmlFor={`${id}-repeat`} className="text-body text-primary">{t("repeat")}</label>
-                {day?.repeatsYearly && <span className="text-hint text-tertiary">{t("repeatEditHint", { year: String(year) })}</span>}
-              </div>
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={dirty} frame="simple" aria-describedby={undefined}>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+          <DialogTitle>{day ? t("editTitle") : t("addTitle")}</DialogTitle>
+          <SettingsField label={t("name")} htmlFor={`${id}-name`} error={nameError}>
+            <Input
+              id={`${id}-name`}
+              value={name}
+              maxLength={NAME_MAX}
+              onChange={(event) => setName(event.target.value)}
+              aria-required
+              aria-invalid={Boolean(nameError) || undefined}
+              disabled={saving}
+              autoFocus
+            />
+          </SettingsField>
+          <SettingsField label={t("date")} htmlFor={`${id}-date`} hint={t("dateHint")} error={dateError}>
+            <DateRangePicker
+              singleDay
+              openOnYear={year}
+              id={`${id}-date`}
+              value={range}
+              onChange={setRange}
+              placeholder={t("pickDate")}
+              maxDays={MAX_DAYS}
+              clearable={false}
+              invalid={Boolean(dateError)}
+              disabled={saving}
+            />
+          </SettingsField>
+          <SettingsField
+            label={t("length")}
+            labelId={`${id}-length`}
+            hint={dayPart === PublicHolidayDayPart.HalfDay ? t("halfHint") : undefined}
+          >
+            <SegmentedControl<PublicHolidayDayPart>
+              size="pill"
+              accent
+              fill={false}
+              className="self-start"
+              aria-labelledby={`${id}-length`}
+              value={dayPart}
+              onChange={setDayPart}
+              disabled={saving}
+              options={[
+                { value: PublicHolidayDayPart.FullDay, label: t("fullDay") },
+                { value: PublicHolidayDayPart.HalfDay, label: t("halfDay") },
+              ]}
+            />
+          </SettingsField>
+          <div className="flex items-start gap-2.5">
+            <Switch id={`${id}-repeat`} checked={repeatsYearly} onCheckedChange={setRepeats} disabled={saving} />
+            <div className="flex min-w-0 flex-col gap-0.5">
+              <label htmlFor={`${id}-repeat`} className="text-body text-primary">{t("repeat")}</label>
+              {day?.repeatsYearly && <span className="text-hint text-tertiary">{t("repeatEditHint", { year: String(year) })}</span>}
             </div>
-            <div className="border-t border-divider pt-5">
-              <EffectLines effects={effects} />
-            </div>
-            <FormError message={error && !error.fieldErrors?.name && !error.fieldErrors?.from ? error.message : null} />
-            <DialogFooter>
-              {day && onDelete && (
-                <Button type="button" variant="destructive" className="sm:mr-auto" onClick={onDelete} disabled={saving}>
-                  {tCommon("actions.delete")}
-                </Button>
-              )}
-              <DialogCancel onClick={requestClose} disabled={saving} />
-              <Button type="submit" loading={saving}>{day ? tCommon("actions.save") : t("add")}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal {...confirmProps} />
-    </>
+          </div>
+          <div className="border-t border-divider pt-5">
+            <EffectLines effects={effects} />
+          </div>
+          <FormError message={error && !error.fieldErrors?.name && !error.fieldErrors?.from ? error.message : null} />
+          <DialogFooter>
+            {day && onDelete && (
+              <Button type="button" variant="destructive" className="sm:mr-auto" onClick={onDelete} disabled={saving}>
+                {tCommon("actions.delete")}
+              </Button>
+            )}
+            <DialogCancel onClick={close} disabled={saving} />
+            <Button type="submit" loading={saving}>{day ? tCommon("actions.save") : t("add")}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };

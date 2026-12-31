@@ -15,7 +15,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useRestoreAsking } from "@/components/modules/archive";
 import { useTimeOffPolicyAssignments } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
-import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/ui/SettingsSheet";
 import { LawFlag } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge, type EntityStatus } from "@/components/ui/StatusBadge";

@@ -12,7 +12,7 @@ jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
   useAudienceFieldOptions: () => ({ options: [], known: [], isLoading: false, hasOptions: false }),
 }));
 
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ value }: { value: { firstName?: string; lastName?: string } | null }) => (
     <span>{value ? `${value.firstName} ${value.lastName}` : "nobody"}</span>
   ),

@@ -444,7 +444,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_time_off_policies",
   },
   {
-    "description": "Without roleId, lists the company's roles with how many people hold each. With roleId, reads that role: what it may do on each area and over whom, which fields it shows or edits, and who holds it. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Without roleId, lists the company's roles with how many people have each. With roleId, reads that role: what it gives on each thing and over whom, which profile fields it shows or changes, and who has it. Things and levels come in the words of the Roles and access page: say them as they are, and never a code of an area or an action. A level holds the ones under it. Asks to change, of a profile field only, is the person's change of their own, written once an admin approves it. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, the level under Manages changes only what the person made themselves.",
     "doors": [
       "panel",
       "mcp",
@@ -463,7 +463,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_role",
   },
   {
-    "description": "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Reads what a person may see and do: the roles they have and what those roles give together — each thing and level with over whom, and each field they may view or edit. For whoever may manage people's roles. Things and levels come in the words of the Roles and access page: say them as they are, and never a code of an area or an action. A level holds the ones under it. Asks to change, of a profile field only, is the person's change of their own, written once an admin approves it. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, the level under Manages changes only what the person made themselves.",
     "doors": [
       "panel",
       "mcp",
@@ -485,7 +485,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_person_access",
   },
   {
-    "description": "Answers who may see or do one thing: an area of the product (area) or one people field (field). Lists every role that grants it, what it grants and over whom, and how many people hold the role; the System Owner may always do everything. For whoever may read roles; get_role lists a role's holders. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Answers who may see or do one thing: an area of the product (area) or one people field (field). Lists every role that grants it, what it grants and over whom, and how many people have the role; the System owner may always do everything. For whoever may read roles; get_role lists the people who have a role. Things and levels come in the words of the Roles and access page: say them as they are, and never a code of an area or an action. A level holds the ones under it. Asks to change, of a profile field only, is the person's change of their own, written once an admin approves it. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, the level under Manages changes only what the person made themselves.",
     "doors": [
       "panel",
       "mcp",
@@ -565,7 +565,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "who_may_access",
   },
   {
-    "description": "Explains why a person may or may not see or do one thing — an area (area) or a people field (field). Leave personId out for the person asking, who gets a short answer about themselves. About somebody else only a System Owner or an Admin is answered: which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person. Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.",
+    "description": "Explains why a person may or may not see or do one thing — an area (area) or a people field (field). Leave personId out for the person asking, who gets a short answer about themselves. About somebody else only a System owner or an Admin is answered: which of their roles grant it and over whom, or that none does and which roles would. Over whom is a relation (their own record, their reports, their department): to say whether it reaches one colleague, read both people with get_person. Things and levels come in the words of the Roles and access page: say them as they are, and never a code of an area or an action. A level holds the ones under it. Asks to change, of a profile field only, is the person's change of their own, written once an admin approves it. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, the level under Manages changes only what the person made themselves.",
     "doors": [
       "panel",
       "mcp",
@@ -1914,6 +1914,118 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "draft_time_off_policy",
   },
   {
+    "description": "Drafts a new role from what the person said, or a copy of one of the company's roles (copyOf, its id from get_role) with changes on top. Shown as a card the person opens on the new role's page, filled in; nothing is stored until they save it there. Name it after the people who will have it, as they would say it. A new role adds to what everyone already has: don't repeat that. Each entry of gives is one box of the role's page: a thing, whose records, and the level. who: own, reports (direct only), reportsBelow (everyone below them), team (for Team lead: the teams they lead), department, departmentSub (with its sub-departments), company (everyone). Things that are not about people — news, templates, offices, roles, logs and the like — take company only. A level holds the ones under it; none takes the box away. Give the least that does what was said, and nothing that was not.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "copyOf": {
+          "format": "uuid",
+          "type": "string",
+        },
+        "description": {
+          "description": "One short line on who has it, if the person said more than the name does. Not for a copy.",
+          "maxLength": 300,
+          "type": "string",
+        },
+        "gives": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "enum": [
+                  "none",
+                  "sees",
+                  "changes",
+                  "manages",
+                  "writes",
+                  "requests",
+                  "logs",
+                  "starts",
+                  "runs",
+                  "sends",
+                  "creates",
+                  "uses",
+                ],
+                "type": "string",
+              },
+              "thing": {
+                "enum": [
+                  "profiles",
+                  "documents",
+                  "notes",
+                  "salary",
+                  "timeOff",
+                  "calendar",
+                  "attendance",
+                  "processes",
+                  "templates",
+                  "reviews",
+                  "results",
+                  "forms",
+                  "answers",
+                  "news",
+                  "handbook",
+                  "departments",
+                  "teams",
+                  "offices",
+                  "legalEntities",
+                  "holidays",
+                  "jobs",
+                  "reports",
+                  "company",
+                  "fields",
+                  "policies",
+                  "roles",
+                  "docCategories",
+                  "docTemplates",
+                  "flows",
+                  "logs",
+                  "sso",
+                  "integrations",
+                  "aiClients",
+                  "assistant",
+                ],
+                "type": "string",
+              },
+              "who": {
+                "enum": [
+                  "own",
+                  "reports",
+                  "reportsBelow",
+                  "team",
+                  "department",
+                  "departmentSub",
+                  "company",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "thing",
+              "who",
+              "level",
+            ],
+            "type": "object",
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "type": "array",
+        },
+        "name": {
+          "description": "Left out for a plain copy: it is then named after the role it copies.",
+          "maxLength": 100,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_role",
+  },
+  {
     "description": "Proposes a time-off request for a person — the reader, or someone they may request for — and shows it as a card with the days it charges, the balance before and after, and who else is off. Nothing is requested until the person presses Send request. personId from search_people (or the reader's own id); assignmentId is the person's policy assignment, from get_time_off_balances.",
     "doors": [
       "panel",
@@ -2283,7 +2395,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "propose_holiday_calendars",
   },
   {
-    "description": "Proposes giving and taking roles for one person or several — give, take, or both to swap one role for another — and shows it as a card with each person's roles before and after. Nothing changes until the person presses Apply; giving or taking Admin asks them to confirm it is them. Manager, System Owner and the default role are never given by hand. roleIds from get_role's list; personIds from search_people.",
+    "description": "Proposes giving and taking roles for one person or several — give, take, or both to swap one role for another — and shows it as a card with each person's roles before and after. Nothing changes until the person presses Apply. Manager and Team lead follow the structure (who has people reporting to them, who leads a team), All employees is everybody's, and System owner is given by an owner: none of them is given here. With from, the roles are given on that later day; it works with give only. There is no last day here: a role for a while is set on the People tab of the role's page, so say that and show that page. roleIds from get_role's list; personIds from search_people.",
     "doors": [
       "panel",
       "mcp",
@@ -2291,6 +2403,11 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
+        "from": {
+          "description": "The day the role starts, when it is not today.",
+          "format": "date",
+          "type": "string",
+        },
         "give": {
           "description": "Roles to give.",
           "items": {
@@ -2325,6 +2442,113 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "propose_role_change",
+  },
+  {
+    "description": "Proposes a change to what a role gives — Manager and Team lead too — and shows it as a card with each box before and after. Everything not named stays as it is. Nothing changes until the person presses Apply; it then holds for everyone with the role. roleId from get_role's list. What people see of single profile fields is set on the role's Profile fields tab, not here. Each entry of gives is one box of the role's page: a thing, whose records, and the level. who: own, reports (direct only), reportsBelow (everyone below them), team (for Team lead: the teams they lead), department, departmentSub (with its sub-departments), company (everyone). Things that are not about people — news, templates, offices, roles, logs and the like — take company only. A level holds the ones under it; none takes the box away. Give the least that does what was said, and nothing that was not.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "gives": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "enum": [
+                  "none",
+                  "sees",
+                  "changes",
+                  "manages",
+                  "writes",
+                  "requests",
+                  "logs",
+                  "starts",
+                  "runs",
+                  "sends",
+                  "creates",
+                  "uses",
+                ],
+                "type": "string",
+              },
+              "thing": {
+                "enum": [
+                  "profiles",
+                  "documents",
+                  "notes",
+                  "salary",
+                  "timeOff",
+                  "calendar",
+                  "attendance",
+                  "processes",
+                  "templates",
+                  "reviews",
+                  "results",
+                  "forms",
+                  "answers",
+                  "news",
+                  "handbook",
+                  "departments",
+                  "teams",
+                  "offices",
+                  "legalEntities",
+                  "holidays",
+                  "jobs",
+                  "reports",
+                  "company",
+                  "fields",
+                  "policies",
+                  "roles",
+                  "docCategories",
+                  "docTemplates",
+                  "flows",
+                  "logs",
+                  "sso",
+                  "integrations",
+                  "aiClients",
+                  "assistant",
+                ],
+                "type": "string",
+              },
+              "who": {
+                "enum": [
+                  "own",
+                  "reports",
+                  "reportsBelow",
+                  "team",
+                  "department",
+                  "departmentSub",
+                  "company",
+                ],
+                "type": "string",
+              },
+            },
+            "required": [
+              "thing",
+              "who",
+              "level",
+            ],
+            "type": "object",
+          },
+          "maxItems": 40,
+          "minItems": 1,
+          "type": "array",
+        },
+        "roleId": {
+          "format": "uuid",
+          "type": "string",
+        },
+      },
+      "required": [
+        "roleId",
+        "gives",
+      ],
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "propose_role_access",
   },
   {
     "description": "Proposes jobs for the job catalog — new job families, one job or several with the levels each is open at, and the people who get them — and shows it all as one card. Nothing changes until the person presses Apply. Families, jobs and levels are given by name: one that exists is used, one that does not is added, so look first (list_org_units with job, job_family, job_level) and write an existing name exactly. A job that exists only gains the levels it lacks. Levels are the company's one ladder: only names from list_org_units job_level, unless the company has none yet — then the ones given become the ladder, so list them lowest first. personIds from search_people. It renames, archives and deletes nothing.",

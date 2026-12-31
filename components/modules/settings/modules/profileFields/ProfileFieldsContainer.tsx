@@ -10,7 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { SavedElsewhere, SettingsLoadError, SettingsPage, SettingsSaveRow, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere, SettingsLoadError, SettingsPage, SettingsSaveRow, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { saveRefusal } from "@/lib/errors/savedElsewhere";
@@ -197,6 +197,7 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
     try {
       await save.mutateAsync(requestOf(whole, stored));
       cancel();
+      showSuccess(tCommon("states.changesSaved"));
       return true;
     } catch (refusal) {
       elsewhere.refused(refusal);

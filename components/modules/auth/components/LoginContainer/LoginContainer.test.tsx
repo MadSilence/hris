@@ -72,7 +72,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByRole("link", { name: "Continue with Microsoft" })).toBeInTheDocument();
   });
 
-  it("under required SSO only the company's button, and the System Owner's way in kept quiet", () => {
+  it("under required SSO only the company's button, and the System owner's way in kept quiet", () => {
     loginAction(jest.fn());
     render(<LoginContainer {...base} sso={{ mode: "REQUIRED", provider: "OKTA", buttonName: null, protocol: "OIDC", sharedProviders: [], inviteProviders: [] }} providers={["GOOGLE"]} />);
 
@@ -80,7 +80,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     expect(screen.getByRole("link", { name: "Log in with Okta" }).querySelector("img")).toBeNull();
     expect(screen.queryByRole("link", { name: "Continue with Google" })).not.toBeInTheDocument();
     expect(screen.queryByLabelText("Password")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "System Owner login" })).toHaveAttribute("href", "/login/owner");
+    expect(screen.getByRole("link", { name: "System owner login" })).toHaveAttribute("href", "/login/owner");
   });
 
   it("a provider not known by name is called what the admin typed", () => {

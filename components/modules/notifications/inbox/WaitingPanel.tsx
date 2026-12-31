@@ -7,8 +7,10 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { Illustration } from "@/components/illustrations";
-import { DecisionDeck, type useDeck } from "@/components/modules/home/widgets/WaitingOnYouWidget";
+import { DecisionDeck } from "@/components/modules/waiting/components/DecisionDeck";
+import type { useDeck } from "@/components/modules/waiting/hooks/useDeck";
 import type { InboxView } from "@/api/modules/firstRun/dto";
+import { MovingList } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
 import { useRowAnswers } from "./useRowAnswers";
 import { useWaitingWords } from "./useWaitingWords";
@@ -77,7 +79,7 @@ export const WaitingPanelSkeleton = () => (
   </Frame>
 );
 
-/** What waits on the reader, as a list of rows answered in place or as Home's deck. A phone has the list alone. */
+/** What waits on the reader, as a list of rows answered in place or as the deck. A phone has the list alone. */
 export const WaitingPanel: React.FC<{
   waiting: ReturnType<typeof useDeck>;
   view: InboxView;
@@ -116,7 +118,7 @@ export const WaitingPanel: React.FC<{
           <DecisionDeck deck={deck.filter((card) => !answers.has(card.key))} onSkip={skip} onAnswered={answer} onUndone={undo} />
         </div>
       ) : (
-        <ul className="flex flex-col gap-2">
+        <MovingList className="flex flex-col gap-2">
           {rows.map((item, at) => (
             <WaitingRow
               key={item.card.key}
@@ -129,7 +131,7 @@ export const WaitingPanel: React.FC<{
               onClear={() => clear(item)}
             />
           ))}
-        </ul>
+        </MovingList>
       )}
     </Frame>
   );

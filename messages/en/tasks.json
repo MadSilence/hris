@@ -121,7 +121,7 @@
     "openFile": "Open the file",
     "documentsPath": "Documents › {category}",
     "savedTo": "Saved to {name}’s profile.",
-    "questions": "· {count, plural, one {# question} other {# questions}}",
+    "questions": "{count, plural, one {# question} other {# questions}}",
     "seeAllAnswers": "See all answers",
     "sendReminder": "Send a reminder",
     "fillIn": "Fill in"

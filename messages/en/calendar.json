@@ -176,8 +176,6 @@
     "clearAll": "Clear all",
     "errorTitle": "We couldn’t load the calendar",
     "errorHint": "Everyone’s time off is safe.",
-    "tryAgain": "Try again",
-    "noAccessTitle": "Not available to you",
-    "noAccessHint": "Ask an admin of your company for access."
+    "tryAgain": "Try again"
   }
 }

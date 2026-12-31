@@ -1,5 +1,6 @@
 "use client";
 
+import { NamedFace } from "@/components/ui/NamedFace";
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -10,7 +11,6 @@ import { NO_SECTION_FILTERS, useSectionExpiring } from "@/components/modules/doc
 import {
   BigNumber,
   CounterPill,
-  PersonFace,
   WidgetCard,
   WidgetEmpty,
   WidgetError,
@@ -83,7 +83,7 @@ export const ExpiringDocumentsWidget: React.FC<HomeWidgetProps> = ({ size, previ
                   tabIndex={preview ? -1 : undefined}
                   className="-mx-2 flex items-center gap-3 rounded-control px-2 py-2.5 hover:bg-subtle"
                 >
-                  <PersonFace name={r.personName} avatarUrl={r.personAvatarUrl} size={28} />
+                  <NamedFace name={r.personName} avatarUrl={r.personAvatarUrl} size={28} />
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-body font-medium text-primary">{r.document.name}</span>
                     <span className="truncate text-hint text-tertiary">{r.personName}</span>

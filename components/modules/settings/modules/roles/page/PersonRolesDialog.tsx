@@ -8,7 +8,6 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, Dialog
 import { NodRing } from "@/components/desact/nod";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -32,15 +31,12 @@ export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => v
   const save = useAssignUserRolesAction();
   const [held] = React.useState(() => (person.roles ?? []).map((role) => role.id));
   const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set(held));
-  const [leaving, setLeaving] = React.useState(false);
   const dirty = picked.size !== held.length || held.some((id) => !picked.has(id));
 
   // An archived role is only here to be taken off.
-  const listed = rolesInOrder((roles.data ?? []).filter((role) => !role.archived || held.includes(role.id)));
+  const listed = rolesInOrder((roles.data ?? []).filter((role) => !role.archived || held.includes(role.id)), true);
   const close = () => {
-    if (save.isPending) return;
-    if (dirty) setLeaving(true);
-    else onClose();
+    if (!save.isPending) onClose();
   };
   const submit = async () => {
     if (!dirty) return onClose();
@@ -57,9 +53,8 @@ export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => v
     role.isDefault ? t("everyone") : role.isManager ? t("byReports") : role.isTeamLead ? t("byTeams") : mayFlip(role) ? undefined : t(held.includes(role.id) ? "cannotTake" : "tooHigh");
 
   return (
-    <>
       <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent className="sm:max-w-[560px]" aria-describedby={undefined}>
+        <DialogContent unsaved={dirty} className="sm:max-w-[560px]" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{t("title", { name: displayName(person) || person.email || "" })}</DialogTitle>
           </DialogHeader>
@@ -71,27 +66,28 @@ export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => v
             <ul className="max-h-[55vh] overflow-y-auto">
               {listed.map((role) => {
                 const reason = why(role);
+                const Line = reason ? "div" : "label";
                 return (
                   <li key={role.id} className="border-b border-divider last:border-b-0">
-                    <label className={cn("flex min-h-[59px] items-center gap-3 py-2", !reason && "cursor-pointer")}>
-                      <Checkbox
-                        checked={role.isDefault || picked.has(role.id)}
-                        disabled={Boolean(reason) || save.isPending}
+                    <Line className={cn("flex min-h-[59px] items-center gap-3 py-2", !reason && "cursor-pointer")}>
+                      {reason ? <span aria-hidden className="size-4 shrink-0" /> : <Checkbox
+                        checked={picked.has(role.id)}
+                        disabled={save.isPending}
                         onCheckedChange={() => setPicked((before) => {
                           const next = new Set(before);
                           if (!next.delete(role.id)) next.add(role.id);
                           return next;
                         })}
-                      />
+                      />}
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="flex items-center gap-2 text-body font-medium text-primary">
                           <span className="truncate">{role.name}</span>
                           {role.archived && <StatusBadge status="archived" />}
                         </span>
-                        {about(role) && <span className="text-label font-normal text-secondary">{about(role)}</span>}
+                        {about(role) && <span className="text-label font-normal text-tertiary">{about(role)}</span>}
                       </span>
                       {reason && <span className="max-w-40 shrink-0 text-right text-label font-normal text-secondary">{reason}</span>}
-                    </label>
+                    </Line>
                   </li>
                 );
               })}
@@ -104,13 +100,5 @@ export const PersonRolesDialog: React.FC<{ person: RolesPerson; onClose: () => v
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal
-        isOpen={leaving}
-        onSaveAction={() => void submit()}
-        onCancelAction={() => setLeaving(false)}
-        onConfirmAction={onClose}
-        changes={new Set([...held, ...picked]).size - held.filter((id) => picked.has(id)).length}
-      />
-    </>
   );
 };

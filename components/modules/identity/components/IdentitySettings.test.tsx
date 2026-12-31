@@ -30,15 +30,11 @@ jest.mock("@/lib/errors/errorToast", () => ({
   showSuccess: (m: string) => success(m),
   showActionError: jest.fn(),
 }));
-jest.mock("@/components/modules/mfa/stepUp", () => ({
-  withStepUp: <T,>(run: () => Promise<T>) => run(),
-  withStepUpAction: <T,>(run: () => Promise<T>) => run(),
-}));
 const explain = jest.fn();
 jest.mock("@/lib/feedback/explainToast", () => ({ explain: (m: string) => explain(m) }));
 
 /*
-  The provider and its trusts are the System Owner's alone. An Admin manages the rest of single sign-on, so sees the
+  The provider and its trusts are the System owner's alone. An Admin manages the rest of single sign-on, so sees the
   owner's fields as they are — never greyed — and, pressed, is told whose they are.
 */
 describe("IdentitySettings — the owner's fields", () => {
@@ -52,7 +48,7 @@ describe("IdentitySettings — the owner's fields", () => {
     expect(trust).not.toBeDisabled();
     fireEvent.click(trust);
 
-    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this");
+    expect(explain).toHaveBeenCalledWith("Only a System owner can change this");
     expect(trust).not.toBeChecked();
     expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
   });
@@ -163,7 +159,7 @@ describe("IdentitySettings — one address, the provider read from it", () => {
 
     fireEvent.click(screen.getByLabelText("Identity provider address"));
 
-    expect(explain).toHaveBeenCalledWith("Only a System Owner can change this");
+    expect(explain).toHaveBeenCalledWith("Only a System owner can change this");
     expect(screen.queryByRole("button", { name: "Read" })).not.toBeInTheDocument();
   });
 });

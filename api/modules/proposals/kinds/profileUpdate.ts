@@ -23,8 +23,8 @@ type SystemKey =
   | "gender";
 
 /**
- * The system fields a profile edit writes as plain values. The email is left out: changing one's own asks "confirm it
- * is you", which a card cannot. References other than the manager are assignments, not profile edits.
+ * The system fields a profile edit writes as plain values. The email is left out: it is what the person logs in with,
+ * so it is changed on the profile itself, never from a card. References other than the manager are assignments, not profile edits.
  */
 const SYSTEM: Record<string, SystemKey> = {
   "sys:first_name": "firstName",

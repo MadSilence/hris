@@ -14,7 +14,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Switch } from "@/components/desact/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
-import { RequiredStar } from "@/components/modules/forms/shared";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
 import { QUESTION_TYPES, type FormQuestion, type ProfileField } from "@/models/forms";
 import { AnswerPreview } from "./AnswerPreview";
@@ -54,7 +54,7 @@ function QuestionText({ question, className }: { question: FormQuestion; classNa
   return (
     <p className={cn("text-card-title break-words", text ? "text-primary" : "text-tertiary", className)}>
       {text || t("question.untitled")}
-      {question.required !== false && <RequiredStar />}
+      {question.required !== false && <RequiredMark />}
     </p>
   );
 }

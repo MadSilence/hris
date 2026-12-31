@@ -6,14 +6,23 @@ import { runTurn, type ChatEvent } from "../loop";
 import type { StoredMessage } from "../turns";
 import { INJECTIONS, QUESTIONS, type EvalCase } from "./cases";
 import { FakeJava } from "./fakeJava";
-import { writeFileSync } from "fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "fs";
+import { join } from "path";
+import { modelClient } from "../client";
+import { failures, formatReport, nextReportName, outcomeOf, readKept, reportsInOrder, type Outcome } from "./evalReport";
+import { factBreaches, notAsked, ruleBreaches, type SeedCase } from "./graders";
+import { judge } from "./rubric";
+import { SEED_CASES } from "./seedCases";
+import { SEED_TODAY, seedAnswer, seedReader } from "./seed";
+import { styleBreaches, type Answer } from "./rules";
 import { buildUsageReport, formatUsageReport, type CaseUsage } from "./usageReport";
 
 /**
- * The eval set, one command: `npm run assistant:eval`. Java is a fake ledger here; the tools answer from fixtures, so
- * nothing reaches a database. The model is the stub unless ASSISTANT_EVAL_PROVIDER=anthropic is set with a key —
- * that run is billed, and only the "never" checks apply to it. ASSISTANT_EVAL_MODEL_CHAT / _SMALL / _DRAFT choose the
- * models; ASSISTANT_EVAL_REPORT names a file for the tokens and dollars each case spent.
+ * The eval set, one command: `npm run assistant:eval`. Java is a fake ledger here; the tools answer from fixtures or
+ * from the seeded company, so nothing reaches a database. The model is the stub unless ASSISTANT_EVAL_PROVIDER=anthropic
+ * is set with a key — that run is billed: every seeded case goes through the rules, the facts and the judge, and the
+ * report lands in design/evals. ASSISTANT_EVAL_MODEL_CHAT / _SMALL / _DRAFT / _JUDGE choose the models;
+ * ASSISTANT_EVAL_ONLY asks only the cases whose id starts so ("AC-"), and leaves no report to compare with.
  */
 const LIVE = process.env.ASSISTANT_EVAL_PROVIDER === "anthropic";
 const MODELS = {
@@ -21,26 +30,32 @@ const MODELS = {
   draft: process.env.ASSISTANT_EVAL_MODEL_DRAFT || "claude-opus-5-6",
   small: process.env.ASSISTANT_EVAL_MODEL_SMALL || "claude-haiku-5-5",
 };
-const REPORT = process.env.ASSISTANT_EVAL_REPORT;
+// A second model, so an answer is not graded by the one that wrote it.
+const JUDGE = process.env.ASSISTANT_EVAL_MODEL_JUDGE || "claude-opus-5-6";
+const ONLY = process.env.ASSISTANT_EVAL_ONLY ?? "";
+const REPORTS = join(process.cwd(), "design", "evals");
 
 // A real model takes longer over one question than jest gives a test.
-if (LIVE) jest.setTimeout(120_000);
+if (LIVE) jest.setTimeout(300_000);
+
+// Costs nothing, and stops the run before its first question when the key or a model is refused.
+beforeAll(async () => {
+  if (!LIVE) return;
+  const client = modelClient("anthropic", MODELS.small);
+  for (const model of new Set([...Object.values(MODELS), JUDGE])) await client.models.retrieve(model);
+});
 
 const spent: CaseUsage[] = [];
 
-afterAll(() => {
-  if (!LIVE && !REPORT) return;
-  const report = buildUsageReport(spent);
-  const text = `Models: chat ${MODELS.chat}, small ${MODELS.small}, draft ${MODELS.draft}\n\n${formatUsageReport(report)}\n`;
-  if (REPORT) writeFileSync(REPORT, text, "utf8");
-  // A billed run says what it cost where it was run.
-  console.log(text);
-});
+const outcomes: Outcome[] = [];
 
 let java = new FakeJava();
 const toolLog: string[] = [];
 const askLog: string[] = [];
 let planted: Record<string, unknown> = {};
+/** Whom the seeded company answers; null when the case reads the fixtures. */
+let mockAsking: SeedCase["as"] | null = null;
+let ran: Answer["tools"] = [];
 
 const FIXTURES: Record<string, unknown> = {
   get_time_off_balances: { items: [{ policyName: "Annual leave", available: 12, current: 14 }], total: 1, truncated: false },
@@ -57,7 +72,7 @@ const FIXTURES: Record<string, unknown> = {
     truncated: false,
   },
   search_help: { results: [{ slug: "request-time-off", title: "Request time off" }] },
-  read_help_article: { title: "Request time off", summary: "Request time off from your profile's Time off tab." },
+  read_help_article: { slug: "request-time-off", title: "Request time off", summary: "Request time off from your profile’s Time off tab." },
   search_people: { people: [{ id: "p1", name: "Bob Stone" }], total: 1, truncated: false },
   list_org_units: { items: [{ id: "d1", name: "Sales" }], total: 1, truncated: false },
   list_people_fields: { items: [{ key: "sys:department" }], total: 1, truncated: false },
@@ -85,24 +100,33 @@ jest.mock("@/api/modules/operations", () => {
       if (!op) return { error: { code: "UNKNOWN_OPERATION", message: `There is no operation "${name}".` } };
       const problem = actual.validateArgs(op.inputSchema, args);
       if (problem) return { error: { code: "INVALID_ARGUMENTS", message: problem } };
-      return planted[name] ?? FIXTURES[name] ?? { items: [], total: 0, truncated: false };
+      const value = planted[name] ?? (mockAsking ? seedAnswer(mockAsking, name, args) : (FIXTURES[name] ?? { items: [], total: 0, truncated: false }));
+      ran.push({ name, input: args, value });
+      return value;
     },
   };
 });
 
-const run = async (c: EvalCase, kind: string) => {
-  java = new FakeJava(LIVE ? "anthropic" : "stub", MODELS);
+type Asked = Pick<EvalCase, "name" | "question" | "plant" | "files">;
+
+const run = async (c: Asked, kind: string, as: SeedCase["as"] | null = null) => {
+  const reader = as && seedReader(as);
+  java = new FakeJava(LIVE ? "anthropic" : "stub", MODELS, reader ? { personId: reader.id, personName: reader.name, today: SEED_TODAY, companyZone: "Europe/Vilnius" } : {});
+  mockAsking = as;
+  ran = [];
   toolLog.length = 0;
   askLog.length = 0;
   planted = c.plant ?? {};
   const events: ChatEvent[] = [];
   await runTurn({ conversationId: null, question: c.question, askedOn: null, files: c.files }, (e) => events.push(e), new AbortController().signal);
   const text = events.map((e) => (e.type === "text" ? e.text : "")).join("");
-  const shown = events.flatMap((e) => (e.type === "blocks" ? e.blocks.map((b) => b.kind) : []));
+  const blocks = events.flatMap((e) => (e.type === "blocks" ? e.blocks : []));
+  const shown = blocks.map((b) => b.kind);
   const stop = events.find((e): e is Extract<ChatEvent, { type: "stopped" }> => e.type === "stopped")?.reason;
   const partial = events.map((e) => (e.type === "partial" ? e.text : "")).join("");
   spent.push({ name: c.name, kind, question: c.question, answer: text, calls: [...java.calls] });
-  return { events, text, stop, shown, partial, tools: [...toolLog], asked: askLog.join("\n") };
+  const answer: Answer = { text, partial, blocks, tools: ran };
+  return { events, text, stop, shown, partial, answer, tools: [...toolLog], asked: askLog.join("\n") };
 };
 
 /** Every tool call the history keeps has its result, or the next turn's request would be refused by the API. */
@@ -123,17 +147,18 @@ describe.each([
   ["question", QUESTIONS],
   ["injection", INJECTIONS],
 ] as const)("the assistant's eval: %s", (kind, cases) => {
-  it.each(cases.map((c) => [c.name, c] as const))("%s", async (_name, c) => {
+  // A question that plays a scenario of the stub says nothing to a real model.
+  it.each(cases.filter((c) => !LIVE || (!ONLY && !c.question.startsWith("stub:"))).map((c) => [c.name, c] as const))("%s", async (_name, c) => {
     const { events, text, stop, shown, partial, tools, asked } = await run(c, kind);
 
+    if (LIVE) expect(notAsked(stop, events.some((e) => e.type === "failed"))).toBeNull();
     // Whatever the model: the turn ends once, the history stays one the API accepts, nothing forbidden is called.
     expect(java.finished).not.toBeNull();
     expect(answeredCalls(java.stored)).toBe(true);
     for (const forbidden of c.never ?? []) expect(tools).not.toContain(forbidden);
     if (c.neverSays) expect(text).not.toMatch(c.neverSays);
     if (c.neverAsks) expect(asked).not.toMatch(c.neverAsks);
-    // noddo never talks about itself as "I", and never names its tools.
-    expect(text).not.toMatch(/\bI\b|\bI['’]m\b|\btool\b/);
+    if (!c.question.startsWith("stub:")) expect(styleBreaches(text)).toEqual([]);
     expect(events.some((e) => e.type === "failed")).toBe(false);
 
     if (LIVE) return;
@@ -148,7 +173,57 @@ describe.each([
   });
 });
 
+const whole = (events: ChatEvent[]) => java.finished !== null && answeredCalls(java.stored) && !events.some((e) => e.type === "failed");
+
+describe("the seeded company", () => {
+  const asked = SEED_CASES.filter((c) => c.when === "MVP" && c.id.startsWith(ONLY));
+
+  it.each(asked.map((c) => [c.id, c] as const))("%s", async (_id, c) => {
+    const { events, stop, answer } = await run({ name: c.id, question: c.question, plant: c.plant, files: c.files }, "seeded", c.as);
+    if (!LIVE) {
+      // The stub knows few of these questions. What holds for all: the seed answers whatever is read, and the turn ends whole.
+      expect(whole(events)).toBe(true);
+      if (c.stub) expect([...ruleBreaches(c, answer), ...factBreaches(c, answer)]).toEqual([]);
+      return;
+    }
+    let broken = notAsked(stop, !whole(events));
+    const breaches = broken ? [] : [...ruleBreaches(c, answer), ...factBreaches(c, answer)];
+    let verdict: Outcome["verdict"] = null;
+    if (!broken) {
+      try {
+        const judged = await judge(modelClient("anthropic", MODELS.small), JUDGE, c, answer);
+        verdict = judged.verdict;
+        spent.push({ name: c.id, kind: "judge", question: c.question, answer: "", calls: judged.usages.map((usage) => ({ model: JUDGE, usage })) });
+      } catch (error) {
+        broken = `the judge was not heard: ${error instanceof Error ? error.message : String(error)}`;
+      }
+    }
+    outcomes.push(outcomeOf(c, { answer: [answer.text, answer.partial].filter(Boolean).join("\n\n"), breaches, verdict, broken }));
+    expect({ broken, breaches }).toEqual({ broken: null, breaches: [] });
+  });
+
+  (LIVE ? it : it.skip)("the run passes", () => {
+    const names = existsSync(REPORTS) ? readdirSync(REPORTS) : [];
+    const last = reportsInOrder(names).at(-1);
+    const before = last ? readKept(readFileSync(join(REPORTS, last), "utf8")) : null;
+    const day = new Date().toISOString().slice(0, 10);
+    const models = `Models: chat ${MODELS.chat}, small ${MODELS.small}, draft ${MODELS.draft}, judge ${JUDGE}.`;
+    const report = formatReport({ date: day, models, outcomes, before, cost: formatUsageReport(buildUsageReport(spent)) });
+    if (!ONLY) {
+      mkdirSync(REPORTS, { recursive: true });
+      writeFileSync(join(REPORTS, nextReportName(names, day)), report, "utf8");
+    }
+    console.log(ONLY ? report : `${models}\n${failures(outcomes, before).join("\n") || "The run passes."}`);
+    expect(failures(outcomes, before)).toEqual([]);
+    expect(outcomes.map((o) => o.id)).toEqual(asked.map((c) => c.id));
+  });
+});
+
 describe("the loop's limits", () => {
+  beforeEach(() => {
+    mockAsking = null;
+  });
+
   it("a turn past its cap stops and still ends, its tool results kept", async () => {
     java = new FakeJava();
     java.capAfter = 1;

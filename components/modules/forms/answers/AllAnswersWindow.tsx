@@ -32,7 +32,7 @@ export const AllAnswersWindow: React.FC<{
         {question && (
           <>
             <div className="flex flex-col gap-1 px-8 pt-7 pb-4 pr-14">
-              <DialogTitle className="text-dialog-title">{question.label}</DialogTitle>
+              <DialogTitle>{question.label}</DialogTitle>
               <DialogDescription className="text-label text-secondary">
                 {t("answers.card.meta", { type: tForms(`questionType.${question.type}`), count: question.answers })}
               </DialogDescription>

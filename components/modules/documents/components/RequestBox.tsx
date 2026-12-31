@@ -8,7 +8,6 @@ import { Alert02Icon, Cancel01Icon, CloudUploadIcon, FileImportIcon, HourglassIc
 
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
@@ -23,7 +22,7 @@ import { cn } from "@/lib/cn";
 import type { Task } from "@/models/lifecycle";
 import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { FieldMark } from "@/components/ui/RequiredLabel";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/personalDocuments/components/modals/UploadDocumentForm";
@@ -187,14 +186,14 @@ function UploadForRequestDialog({
 
   const asker = firstWordOf(task.requestedBy?.name) || null;
 
-  // Uploading is an act, not a save: leaving with a file picked only offers to discard it.
   const dirty = file !== null || date !== "";
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open onOpenChange={(next) => !next && discard.requestClose()}>
-      <DialogContent size="lg">
+    <Dialog open onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} size="lg">
         <DialogHeader>
           <DialogTitle>{tOrg("documents.upload.title")}</DialogTitle>
           <DialogDescription>
@@ -286,7 +285,7 @@ function UploadForRequestDialog({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="request-date">
-                {t("requests.upload.validUntil")}{needsDate && <RequiredMark />}
+                {t("requests.upload.validUntil")}<FieldMark required={needsDate} />
               </Label>
               <DatePicker
                 id="request-date"
@@ -301,7 +300,7 @@ function UploadForRequestDialog({
           </div>
           <FormError message={error} />
           <DialogFooter>
-            <DialogCancel onClick={discard.requestClose}>
+            <DialogCancel onClick={close}>
               {t("requests.cancel")}
             </DialogCancel>
             <Button type="submit" loading={busy}>
@@ -312,7 +311,5 @@ function UploadForRequestDialog({
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

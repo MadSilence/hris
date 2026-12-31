@@ -17,10 +17,9 @@ import { Button } from "@/components/desact/button";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { FieldError } from "@/components/desact/field-error";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { showSuccess } from "@/lib/errors/errorToast";
 import {
   addPeersAction,
@@ -46,10 +45,11 @@ export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }:
   const [error, setError] = useState<string | null>(null);
   const [tried, setTried] = useState(false);
   useEffect(() => { if (open) { setPicked([]); setError(null); setTried(false); } }, [open]);
-  // Asking is an act, not a save: leaving with people picked only offers to discard them.
-  const discard = useConfirmDiscard({ dirty: picked.length > 0, busy, onClose: onCloseAction });
   if (!person) return null;
   const room = (person.peerMax ?? 0) - person.peers;
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   const save = async () => {
     setTried(true);
@@ -71,9 +71,8 @@ export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }:
   };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
-      <DialogContent className="sm:max-w-md">
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={picked.length > 0} className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{t("run.choosePeers")}</DialogTitle>
           <DialogDescription>
@@ -104,15 +103,13 @@ export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }:
         </div>
         <FormError message={error} />
         <DialogFooter>
-          <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+          <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
           <Button type="button" onClick={() => void save()} disabled={busy}>
             {busy ? t("run.peers.asking") : t("run.peers.ask")}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }
 
@@ -152,7 +149,7 @@ export function ReassignDialog({ target, open, onCloseAction, onDoneAction }: {
 
   return (
     <Dialog open={open} onOpenChange={(v) => { if (!v && !busy) onCloseAction(); }}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" unsaved={(picked?.id ?? null) !== (target.suggestion?.id ?? null)}>
         <DialogHeader>
           <DialogTitle>{t("run.handOn")}</DialogTitle>
           <DialogDescription>
@@ -198,10 +195,10 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
     setError(null);
   }, [open, cycle]);
   const releases = cycle.sharingMode === "RELEASED_ON_DATE" && !cycle.releasedAt;
-  const changes = !open || Object.keys(dates).length === 0 ? 0 : [
-    ...cycle.kinds.flatMap((k) => [(dates[k.kind]?.opensOn ?? "") !== (k.opensOn ?? ""), (dates[k.kind]?.dueOn ?? "") !== (k.dueOn ?? "")]),
-    release !== (cycle.releaseDate ?? ""),
-  ].filter(Boolean).length;
+  const dirty = open && Object.keys(dates).length > 0 && (
+    cycle.kinds.some((k) => (dates[k.kind]?.opensOn ?? "") !== (k.opensOn ?? "") || (dates[k.kind]?.dueOn ?? "") !== (k.dueOn ?? ""))
+    || release !== (cycle.releaseDate ?? "")
+  );
 
   const save = async () => {
     setBusy(true);
@@ -226,12 +223,13 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
     }
   };
 
-  const discard = useConfirmDiscard({ dirty: changes > 0, changes, busy, onClose: onCloseAction, onSave: () => void save() });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
-      <DialogContent className="sm:max-w-lg">
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={dirty} className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("run.editDates")}</DialogTitle>
           <DialogDescription>{t("run.datesDialog.description")}</DialogDescription>
@@ -247,7 +245,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
                 <span className="pb-2 text-body text-tertiary">{t("run.datesDialog.isOpen")}</span>
               ) : (
                 <div className="space-y-1">
-                  <RequiredLabel htmlFor={opensId}>{t("builder.kind.opensOn")}</RequiredLabel>
+                  <RequiredLabel htmlFor={opensId} required={false}>{t("builder.kind.opensOn")}</RequiredLabel>
                   <DatePicker id={opensId} value={dates[k.kind]?.opensOn ?? ""} clearable
                     onChange={(v) => setDates({ ...dates, [k.kind]: { ...dates[k.kind], opensOn: v } })} />
                 </div>
@@ -269,12 +267,10 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
         </div>
         <FormError message={error} />
         <DialogFooter>
-          <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+          <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
           <Button type="button" onClick={() => void save()} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

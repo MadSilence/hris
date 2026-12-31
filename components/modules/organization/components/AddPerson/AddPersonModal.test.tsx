@@ -80,16 +80,17 @@ describe("AddPersonModal", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
-  it("closes at once when nothing is typed, and asks first when something is", async () => {
+  it("closes on Esc when nothing is typed; with something typed only Cancel closes it", () => {
     const onClose = jest.fn();
     const { rerender } = render(<AddPersonModal open onCloseAction={onClose} />);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.keyDown(screen.getByLabelText("First name"), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
 
     rerender(<AddPersonModal open onCloseAction={onClose} />);
     fireEvent.change(screen.getByLabelText("First name"), { target: { value: "Ada" } });
     fireEvent.keyDown(screen.getByLabelText("First name"), { key: "Escape" });
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(await screen.findByRole("alertdialog")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });

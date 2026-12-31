@@ -23,17 +23,20 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
-import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
+import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
+import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { ExportOrgTreeModal } from "@/components/modules/settings/shared/ExportOrgTreeModal";
 import {
+  SettingsCell,
   SettingsList,
   SettingsLoadError,
   SettingsPage,
-} from "@/components/modules/settings/shared/SettingsSheet";
-import { RestoreUnit } from "@/components/modules/settings/shared/UnitDialogs";
+} from "@/components/ui/SettingsSheet";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
+import { useUnarchiveWithUndo } from "@/components/modules/archive";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
-import type { DepartmentTreeNode } from "@/models/departments";
+import type { UnitRestoreConsequences } from "@/models/archive";
 import { AddDepartmentDialog } from "./AddDepartmentDialog";
 import {
   canGoInside,
@@ -43,6 +46,7 @@ import {
   liveTree,
   treeRows,
   useDepartmentColumns,
+  withBack,
 } from "./tree";
 
 /** Under the pointer; from the keyboard there is no pointer, so what the dragged row covers. */
@@ -52,7 +56,6 @@ const underPointer: CollisionDetection = (args) =>
 /** Settings › Departments: the nested list, and the edit mode that rearranges it. */
 export default function DepartmentsContainer() {
   const t = useTranslations("structure.departments");
-  const tShared = useTranslations("structure.shared");
   const tCommon = useTranslations("common");
   const { access } = useAccess();
   const canEdit = canAccess({ access, resource: "ORG.DEPARTMENT", action: "EDIT" });
@@ -62,7 +65,16 @@ export default function DepartmentsContainer() {
   const columns = useDepartmentColumns();
   const [query, setQuery] = React.useState("");
   const [folds, setFolds] = React.useState<ReadonlySet<string> | null>(null);
-  const [restoring, setRestoring] = React.useState<DepartmentTreeNode | null>(null);
+  const [showingArchived, setShowingArchived] = React.useState(false);
+  const archivedColumns = useArchivedColumns();
+  const refresh = useRefreshUnits("departments");
+  const unarchive = useUnarchiveWithUndo<UnitRestoreConsequences>({
+    kind: "DEPARTMENT_UNARCHIVE",
+    resource: "departments",
+    invalidate: () => refresh(),
+    // Where it was: what is archived above it comes back too. Its own page offers another place.
+    body: () => ({ restoreUnitIds: [], placement: "RESTORE_PARENTS" }),
+  });
   const [editing, setEditing] = React.useState(false);
   const [adding, setAdding] = React.useState<{ parentId: string | null } | null>(null);
   const [exporting, setExporting] = React.useState(false);
@@ -72,8 +84,9 @@ export default function DepartmentsContainer() {
     useSensor(KeyboardSensor),
   );
 
-  const all = React.useMemo(() => flatten(tree.data ?? []), [tree.data]);
-  const live = React.useMemo(() => liveTree(tree.data ?? []), [tree.data]);
+  const nodes = React.useMemo(() => withBack(tree.data ?? [], unarchive.back), [tree.data, unarchive.back]);
+  const all = React.useMemo(() => flatten(nodes), [nodes]);
+  const live = React.useMemo(() => liveTree(nodes), [nodes]);
 
   const nameOf = (id: string) => all.find((one) => one.id === id)?.name ?? "";
   const dragWords = useDragWords(nameOf);
@@ -92,6 +105,7 @@ export default function DepartmentsContainer() {
   const words = query.trim();
   const rows = treeRows(live, open, editing ? "" : words);
   const gone = all.filter((one) => one.status === "ARCHIVED");
+  const goneFound = gone.filter((one) => one.name.toLowerCase().includes(words.toLowerCase()));
   const nothingYet = tree.data !== undefined && live.length === 0;
 
   const drop = (id: string, parentId: string) => {
@@ -176,20 +190,8 @@ export default function DepartmentsContainer() {
           }
           tools={
             <>
-              <ArchivedItems
-                title={t("archivedTitle")}
-                text={(restorable) => tShared("archived.text", { restorable: String(restorable) })}
-                busy={restoring !== null}
-                items={gone.map((one) => ({
-                  id: one.id,
-                  name: one.name,
-                  archivedAt: one.archivedAt,
-                  archivedByName: one.archivedByName,
-                  href: `${DEPARTMENTS_HREF}/${one.id}`,
-                  onUnarchive: canEdit ? () => setRestoring(one) : undefined,
-                }))}
-              />
-              {canEdit && live.length > 0 && (
+              <ArchivedToggle count={gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
+              {canEdit && live.length > 0 && !showingArchived && (
                 <Button type="button" size="sm" variant="secondary" onClick={() => { setQuery(""); setEditing(true); }}>
                   <Icon icon={PencilEdit02Icon} size="sm" />
                   {tCommon("actions.edit")}
@@ -197,20 +199,30 @@ export default function DepartmentsContainer() {
               )}
             </>
           }
-          columns={columns}
+          columns={showingArchived ? archivedColumns(t("list.department"), t("list.wasIn")) : columns}
+          endWidth={showingArchived ? ARCHIVED_END_WIDTH : undefined}
           className="max-w-[1060px]"
-          nested
+          nested={!showingArchived}
+          view={[...open].join()}
           loading={tree.data === undefined}
-          nothingFound={!nothingYet && words !== "" && rows.length === 0}
+          nothingFound={showingArchived ? words !== "" && goneFound.length === 0 : !nothingYet && words !== "" && rows.length === 0}
           empty={
-            nothingYet && (
+            nothingYet && !showingArchived && (
               <div className="border-t border-divider py-12">
                 <EmptyState scene="team-and-org" title={t(gone.length > 0 ? "list.allArchivedTitle" : "list.emptyTitle")} description={gone.length > 0 ? tCommon("emptyState.allArchived") : t("list.emptyDescription")} action={add} />
               </div>
             )
           }
         >
-          {rows.map((row) => (
+          {showingArchived ? goneFound.map((one) => (
+            <ArchivedRow
+              key={one.id}
+              item={{ ...one, href: `${DEPARTMENTS_HREF}/${one.id}`, onUnarchive: canEdit ? () => void unarchive.start(one) : undefined }}
+              busy={unarchive.busy}
+            >
+              <SettingsCell>{one.parentId ? nameOf(one.parentId) : <span className="text-tertiary">—</span>}</SettingsCell>
+            </ArchivedRow>
+          )) : rows.map((row) => (
             <DepartmentRow
               key={row.node.id}
               row={row}
@@ -237,7 +249,6 @@ export default function DepartmentsContainer() {
         </DragOverlay>
       </DndContext>
 
-      {restoring && <RestoreUnit kind="departments" unit={restoring} allUnits={all} onFinished={() => setRestoring(null)} />}
       {adding && (
         <AddDepartmentDialog
           tree={live}

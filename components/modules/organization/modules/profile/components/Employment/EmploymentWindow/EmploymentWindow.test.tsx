@@ -26,7 +26,7 @@ jest.mock("@/components/ui/DatePicker", () => ({
     <input aria-label={id} value={value} onChange={(e) => onChange(e.target.value)}/>
   ),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
 jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: {} }) }));
 jest.mock("@/components/hooks/useReferenceOptions", () => ({
   ...jest.requireActual("@/components/hooks/useReferenceOptions"),

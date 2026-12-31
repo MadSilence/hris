@@ -8,7 +8,7 @@ import type { Segment } from "@/models/segment/Segment";
 
 /** DRAFT: never turned on. PAUSED: turned off by hand, or by the system (see `AutomationPause`). */
 export type AutomationStatus = "DRAFT" | "ACTIVE" | "PAUSED" | "ARCHIVED";
-export type AutomationPauseReason = "MANUAL" | "OWNER_LEFT" | "OWNER_LACKS_RIGHT" | "TARGET_GONE";
+export type AutomationPauseReason = "MANUAL" | "OWNER_LEFT" | "OWNER_BLOCKED" | "OWNER_LACKS_RIGHT" | "TARGET_GONE";
 export type AutomationOrigin = "BUILDER" | "ASSIGNMENT";
 export type AutomationTriggerType =
   | "PERSON_HIRED"

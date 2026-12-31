@@ -33,7 +33,7 @@ jest.mock("../../../hooks/useSaveTimeOffPolicy", () => ({
 jest.mock("../../../services/timeOffPoliciesService", () => ({
   timeOffPoliciesService: { changeImpact: (...args: unknown[]) => mockImpact(...args) },
 }));
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 jest.mock("@/components/audience/AudienceBuilder", () => ({ AudienceBuilder: () => null }));
 jest.mock("@/components/audience/FilterPopover", () => ({ FilterPopover: () => null }));
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
@@ -146,12 +146,14 @@ describe("ApprovalTab", () => {
     expect(sent().rules).toEqual([expect.objectContaining({ id: null, name: "Lena Novak", people: ["u1"], conditions: null, approvalRequired: false })]);
   });
 
-  it("asks before it drops a rule that was being changed", () => {
+  it("keeps a rule being changed on Esc, and drops it at once on Cancel", () => {
     render(<ApprovalTab {...policy} canEdit />);
     press("Add a rule");
     fireEvent.change(screen.getByLabelText("Rule name"), { target: { value: "Sales" } });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     press("Cancel");
-    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("reads as text for somebody who may not change it", () => {

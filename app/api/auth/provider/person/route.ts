@@ -5,9 +5,8 @@ import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/
 import { safeReturnPath } from "@/lib/companyAddress";
 
 /**
- * Signed in: connect one's own Google or Microsoft account, prove it is you again with it, or connect the company's
- * domain (CONNECT, REAUTH, DOMAIN_CONNECT). Java asks a connect for a fresh proof first
- * (`AUTH00009`, answered by the step-up dialog); the page then navigates to `redirectUrl`. A failed round trip comes
+ * Signed in: connect one's own Google or Microsoft account, or the company's domain (CONNECT, DOMAIN_CONNECT). The page then
+ * navigates to `redirectUrl`. A failed round trip comes
  * back to `backTo`, or to `returnTo` when the two are one page.
  */
 export const POST = withErrorMiddleware(async (req: NextRequest) => {

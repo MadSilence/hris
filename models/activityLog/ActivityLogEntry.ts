@@ -28,6 +28,8 @@ export type ActivityLogEntry = {
   targetUserId: string | null;
   targetUserName: string | null;
   targetAvatarUrl?: string | null;
+  /** Everybody it was about, when that was several people at once and no one target. */
+  targetPeople?: ActivityLogPerson[];
   ipAddress: string | null;
   userAgent: string | null;
   traceId: string | null;
@@ -39,6 +41,13 @@ export type ActivityLogEntry = {
    * kept when it was written once it is gone (`gone`). Absent on older answers.
    */
   mentions?: ActivityLogMention[];
+};
+
+/** A person of a line about several; without an id and a name once they are no longer in the company. */
+export type ActivityLogPerson = {
+  id: string | null;
+  name: string | null;
+  avatarUrl: string | null;
 };
 
 export type ActivityLogChange = {

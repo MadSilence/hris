@@ -14,7 +14,7 @@ jest.mock("@/components/audience/AudienceBuilder", () => ({
 jest.mock("./HubPeopleField", () => ({
   HubPeopleField: () => <div data-testid="people" />,
 }));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
+jest.mock("@/components/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: [], isLoading: false }),
 }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
@@ -54,12 +54,15 @@ describe("AudienceDialog", () => {
     expect(onApply).toHaveBeenCalledWith(EVERYONE_AUDIENCE, resolved.data);
   });
 
-  it("asks before closing with changes", () => {
+  it("with changes, Esc does nothing and Cancel closes at once", () => {
     resolved = { data: { total: 240, people: [], label: "EVERYONE" }, isFetching: false };
-    renderDialog();
+    const onOpenChange = jest.fn();
+    render(<AudienceDialog open onOpenChange={onOpenChange} subject="page" value={filtered} onApply={jest.fn()} />);
     fireEvent.click(screen.getByRole("radio", { name: "Choose people" }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onOpenChange).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByText("Save your changes?")).toBeInTheDocument();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });
 

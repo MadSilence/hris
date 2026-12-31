@@ -9,7 +9,7 @@ import {
   useUpdateCompanyGeneral,
 } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { useHolidayCalendars } from "@/components/modules/publicHolidays/data";
-import { SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import type { UpdateCompanyGeneralRequest } from "@/api/modules/company/dto/CompanyDTO";
 import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";

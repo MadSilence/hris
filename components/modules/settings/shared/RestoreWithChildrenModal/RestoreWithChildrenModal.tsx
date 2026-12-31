@@ -21,7 +21,6 @@ import { PausedRulesNotice } from "@/components/modules/archive/PausedRulesNotic
 import { useDateFormatter } from "@/lib/date";
 import type { ArchivedParent, PausedRule, UnitPlacement } from "@/models/archive";
 import {
-  initialSelection,
   toggleSelection,
   type RestoreChild,
 } from "./restoreSelection";
@@ -47,7 +46,7 @@ type Props = {
   onCancelAction: () => void;
 };
 
-export type RestoreChildKind = "positions" | "subDepartments" | "subTeams";
+export type RestoreChildKind = "subDepartments" | "subTeams";
 
 /** The picker's value for "no parent": a select cannot hold null. */
 const TOP_LEVEL = "__top__";
@@ -57,9 +56,8 @@ const INDENT = ["", "pl-6", "pl-12", "pl-[4.5rem]", "pl-24"];
 const indentFor = (depth: number) => INDENT[Math.min(Math.max(depth - 1, 0), INDENT.length - 1)];
 
 /**
- * Restoring a record whose archive took others along: the reader picks which come back. Cascade-archived
- * ones start ticked; separately archived ones start unticked and say when, since restoring them undoes a
- * separate decision. `toggleSelection` keeps a child from being chosen without its parent.
+ * Restoring a unit with archived ones under it: the reader picks which come back. They start unticked and say when they
+ * went, since restoring them undoes a separate decision. `toggleSelection` keeps a child from being chosen without its parent.
  * When everything above it is archived the reader also says where it goes. Mounted only while there is something to
  * choose or to say.
  */
@@ -81,7 +79,7 @@ export function RestoreWithChildrenModal({
   const formatDisplayDate = useDateFormatter();
   const tCommon = useTranslations("common");
   const confirmLabel = t("shared.restore.unarchive");
-  const [selected, setSelected] = useState<Set<string>>(() => initialSelection(items));
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set());
 
   const [placement, setPlacement] = useState<UnitPlacement["placement"]>("RESTORE_PARENTS");
   const [parentId, setParentId] = useState(TOP_LEVEL);
@@ -187,24 +185,17 @@ export function RestoreWithChildrenModal({
                   />
                   <span className="min-w-0">
                     <span className="font-medium text-primary">{item.name}</span>
-                    {item.detail && <span className="ml-1.5 text-tertiary">{item.detail}</span>}
-                    {!item.archivedWithParent && (
-                      <span className="block text-hint text-tertiary">
-                        {item.archivedAt
-                          ? t("shared.restore.archivedOn", { date: formatDisplayDate(item.archivedAt, { style: "medium" }) })
-                          : t("shared.restore.archived")}
-                      </span>
-                    )}
+                    <span className="block text-hint text-tertiary">
+                      {item.archivedAt
+                        ? t("shared.restore.archivedOn", { date: formatDisplayDate(item.archivedAt, { style: "medium" }) })
+                        : t("shared.restore.archived")}
+                    </span>
                   </span>
                 </label>
               </li>
             );
           })}
         </ul>
-        )}
-
-        {items.length > 0 && childKind === "positions" && (
-          <p className="m-0 text-body text-tertiary">{t("shared.restore.peopleKept")}</p>
         )}
 
         <PausedRulesNotice rules={pausedRules} />

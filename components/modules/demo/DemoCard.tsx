@@ -37,7 +37,8 @@ const useTrialText = () => {
 };
 
 /**
- * The company's state at the foot of the sidebar: a demo says so, with the days left of its trial, to everybody; a company
+ * The company's state at the foot of the sidebar: a demo says so to everybody, and the days left of its trial to
+ * whoever may go live; a company
  * whose trial ended says it is read-only; while going live, its progress. The way on is offered only to whoever may go
  * live (`SETTINGS.BILLING` MANAGE), and so are the trial's last days outside a demo. A live company shows nothing. Folded,
  * the icon alone stays, with the words in its tooltip.
@@ -88,7 +89,7 @@ export function DemoCard() {
     if (state.isDemo) {
       text = t("demoNoTrial");
       if (ending) under = trialText(ending);
-      else if (trialing && state.trialDaysLeft !== null) under = t("daysLeft", { days: state.trialDaysLeft });
+      else if (mayGoLive && trialing && state.trialDaysLeft !== null) under = t("daysLeft", { days: state.trialDaysLeft });
       links = [...links, ...ask];
     } else if (ending) {
       text = trialText(ending);

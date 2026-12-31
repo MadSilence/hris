@@ -45,7 +45,7 @@ export const EmailsSentDialog: FC<Props> = ({ open, onCloseAction, userId, fullN
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onCloseAction(); }}>
       <DialogContent className="gap-0 overflow-y-auto rounded-simple-dialog px-8 pt-7 pb-8 max-h-[calc(100vh-2rem)] sm:max-w-[760px]">
-        <DialogTitle className="pr-10 text-section-title">{t("title", { name: fullName })}</DialogTitle>
+        <DialogTitle className="pr-10">{t("title", { name: fullName })}</DialogTitle>
         <DialogDescription className="text-body text-secondary">{query.data?.address ?? email ?? ""}</DialogDescription>
 
         {query.isError ? (

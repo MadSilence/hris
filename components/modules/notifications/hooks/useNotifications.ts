@@ -3,7 +3,7 @@ import { notificationsService } from "@/components/modules/notifications/service
 import {
   NOTIFICATIONS_QUERY_KEY,
   getNotificationPagesQueryKey,
-} from "@/components/modules/notifications/utils/notificationsQueryKeys";
+} from "@/lib/notificationsQueryKeys";
 import type { InboxList } from "@/models/notifications";
 
 /** The updates or History, a page at a time: the next page starts after the last line of the one before. */

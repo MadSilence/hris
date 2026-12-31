@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
@@ -55,6 +55,8 @@ export const PublishWindow: React.FC<{ onPublish: (note: string | null) => Promi
   );
 };
 
+const FLOWS_NAMED = 3;
+
 /** Archive and delete, each with the flows that would be paused. */
 export const LeaveWindow: React.FC<{ kind: "archive" | "delete"; id: string; name: string; onRun: () => Promise<string | null>; onClose: () => void }> = ({
   kind,
@@ -66,6 +68,10 @@ export const LeaveWindow: React.FC<{ kind: "archive" | "delete"; id: string; nam
   const t = useTranslations("documentTemplates");
   const impact = useTemplateImpact(id, true);
   const flows = flowsOf(impact.data);
+  const named = [...(impact.data?.automations ?? []), ...(impact.data?.processTemplates ?? []).map((one) => one.name)].slice(0, FLOWS_NAMED);
+  const names = new Intl.ListFormat(useLocale(), { type: "conjunction" }).format(
+    flows > named.length ? [...named, t("archive.moreFlows", { count: flows - named.length })] : named,
+  );
   return (
     <ConfirmActionModal
       isOpen
@@ -78,7 +84,7 @@ export const LeaveWindow: React.FC<{ kind: "archive" | "delete"; id: string; nam
       onCancelAction={onClose}
       onRunAction={onRun}
     >
-      {flows > 0 && <p className="text-body font-medium text-primary">{t("archive.flows", { count: flows })}</p>}
+      {flows > 0 && <p className="text-body font-medium text-primary">{t("archive.flows", { count: flows, names: named.length > 0 ? names : "none" })}</p>}
     </ConfirmActionModal>
   );
 };

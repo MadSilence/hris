@@ -20,7 +20,7 @@ import { Switch } from "@/components/desact/switch";
 import {
   triggerExportDownload,
   type ExportDataFormat,
-} from "@/components/modules/settings/shared/ExportDataModal";
+} from "@/components/ui/ExportDataModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
 

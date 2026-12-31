@@ -15,7 +15,7 @@ describe("starting a provider round trip while signed in", () => {
   });
   afterEach(() => jest.restoreAllMocks());
 
-  it.each(["CONNECT", "REAUTH", "DOMAIN_CONNECT"])("passes %s on and answers where to go", async (purpose) => {
+  it.each(["CONNECT", "DOMAIN_CONNECT"])("passes %s on and answers where to go", async (purpose) => {
     const res = await call({ purpose, provider: "GOOGLE", returnTo: "/settings/tech/login-and-sso" });
 
     expect(res.status).toBe(200);

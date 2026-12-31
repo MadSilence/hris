@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: no Templates page in Settings
 owner: Ulia
 updated: 2026-12-31
@@ -27,3 +27,10 @@ Templates live inside the feature they belong to. Settings has no Templates page
 - **No "Name taken" screen.** The preview with "Skip" / "Create as … (template)" goes. Instead:
   - **Profile fields (TP1).** A field the profile already has stays in the Templates window, greyed, with a tick in place of the checkbox and "Added" in the last column. It can't be picked again.
   - **Roles (TP2).** A template whose name the company already has is not shown a second time. The company's role stands in the list as "Your role". Starting from it makes a copy named "{name} (copy)".
+
+---
+
+## Built
+- **Where to see it:** Settings has no *Templates* item; Settings › Profile fields › *Templates*, with a field the profile already has.
+- **Differs from the design:** TP2 is not met: noddo ships one role template, Manager, which every company starts with, so the New role window has only the company's own roles.
+- **Not seen running yet.**

@@ -7,7 +7,6 @@ import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AuthAlert, AuthHeading, AuthSplit, ProviderMark, type AuthBrand } from "@/components/modules/auth/layout";
-import { withStepUp } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { APP_HOME } from "@/lib/companyAddress";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -39,12 +38,12 @@ export function ConnectOffer({
     setBusy(provider);
     setError(null);
     try {
-      const res = await withStepUp(() => internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
+      const res = await internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
         purpose: "CONNECT",
         provider,
         returnTo: APP_HOME,
         backTo: window.location.pathname,
-      }));
+      });
       window.location.assign(res.redirectUrl);
     } catch (e) {
       setError(messageForError(e));

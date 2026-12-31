@@ -5,7 +5,7 @@ import type { ActivityLogEntry } from "@/models/activityLog";
 import { exportFacts, failureSentence, LogsTable, MENTION_LABELS, useSourceLabel } from "./LogsTable";
 
 const chips: Array<{ name: string; avatarUrl?: string | null }> = [];
-jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({
+jest.mock("@/components/ui/UserChip/UserChip", () => ({
   __esModule: true,
   default: (props: { name: string; avatarUrl?: string | null }) => {
     chips.push(props);
@@ -37,6 +37,16 @@ describe("LogsTable people", () => {
       expect.objectContaining({ name: "Boris Ivanov", avatarUrl: "/uploads/boris.png" }),
     ]));
   });
+});
+
+it("names everybody a line about several people is about, the ones past the first three in the open row", () => {
+  chips.length = 0;
+  const names = ["Ann Lee", "Bo Kept", "Cy Moss", "Di Fox"];
+  show({ actionLabel: "Assigned to several people", targetPeople: names.map((name) => ({ id: name, name, avatarUrl: null })) });
+  expect(chips.map((chip) => chip.name)).toEqual(expect.arrayContaining(names.slice(0, 3)));
+  expect(screen.getByText("and 1 more person")).toBeInTheDocument();
+  if (!screen.queryByText("Ann Lee, Bo Kept, Cy Moss, and Di Fox")) fireEvent.click(screen.getByRole("button", { name: /^Details/ }));
+  expect(screen.getByText("Ann Lee, Bo Kept, Cy Moss, and Di Fox")).toBeInTheDocument();
 });
 
 it("names a guest who signed by the name the document was sent to", () => {

@@ -16,10 +16,6 @@ export async function moveNotificationsBackAction(ids: string[]): Promise<Action
   return runAction("moveNotificationsBackAction", () => hrisNotificationsService.moveBack(ids));
 }
 
-export async function deleteTestItemsAction(automationId: string | null): Promise<ActionResult> {
-  return runAction("deleteTestItemsAction", () => hrisNotificationsService.deleteTestItems(automationId));
-}
-
 export async function setNotificationPreferenceAction(
   category: string,
   enabled: boolean,

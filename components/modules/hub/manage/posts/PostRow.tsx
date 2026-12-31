@@ -234,6 +234,7 @@ export const ManagePostRowView: React.FC<{ post: ManagePostRow; onEdit: (id: str
       : t(post.pinned ? "manage.meta.authorPinned" : "manage.meta.author", { author: post.author?.name ?? "", audience: audience(post.audienceLabel) });
   return (
     <li
+      data-row={post.id}
       className={cn("relative flex items-center gap-4 border-b border-divider py-4 hover:bg-row-hover", open && "cursor-pointer")}
       onClick={open}
     >

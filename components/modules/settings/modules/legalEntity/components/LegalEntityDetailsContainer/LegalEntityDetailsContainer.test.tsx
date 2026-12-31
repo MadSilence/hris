@@ -31,7 +31,7 @@ jest.mock("@/components/modules/settings/modules/documentTemplates/hooks/useDocu
 jest.mock("@/components/modules/settings/modules/places/PlacePage", () => ({
   PlacePage: ({ children }: { children: React.ReactNode }) => <>{children}</>,
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ id, value }: { id: string; value: { id: string } | null }) => <button id={id} type="button">{value?.id}</button>,
 }));
 let mayEdit = true;

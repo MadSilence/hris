@@ -137,12 +137,12 @@ only knows "there are some" cannot obey the hide-when-empty rule, so asking for 
 list to be able to answer it. A list that holds its rows client-side counts locally; **a list that pages
 from the server needs its endpoint to return the archived count**.
 
-### In the Settings lists it is a window
+### In the Settings lists
 
-Departments, teams, offices, legal entities, the job catalog and access roles do not switch the list.
-`settings/shared/ArchivedItems` — "Archived {n}" at the end of the search row, absent at zero — opens a window
-**Archived {items}**: each row has the name (a link to its page), when it was archived and by whom, and **Unarchive**
-for those who may; the restore's own questions open over it. The page of an archived item says the same in a grey pill
+Departments, teams, offices, legal entities, the job catalog and access roles use the same chip, "Archived {n}" at the end of the search row, absent at
+zero. Pressed, it fills with the accent and gets a ×, and the list shows the archived items only: the name, one more column where it helps, who
+archived it and when, and **Unarchive** for those who may — at once, with Undo. The header's create and edit buttons wait meanwhile, and when the last
+item is back so is the ordinary list. The page of an archived item says the same in a grey pill
 under the title (`ArchivedPill`), and **Unarchive** is its main action (`UnarchiveButton`); the ⋯ keeps what is left.
 
 **On these pages the ⋯ stands left of the main action, and its Archive and Delete name the thing**: "Archive
@@ -188,7 +188,8 @@ a confirmation), Star, Deactivate.
 (`useArchiveWithUndo`), because it pauses flows and unarchiving does not start them again. **It asks in a window where people or flows depend on the thing:**
 an office, a department, a team, a role, a leave type with active policies, a form in use. In an editor with unsaved changes *Save your changes?* comes first.
 
-**Unarchive asks only when there is something to say or to choose:** flows still off, sub-units or positions to
+**Unarchive from a list happens at once with Undo** and is held; the item comes back where it was, under parents that are archived too. **On the item's own page it asks
+only when there is something to say or to choose:** flows still off, sub-units or positions to
 bring back, an archived parent. A holiday calendar always asks, because it returns inactive. **Archive and Unarchive are
 not offered on an item already in that state.**
 
@@ -211,15 +212,17 @@ refusal is written inside the dialog that asked, per the error formula — the d
 **Closing a window.** A footer's Cancel is the kit's `DialogCancel`; the corner ✕ is drawn only while no `DialogCancel`
 is mounted, so a window never offers both (`test/dialogCancelGuard.test.ts` refuses a plain button with a cancel label
 inside a `DialogContent`). Every window, confirmations included, closes on a click outside, except while a save, send
-or upload is running. A window that edits data asks the question below only when something changed.
+or upload is running. **A window never asks before it closes:** Cancel and the × drop what was typed.
+So that nobody loses it by a slip, a click outside and Esc do nothing while something was typed (`unsaved` on
+`DialogContent` and on the Sheet).
 
-**Leaving a form with changes** asks *Save your changes?* (`components/ui/SaveBeforeLeavingDialog`): *Save* is the
+**Leaving a page with changes** asks *Save your changes?* (`components/ui/SaveBeforeLeavingDialog`): *Save* is the
 primary, a quiet ghost *Don't save* stands before it because it throws the changes away, and there is no third button:
-the corner ×, Esc and a click outside stay on the form with the changes. The line counts them, "You have 3 unsaved changes" (`changes`, from `lib/changedFields`). A dialog or a
-page reaches it through `ConfirmCancelModal` with `onSaveAction` (and `useConfirmDiscard`'s `onSave`); a new form does
+the corner ×, Esc and a click outside stay on the page with the changes. The line counts them, "You have 3 unsaved changes" (`changes`, from `lib/changedFields`). A page
+reaches it through `ConfirmCancelModal` with `onSaveAction`; a new page does
 the same rather than drawing its own.
 
-- **Save runs the form's own save, never a second one.** A dialog's form is submitted as its Save button would
+- **Save runs the form's own save, never a second one.** The form is submitted as its Save button would
   (`submitFormIn` for a `<form>`, or the form's submit function): the question closes, the form closes on success, and
   an invalid field or a refusal shows in the form where it always does — behind the question nobody would see it. So
   Save is never disabled for an invalid form; it takes the person to the field.
@@ -232,10 +235,8 @@ the same rather than drawing its own.
   exception that keeps the question open on failure: its failure is a toast with Try again, which shows over it.
 - **Where Save goes through a review, so does the question's Save** — a role's permissions and field access open their
   review rather than writing unseen.
-- **A form whose commit is an act, not a save, keeps *Discard changes?*** (`ConfirmCancelModal` without
-  `onSaveAction`): sending a request or a form, ending employment, starting a process, inviting, a change applied to
-  many people, asking the assistant. Saving there would do something the person did not press. A picker that applies into
-  a parent draft and a wizard that can keep a draft do save.
+- **A page whose commit is an act, not a save, keeps *Discard changes?*** (`ConfirmCancelModal` without
+  `onSaveAction`). Saving there would do something the person did not press.
 - **An editor that saves as it goes asks nothing**: the automation editor sends what is pending and leaves; the
   process template editor asks only while a change is not saved yet.
 

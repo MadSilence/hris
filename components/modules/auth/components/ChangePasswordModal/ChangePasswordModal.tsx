@@ -2,7 +2,7 @@
 
 import { errorCodes } from "@/lib/errors/codes";
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
-import React, { FormEvent, useEffect, useRef, useState } from "react";
+import React, { FormEvent, useEffect, useState } from "react";
 import { setNestedObjectValues, useFormik } from "formik";
 import * as yup from "yup";
 import { useTranslations } from "next-intl";
@@ -18,13 +18,11 @@ import {
 import { Button } from "@/components/desact/button";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { clearPermissionsStorage } from "@/components/auth/permissionsStorage";
 import { type AuthTranslator, isPasswordTooShort, newPasswordSchema } from "@/components/modules/auth/password/passwordRules";
 import { changePasswordAction } from "@/components/modules/auth/actions/changePasswordAction";
 import { useLogoutAction } from "@/components/modules/auth/hooks/useLogoutAction";
-import { changedFields } from "@/lib/changedFields";
 
 export type ChangePasswordValues = { currentPassword: string; password: string };
 
@@ -62,7 +60,6 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
   const tCommon = useTranslations("common");
   const changePasswordSchema = React.useMemo(() => buildChangePasswordSchema(t), [t]);
   const [error, setError] = useState<string | null>(null);
-  const [isDiscardOpen, setIsDiscardOpen] = useState(false);
   const logout = useLogoutAction();
 
   const formik = useFormik<ChangePasswordValues>({
@@ -107,14 +104,8 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
 
   const busy = formik.isSubmitting;
 
-  const box = useRef<HTMLDivElement>(null);
-  const requestClose = () => {
-    if (busy) return;
-    if (formik.dirty) {
-      setIsDiscardOpen(true);
-      return;
-    }
-    onCloseAction();
+  const close = () => {
+    if (!busy) onCloseAction();
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -148,53 +139,40 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
   );
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent ref={box} className="sm:max-w-md">
-          <form method="post" onSubmit={handleSubmit} noValidate>
-            <DialogHeader>
-              <DialogTitle>{t("changePassword.title")}</DialogTitle>
-              <DialogDescription>
-                {t("changePassword.description")}
-              </DialogDescription>
-            </DialogHeader>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={formik.dirty} className="sm:max-w-md">
+        <form method="post" onSubmit={handleSubmit} noValidate>
+          <DialogHeader>
+            <DialogTitle>{t("changePassword.title")}</DialogTitle>
+            <DialogDescription>
+              {t("changePassword.description")}
+            </DialogDescription>
+          </DialogHeader>
 
-            <div className="space-y-4 py-4">
-              {field("currentPassword", "change-password-current", t("changePassword.currentPassword"), "current-password")}
-              {field("password", "change-password-new", t("changePassword.newPassword"), "new-password")}
-              <PasswordRuleTicks id={RULE_ID} value={formik.values.password} />
+          <div className="space-y-4 py-4">
+            {field("currentPassword", "change-password-current", t("changePassword.currentPassword"), "current-password")}
+            {field("password", "change-password-new", t("changePassword.newPassword"), "new-password")}
+            <PasswordRuleTicks id={RULE_ID} value={formik.values.password} />
 
-              <FormError message={error} />
-            </div>
+            <FormError message={error} />
+          </div>
 
-            <DialogFooter className="sm:items-center">
-              {onRemovePasswordAction && (
-                <Button type="button" variant="link" onClick={onRemovePasswordAction} disabled={busy}
-                        className="text-label sm:mr-auto">
-                  {t("changePassword.removePassword")}
-                </Button>
-              )}
-              <DialogCancel onClick={requestClose} disabled={busy}>
-                {tCommon("actions.cancel")}
-              </DialogCancel>
-              <Button type="submit" disabled={busy}>
-                {busy ? t("changePassword.submitting") : t("changePassword.submit")}
+          <DialogFooter className="sm:items-center">
+            {onRemovePasswordAction && (
+              <Button type="button" variant="link" onClick={onRemovePasswordAction} disabled={busy}
+                      className="text-label sm:mr-auto">
+                {t("changePassword.removePassword")}
               </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmCancelModal
-        isOpen={isDiscardOpen}
-        onSaveAction={() => submitFormIn(box)}
-        changes={changedFields(formik.initialValues, formik.values).length}
-        onCancelAction={() => setIsDiscardOpen(false)}
-        onConfirmAction={() => {
-          setIsDiscardOpen(false);
-          onCloseAction();
-        }}
-      />
-    </>
+            )}
+            <DialogCancel onClick={close} disabled={busy}>
+              {tCommon("actions.cancel")}
+            </DialogCancel>
+            <Button type="submit" disabled={busy}>
+              {busy ? t("changePassword.submitting") : t("changePassword.submit")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -8,12 +8,14 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
+import { PersonFace } from "@/components/ui/PersonLine";
+import { PersonName } from "@/components/ui/PersonName";
+import { SettingsCell, SettingsList, SettingsRow } from "@/components/ui/SettingsSheet";
 import type { Role } from "@/models/role/Role";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import { PersonRolesDialog } from "../page/PersonRolesDialog";
+import { rolesInOrder } from "../utils/roleOrder";
 
 /** Everyone with their roles; a press opens the person's roles to change. */
 export const PeopleRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
@@ -25,7 +27,7 @@ export const PeopleRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
     limit: 50, q: word, sortField: "first_name", sortDir: "asc", selectedFields: null, filters: null,
   });
   const [open, setOpen] = React.useState<UsersSearchItemDTO | null>(null);
-  const everyone = roles.find((role) => role.isDefault)?.id;
+  const ordered = rolesInOrder(roles, true);
 
   if (people.error) return <ErrorState error={people.error} onRetry={() => void people.refetch()} />;
   const nobody = Boolean(people.data) && people.items.length === 0;
@@ -48,14 +50,23 @@ export const PeopleRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
         {people.items.map((person) => {
           // With their roles withheld the dialog would start from "none" and save that.
           const mayGive = person.mayManage === true && person.roles != null;
-          const given = (person.roles ?? []).filter((role) => role.id !== everyone);
-          const line = <Person person={person} />;
+          const held = new Set((person.roles ?? []).map((role) => role.id));
           return (
-            <SettingsRow key={person.id} {...(mayGive ? { onOpen: () => setOpen(person), mark: line } : {})}>
-              {!mayGive && <SettingsCell>{line}</SettingsCell>}
+            <SettingsRow key={person.id} opens={mayGive}>
+              <SettingsCell><Person person={person} /></SettingsCell>
               <SettingsCell quiet>
-                {person.roles == null ? t("withheld") : given.length === 0 ? t("defaultOnly") : (
-                  <span className="flex flex-wrap gap-1.5">{given.map((role) => <Badge key={role.id} variant="neutral">{role.name}</Badge>)}</span>
+                {mayGive && (
+                  <button
+                    type="button"
+                    aria-label={t("change", { name: displayName(person) || person.email || "" })}
+                    onClick={() => setOpen(person)}
+                    className="absolute inset-0 outline-none focus-visible:shadow-focus"
+                  />
+                )}
+                {person.roles == null ? t("withheld") : (
+                  <span className="flex flex-wrap gap-1.5 py-2">
+                    {ordered.filter((role) => role.isDefault || held.has(role.id)).map((role) => <Badge key={role.id} variant="neutral">{role.name}</Badge>)}
+                  </span>
                 )}
               </SettingsCell>
             </SettingsRow>
@@ -71,7 +82,7 @@ const Person: React.FC<{ person: UsersSearchItemDTO }> = ({ person }) => (
   <span className="flex min-w-0 items-center gap-3 py-3">
     <PersonFace person={person} className="size-7" />
     <span className="flex min-w-0 flex-col">
-      <span className="truncate text-record font-medium text-primary">{displayName(person) || person.email}</span>
+      <PersonName id={person.id} name={displayName(person) || person.email} className="relative z-1 w-fit max-w-full truncate text-record font-medium text-primary" />
       {person.jobName && <span className="truncate text-label font-normal text-secondary">{person.jobName}</span>}
     </span>
   </span>

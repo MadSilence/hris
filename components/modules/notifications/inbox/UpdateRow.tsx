@@ -53,6 +53,7 @@ export const UpdateRow: React.FC<{
 
   return (
     <li
+      data-row={notification.id}
       className={cn(
         "group/update relative flex min-h-14.5 items-center gap-3.5 rounded-update-row px-4 py-2.75 focus-within:bg-subtle hover:bg-subtle max-md:px-2",
       )}

@@ -1,5 +1,4 @@
 export * from "./catalogue";
-export * from "./waitingOnYouDeck";
 export * from "./WaitingOnYouWidget";
 export * from "./TimeOffWidget";
 export * from "./NextTimeOffWidget";

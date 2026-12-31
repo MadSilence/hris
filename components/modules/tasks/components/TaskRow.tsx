@@ -15,9 +15,10 @@ export const TaskRow: React.FC<{
   onOpen: () => void;
   onTick: () => void;
   busy?: boolean;
-  justAdded?: boolean;
+  /** Ticked a moment ago and on its way out of the list. */
+  done?: boolean;
   move?: React.ReactNode;
-}> = ({ task, who, onOpen, onTick, busy, justAdded, move }) => {
+}> = ({ task, who, onOpen, onTick, busy, done, move }) => {
   const dates = useTaskDates();
   const sourceLabel = useSourceLabel();
   const source = sourceLabel(task.source);
@@ -26,13 +27,13 @@ export const TaskRow: React.FC<{
     <li
       data-testid="task-row"
       data-task-id={task.id}
+      data-row={task.id}
       onClick={onOpen}
       className={cn(
         "group flex cursor-pointer items-center gap-3 rounded-tint border border-divider bg-card px-3.5 py-3 shadow-card",
-        justAdded && "ring-2 ring-accent-ring",
       )}
     >
-      <TickSlot task={task} onTick={onTick} busy={busy} />
+      <TickSlot task={task} onTick={onTick} busy={busy} done={done} />
       <span className="grid size-8 shrink-0 place-items-center rounded-popover bg-subtle">
         <Icon icon={SOURCE_ICON[task.source ?? "MANUAL"]} size="sm" className="size-3.5 text-secondary" />
       </span>
@@ -44,9 +45,9 @@ export const TaskRow: React.FC<{
             e.stopPropagation();
             onOpen();
           }}
-          className={cn("truncate text-left text-body font-medium outline-none focus-visible:underline", waiting ? "text-tertiary" : "text-primary")}
+          className={cn("truncate text-left text-body font-medium outline-none focus-visible:underline", waiting || done ? "text-tertiary" : "text-primary")}
         >
-          {task.title}
+          {done ? <span className="struck" data-now="true">{task.title}</span> : task.title}
         </button>
         {source && <span className="truncate text-hint text-tertiary">{source}</span>}
       </span>

@@ -10,7 +10,7 @@ jest.mock("@/components/auth/PermissionGate", () => ({
 }));
 
 const mockDownload = jest.fn();
-jest.mock("@/components/modules/settings/shared/ExportDataModal/triggerExportDownload", () => ({
+jest.mock("@/components/ui/ExportDataModal/triggerExportDownload", () => ({
   triggerExportPostDownload: (...args: unknown[]) => mockDownload(...args),
 }));
 

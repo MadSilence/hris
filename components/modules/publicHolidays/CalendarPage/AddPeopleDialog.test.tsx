@@ -8,7 +8,7 @@ const asked: Segment[] = [];
 jest.mock("@/components/modules/publicHolidays/data", () => ({ useInvalidateHolidays: () => jest.fn() }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("@/components/audience/FilterPopover", () => ({ FilterPopover: () => null }));
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
   useSegmentResolve: (segment: Segment) => (asked.push(segment), {
     items: [

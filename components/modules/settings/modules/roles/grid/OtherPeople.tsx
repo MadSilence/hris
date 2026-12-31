@@ -15,8 +15,7 @@ import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { PersonFace } from "@/components/ui/PersonLine";
 import { SearchBox } from "@/components/ui/SearchBox";
 import type { Segment } from "@/models/segment/Segment";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
@@ -101,18 +100,15 @@ export const OtherPeopleDialog: React.FC<{
   const [draft, setDraft] = React.useState(value);
   const [unfinished, setUnfinished] = React.useState<ReadonlySet<number>>(new Set());
   const [tried, setTried] = React.useState(false);
-  const [leaving, setLeaving] = React.useState(false);
   const dirty = unfinished.size > 0 || JSON.stringify(draft) !== JSON.stringify(value);
-  const close = () => (dirty ? setLeaving(true) : onClose());
   const done = () => {
     setTried(true);
     if (unfinished.size === 0) onDone(draft);
   };
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent className="sm:max-w-[720px]">
+      <Dialog open onOpenChange={(open) => !open && onClose()}>
+        <DialogContent unsaved={dirty} className="sm:max-w-[720px]">
           <DialogHeader>
             <DialogTitle>{t("title", { row: words.label(row.id) })}</DialogTitle>
             <DialogDescription>{t("lead")}</DialogDescription>
@@ -144,19 +140,11 @@ export const OtherPeopleDialog: React.FC<{
             ))}
           </div>
           <DialogFooter>
-            <DialogCancel type="button" variant="secondary" onClick={close}>{tCommon(readOnly ? "actions.close" : "actions.cancel")}</DialogCancel>
+            <DialogCancel type="button" variant="secondary" onClick={onClose}>{tCommon(readOnly ? "actions.close" : "actions.cancel")}</DialogCancel>
             {!readOnly && <Button type="button" onClick={done}>{t("done")}</Button>}
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal
-        isOpen={leaving}
-        onSaveAction={done}
-        onCancelAction={() => setLeaving(false)}
-        onConfirmAction={onClose}
-        changes={draft.filter((one, at) => JSON.stringify(one) !== JSON.stringify(value[at]) || unfinished.has(at)).length}
-      />
-    </>
   );
 };
 
@@ -189,6 +177,7 @@ const Level: React.FC<{
               onChange={onFilters}
               extraOptions={places}
               mayBeEmpty
+              roomy
               readOnly={readOnly}
               onUnfinishedChange={onUnfinishedChange}
               aside={readOnly ? undefined : <Reach segment={segment} />}

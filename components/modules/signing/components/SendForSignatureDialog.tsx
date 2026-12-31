@@ -24,7 +24,6 @@ import { FieldError } from "@/components/desact/field-error";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { FormError } from "@/components/feedback/FormError";
 import { HighlightedLabel } from "@/components/ui/Combobox";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { emptySegment, type UserRefDTO } from "@/models/segment/Segment";
@@ -211,14 +210,14 @@ export function SendForSignatureDialog({
     />
   );
 
-  // Sending is an act, not a save: leaving with the signers or the title changed only offers to discard it.
   const dirty = title !== opened.title || stepsShape(steps) !== opened.steps;
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(next) => !next && discard.requestClose()}>
-      <DialogContent className="gap-5 sm:max-w-[680px]" onOpenAutoFocus={(e) => e.preventDefault()}>
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} className="gap-5 sm:max-w-[680px]" onOpenAutoFocus={(e) => e.preventDefault()}>
         <DialogHeader>
           <div className="flex items-start gap-3 pr-8">
             <span className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-subtle text-accent-text">
@@ -336,7 +335,7 @@ export function SendForSignatureDialog({
               <span>{t("send.hint")}</span>
             </p>
             <div className="flex gap-2">
-              <DialogCancel onClick={discard.requestClose}>
+              <DialogCancel onClick={close}>
                 {t("send.cancel")}
               </DialogCancel>
               <Button type="submit" loading={busy}>
@@ -347,8 +346,6 @@ export function SendForSignatureDialog({
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }
 

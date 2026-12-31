@@ -11,9 +11,8 @@ import { FieldError } from "@/components/desact/field-error";
 import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, RequiredMark } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -88,7 +87,9 @@ export const EndEmploymentWindow: React.FC<{
   const looksAfter = items.length > 0;
 
   const dirty = JSON.stringify(values) !== JSON.stringify(EMPTY_END) || JSON.stringify(handover) !== JSON.stringify(DEFAULT_HANDOVER);
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   const lastDayError = fieldErrors.lastWorkingDay ?? (tried && !values.lastDay ? t("profile.employment.lastDayRequired") : null);
 
@@ -156,139 +157,135 @@ export const EndEmploymentWindow: React.FC<{
   const gap = looksAfter ? "mt-5.5" : "mt-7";
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(next) => !next && discard.requestClose()}>
-        <DialogContent frame="simple" hideClose className={looksAfter ? "p-10 sm:max-w-[640px]" : "p-10 sm:max-w-[560px]"}>
-          <DialogTitle>{t("profile.employment.endTitle")}</DialogTitle>
-          <DialogDescription className="mt-2 mb-7">
-            {looksAfter ? t("profile.employment.endLineHandover") : t("profile.employment.endLine", { name: firstName })}
-          </DialogDescription>
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} frame="simple" hideClose className={looksAfter ? "p-10 sm:max-w-[640px]" : "p-10 sm:max-w-[560px]"}>
+        <DialogTitle>{t("profile.employment.endTitle")}</DialogTitle>
+        <DialogDescription className="mt-2 mb-7">
+          {looksAfter ? t("profile.employment.endLineHandover") : t("profile.employment.endLine", { name: firstName })}
+        </DialogDescription>
 
-          <form
-            noValidate
-            className="record-fields"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submit();
-            }}
-          >
-            <FormError message={serverError} className="mb-5"/>
+        <form
+          noValidate
+          className="record-fields"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          <FormError message={serverError} className="mb-5"/>
 
-            <div className="grid grid-cols-2 gap-5">
-              <div className="min-w-0">
-                <Label htmlFor="end-last-day" className="mb-2 block">
-                  {t("profile.employment.fields.lastDay")}
-                  <RequiredMark/><RequiredMark />
-                </Label>
-                <DatePicker
-                  id="end-last-day"
-                  value={values.lastDay}
-                  onChange={set("lastDay")}
-                  placeholder={t("profile.employment.pickDate")}
-                  clearable={false}
-                  invalid={Boolean(lastDayError)}
-                  disabled={busy}
-                />
-                {lastDayError ? (
-                  <FieldError>{lastDayError}</FieldError>
-                ) : values.lastDay && values.lastDay < today ? (
-                  <p role="status" className="mt-1.5 text-hint text-status-pending-text">{t("profile.employment.lastDayPast")}</p>
-                ) : (
-                  <p className="mt-1.5 text-hint text-tertiary">{t("profile.employment.lastDayHint")}</p>
-                )}
-              </div>
-              <div className="min-w-0">
-                <Label htmlFor="end-notice" className="mb-2 block">{t("profile.employment.fields.noticeGivenOn")}</Label>
-                <DatePicker
-                  id="end-notice"
-                  value={values.noticeGivenOn}
-                  onChange={set("noticeGivenOn")}
-                  placeholder={t("profile.employment.pickDate")}
-                  max={values.lastDay || undefined}
-                  disabled={busy}
-                />
-              </div>
+          <div className="grid grid-cols-2 gap-5">
+            <div className="min-w-0">
+              <Label htmlFor="end-last-day" className="mb-2 block">
+                {t("profile.employment.fields.lastDay")}
+                <RequiredMark />
+              </Label>
+              <DatePicker
+                id="end-last-day"
+                value={values.lastDay}
+                onChange={set("lastDay")}
+                placeholder={t("profile.employment.pickDate")}
+                clearable={false}
+                invalid={Boolean(lastDayError)}
+                disabled={busy}
+              />
+              {lastDayError ? (
+                <FieldError>{lastDayError}</FieldError>
+              ) : values.lastDay && values.lastDay < today ? (
+                <p role="status" className="mt-1.5 text-hint text-status-pending-text">{t("profile.employment.lastDayPast")}</p>
+              ) : (
+                <p className="mt-1.5 text-hint text-tertiary">{t("profile.employment.lastDayHint")}</p>
+              )}
             </div>
-
-            <div className={gap}>
-              <Label id="end-type" className="mb-2 block">{t("profile.employment.fields.type")}</Label>
-              <SegmentedControl<LeavingType>
-                aria-labelledby="end-type"
-                fill={false}
-                options={LEAVING_TYPES.map((type) => ({ value: type, label: t(`profile.employment.leavingTypes.${type}`) }))}
-                value={values.type}
-                onChange={set("type")}
-                onClear={() => set("type")(null)}
+            <div className="min-w-0">
+              <RequiredLabel htmlFor="end-notice" required={false} className="mb-2 block">{t("profile.employment.fields.noticeGivenOn")}</RequiredLabel>
+              <DatePicker
+                id="end-notice"
+                value={values.noticeGivenOn}
+                onChange={set("noticeGivenOn")}
+                placeholder={t("profile.employment.pickDate")}
+                max={values.lastDay || undefined}
                 disabled={busy}
               />
             </div>
+          </div>
 
-            <div className={gap}>
-              <Label id="end-rehire" className="mb-2 block">{t("profile.employment.fields.canBeRehired")}</Label>
-              <SegmentedControl
-                aria-labelledby="end-rehire"
-                fill={false}
-                options={[
-                  { value: YES, label: t("profile.employment.yes") },
-                  { value: NO, label: t("profile.employment.no") },
-                ]}
-                value={values.canBeRehired === null ? null : values.canBeRehired ? YES : NO}
-                onChange={(v) => set("canBeRehired")(v === YES)}
-                onClear={() => set("canBeRehired")(null)}
-                disabled={busy}
-              />
-            </div>
+          <div className={gap}>
+            <RequiredLabel id="end-type" required={false} className="mb-2 block">{t("profile.employment.fields.type")}</RequiredLabel>
+            <SegmentedControl<LeavingType>
+              aria-labelledby="end-type"
+              fill={false}
+              options={LEAVING_TYPES.map((type) => ({ value: type, label: t(`profile.employment.leavingTypes.${type}`) }))}
+              value={values.type}
+              onChange={set("type")}
+              onClear={() => set("type")(null)}
+              disabled={busy}
+            />
+          </div>
 
-            <div className={gap}>
-              <Label htmlFor="end-reason" className="mb-2 block">{t("profile.employment.fields.leavingReason")}</Label>
-              <Textarea
-                id="end-reason"
-                rows={3}
-                value={values.reason}
-                onChange={(e) => set("reason")(e.target.value)}
-                disabled={busy}
-              />
-            </div>
+          <div className={gap}>
+            <RequiredLabel id="end-rehire" required={false} className="mb-2 block">{t("profile.employment.fields.canBeRehired")}</RequiredLabel>
+            <SegmentedControl
+              aria-labelledby="end-rehire"
+              fill={false}
+              options={[
+                { value: YES, label: t("profile.employment.yes") },
+                { value: NO, label: t("profile.employment.no") },
+              ]}
+              value={values.canBeRehired === null ? null : values.canBeRehired ? YES : NO}
+              onChange={(v) => set("canBeRehired")(v === YES)}
+              onClear={() => set("canBeRehired")(null)}
+              disabled={busy}
+            />
+          </div>
 
-            {looksAfter && (
-              <div className="mt-7 border-t border-divider pt-7">
-                <h3 className="font-heading text-card-title font-semibold text-primary">
-                  {t("profile.employment.handover.title", { name: firstName })}
-                </h3>
-                <p className="mt-1 text-label text-secondary">{t("profile.employment.handover.line", { name: firstName })}</p>
-                <div className="mt-4 flex flex-col gap-3.5">
-                  {items.map((item) => {
-                    const words = rowWords(item);
-                    return (
-                      <HandoverRow
-                        key={item.kind}
-                        title={words.title}
-                        count={words.count}
-                        choice={handover[item.kind]}
-                        onChange={(choice) => setHandover((h) => ({ ...h, [item.kind]: choice }))}
-                        manager={item.kind === "processes" ? processManager : manager}
-                        notLineManager={item.kind === "processes" && processManager?.id !== manager?.id}
-                        leaverName={firstName}
-                        excludeId={user.id}
-                        disabled={busy}
-                      />
-                    );
-                  })}
-                </div>
+          <div className={gap}>
+            <RequiredLabel htmlFor="end-reason" required={false} className="mb-2 block">{t("profile.employment.fields.leavingReason")}</RequiredLabel>
+            <Textarea
+              id="end-reason"
+              rows={3}
+              value={values.reason}
+              onChange={(e) => set("reason")(e.target.value)}
+              disabled={busy}
+            />
+          </div>
+
+          {looksAfter && (
+            <div className="mt-7 border-t border-divider pt-7">
+              <h3 className="font-heading text-card-title font-semibold text-primary">
+                {t("profile.employment.handover.title", { name: firstName })}
+              </h3>
+              <p className="mt-1 text-label text-secondary">{t("profile.employment.handover.line", { name: firstName })}</p>
+              <div className="mt-4 flex flex-col gap-3.5">
+                {items.map((item) => {
+                  const words = rowWords(item);
+                  return (
+                    <HandoverRow
+                      key={item.kind}
+                      title={words.title}
+                      count={words.count}
+                      choice={handover[item.kind]}
+                      onChange={(choice) => setHandover((h) => ({ ...h, [item.kind]: choice }))}
+                      manager={item.kind === "processes" ? processManager : manager}
+                      notLineManager={item.kind === "processes" && processManager?.id !== manager?.id}
+                      leaverName={firstName}
+                      excludeId={user.id}
+                      disabled={busy}
+                    />
+                  );
+                })}
               </div>
-            )}
-
-            <div className="mt-9 flex items-center justify-end gap-2">
-              <DialogCancel onClick={discard.requestClose} disabled={busy}>
-                {tCommon("actions.cancel")}
-              </DialogCancel>
-              <Button type="submit" loading={busy}>{t("profile.employment.endSubmit")}</Button>
             </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+          )}
 
-      <ConfirmCancelModal {...discard.confirmProps}/>
-    </>
+          <div className="mt-9 flex items-center justify-end gap-2">
+            <DialogCancel onClick={close} disabled={busy}>
+              {tCommon("actions.cancel")}
+            </DialogCancel>
+            <Button type="submit" loading={busy}>{t("profile.employment.endSubmit")}</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };

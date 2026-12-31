@@ -79,7 +79,7 @@ describe("InternalApiClient", () => {
     const announced: unknown[] = [];
     const listener = (e: Event) => announced.push((e as CustomEvent).detail);
     window.addEventListener("hris:forbidden", listener);
-    fetchMock.mockResolvedValueOnce(jsonResponse(403, { code: "U00037", message: "Only a System Owner…" }));
+    fetchMock.mockResolvedValueOnce(jsonResponse(403, { code: "U00037", message: "Only a System owner…" }));
 
     await expect(client.post("/auth/impersonate/start")).rejects.toBeInstanceOf(ForbiddenError);
 

@@ -169,6 +169,24 @@ describe("Profile fields", () => {
     expect(dialog.queryByRole("alert")).not.toBeInTheDocument();
   });
 
+  it("marks a field the profile already has, and does not offer it again", () => {
+    render(<ProfileFieldsContainer />);
+    const openFields = () => {
+      fireEvent.click(screen.getByRole("button", { name: "Templates" }));
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("radio", { name: "Fields" }));
+      return within(screen.getByRole("dialog"));
+    };
+    const dialog = openFields();
+    const before = dialog.getAllByRole("checkbox").length;
+    expect(dialog.queryByText("Added")).not.toBeInTheDocument();
+    fireEvent.click(dialog.getByRole("checkbox", { name: /GitHub/ }));
+    fireEvent.click(dialog.getByRole("button", { name: "Add 1 field" }));
+    const again = openFields();
+    expect(again.getAllByRole("checkbox")).toHaveLength(before - 1);
+    expect(again.queryByRole("checkbox", { name: /GitHub/ })).not.toBeInTheDocument();
+    expect(again.getByText("Added")).toBeInTheDocument();
+  });
+
   it("sets a group of fields apart from the plain types, and keeps Document", () => {
     render(<ProfileFieldsContainer />);
     fireEvent.click(within(section("Equipment")).getByRole("button", { name: "Add a field" }));

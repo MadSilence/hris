@@ -3,7 +3,7 @@
 import React from "react";
 import { focusManager, MutationCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ApiError, RequestTimeoutError } from "@/components/clients/exceptions";
-import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
+import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";
 
 type QueryClientProviderWrapperProps = {
   children: React.ReactNode;

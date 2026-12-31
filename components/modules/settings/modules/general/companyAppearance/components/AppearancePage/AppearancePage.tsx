@@ -19,7 +19,7 @@ import {
   sameAccent,
   startingBackground,
 } from "@/components/modules/settings/modules/general/companyAppearance/appearanceDraft";
-import { SavedElsewhere } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere } from "@/components/ui/SettingsSheet";
 import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";

@@ -23,7 +23,6 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
   useCurrentUser: () => ({ userId: "me", impersonating: false }),
 }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => false }));
-jest.mock("@/components/modules/mfa/stepUp", () => ({ withStepUpAction: (run: () => unknown) => run() }));
 jest.mock("@/components/modules/identity/actions", () => ({ unlinkPersonFromProviderAction: jest.fn() }));
 const tryEmailAgainAction = jest.fn();
 jest.mock("@/components/modules/email/actions", () => ({

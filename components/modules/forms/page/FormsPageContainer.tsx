@@ -14,6 +14,7 @@ import { useMayChange } from "@/components/auth/useMayChange";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { MovingBlock, MovingList } from "@/components/ui/ListMotion";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { freeCopyName } from "@/lib/copyName";
@@ -193,9 +194,10 @@ export function FormsPageContainer() {
           />
         )
       ) : showArchived ? (
-        <ul className="grid max-w-[1360px] grid-cols-[repeat(auto-fill,331px)] gap-3">{archivedShown.map(card)}</ul>
+        <MovingList view={`${query} ${category}`} className="grid max-w-[1360px] grid-cols-[repeat(auto-fill,331px)] gap-3">{archivedShown.map(card)}</MovingList>
       ) : (
-        groups.map((group) => (
+        <MovingBlock view={`${query} ${category}`} className="space-y-6">
+        {groups.map((group) => (
           <section key={group.category ?? "NONE"} className="space-y-3" aria-labelledby={`forms-${group.category ?? "NONE"}`}>
             <div className="flex items-baseline gap-2">
               <h2 id={`forms-${group.category ?? "NONE"}`} className="text-section-title text-primary">
@@ -217,7 +219,8 @@ export function FormsPageContainer() {
               {group.forms.map(card)}
             </ul>
           </section>
-        ))
+        ))}
+        </MovingBlock>
       )}
 
       <ConfirmActionModal

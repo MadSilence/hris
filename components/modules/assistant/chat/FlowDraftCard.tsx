@@ -3,9 +3,6 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AiMagicIcon, Alert02Icon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useAutomation } from "@/components/modules/automations/hooks";
@@ -14,6 +11,7 @@ import { useAutomationWords } from "@/components/modules/automations/settings";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import type { AnswerBlock } from "../model/types";
 import { applyProposalAction, dismissProposalAction } from "../actions";
+import { DraftCard } from "./DraftCard";
 import { DraftMap } from "./DraftMap";
 
 type FlowBlock = Extract<AnswerBlock, { kind: "flowDraft" }>;
@@ -105,49 +103,18 @@ export const FlowDraftCard: React.FC<{
     return <p className="text-hint text-tertiary">{t("dismissed")}</p>;
   }
 
-  const opened = block.state === "opened" && block.automationId;
+  const opened = block.state === "opened" ? block.automationId : undefined;
   return (
-    <div
-      data-slot="flow-draft-card"
-      className="flex w-full max-w-[480px] flex-col gap-4 rounded-card bg-card px-[18px] pt-4 pb-3.5 shadow-card"
+    <DraftCard
+      slot="flow-draft-card"
+      title={live?.name ?? block.name}
+      opening={busy}
+      failure={block.state === "failed" ? block.failure : undefined}
+      onDismiss={() => void dismiss()}
+      onOpen={() => void open()}
+      opened={opened ? { status: <OnLine automationId={opened} />, onOpen: () => go(opened) } : null}
     >
-      {!opened && (
-        <span className="flex items-center gap-1.5 text-hint text-tertiary">
-          <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
-          {t("drafted")}
-        </span>
-      )}
-      <span className="flex min-w-0 items-center gap-2 text-card-title text-primary">
-        <span className="truncate">{live?.name ?? block.name}</span>
-        {!opened && <StatusBadge status="draft" label={t("draft")} />}
-      </span>
       <FlowMap definition={live?.definition ?? block.definition} />
-      {block.state === "failed" && block.failure && (
-        <p className="flex items-start gap-2 text-label font-normal text-secondary">
-          <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0 text-tertiary" />
-          {block.failure}
-        </p>
-      )}
-      <div className="flex items-center gap-3">
-        {opened ? (
-          <>
-            <OnLine automationId={block.automationId!} />
-            <Button type="button" variant="secondary" size="sm" className="ml-auto" onClick={() => go(block.automationId!)}>
-              {t("open")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button type="button" variant="secondary" size="sm" onClick={() => void (busy || dismiss())}>
-              {t("dismiss")}
-            </Button>
-            <Button type="button" size="sm" className="ml-auto" loading={busy} loadingLabel={t("opening")} onClick={() => void open()}>
-              {t("openInEditor")}
-              <Icon icon={ArrowRight02Icon} size="sm" />
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
+    </DraftCard>
   );
 };

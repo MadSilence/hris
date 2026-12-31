@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { PhaseGrid, phasesOf, type Phase, type PhaseGridColumn } from "@/components/modules/lifecycle/shared/phaseGrid";
 import type { ProcessType } from "@/models/lifecycle";
 import type { DraftItem, Lane } from "./draft";

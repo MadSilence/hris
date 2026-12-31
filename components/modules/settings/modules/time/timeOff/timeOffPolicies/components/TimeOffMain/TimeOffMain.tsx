@@ -11,9 +11,9 @@ import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
-import { SettingsPage, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
-import { ExportDataModal } from "@/components/modules/settings/shared/ExportDataModal";
-import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { SettingsPage, SettingsSheet } from "@/components/ui/SettingsSheet";
+import { ExportDataModal } from "@/components/ui/ExportDataModal";
+import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { LeaveTypeCategory, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { CategoriesDialog } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog";
@@ -128,7 +128,7 @@ export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ categor
       {loading ? (
         <PolicyRowsSkeleton />
       ) : shown.length > 0 ? (
-        <PolicyRows policies={shown} />
+        <PolicyRows policies={shown} view={`${current?.id} ${showingArchived}`} />
       ) : starting ? (
         <StartCards onStart={setAdding} />
       ) : (

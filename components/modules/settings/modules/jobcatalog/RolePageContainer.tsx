@@ -20,7 +20,7 @@ import {
   SettingsSheet,
   SettingsSheetSkeleton,
   SettingsValue,
-} from "@/components/modules/settings/shared/SettingsSheet";
+} from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { canAccess } from "@/models/access";

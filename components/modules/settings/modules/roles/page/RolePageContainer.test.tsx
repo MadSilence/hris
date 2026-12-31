@@ -29,11 +29,11 @@ jest.mock("../hooks/useRolePermissions", () => ({
   useRolePermissions: (id: string) => ({ data: { permissions: mockGrants[id] ?? [], version: 4 }, save: mockSaveAccess, saving: false }),
 }));
 jest.mock("../hooks/useRoleFieldAccess", () => ({
-  useRoleFieldAccess: () => ({ data: mockFieldAccess, save: mockSaveFields, saving: false }),
+  useRoleFieldAccess: (id: string) => ({ data: id === "all" ? { fields: mockEveryoneFields, version: 1 } : mockFieldAccess, save: mockSaveFields, saving: false }),
 }));
-const mockFieldAccess = { fields: [], version: 4 };
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields", () => ({ useUserFields: () => mockFields }));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: () => mockFields }));
+const mockFieldAccess: { fields: unknown[]; version: number } = { fields: [], version: 4 };
+let mockEveryoneFields: unknown[] = [];
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => mockFields }));
 const mockFields = { data: [partialMock<FieldDTO>({ id: "sys:phone", key: "phone", label: "Mobile phone", isSystem: true })] };
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
   useAttributeGroups: () => mockGroups,
@@ -43,10 +43,11 @@ const mockGroups = {
     id: "g", name: "Personal", sortOrder: 1, attributes: [], systemFields: [partialMock({ fieldId: "sys:phone", sortOrder: 1 })],
   })],
 };
-jest.mock("@/components/audience/assignment/AssignPeopleModal", () => ({ AssignPeopleModal: () => null }));
 jest.mock("./RoleActionDialog", () => ({ RoleActionDialog: ({ kind }: { kind: string }) => <div>dialog {kind}</div> }));
 jest.mock("./AddRolePeopleDialog", () => ({ AddRolePeopleDialog: () => null }));
-jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
+jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showError: jest.fn() }));
+const mockRename = jest.fn();
+jest.mock("../hooks/Role/useRenameRoleAction/useRenameRoleAction", () => ({ useRenameRoleAction: () => ({ mutateAsync: mockRename }) }));
 
 const role = (part: Partial<Role>): Role => partialMock<Role>({
   systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, userCount: 2, givable: true, locked: null, ...part,
@@ -58,6 +59,7 @@ const right = (resourceCode: string, action: string, scope: string) => partialMo
 
 beforeEach(() => {
   mockTab = null;
+  mockEveryoneFields = [];
   mockActions = ["VIEW", "EDIT", "MANAGE"];
   mockSaveAccess.mockReset().mockResolvedValue(undefined);
   mockSaveFields.mockReset().mockResolvedValue(undefined);
@@ -77,13 +79,16 @@ const pick = (name: string | RegExp, item: RegExp, as: "menuitemradio" | "menuit
   fireEvent.click(screen.getByRole(as, { name: item }));
 };
 
-it("opens on what people with the role can do, what everyone has included, and says how much that is", () => {
+it("opens on what the role adds, what everyone has folded under it, and says how much that is", () => {
   open("hr");
   expect(screen.getByRole("radio", { name: "What HR can do" })).toBeChecked();
   expect(box("Notes, Direct reports: Sees")).toBeInTheDocument();
-  expect(box("Teams, Whole company: Sees")).toBeInTheDocument();
+  expect(screen.queryByText("Teams")).not.toBeInTheDocument();
   expect(screen.queryByText("Departments")).not.toBeInTheDocument();
-  expect(screen.getByText("5 of 37 things. Everything else: no access.")).toBeInTheDocument();
+  expect(screen.getByText("1 of 37 things, plus what everyone has. Everything else: no access.")).toBeInTheDocument();
+  expect(screen.getByText("What HR adds")).toBeInTheDocument();
+  fireEvent.click(box("Show what everyone has"));
+  expect(box("Teams, Whole company: Sees")).toBeInTheDocument();
 });
 
 it("saves a changed box through the review, the lower levels with it", async () => {
@@ -222,17 +227,67 @@ it("says a role that is gone is gone", () => {
   expect(screen.getByRole("link", { name: "Open roles" })).toHaveAttribute("href", expect.stringContaining("/roles"));
 });
 
-it("lets a reader who cannot change the role read whom an Other box reaches", () => {
+it("lets a reader who cannot change the role read whom a Chosen people box reaches", () => {
   mockActions = ["VIEW"];
   mockGrants.hr = [partialMock<RolePermissionDTO>({
     resourceCode: "PEOPLE.NOTES", action: "VIEW", scopes: ["CUSTOM"],
     scopeFilters: { filters: [{ field: "sys:phone", op: "eq", value: "1" }], excludeUserIds: [] },
   })];
   open("hr");
-  fireEvent.click(box(/^Notes, Other/));
+  fireEvent.click(box(/^Notes, Chosen people/));
   const dialog = screen.getByRole("dialog");
   expect(within(dialog).queryByRole("button", { name: "Done" })).toBeNull();
   within(dialog).getAllByRole("group").forEach((conditions) => expect(conditions).toBeDisabled());
   fireEvent.click(within(dialog).getAllByRole("button", { name: "Close" })[0]);
   expect(screen.queryByRole("dialog")).toBeNull();
+});
+
+it("keeps every field in its place while one is changed, until the view is switched", () => {
+  mockTab = "field-access";
+  const phone = mockFields.data[0];
+  mockFields.data = [phone, partialMock<FieldDTO>({ id: "sys:city", key: "city", label: "City", isSystem: true, configurable: false })];
+  mockGroups.data[0].systemFields = [partialMock({ fieldId: "sys:phone", sortOrder: 1 }), partialMock({ fieldId: "sys:city", sortOrder: 2 })];
+  mockFieldAccess.fields = [];
+  mockEveryoneFields = [{ fieldId: "sys:phone", viewScopes: ["COMPANY"], editScopes: [], manageScopes: [], askScopes: [] }];
+  open("hr");
+  expect(screen.getByText("City")).toBeInTheDocument();
+  pick("Mobile phone, Whole company: Sees", /^Changes/);
+  expect(screen.getByText("City")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("radio", { name: "Every field" }));
+  fireEvent.click(screen.getByRole("radio", { name: "What HR can see" }));
+  expect(screen.queryByText("City")).not.toBeInTheDocument();
+  expect(screen.getByText("Mobile phone")).toBeInTheDocument();
+});
+
+it("moves no row out of what everyone has while it is being changed", () => {
+  open("hr");
+  fireEvent.click(box("Show what everyone has"));
+  pick("Teams, Whole company: Sees", /^Manages/);
+  expect(box("Fold what everyone has")).toHaveTextContent("4");
+  expect(box("Teams, Whole company: Manages")).toBeInTheDocument();
+  fireEvent.click(screen.getByRole("radio", { name: "Everything" }));
+  fireEvent.click(screen.getByRole("radio", { name: "What HR can do" }));
+  expect(box("Fold what everyone has")).toHaveTextContent("3");
+  expect(box("Teams, Whole company: Manages")).toBeInTheDocument();
+});
+
+it("shows the System owner's rights as words, with nothing to click and no chosen people", () => {
+  mockRoles = [role({ id: "own", name: "System owner", systemOwner: true, locked: "SYSTEM_OWNER" }), mockRoles[1]];
+  open("own");
+  expect(screen.getByRole("img", { name: "Notes, Whole company: Manages" })).toBeInTheDocument();
+  expect(screen.queryByRole("columnheader", { name: "Chosen people" })).not.toBeInTheDocument();
+  expect(screen.queryByText("What everyone has")).not.toBeInTheDocument();
+});
+
+it("renames one of the company's own roles in its title, and not a role every company has", async () => {
+  mockRename.mockResolvedValue(undefined);
+  const { unmount } = open("hr");
+  fireEvent.click(within(screen.getByRole("heading", { level: 1 })).getByRole("button", { name: "HR" }));
+  const field = screen.getByRole("textbox", { name: "Rename" });
+  fireEvent.change(field, { target: { value: "HR v2.0" } });
+  fireEvent.keyDown(field, { key: "Enter" });
+  await waitFor(() => expect(mockRename).toHaveBeenCalledWith(expect.objectContaining({ id: "hr", name: "HR v2.0" })));
+  unmount();
+  open("all");
+  expect(within(screen.getByRole("heading", { level: 1 })).queryByRole("button")).toBeNull();
 });

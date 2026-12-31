@@ -11,6 +11,7 @@ import type { AutomationDefinition } from "@/models/automations";
 import type { DocumentDraftCard } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
 import type { HubDraftCard } from "@/api/modules/operations/propose/draftHub";
+import type { RoleDraft as DraftedRole } from "@/api/modules/operations/propose/draftRole";
 import type { PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
 import type { TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
 
@@ -76,6 +77,9 @@ export type DocumentDraft = DocumentDraftCard;
 
 /** A leave policy drafted in the chat, with how it compares with the law. */
 export type PolicyDraft = PolicyDraftCard;
+
+/** A role drafted in the chat, with what it gives. */
+export type RoleDraft = DraftedRole;
 
 export type AnswerBlock =
   | { kind: "text"; text: string }
@@ -196,6 +200,8 @@ export type AnswerBlock =
     }
   /** A leave policy drafted from what the person said; it is stored only when it is saved in the policy window. */
   | { kind: "policyDraft"; id: string; draft: PolicyDraft; state: "draft" | "dismissed" }
+  /** A role drafted from what the person said; it is stored only when it is saved on the new role's page. */
+  | { kind: "roleDraft"; id: string; draft: RoleDraft; state: "draft" | "dismissed" }
   /** What an agent would say right now; nothing was sent to anyone. */
   | { kind: "testRun"; agentName: string; text: string; people: AnswerPerson[] }
   /** The person may not see what was asked; never shows or hints at it. */

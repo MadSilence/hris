@@ -32,7 +32,7 @@ jest.mock(
   "@/components/modules/timeOff/balances/hooks/useAdjustPolicyBalances",
   () => ({ useAdjustPolicyBalances: () => ({ mutateAsync: mockAdjust, isPending: false }) }),
 );
-jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({
+jest.mock("@/components/ui/UserChip/UserChip", () => ({
   __esModule: true,
   default: ({ name }: { name: string }) => <span>{name}</span>,
 }));
@@ -170,17 +170,17 @@ describe("PolicyPeopleTab", () => {
     })));
   });
 
-  it("asks to save a balance change that is closed with something typed", async () => {
+  it("keeps a typed balance change on Esc, and drops it at once on Cancel", () => {
     render(tab);
     fireEvent.click(screen.getByRole("checkbox", { name: "Select Anna Bell" }));
     fireEvent.click(screen.getByRole("button", { name: "Adjust balance" }));
     fireEvent.change(screen.getByRole("textbox", { name: "Days" }), { target: { value: "2" } });
     fireEvent.change(screen.getByRole("textbox", { name: "Reason" }), { target: { value: "Office closed" } });
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    const question = screen.getByRole("alertdialog", { name: "Save your changes?" });
-    expect(question).toHaveTextContent("You have 2 unsaved changes");
-    fireEvent.click(within(question).getByRole("button", { name: "Save" }));
-    await waitFor(() => expect(mockAdjust).toHaveBeenCalledWith(expect.objectContaining({ adjustmentAmount: 2 })));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(mockAdjust).not.toHaveBeenCalled();
   });
 
   it("says under each person how far the change goes below the policy", () => {

@@ -99,6 +99,8 @@ type PersonalDocumentsFilesTableProps = {
   groupByFolder?: { names: Map<string, string>; looseLabel: string };
   /** Rows may be dragged onto a folder tile — the selection together when the row is part of it. */
   draggableToFolders?: boolean;
+  /** What decides which files are listed: the folder, the search. Sorting is counted here. */
+  view?: string;
 };
 
 /** The columns the picker may hide, in the table's order: Category · Expires · Who can see · Size · Uploaded. */
@@ -192,6 +194,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
   folderNames,
   groupByFolder,
   draggableToFolders = false,
+  view = "",
 }) => {
   const shows = (key: (typeof DOCUMENT_COLUMNS)[number]) =>
     !hiddenColumns.includes(key) && (key !== "visibility" || showVisibility);
@@ -248,6 +251,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
       scrollRef={fit.frameRef}
       nameMin={fit.least[nameAt]}
       fixedWidths={fit.least.slice(nameAt + 1)}
+      view={`${view} ${JSON.stringify(sort)}`}
     >
       <TableHeader>
         <TableRow>
@@ -292,6 +296,7 @@ export const PersonalDocumentsFilesTable: React.FC<PersonalDocumentsFilesTablePr
             // One click opens the preview, Enter on the focused row too; the checkbox, the quick actions and the menu keep
             // their own clicks.
             tabIndex={0}
+            data-row={document.id}
             data-state={selectedIds?.has(document.id) ? "selected" : undefined}
             className={cn(
               "group/row h-12 cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent",

@@ -11,6 +11,9 @@ differently from its drawing is only in its spec's "Built"; the product-wide dif
   `DocumentName`); "You approved {name}’s …" on every approval; a link that opens one task’s window.
 - Your package of 31 Dec: several policies assigned at once, a document for one person, a document for many people, details the signer fills in;
   the list of templates, the editor, import and noddo’s draft. To read: Q-161, Q-162, Q-163.
+- Your second package of 31 Dec built: Roles and access (access by whom, Compare, Profile fields), *Archived* inside each Settings list, the bar over
+  ticked people, motion after an act, the inside of an AI answer. Shared across the product: a window with something typed stays when one clicks
+  outside it, each form marks its smaller group (* or Optional), the password is not asked again inside the app. To read: Q-165, Q-166.
 
 **2026-12-30**
 - Your package of 30 Dec and your answers built. Shared across the product: the role *All employees*, one name for each built-in field, first-time hints, archive at once with

@@ -352,7 +352,6 @@
     "nothingTaken": "Nothing taken yet",
     "nothingTakenText": "Time off {name} takes will show up here.",
     "nothingTakenTextOwn": "Time off you take will show up here.",
-    "takenOff": "Already taken off",
     "adjustedBy": "Adjusted by {name}: {reason}",
     "adjustedByPlain": "Adjusted by {name}"
   },

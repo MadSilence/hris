@@ -7,14 +7,12 @@ import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { Illustration, type Scene } from "@/components/illustrations";
 import { useRetryWhatFailed } from "@/components/feedback/useRetryWhatFailed";
 import { cn } from "@/lib/cn";
 import type { HomeWidgetSize } from "@/models/home";
 import { ScrollFade } from "@/components/ui/ScrollFade";
-import { displayName, type NameParts, initialsOf } from "@/models/user/personName";
+import { displayName, type NameParts } from "@/models/user/personName";
 
 /**
  * One widget on Home. **It never grows with its content**: it fills its grid cell, and a long list scrolls inside
@@ -81,14 +79,6 @@ export const WidgetInfo: React.FC<{ children: React.ReactNode }> = ({ children }
 export const CounterPill: React.FC<{ count: number }> = ({ count }) => (
   <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-pill bg-accent-subtle px-[7px] font-sans text-hint font-semibold text-accent-text">
     {count}
-  </span>
-);
-
-/** A fact on a card: a Mist pill, an optional icon before it. */
-export const FactChip: React.FC<{ icon?: React.ReactNode; children: React.ReactNode }> = ({ icon, children }) => (
-  <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-mist px-2.5 text-hint text-secondary">
-    {icon}
-    {children}
   </span>
 );
 
@@ -227,41 +217,3 @@ export const WidgetError: React.FC<{ message: string; onRetry: () => void; size:
 
 /** The name the person goes by, or "" when they have none. */
 export const fullName = (person: NameParts) => displayName(person);
-
-/** A face; hovering it shows the full name and, when known, what the person does (a light tooltip). */
-export const PersonFace: React.FC<{
-  name: string;
-  avatarUrl?: string | null;
-  detail?: string | null;
-  size?: 20 | 22 | 24 | 26 | 28 | 32 | 36 | 44 | 48 | 64;
-  className?: string;
-}> = ({ name, avatarUrl, detail, size = 28, className }) => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <Avatar
-        className={cn(
-          "shrink-0 ring-2 ring-card",
-          size === 20 && "size-5",
-          size === 22 && "size-[22px]",
-          size === 24 && "size-6",
-          size === 26 && "size-[26px]",
-          size === 28 && "size-7",
-          size === 32 && "size-8",
-          size === 36 && "size-9",
-          size === 44 && "size-11",
-          size === 48 && "size-12",
-          size === 64 && "size-16",
-          className,
-        )}
-      >
-        {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-        {/* One rule for initials: the tint by the name, 600 at a third of the size — `AvatarFallback`'s own. */}
-        <AvatarFallback name={name}>
-          {initialsOf(name)}
-        </AvatarFallback>
-      </Avatar>
-    </TooltipTrigger>
-    <TooltipContent title={name}>{detail}</TooltipContent>
-  </Tooltip>
-);
-

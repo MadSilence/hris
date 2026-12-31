@@ -7,7 +7,7 @@ import { LanguagesAttributeEditor } from "@/components/modules/languages";
 import {
   UserPickerField,
   type PickedUser,
-} from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+} from "@/components/ui/UserPickerField/UserPickerField";
 import { FieldValueInput } from "@/components/ui/FieldValueInput";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { AttributeType } from "@/models/attribute/AttributeType";

@@ -8,7 +8,7 @@ import { AddOfficeDialog } from "@/components/modules/settings/modules/office/co
 import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
 import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
 import { addressLine, PLACES, PlacesList } from "@/components/modules/settings/modules/places";
-import { SettingsCell } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsCell } from "@/components/ui/SettingsSheet";
 import { useDisplayLanguage } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";
 

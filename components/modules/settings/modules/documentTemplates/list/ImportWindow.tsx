@@ -63,8 +63,8 @@ export const ImportWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => 
 
   const take = async (files: File[]) => {
     if (files.length === 0) return;
-    const wrong = files.find((file) => !file.name.toLowerCase().endsWith(".docx") || file.size === 0);
-    if (wrong) return setFileError(t("wrongFile", { file: wrong.name }));
+    if (files.some((file) => !file.name.toLowerCase().endsWith(".docx"))) return setFileError(t("wrongFile"));
+    if (files.some((file) => file.size === 0)) return setFileError(t("emptyFile"));
     const big = files.find((file) => file.size > MAX_BYTES);
     if (big) return setFileError(t("tooBig", { file: big.name }));
     onClose();
@@ -78,7 +78,7 @@ export const ImportWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => 
         void reread();
       } catch (error) {
         // Among several files, which one it was matters more than the reason.
-        if (error instanceof ApiError && error.code === errorCodes.document.DOCUMENT_TEMPLATE_FILE_INVALID) toast.error(t("wrongFile", { file: file.name }));
+        if (error instanceof ApiError && error.code === errorCodes.document.DOCUMENT_TEMPLATE_FILE_INVALID) toast.error(t("notImported", { file: file.name }));
         else showError(error);
       }
     }
@@ -96,7 +96,6 @@ export const ImportWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => 
             <Input
               id={linkId}
               value={link}
-              placeholder={t("linkPlaceholder")}
               aria-invalid={linkError ? true : undefined}
               aria-describedby={linkError ? `${linkId}-error` : undefined}
               onChange={(event) => {

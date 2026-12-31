@@ -38,13 +38,11 @@ import {
   testIdentityConnectionAction,
 } from "@/components/modules/identity/actions";
 import { useIdentityConnection, useIdpGroups, useInvalidateIdentity, useScimTokens } from "@/components/modules/identity/hooks";
-import { withStepUp, withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { Illustration } from "@/components/illustrations";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 
 const MODE_LABEL_KEY = {
   OFF: "identity.mode.off",
@@ -75,8 +73,8 @@ const CopyField: React.FC<{ label: string; value: string }> = ({ label, value })
 
 /**
  * Settings → Login & SSO → Single Sign-On and Provisioning: the identity
- * provider, the SCIM tokens and the groups it pushed. Behind `SETTINGS.IDENTITY`; every change asks
- * "confirm it is you" and every System Owner is told.
+ * provider, the SCIM tokens and the groups it pushed. Behind `SETTINGS.IDENTITY`; every System Owner is
+ * told of a change.
  */
 export const IdentitySettings: React.FC = () => {
   const connection = useIdentityConnection();
@@ -95,7 +93,7 @@ export const IdentitySettings: React.FC = () => {
 /**
  * *Connect Google Workspace* / *Connect Microsoft 365*: company SSO with nothing to
  * register — a System Owner signs in there with an account of the organisation, which pins it; the mode is chosen
- * below, Off until then. Step-up first.
+ * below, Off until then.
  */
 const DomainConnect: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   const t = useTranslations("settings");
@@ -107,8 +105,8 @@ const DomainConnect: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
     setBusy(provider);
     setError(null);
     try {
-      const res = await withStepUp(() => internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person",
-        { purpose: "DOMAIN_CONNECT", provider, returnTo: "/settings/tech/login-and-sso" }));
+      const res = await internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person",
+        { purpose: "DOMAIN_CONNECT", provider, returnTo: "/settings/tech/login-and-sso" });
       window.location.assign(res.redirectUrl);
     } catch (e) {
       setError(messageForError(e));
@@ -201,7 +199,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   };
 
   const remove = async () => {
-    const res = await withStepUpAction(() => removeIdentityConnectionAction());
+    const res = await removeIdentityConnectionAction();
     setRemoving(false);
     if (res.status === ActionStatus.SUCCESS) {
       void invalidate();
@@ -244,7 +242,7 @@ const ConnectionPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
       ssoSessionHours: draft.ssoSessionHours,
       version: c.version,
     };
-    const res = await withStepUpAction(() => saveIdentityConnectionAction(body));
+    const res = await saveIdentityConnectionAction(body);
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setDraft((d) => ({ ...d, clientSecret: "" }));
@@ -475,14 +473,14 @@ const ProvisioningPanel: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   const [error, setError] = React.useState<string | null>(null);
 
   const toggle = async (on: boolean) => {
-    const res = await withStepUpAction(() => saveIdentityConnectionAction({ scimEnabled: on, version: c.version }));
+    const res = await saveIdentityConnectionAction({ scimEnabled: on, version: c.version });
     if (res.status === ActionStatus.ERROR) showActionError(res);
     void invalidate();
   };
 
   const issue = async () => {
     setError(null);
-    const res = await withStepUpAction(() => issueScimTokenAction(Number(months)));
+    const res = await issueScimTokenAction(Number(months));
     if (res.status === ActionStatus.SUCCESS && res.data) {
       setSecret(res.data.secret);
       void invalidate();
@@ -630,30 +628,24 @@ const GroupsPanel: React.FC = () => {
     setError(null);
   };
 
-  const save = async (): Promise<boolean> => {
-    if (!editing) return false;
+  const save = async () => {
+    if (!editing) return;
     setBusy(true);
-    const res = await withStepUpAction(() => mapIdpGroupAction(editing.id, [...picked], editing.version));
+    const res = await mapIdpGroupAction(editing.id, [...picked], editing.version);
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setEditing(null);
       void invalidate();
-      return true;
+      return;
     }
     setError(res.errorMessage ?? null);
-    return false;
   };
 
   const opened = editing ? editing.roles.map((r) => r.id).sort().join(",") : "";
-  const discard = useConfirmDiscard({
-    dirty: editing !== null && [...picked].sort().join(",") !== opened,
-    busy,
-    onClose: () => setEditing(null),
-    onSave: save,
-    changes: editing
-      ? new Set([...picked, ...editing.roles.map((r) => r.id)]).size - editing.roles.filter((r) => picked.has(r.id)).length
-      : 0,
-  });
+  const dirty = editing !== null && [...picked].sort().join(",") !== opened;
+  const close = () => {
+    if (!busy) setEditing(null);
+  };
 
   return (
     <section className="space-y-4">
@@ -690,8 +682,8 @@ const GroupsPanel: React.FC = () => {
         </ul>
       )}
 
-      <Dialog open={editing !== null} onOpenChange={(o) => !o && discard.requestClose()}>
-        <DialogContent className="sm:max-w-md">
+      <Dialog open={editing !== null} onOpenChange={(o) => !o && close()}>
+        <DialogContent unsaved={dirty} className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{t("identity.groups.dialogTitle", { name: editing?.displayName ?? "" })}</DialogTitle>
             <DialogDescription>
@@ -720,12 +712,11 @@ const GroupsPanel: React.FC = () => {
           <p className="text-hint text-tertiary">{t("identity.groups.neverGiven")}</p>
           <FormError message={error} />
           <div className="flex justify-end gap-2">
-            <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+            <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="button" onClick={() => void save()} disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>{tCommon("actions.save")}</Button>
           </div>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal {...discard.confirmProps} />
     </section>
   );
 };

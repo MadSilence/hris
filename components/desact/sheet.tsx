@@ -47,10 +47,12 @@ type SheetContentProps = React.ComponentPropsWithoutRef<typeof SheetPrimitive.Co
   wide?: boolean;
   /** The content brings a close button of its own. */
   ownClose?: boolean;
+  /** Something is typed: only Cancel, the ✕ and the panel's own buttons close it, never a click outside or Esc. */
+  unsaved?: boolean;
 };
 
 const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Content>, SheetContentProps>(
-  ({ side = "right", wide = false, ownClose = false, className, children, ...props }, ref) => (
+  ({ side = "right", wide = false, ownClose = false, unsaved = false, onInteractOutside, onEscapeKeyDown, className, children, ...props }, ref) => (
     <SheetPortal>
       <SheetOverlay />
       <SheetPrimitive.Content
@@ -68,6 +70,14 @@ const SheetContent = React.forwardRef<React.ElementRef<typeof SheetPrimitive.Con
           side === "bottom" && "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-panel pt-2",
           className,
         )}
+        onInteractOutside={(event) => {
+          if (unsaved) event.preventDefault();
+          else onInteractOutside?.(event);
+        }}
+        onEscapeKeyDown={(event) => {
+          if (unsaved) event.preventDefault();
+          else onEscapeKeyDown?.(event);
+        }}
         {...props}
       >
         {side === "bottom" && <span aria-hidden className="mx-auto h-1 w-10 shrink-0 rounded-pill bg-field" />}
@@ -104,7 +114,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Title>) {
-  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("text-section-title text-primary", className)} {...props} />;
+  return <SheetPrimitive.Title data-slot="sheet-title" className={cn("text-dialog-title text-primary", className)} {...props} />;
 }
 
 function SheetDescription({ className, ...props }: React.ComponentProps<typeof SheetPrimitive.Description>) {

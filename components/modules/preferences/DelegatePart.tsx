@@ -11,7 +11,7 @@ import { Switch } from "@/components/desact/switch";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateAction } from "@/components/modules/delegations/actions";
 import { DELEGATIONS_QK, useDelegations, useOnLeaveNote } from "@/components/modules/delegations/hooks";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { DelegationPersonRef, DelegationsDTO } from "@/api/modules/delegations/dto";
 import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";

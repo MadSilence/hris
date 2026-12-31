@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { useCalendarHolidays, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { HolidayYear, YearStepper, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";

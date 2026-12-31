@@ -341,7 +341,7 @@ const AREAS = {
   reviews: StarIcon,
   documents: FileTextIcon,
   news: Megaphone01Icon,
-  tasks: ClipboardIcon,
+  "needs-action": ClipboardIcon,
   reports: ChartHistogramIcon,
   access: ShieldCheckIcon,
   flows: FlashIcon,

@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
+import { FieldError } from "@/components/desact/field-error";
 import { cn } from "@/lib/cn";
 import type { AttachedFile } from "../model/types";
 import { readAttachment } from "../chat/attachments";
@@ -195,6 +196,9 @@ export const AiField: React.FC<AiFieldProps> = ({
   const { text, setText, files, setFiles, addFiles, clear, area } = state;
   const voice = useVoice(text, setText, locale);
   const big = size === "big";
+  const emptyId = React.useId();
+  const [pressedEmpty, setPressedEmpty] = React.useState(false);
+  const empty = Boolean(draft) && pressedEmpty && !text.trim();
 
   // The text grows with what is typed, up to six lines.
   React.useLayoutEffect(() => {
@@ -212,9 +216,11 @@ export const AiField: React.FC<AiFieldProps> = ({
     if (busy || voice.listening) return;
     // Never a greyed-out button: with nothing to send it puts the reader in the box.
     if (!text.trim() && (Boolean(draft) || files.length === 0)) {
+      setPressedEmpty(true);
       area.current?.focus();
       return;
     }
+    setPressedEmpty(false);
     onSend(text, files);
     clear();
   };
@@ -244,8 +250,8 @@ export const AiField: React.FC<AiFieldProps> = ({
       rows={1}
       value={text}
       aria-label={label ?? t("label")}
-      aria-invalid={invalid || undefined}
-      aria-describedby={describedBy}
+      aria-invalid={invalid || empty || undefined}
+      aria-describedby={empty ? emptyId : describedBy}
       placeholder={placeholder ?? t("placeholder")}
       onChange={(event) => setText(event.target.value)}
       onKeyDown={onKeyDown}
@@ -287,35 +293,38 @@ export const AiField: React.FC<AiFieldProps> = ({
   );
 
   return (
-    <div
-      className={cn(
-        "min-w-0 cursor-text rounded-panel border bg-card shadow-popover transition-colors duration-(--duration-hover)",
-        invalid ? "border-danger" : cn("hover:border-accent-ring focus-within:border-accent-ring", voice.listening || text ? "border-accent-ring" : "border-divider"),
-        big ? "flex flex-col pt-4 pr-2.5 pb-2.5 pl-[18px]" : "grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-1.5 py-2 pr-2 pl-3.5",
-        className,
-      )}
-      onClick={() => area.current?.focus()}
-    >
-      {big ? (
-        <>
-          {chips}
-          {textarea}
-          <div className="-ml-2 flex min-w-0 items-center gap-1">
-            {attach}
-            {hint && <span className="min-w-0 truncate text-hint text-tertiary">{hint}</span>}
-            <span className="flex-1" />
+    <>
+      <div
+        className={cn(
+          "min-w-0 cursor-text rounded-panel border bg-card shadow-popover transition-colors duration-(--duration-hover)",
+          invalid || empty ? "border-danger" : cn("hover:border-accent-ring focus-within:border-accent-ring", voice.listening || text ? "border-accent-ring" : "border-divider"),
+          big ? "flex flex-col pt-4 pr-2.5 pb-2.5 pl-[18px]" : "grid grid-cols-[auto_minmax(0,1fr)_auto] items-end gap-x-1.5 py-2 pr-2 pl-3.5",
+          className,
+        )}
+        onClick={() => area.current?.focus()}
+      >
+        {big ? (
+          <>
+            {chips}
+            {textarea}
+            <div className="-ml-2 flex min-w-0 items-center gap-1">
+              {attach}
+              {hint && <span className="min-w-0 truncate text-hint text-tertiary">{hint}</span>}
+              <span className="flex-1" />
+              {right}
+            </div>
+          </>
+        ) : (
+          <>
+            {chips}
+            <span className="-ml-1.5 flex">{attach}</span>
+            {textarea}
             {right}
-          </div>
-        </>
-      ) : (
-        <>
-          {chips}
-          <span className="-ml-1.5 flex">{attach}</span>
-          {textarea}
-          {right}
-        </>
-      )}
-    </div>
+          </>
+        )}
+      </div>
+      {empty && <FieldError id={emptyId}>{t("emptyDraft")}</FieldError>}
+    </>
   );
 };
 

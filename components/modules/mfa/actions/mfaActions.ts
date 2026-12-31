@@ -9,15 +9,12 @@ import type {
   EnrolmentStartDTO,
   SecuritySettingsDTO,
   SecuritySettingsUpdate,
-  StepUpRequest,
 } from "@/api/modules/mfa/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
-import { cookies } from "next/headers";
-import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
 
-export async function startMfaEnrolmentAction(password: string): Promise<ActionResult<EnrolmentStartDTO>> {
+export async function startMfaEnrolmentAction(): Promise<ActionResult<EnrolmentStartDTO>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisMfaService.startEnrolment(password) };
+    return { status: ActionStatus.SUCCESS, data: await hrisMfaService.startEnrolment() };
   } catch (error) {
     return toActionError(error, "startMfaEnrolmentAction");
   }
@@ -83,30 +80,9 @@ export async function forgetAllTrustedDevicesAction(): Promise<ActionResult<void
   }
 }
 
-export async function stepUpAction(body: StepUpRequest): Promise<ActionResult<void>> {
+export async function resetUserMfaAction(userId: string, verifiedOutOfBand: boolean): Promise<ActionResult<void>> {
   try {
-    await hrisMfaService.stepUp(body);
-    return { status: ActionStatus.SUCCESS };
-  } catch (error) {
-    return toActionError(error, "stepUpAction");
-  }
-}
-
-/**
- * Resets somebody's two-step login. `proof` is the admin's own — the password (no factor), a code or a
- * backup code (a factor), or the code emailed to them (signs in by code; bound to this browser's `__Host-code`) — and
- * is the step-up. Without it, a fresh step-up is asked for.
- */
-export async function resetUserMfaAction(
-  userId: string,
-  verifiedOutOfBand: boolean,
-  proof?: { password?: string; code?: string; backupCode?: string; emailCode?: string },
-): Promise<ActionResult<void>> {
-  try {
-    const store = proof?.emailCode ? await cookies() : null;
-    const browserToken = store?.get(EMAIL_CODE_COOKIE)?.value;
-    await hrisMfaService.resetUser(userId, verifiedOutOfBand, proof && { ...proof, ...(browserToken ? { browserToken } : {}) });
-    if (store) store.delete(EMAIL_CODE_COOKIE);
+    await hrisMfaService.resetUser(userId, verifiedOutOfBand);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "resetUserMfaAction");

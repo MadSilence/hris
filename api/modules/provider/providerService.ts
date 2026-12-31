@@ -10,11 +10,11 @@ export const SHARED_PROVIDERS: readonly SharedProvider[] = ["GOOGLE", "MICROSOFT
 export const isSharedProvider = (value: string | null | undefined): value is SharedProvider =>
   value === "GOOGLE" || value === "MICROSOFT";
 
-/** What a signed-in person starts a round trip for; a DOMAIN_CONNECT is the System Owner's, checked by Java. */
-export type PersonPurpose = "CONNECT" | "REAUTH" | "DOMAIN_CONNECT";
+/** What a signed-in person starts a round trip for; a DOMAIN_CONNECT is the System owner's, checked by Java. */
+export type PersonPurpose = "CONNECT" | "DOMAIN_CONNECT";
 
 export const isPersonPurpose = (value: string | null | undefined): value is PersonPurpose =>
-  value === "CONNECT" || value === "REAUTH" || value === "DOMAIN_CONNECT";
+  value === "CONNECT" || value === "DOMAIN_CONNECT";
 
 /** What a round trip is for. The first three start signed out, the rest signed in. */
 export type ProviderPurpose = "SIGN_IN" | "INVITE" | "SIGNUP" | PersonPurpose;
@@ -54,7 +54,7 @@ class ProviderService {
     return hrisApiClient.post<ProviderStarted>("/auth/provider/start", body);
   }
 
-  /** Signed in: connecting one's own account or the company's domain (after step-up), or proving it is you again. */
+  /** Signed in: connecting one's own account or the company's domain. */
   public async startForPerson(body: { purpose: PersonPurpose; provider: SharedProvider; returnTo: string | null }): Promise<ProviderStarted> {
     return hrisApiClient.post<ProviderStarted>("/auth/provider/person/start", body);
   }

@@ -21,11 +21,9 @@ jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => 
 jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity", () => ({
   useLegalEntity: () => ({ data: [] }),
 }));
-const mockRestore = jest.fn();
-jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
-  ...jest.requireActual("@/components/modules/settings/shared/unitLifecycle"),
-  useRestoreUnit: () => ({ mutateAsync: mockRestore }),
-}));
+const mockHold = jest.fn();
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (input: unknown) => mockHold(input) }));
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({ useRefreshUnits: () => jest.fn() }));
 const mockImpact = jest.fn();
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockImpact(path) } }));
 const create = jest.fn();
@@ -57,16 +55,36 @@ describe("Settings › Offices", () => {
     expect(screen.getByRole("link", { name: /Offices\s*2/ })).toHaveAttribute("aria-current", "page");
   });
 
-  it("opens the archived offices in a window, and brings one back from it", async () => {
-    mockImpact.mockResolvedValue({ pausedRules: [] });
-    mockRestore.mockResolvedValue({ status: ActionStatus.SUCCESS });
+  it("turns into the archived offices alone, and brings one back at once with Undo", async () => {
+    mockImpact.mockResolvedValue({ pausedRules: [{ id: "a1" }] });
+    mockHold.mockResolvedValue(true);
     render(<OfficeContainer />);
     fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
-    const window = screen.getByRole("dialog", { name: "Archived offices" });
-    expect(within(window).getByText("Latvia · archived 3 Nov 2025 by Lena Novak")).toBeInTheDocument();
-    expect(within(window).getByRole("link", { name: "Riga office" })).toHaveAttribute("href", "/settings/general/offices/old");
-    await act(async () => void fireEvent.click(within(window).getByRole("button", { name: "Unarchive Riga office" })));
-    expect(mockRestore).toHaveBeenCalledWith({ id: "old" });
+    expect(rows()).toEqual(["Riga office"]);
+    expect(screen.getAllByRole("cell").map((cell) => cell.textContent)).toEqual(
+      ["Riga office", "Latvia", expect.stringContaining("Lena Novak"), "3 Nov 2025", "Unarchive"]);
+
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unarchive Riga office" })));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "OFFICE_UNARCHIVE", targetId: "old", message: "Riga office unarchived. 1 flow stays off",
+    }));
+    // The last one: the usual list is back, with it, and no chip.
+    expect(rows()).toEqual(["Vilnius office", "Tallinn office", "Riga office"]);
+    expect(screen.queryByRole("button", { name: /Archived/ })).toBeNull();
+
+    act(() => mockHold.mock.calls[0][0].onUndone());
+    expect(rows()).toEqual(["Vilnius office", "Tallinn office"]);
+    expect(screen.getByRole("button", { name: /Archived\s*1/ })).toBeInTheDocument();
+  });
+
+  it("leaves an office archived when the server refuses to bring it back", async () => {
+    mockImpact.mockRejectedValue(new Error("down"));
+    mockHold.mockResolvedValue(false);
+    render(<OfficeContainer />);
+    fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unarchive Riga office" })));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({ message: "Riga office unarchived. We couldn’t check which flows stay off" }));
+    expect(rows()).toEqual(["Riga office"]);
   });
 
   it("shows who reads only what is archived, with nothing to press", () => {

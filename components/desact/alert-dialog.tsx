@@ -119,7 +119,7 @@ const AlertDialogTitle = React.forwardRef<
   <AlertDialogPrimitive.Title
     ref={ref}
     data-slot="alert-dialog-title"
-    className={cn("text-section-title text-primary", className)}
+    className={cn("text-dialog-title text-primary", className)}
     {...props}
   />
 ));

@@ -3,3 +3,4 @@ export * from "./PausedRulesNotice";
 export * from "./useArchiveImpact";
 export * from "./useRestoreAsking";
 export * from "./useArchiveWithUndo";
+export * from "./useUnarchiveWithUndo";

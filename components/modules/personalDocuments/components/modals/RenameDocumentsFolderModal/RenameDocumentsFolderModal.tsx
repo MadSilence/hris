@@ -1,9 +1,8 @@
 "use client";
 
-import { FC, useState, useRef } from "react";
+import { FC, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import {
   RenameDocumentsFolderForm,
@@ -33,39 +32,35 @@ export const RenameDocumentsFolderModal: FC<
   const t = useTranslations("organization");
 
   const [isDirty, setIsDirty] = useState(false);
-  const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty: isDirty, busy: isLoading, onClose: onCancelAction, changes: 1 });
-  const requestClose = discard.requestClose;
+  const close = () => {
+    if (!isLoading) onCancelAction();
+  };
 
   return (
-    <>
-      <Dialog
-        open={isOpen}
-        onOpenChange={(open) => {
-          if (!open) requestClose();
-        }}
-      >
-        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{t("documents.renameFolder.title")}</DialogTitle>
-            <DialogDescription>
-              {t("documents.renameFolder.description")}
-            </DialogDescription>
-          </DialogHeader>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) close();
+      }}
+    >
+      <DialogContent unsaved={isDirty} hideClose className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>{t("documents.renameFolder.title")}</DialogTitle>
+          <DialogDescription>
+            {t("documents.renameFolder.description")}
+          </DialogDescription>
+        </DialogHeader>
 
-          <FormError message={errorMessage} />
+        <FormError message={errorMessage} />
 
-          <RenameDocumentsFolderForm
-            isLoading={isLoading}
-            folderName={folderName}
-            onCancelAction={requestClose}
-            onDirtyChangeAction={setIsDirty}
-            onSubmitAction={onConfirmAction}
-          />
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={() => submitFormIn(leaveFormRef)} />
-    </>
+        <RenameDocumentsFolderForm
+          isLoading={isLoading}
+          folderName={folderName}
+          onCancelAction={close}
+          onDirtyChangeAction={setIsDirty}
+          onSubmitAction={onConfirmAction}
+        />
+      </DialogContent>
+    </Dialog>
   );
 };

@@ -48,6 +48,7 @@ export function SentRow({
 
   return (
     <li
+      data-row={row.id}
       role="link"
       tabIndex={0}
       aria-label={name}

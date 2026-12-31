@@ -6,7 +6,6 @@ import {
   automationTestCasesAction,
   automationTestRunAction,
   automationTestSendAction,
-  deleteAutomationTestItemsAction,
 } from "@/components/modules/automations/actions/automationActions";
 import { decisionsFor, TestRunWindow } from "./TestRunWindow";
 
@@ -14,8 +13,11 @@ jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   automationTestCasesAction: jest.fn(),
   automationTestRunAction: jest.fn(),
   automationTestSendAction: jest.fn(),
-  deleteAutomationTestItemsAction: jest.fn(),
 }));
+const mockHold = jest.fn();
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (held: unknown) => mockHold(held) }));
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
+jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showError: jest.fn() }));
 jest.mock("./seams", () => ({
@@ -118,7 +120,7 @@ beforeEach(() => {
     status: ActionStatus.SUCCESS,
     data: { stepId: "e1", outcome: "EMAILED", testItems: 1 },
   });
-  (deleteAutomationTestItemsAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: { deleted: 1 } });
+  mockHold.mockResolvedValue(true);
 });
 
 describe("the decisions of a test run", () => {
@@ -169,8 +171,10 @@ describe("the test run window", () => {
     expect(screen.getByTitle("Removes the notifications, tasks and test documents; emails stay in your inbox.")).toBeInTheDocument();
 
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete test items" })));
-    expect(deleteAutomationTestItemsAction).toHaveBeenCalledWith("rule-1");
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({ kind: "TEST_ITEMS_DELETE", targetId: "rule-1" }));
     expect(screen.queryByText("1 test item sent to you")).not.toBeInTheDocument();
+    act(() => mockHold.mock.lastCall?.[0].onUndone());
+    expect(screen.getByText("1 test item sent to you")).toBeInTheDocument();
   });
 
   it("says nothing was sent when the test cannot run, and offers to try again", async () => {

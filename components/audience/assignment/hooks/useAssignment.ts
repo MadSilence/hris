@@ -1,5 +1,4 @@
 import { useMutation, useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import {
   assignmentApplyAction,
   assignmentPreviewAction,
@@ -21,8 +20,7 @@ export const useApplyAssignment = (
   const queryClient = useQueryClient();
   const refreshAssigned = useInvalidateAssignments();
   return useMutation<AssignmentApplyDTO, Error, AssignmentRequest>({
-    // Giving an administrator's role asks "confirm it is you" first, then replays.
-    mutationFn: async (payload) => unwrapAction(await withStepUpAction(() => assignmentApplyAction(basePath, id, payload))),
+    mutationFn: async (payload) => unwrapAction(await assignmentApplyAction(basePath, id, payload)),
     onSuccess: () =>
       Promise.all([
         refreshAssigned(basePath),

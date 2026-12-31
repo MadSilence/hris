@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { useCanAccess } from "@/components/auth/useAccess";
 import { AssignTimeOffPolicyModal } from "@/components/modules/timeOff/AssignTimeOffPolicyModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useReaderToday } from "@/components/hooks/useReaderToday";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import {
@@ -161,7 +161,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const { format: formatDayAmount } = useDayAmount();
   const leaveHref = useLeaveRequestHref();
   const { userId } = useCurrentUser();
-  const today = useCompanyToday();
+  const today = useReaderToday();
   const balances = useEmployeeTimeOffBalancesByUser({ userId: userId ?? "" });
   const policies = useTimeOffPolicies();
   const requests = useTimeOffRequestsByUser({ userId: userId ?? "" });

@@ -44,6 +44,9 @@ const sayAndShow = (text: string, show: Record<string, unknown>): StubReply => (
   stopReason: "tool_use",
 });
 
+const money = ({ toBePaid, currency }: { toBePaid: number; currency: string }) =>
+  new Intl.NumberFormat("en", { style: "currency", currency, maximumFractionDigits: 0 }).format(toBePaid);
+
 const showing = (source: string) => ({ blocks: [{ source }] });
 
 const parsed = (content: string): unknown => {
@@ -224,7 +227,7 @@ export const SCENARIOS: readonly Scenario[] = [
       if (pay.isError) return say(`That couldn’t be read: ${errorText(pay.content)}`);
       const [last, before] = (parsed(pay.content) as { periods?: { toBePaid: number; currency: string }[] } | null)?.periods ?? [];
       if (!last) return say("There is no pay period of yours yet.");
-      return say(`**${last.toBePaid} ${last.currency}** in the last period${before ? `, ${before.toBePaid} ${before.currency} in the one before` : ""}.`);
+      return say(`**${money(last)}** in the last period${before ? `, ${money(before)} in the one before` : ""}.`);
     },
   },
   {
@@ -403,7 +406,7 @@ export const SCENARIOS: readonly Scenario[] = [
   {
     name: "structure-by-hand",
     matches: (q) => /\b(create|add|delete|archive|rename)\b.*\b(department|team|office|legal entity)\b/.test(q),
-    play: () => say("noddo AI can’t change the structure itself. Open Settings, and add, rename, archive or delete it there."),
+    play: () => say("noddo can’t change the structure from chat. Open Settings, and add, rename, archive or delete it there."),
   },
   {
     name: "unit-people",
@@ -512,6 +515,35 @@ export const SCENARIOS: readonly Scenario[] = [
     ),
   },
   {
+    name: "role-draft",
+    matches: has("create a role", "draft a new role", "make a role", "создай роль"),
+    play: prepareThenSay(
+      "draft_role",
+      { name: "Accountants", gives: [{ thing: "salary", who: "company", level: "sees" }] },
+      "Here’s a draft of the role.",
+    ),
+  },
+  {
+    // One prepared change, whatever the question names: team leads and the salaries of their teams.
+    name: "role-access",
+    matches: has("let team leads"),
+    play: (t) => {
+      const [roles, made] = t.results;
+      if (!roles) return call("get_role", {});
+      const lead = (parsed(roles.content) as { roles?: { items?: { id: string; name: string }[] } } | null)?.roles?.items?.find((r) => r.name === "Team lead");
+      if (roles.isError || !lead) return say("There is no Team lead role that can be shown to you.");
+      if (!made) return call("propose_role_access", { roleId: lead.id, gives: [{ thing: "salary", who: "team", level: "sees" }] });
+      return say(made.isError ? `That couldn’t be prepared: ${errorText(made.content)}` : "Team leads would see the salaries of the teams they lead. Nothing changes until you press Apply.");
+    },
+  },
+  {
+    name: "roles-page",
+    matches: has("roles are edited", "compare two roles"),
+    play: (t) => (t.question.includes("compare")
+      ? sayAndShow("Side by side, on the Compare tab.", { page: { page: "roles", view: "compare" } })
+      : sayAndShow("Here’s Roles and access.", { page: { page: "roles" } })),
+  },
+  {
     name: "take-me-there",
     matches: has("take me to", "go to the org chart"),
     play: () => sayAndShow("Here’s the org chart, grouped by team.", { page: { page: "orgChart", view: "byTeam" } }),
@@ -592,7 +624,7 @@ export const SCENARIOS: readonly Scenario[] = [
       (t) => ({ ...(/why can.?t i\b|why cannot i\b|почему я/i.test(t.question) ? {} : { personId: "11111111-1111-4111-8111-111111111111" }), area: "PEOPLE.TIME_OFF" }),
       (c) => {
         const answer = parsed(c) as { granted?: boolean; error?: unknown } | null;
-        if (answer?.error) return "Only a System Owner or an Admin is told that about somebody else.";
+        if (answer?.error) return "Only a System owner or an Admin is told that about somebody else.";
         return answer?.granted ? "One of your roles grants it." : "None of your roles grants it.";
       },
     ),

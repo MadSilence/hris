@@ -27,7 +27,7 @@ describe("the rows of what waits", () => {
     const task = partialMock<Task>({ id: "t1", title: "Approve", kind: "APPROVE_AUTOMATION" });
     const [own] = waitingItems(
       [{ key: "task:t1", group: "DECIDE", kind: "AUTOMATION", task }],
-      partialMock<WaitingOnMe>({ taskFlows: { t1: "New hire" }, testRuns: [{ automationId: "f", flowName: "New hire", count: 1, refIds: ["t1"] }] }),
+      partialMock<WaitingOnMe>({ taskFlows: { t1: "New hire" }, testRuns: [{ automationId: "f", flowName: "New hire", count: 1, refIds: ["t1"], leaving: false }] }),
     );
     expect(own).toMatchObject({ flow: "New hire", test: true });
   });

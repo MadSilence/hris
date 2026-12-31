@@ -20,8 +20,8 @@ describe("Select all N", () => {
     expect(offersAllMatching(new Set(["a", "b"]), null, false)).toBe(false);
   });
 
-  it("stays up once the whole set is chosen, to say so and to clear it", () => {
-    expect(offersAllMatching(new Set(["a", "b"]), 2, true)).toBe(true);
+  it("goes once the whole set is chosen", () => {
+    expect(offersAllMatching(new Set(["a", "b"]), 312, true)).toBe(false);
   });
 });
 

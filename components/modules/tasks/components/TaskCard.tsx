@@ -49,9 +49,10 @@ export const TaskCard: React.FC<{
   onOpen: () => void;
   onTick: () => void;
   busy?: boolean;
-  justAdded?: boolean;
+  /** Ticked a moment ago and on its way out of the list. */
+  done?: boolean;
   move?: React.ReactNode;
-}> = ({ task, today, who, onOpen, onTick, busy, justAdded, move }) => {
+}> = ({ task, today, who, onOpen, onTick, busy, done, move }) => {
   const meta = useTaskMeta()(task, today);
   const waiting = task.status === "WAITING";
   const parts = [meta.late, meta.after].filter(Boolean) as string[];
@@ -59,14 +60,14 @@ export const TaskCard: React.FC<{
     <div
       data-testid="task-card"
       data-task-id={task.id}
+      data-row={task.id}
       className={cn(
         "group relative flex shrink-0 cursor-pointer items-start gap-2.5 bg-card px-3 py-2.5 shadow-raised transition-shadow",
         "rounded-popover hover:shadow-popover",
-        justAdded && "ring-2 ring-accent-ring",
       )}
       onClick={onOpen}
     >
-      <TickSlot task={task} onTick={onTick} busy={busy} />
+      <TickSlot task={task} onTick={onTick} busy={busy} done={done} />
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <button
           type="button"
@@ -75,9 +76,9 @@ export const TaskCard: React.FC<{
             onOpen();
           }}
           title={task.title}
-          className={cn("line-clamp-2 text-left text-body outline-none focus-visible:underline", waiting ? "text-tertiary" : "text-primary")}
+          className={cn("line-clamp-2 text-left text-body outline-none focus-visible:underline", waiting || done ? "text-tertiary" : "text-primary")}
         >
-          {task.title}
+          {done ? <span className="struck" data-now="true">{task.title}</span> : task.title}
         </button>
         {(who !== "none" || parts.length > 0) && (
           <div className="flex min-w-0 items-center gap-1.5 text-hint text-secondary">

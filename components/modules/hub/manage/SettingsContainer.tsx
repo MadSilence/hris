@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/desact/switch";
 import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { SavedElsewhere, SettingsSaveRow } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere, SettingsSaveRow } from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import type { HubSettings, HubSettingsWrite } from "@/models/hub";
 import { updateHubSettingsAction } from "../actions";

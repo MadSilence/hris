@@ -438,8 +438,6 @@
     "emptyBody": "Hover a day in someone’s row and add a task. Or ask noddo AI on the right to draft them.",
     "errorTitle": "We couldn’t load this template",
     "errorBody": "Nothing is lost. Try again in a moment.",
-    "noAccessTitle": "Not available to you",
-    "noAccessBody": "Ask an admin of your company for access.",
     "archivedNote": "An archived template can’t be changed or used. Unarchive it to edit it.",
     "unarchive": "Unarchive",
     "moved": "Task moved",

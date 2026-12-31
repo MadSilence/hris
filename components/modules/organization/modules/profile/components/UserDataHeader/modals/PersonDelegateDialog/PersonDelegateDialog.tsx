@@ -23,7 +23,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateForPersonAction } from "@/components/modules/delegations/actions";
 import { personDelegateQK, useOnLeaveNote, usePersonDelegate } from "@/components/modules/delegations/hooks";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { showSuccess } from "@/lib/errors/errorToast";
 
 type Props = {

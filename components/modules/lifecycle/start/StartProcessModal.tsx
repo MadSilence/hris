@@ -17,13 +17,12 @@ import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
 import { isoToday } from "@/lib/date";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { PersonMenu } from "@/components/modules/tasks/components/PersonMenu";
 import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { previewStartAction, startProcessAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
@@ -274,7 +273,6 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     }
   };
 
-  // Starting is an act, not a save: leaving with something chosen only offers to discard it.
   const dirty =
     (!userId && personId !== null) ||
     type !== initialType ||
@@ -286,7 +284,9 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     mentorTasks !== "GIVE_TO_MANAGER" ||
     Object.keys(answers).length > 0 ||
     Object.keys(edits).length > 0;
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   // The preview stops asking once a value is typed, so a field already filled in stays on screen.
   const hireDateMissing = Boolean(preview?.hireDateRequired || fieldErrors.hireDate || hireDate);
@@ -300,9 +300,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     : null;
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(next) => { if (!next) discard.requestClose(); }}>
-      <DialogContent frame="simple" className="p-10 sm:max-w-[760px]" aria-describedby={undefined}>
+    <Dialog open={open} onOpenChange={(next) => { if (!next) close(); }}>
+      <DialogContent unsaved={dirty} frame="simple" className="p-10 sm:max-w-[760px]" aria-describedby={undefined}>
         <DialogTitle className="pr-8">{t("startWindow.title")}</DialogTitle>
         <div className="mt-7 flex flex-col gap-7">
           <div className="flex flex-col gap-2">
@@ -446,7 +445,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                 </div>
                 {type === "ONBOARDING" && (
                   <div className="flex min-w-0 flex-col gap-2">
-                    <Label htmlFor="start-mentor">{t("assigneeKind.MENTOR")}</Label>
+                    <RequiredLabel htmlFor="start-mentor" required={false} sometimes>{t("assigneeKind.MENTOR")}</RequiredLabel>
                     <PersonMenu
                       wide
                       include={["job"]}
@@ -621,7 +620,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
         </div>
 
         <div className="mt-8 flex justify-end gap-2">
-          <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+          <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
           {!refusal && (
             <Button type="button" loading={busy} onClick={() => void start()}>
               {t("startWindow.start", { type })}
@@ -643,8 +642,6 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
         )}
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }
 
@@ -667,7 +664,7 @@ const DateField: React.FC<{
   placeholder: string;
 }> = ({ id, label, hint, value, onChange, error, placeholder }) => (
   <div className="flex min-w-0 flex-col gap-2">
-    <RequiredLabel htmlFor={id} required>{label}</RequiredLabel>
+    <RequiredLabel htmlFor={id} required sometimes>{label}</RequiredLabel>
     <DatePicker id={id} value={value} onChange={onChange} clearable={false} placeholder={placeholder} invalid={Boolean(error)} ariaLabel={label} />
     {error ? <FieldError>{error}</FieldError> : <p className="text-hint text-tertiary">{hint}</p>}
   </div>
@@ -682,7 +679,7 @@ const EmailField: React.FC<{
   pronoun: "she" | "he" | "other";
 }> = ({ t, tCommon, value, onChange, error, pronoun }) => (
   <div className="flex min-w-0 flex-col gap-2">
-    <RequiredLabel htmlFor="start-email" required>{tCommon("fields.email")}</RequiredLabel>
+    <RequiredLabel htmlFor="start-email" required sometimes>{tCommon("fields.email")}</RequiredLabel>
     <Input id="start-email" type="email" className="h-11" placeholder={t("startWindow.emailPlaceholder")} value={value} onChange={(e) => onChange(e.target.value)} />
     {error ? <FieldError>{error}</FieldError> : <p className="text-hint text-tertiary">{t("startWindow.emailHint", { pronoun })}</p>}
   </div>

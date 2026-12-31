@@ -1,7 +1,7 @@
 "use client";
 
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Archive02Icon, ArchiveArrowUpIcon, Copy01Icon, Delete02Icon, Link01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
@@ -250,7 +250,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
 
   const back = <BackLink parent={{ href: TEMPLATES_HREF, label: t("templateEditor.back") }} />;
 
-  if (error instanceof ForbiddenError) return <TemplateNoAccess />;
+  if (error instanceof ForbiddenError) return <AccessDenied />;
   if (error) {
     return (
       <div className="flex flex-col gap-5">
@@ -419,20 +419,6 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
         onConfirmAction={() => guard.leave()}
       />
     </div>
-  );
-}
-
-/** A template this person may not open — or the editor at all. */
-export function TemplateNoAccess() {
-  const t = useTranslations("lifecycle");
-  const tCommon = useTranslations("common");
-  return (
-    <EmptyState
-      scene="policies"
-      title={t("templateEditor.noAccessTitle")}
-      description={t("templateEditor.noAccessBody")}
-      action={<Button asChild variant="secondary"><Link href="/dashboard" className="no-underline">{tCommon("actions.goHome")}</Link></Button>}
-    />
   );
 }
 

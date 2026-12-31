@@ -6,12 +6,12 @@ import { RestoreWithChildrenModal } from "./RestoreWithChildrenModal";
 import type { RestoreChild } from "./restoreSelection";
 
 /**
- * Sales (restored) ├ Inbound (cascade) │ └ EMEA (cascade) └ Outbound (archived separately)
+ * Sales (restored) ├ Inbound │ └ EMEA └ Outbound
  */
 const tree: RestoreChild[] = [
-  { id: "inbound", name: "Inbound", parentId: "sales", depth: 1, archivedAt: "2026-10-01T10:00:00", archivedWithParent: true },
-  { id: "emea", name: "EMEA", parentId: "inbound", depth: 2, archivedAt: "2026-10-01T10:00:00", archivedWithParent: true },
-  { id: "outbound", name: "Outbound", parentId: "sales", depth: 1, archivedAt: "2026-03-12T09:30:00", archivedWithParent: false },
+  { id: "inbound", name: "Inbound", parentId: "sales", depth: 1, archivedAt: "2026-10-01T10:00:00" },
+  { id: "emea", name: "EMEA", parentId: "inbound", depth: 2, archivedAt: "2026-10-01T10:00:00" },
+  { id: "outbound", name: "Outbound", parentId: "sales", depth: 1, archivedAt: "2026-03-12T09:30:00" },
 ];
 
 const renderModal = (items: RestoreChild[] = tree, overrides: Partial<React.ComponentProps<typeof RestoreWithChildrenModal>> = {}) => {
@@ -36,28 +36,15 @@ const box = (name: string) => screen.getByRole("checkbox", { name: new RegExp(`^
 const isChecked = (name: string) => box(name).getAttribute("aria-checked") === "true";
 
 describe("RestoreWithChildrenModal", () => {
-  it("pre-checks what the cascade archived and leaves what was archived separately unchecked, saying when", () => {
+  it("starts with nothing ticked, and says when each was archived", () => {
     renderModal();
 
-    expect(isChecked("Inbound")).toBe(true);
-    expect(isChecked("EMEA")).toBe(true);
-    expect(isChecked("Outbound")).toBe(false);
-    expect(screen.getByText(/^Archived separately on /)).toBeInTheDocument();
-    expect(screen.getAllByText(/Archived separately/)).toHaveLength(1);
-  });
-
-  it("says that people kept their jobs", () => {
-    renderModal(tree, { childKind: "positions" });
-
-    expect(screen.getByText(/People who hold these jobs kept them/)).toBeInTheDocument();
+    expect(["Inbound", "EMEA", "Outbound"].map(isChecked)).toEqual([false, false, false]);
+    expect(screen.getAllByText(/^Archived separately on /)).toHaveLength(3);
   });
 
   it("checking a child checks its archived parent", () => {
     renderModal();
-
-    fireEvent.click(box("Inbound"));
-    expect(isChecked("Inbound")).toBe(false);
-    expect(isChecked("EMEA")).toBe(false);
 
     fireEvent.click(box("EMEA"));
     expect(isChecked("EMEA")).toBe(true);
@@ -67,6 +54,7 @@ describe("RestoreWithChildrenModal", () => {
   it("unchecking a parent unchecks everything below it", () => {
     renderModal();
 
+    fireEvent.click(box("EMEA"));
     fireEvent.click(box("Inbound"));
 
     expect(isChecked("Inbound")).toBe(false);
@@ -74,20 +62,11 @@ describe("RestoreWithChildrenModal", () => {
     expect(isChecked("Outbound")).toBe(false);
   });
 
-  it("does not pre-check a cascade child whose parent was archived separately", () => {
-    renderModal([
-      { id: "outbound", name: "Outbound", parentId: "sales", depth: 1, archivedAt: null, archivedWithParent: false },
-      { id: "apac", name: "APAC", parentId: "outbound", depth: 2, archivedAt: null, archivedWithParent: true },
-    ]);
-
-    expect(isChecked("Outbound")).toBe(false);
-    expect(isChecked("APAC")).toBe(false);
-  });
-
   it("submits the chosen ids in list order", () => {
     const { onConfirmAction } = renderModal();
 
     fireEvent.click(box("Outbound"));
+    fireEvent.click(box("EMEA"));
     fireEvent.click(screen.getByRole("button", { name: "Unarchive" }));
 
     expect(onConfirmAction).toHaveBeenCalledWith(["inbound", "emea", "outbound"]);
@@ -96,27 +75,11 @@ describe("RestoreWithChildrenModal", () => {
   it("submits on Enter and shows a refusal inside the dialog", () => {
     const { onConfirmAction } = renderModal(tree, { errorMessage: "A sub-department can only come back with its parent." });
 
+    fireEvent.click(box("Inbound"));
     fireEvent.keyDown(box("Inbound"), { key: "Enter" });
 
-    expect(onConfirmAction).toHaveBeenCalledWith(["inbound", "emea"]);
+    expect(onConfirmAction).toHaveBeenCalledWith(["inbound"]);
     expect(screen.getByRole("alert")).toHaveTextContent("A sub-department can only come back with its parent.");
-  });
-
-  it("lists a flat set of positions with their codes", () => {
-    const { onConfirmAction } = renderModal(
-      [
-        { id: "j1", name: "Engineer", detail: "ENG-1", parentId: null, depth: 1, archivedAt: "2026-10-01T10:00:00", archivedWithParent: true },
-        { id: "j2", name: "Designer", detail: null, parentId: null, depth: 1, archivedAt: "2026-02-01T10:00:00", archivedWithParent: false },
-      ],
-      { title: "Unarchive job family", childKind: "positions" },
-    );
-
-    expect(screen.getByText("ENG-1")).toBeInTheDocument();
-    fireEvent.click(box("Designer"));
-    expect(isChecked("Engineer")).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Unarchive" }));
-
-    expect(onConfirmAction).toHaveBeenCalledWith(["j1", "j2"]);
   });
 
   it("Cancel closes without restoring", () => {
@@ -159,7 +122,7 @@ describe("RestoreWithChildrenModal", () => {
       const { onConfirmAction } = renderModal();
       expect(screen.queryByRole("radio")).not.toBeInTheDocument();
       confirm();
-      expect(onConfirmAction).toHaveBeenCalledWith(["inbound", "emea"]);
+      expect(onConfirmAction).toHaveBeenCalledWith([]);
     });
   });
 });

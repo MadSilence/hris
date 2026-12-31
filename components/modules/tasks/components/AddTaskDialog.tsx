@@ -10,17 +10,14 @@ import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/d
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Textarea } from "@/components/desact/textarea";
-import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { addProcessTaskAction, createTaskAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { Process } from "@/models/lifecycle";
-import { changedFields } from "@/lib/changedFields";
 
 /** A person the window starts from: the profile's person, or the reader. */
 export type AddTaskPerson = { id: string; name: string; firstName?: string | null; avatarUrl?: string | null };
@@ -93,10 +90,8 @@ export const AddTaskDialog: React.FC<{
       }),
     [t, onPage, process],
   );
-  const leaveFormRef = React.useRef<HTMLDivElement>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [serverErrors, setServerErrors] = React.useState<AddTaskErrors>({});
-  const [confirming, setConfirming] = React.useState(false);
 
   const formik = useFormik<Fields>({
     initialValues: initial,
@@ -159,7 +154,6 @@ export const AddTaskDialog: React.FC<{
     formik.resetForm({ values: initial });
     setError(null);
     setServerErrors({});
-    setConfirming(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initial]);
 
@@ -175,120 +169,106 @@ export const AddTaskDialog: React.FC<{
     if (serverKey) setServerErrors((now) => ({ ...now, [serverKey]: undefined }));
   };
 
-  const requestClose = () => {
-    if (formik.isSubmitting) return;
-    if (formik.dirty) setConfirming(true);
-    else onClose();
+  const close = () => {
+    if (!formik.isSubmitting) onClose();
   };
 
   const title = own || onPage || !subject ? t("add.title") : t("add.titleFor", { name: subject.firstName || firstWordOf(subject.name) });
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(next) => !next && requestClose()}>
-        <DialogContent ref={leaveFormRef} frame="simple" aria-describedby={undefined}>
-          <form
-            noValidate
-            onSubmit={(e) => {
-              e.preventDefault();
-              void formik.submitForm();
-            }}
-            className="flex flex-col gap-5"
-          >
-            <DialogTitle className="pr-8">{title}</DialogTitle>
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={formik.dirty} frame="simple" aria-describedby={undefined}>
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            void formik.submitForm();
+          }}
+          className="flex flex-col gap-5"
+        >
+          <DialogTitle className="pr-8">{title}</DialogTitle>
 
+          <div className="flex flex-col gap-1.5">
+            <RequiredLabel htmlFor="add-task-title" required>{t("add.task")}</RequiredLabel>
+            <Input
+              id="add-task-title"
+              autoFocus
+              value={formik.values.title}
+              placeholder={t("add.taskPlaceholder")}
+              aria-invalid={errorOf("title") ? true : undefined}
+              onChange={(e) => set("title", e.target.value, "title")}
+            />
+            <FieldError>{errorOf("title") ?? null}</FieldError>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <RequiredLabel htmlFor="add-task-description" required={false}>{t("add.description")}</RequiredLabel>
+            <Textarea
+              id="add-task-description"
+              className="h-20 min-h-20 resize-none"
+              value={formik.values.description}
+              placeholder={t("add.descriptionPlaceholder")}
+              onChange={(e) => set("description", e.target.value)}
+            />
+          </div>
+
+          {onPage && (
             <div className="flex flex-col gap-1.5">
-              <RequiredLabel htmlFor="add-task-title" required>{t("add.task")}</RequiredLabel>
-              <Input
-                id="add-task-title"
-                autoFocus
-                value={formik.values.title}
-                placeholder={t("add.taskPlaceholder")}
-                aria-invalid={errorOf("title") ? true : undefined}
-                onChange={(e) => set("title", e.target.value, "title")}
+              <RequiredLabel htmlFor="add-task-about" required>{t("add.about")}</RequiredLabel>
+              <UserPickerField
+                id="add-task-about"
+                value={formik.values.subject}
+                allowClear={false}
+                placeholder={t("add.aboutPlaceholder")}
+                onChange={(person) => set("subject", person, "subjectUserId")}
               />
-              <FieldError>{errorOf("title") ?? null}</FieldError>
+              {errorOf("subjectUserId") ? (
+                <FieldError>{errorOf("subjectUserId")}</FieldError>
+              ) : (
+                <p className="text-hint text-tertiary">{t("add.aboutHint")}</p>
+              )}
             </div>
+          )}
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="add-task-description">{t("add.description")}</Label>
-              <Textarea
-                id="add-task-description"
-                className="h-20 min-h-20 resize-none"
-                value={formik.values.description}
-                placeholder={t("add.descriptionPlaceholder")}
-                onChange={(e) => set("description", e.target.value)}
-              />
-            </div>
-
-            {onPage && (
-              <div className="flex flex-col gap-1.5">
-                <RequiredLabel htmlFor="add-task-about" required>{t("add.about")}</RequiredLabel>
-                <UserPickerField
-                  id="add-task-about"
-                  value={formik.values.subject}
-                  allowClear={false}
-                  placeholder={t("add.aboutPlaceholder")}
-                  onChange={(person) => set("subject", person, "subjectUserId")}
-                />
-                {errorOf("subjectUserId") ? (
-                  <FieldError>{errorOf("subjectUserId")}</FieldError>
-                ) : (
-                  <p className="text-hint text-tertiary">{t("add.aboutHint")}</p>
-                )}
-              </div>
-            )}
-
-            <div className="flex flex-col gap-1.5">
-              <div className={own ? "flex flex-col gap-1.5" : "grid grid-cols-2 gap-3"}>
-                {!own && (
-                  <div className="flex min-w-0 flex-col gap-1.5">
-                    <RequiredLabel htmlFor="add-task-who" required>{t("add.who")}</RequiredLabel>
-                    <UserPickerField
-                      id="add-task-who"
-                      value={formik.values.assignee}
-                      allowClear={false}
-                      placeholder={t("add.aboutPlaceholder")}
-                      onChange={(person) => set("assignee", person && person.id === viewer.id && !process ? you : person, "assigneeUserId")}
-                    />
-                    <FieldError>{errorOf("assigneeUserId") ?? null}</FieldError>
-                  </div>
-                )}
+          <div className="flex flex-col gap-1.5">
+            <div className={own ? "flex flex-col gap-1.5" : "grid grid-cols-2 gap-3"}>
+              {!own && (
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <RequiredLabel htmlFor="add-task-due" required>{t("add.due")}</RequiredLabel>
-                  <DatePicker
-                    id="add-task-due"
-                    value={formik.values.dueDate}
-                    clearable={false}
-                    placeholder={t("add.duePlaceholder")}
-                    invalid={Boolean(errorOf("dueDate"))}
-                    onChange={(value) => set("dueDate", value, "dueDate")}
+                  <RequiredLabel htmlFor="add-task-who" required>{t("add.who")}</RequiredLabel>
+                  <UserPickerField
+                    id="add-task-who"
+                    value={formik.values.assignee}
+                    allowClear={false}
+                    placeholder={t("add.aboutPlaceholder")}
+                    onChange={(person) => set("assignee", person && person.id === viewer.id && !process ? you : person, "assigneeUserId")}
                   />
-                  <FieldError>{errorOf("dueDate") ?? null}</FieldError>
+                  <FieldError>{errorOf("assigneeUserId") ?? null}</FieldError>
                 </div>
+              )}
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <RequiredLabel htmlFor="add-task-due" required>{t("add.due")}</RequiredLabel>
+                <DatePicker
+                  id="add-task-due"
+                  value={formik.values.dueDate}
+                  clearable={false}
+                  placeholder={t("add.duePlaceholder")}
+                  invalid={Boolean(errorOf("dueDate"))}
+                  onChange={(value) => set("dueDate", value, "dueDate")}
+                />
+                <FieldError>{errorOf("dueDate") ?? null}</FieldError>
               </div>
-              {process && <p className="text-hint text-tertiary">{t("add.processHint")}</p>}
             </div>
+            {process && <p className="text-hint text-tertiary">{t("add.processHint")}</p>}
+          </div>
 
-            <FormError message={error} />
+          <FormError message={error} />
 
-            <div className="flex justify-end gap-2 pt-1">
-              <DialogCancel variant="ghost" onClick={requestClose} disabled={formik.isSubmitting}>{t("add.cancel")}</DialogCancel>
-              <Button type="submit" loading={formik.isSubmitting}>{t("add.submit")}</Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        onSaveAction={() => submitFormIn(leaveFormRef)}
-        isOpen={confirming}
-        changes={changedFields(formik.initialValues, formik.values).length}
-        onCancelAction={() => setConfirming(false)}
-        onConfirmAction={() => {
-          setConfirming(false);
-          onClose();
-        }}
-      />
-    </>
+          <div className="flex justify-end gap-2 pt-1">
+            <DialogCancel variant="ghost" onClick={close} disabled={formik.isSubmitting}>{t("add.cancel")}</DialogCancel>
+            <Button type="submit" loading={formik.isSubmitting}>{t("add.submit")}</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };

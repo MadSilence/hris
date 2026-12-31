@@ -16,7 +16,6 @@ import { PasswordField } from "@/components/modules/auth/components/PasswordFiel
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { isPasswordTooShort, newPasswordError } from "@/components/modules/auth/password/passwordRules";
-import { withStepUp, withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -29,12 +28,11 @@ type Provider = "GOOGLE" | "MICROSOFT";
 const LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
 
 /** What the page was opened with after a provider's round trip (`?provider=…`, `&inUse=1`). */
-export type ProviderReturn = "connected" | "confirmed" | "failed" | "inUse" | null;
+export type ProviderReturn = "connected" | "failed" | "inUse" | null;
 
 /**
  * *My Preferences → Ways to log in*: the password — set it when there is none,
- * remove it while another way in remains — and Google and Microsoft, connected or not. Every change asks "confirm it is
- * you" first; the last way in cannot go, and Java says so in one sentence.
+ * remove it while another way in remains — and Google and Microsoft, connected or not. The last way in cannot go, and Java says so in one sentence.
  */
 export function SignInMethodsSection({ returned = null }: { returned?: ProviderReturn }) {
   const t = useTranslations("settings");
@@ -57,8 +55,8 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
     setBusy(provider);
     setError(null);
     try {
-      const res = await withStepUp(() => internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person",
-        { purpose: "CONNECT", provider, returnTo: "/preferences" }));
+      const res = await internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person",
+        { purpose: "CONNECT", provider, returnTo: "/preferences" });
       window.location.assign(res.redirectUrl);
     } catch (e) {
       setError(messageForError(e));
@@ -80,7 +78,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
     const provider = leaving;
     setBusy(provider);
     setLeaveError(null);
-    const res = await withStepUpAction(() => disconnectAccountAction(provider));
+    const res = await disconnectAccountAction(provider);
     setBusy(null);
     if (res.status !== ActionStatus.SUCCESS) return setLeaveError(res.errorMessage ?? null);
     setLeaving(null);
@@ -185,7 +183,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   );
 }
 
-/** *Set a password* — no current one to ask for; step-up stands in for it. */
+/** *Set a password*, for somebody who has none. */
 export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; onClose: () => void; onDone: () => Promise<unknown> }) {
   const t = useTranslations("settings");
   const tAuth = useTranslations("auth");
@@ -209,7 +207,7 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
     if (wrong) return setFieldError(wrong);
     setBusy(true);
     setError(null);
-    const res = await withStepUpAction(() => setFirstPasswordAction(password));
+    const res = await setFirstPasswordAction(password);
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       await onDone();

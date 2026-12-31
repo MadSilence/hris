@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { LanguagesAttributeView } from "@/components/modules/languages";
-import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
+import UserChip from "@/components/ui/UserChip/UserChip";
 import { CountryFlag } from "@/components/ui/CountryFlag";
 import { TagChip } from "@/components/ui/TagChip";
 import { useDisplayLanguage } from "@/lib/date";

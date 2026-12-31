@@ -52,12 +52,12 @@ export const useCompanyFields = () => {
     /** Puts the server's refusal under its field; false when it is about neither. */
     refuse: (error: unknown): boolean => {
       if (!(error instanceof ApiError)) return false;
-      const { COMPANY_ADDRESS_TAKEN, COMPANY_ADDRESS_INVALID, COMPANY_NAME_INVALID, COMPANY_NAME_MISSING, COMPANY_NAME_WEB_ADDRESS } = errorCodes.company;
+      const { COMPANY_ADDRESS_TAKEN, COMPANY_ADDRESS_INVALID, COMPANY_NAME_INVALID, COMPANY_NAME_MISSING } = errorCodes.company;
       if (error.code === COMPANY_ADDRESS_TAKEN || error.code === COMPANY_ADDRESS_INVALID) {
         setErrors({ address: messageForError(error) });
         return true;
       }
-      if (error.code === COMPANY_NAME_INVALID || error.code === COMPANY_NAME_MISSING || error.code === COMPANY_NAME_WEB_ADDRESS) {
+      if (error.code === COMPANY_NAME_INVALID || error.code === COMPANY_NAME_MISSING) {
         setErrors({ name: messageForError(error) });
         return true;
       }

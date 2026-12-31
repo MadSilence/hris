@@ -6,25 +6,24 @@ import type {
   MfaStatusDTO,
   SecuritySettingsDTO,
   SecuritySettingsUpdate,
-  StepUpRequest,
   TwoStepCoveragePageDTO,
 } from "@/api/modules/mfa/dto";
 
-/** `/auth/mfa`, `/auth/step-up`, `/users/{id}/mfa/reset` and `/company/security-settings`. */
+/** `/auth/mfa`, `/users/{id}/mfa/reset` and `/company/security-settings`. */
 export class HrisApiMfaClient {
   public async status(): Promise<MfaStatusDTO> {
     return hrisApiClient.get<MfaStatusDTO>("/auth/mfa");
   }
 
-  public async startEnrolment(password: string): Promise<EnrolmentStartDTO> {
-    return hrisApiClient.post<EnrolmentStartDTO>("/auth/mfa/enrolment/start", { password });
+  public async startEnrolment(): Promise<EnrolmentStartDTO> {
+    return hrisApiClient.post<EnrolmentStartDTO>("/auth/mfa/enrolment/start");
   }
 
   public async confirmEnrolment(code: string, signOutOthers: boolean): Promise<BackupCodesDTO> {
     return hrisApiClient.post<BackupCodesDTO>("/auth/mfa/enrolment/confirm", { code, signOutOthers });
   }
 
-  /** "Set up again": a new phone beside the working one; needs a fresh step-up. */
+  /** "Set up again": a new phone beside the working one. */
   public async startReplacement(): Promise<EnrolmentStartDTO> {
     return hrisApiClient.post<EnrolmentStartDTO>("/auth/mfa/replacement/start");
   }
@@ -49,30 +48,9 @@ export class HrisApiMfaClient {
     await hrisApiClient.post<void>("/auth/mfa/trusted-devices/delete-all");
   }
 
-  public async stepUp(body: StepUpRequest): Promise<void> {
-    await hrisApiClient.post<void>("/auth/step-up", { ...body });
-  }
-
-  /** "Confirm it is you" by email, for somebody with no password and no factor; `browserToken` is `__Host-code`. */
-  public async stepUpEmailCode(browserToken: string): Promise<void> {
-    await hrisApiClient.post<void>("/auth/step-up/email-code", { browserToken });
-  }
-
-  public async stepUpEmailCodeVerify(code: string, browserToken: string): Promise<void> {
-    await hrisApiClient.post<void>("/auth/step-up/email-code/verify", { code, browserToken });
-  }
-
-  /**
-   * One window: the admin's own proof may ride on the reset — `password` (no factor), `code` / `backupCode`
-   * (a factor), or `emailCode` with the `__Host-code` browser token (signs in by code). Without it a fresh step-up is
-   * needed. `verifiedOutOfBand` must be true.
-   */
-  public async resetUser(
-    userId: string,
-    verifiedOutOfBand: boolean,
-    proof?: { password?: string; code?: string; backupCode?: string; emailCode?: string; browserToken?: string },
-  ): Promise<void> {
-    await hrisApiClient.post<void>(`/users/${userId}/mfa/reset`, { verifiedOutOfBand, ...(proof ?? {}) });
+  /** `verifiedOutOfBand` must be true. */
+  public async resetUser(userId: string, verifiedOutOfBand: boolean): Promise<void> {
+    await hrisApiClient.post<void>(`/users/${userId}/mfa/reset`, { verifiedOutOfBand });
   }
 
   public async securitySettings(): Promise<SecuritySettingsDTO> {

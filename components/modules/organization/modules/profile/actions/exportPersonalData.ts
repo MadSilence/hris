@@ -1,9 +1,8 @@
 import { internalApiClient } from "@/components/clients/apiClient";
-import { saveResponse } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { saveResponse } from "@/components/ui/ExportDataModal/triggerExportDownload";
 
 /**
  * Downloads everything the company holds about a person (GDPR Art. 15/20) and saves the ZIP under Java's name.
- * No "confirm it is you": the export is journalled.
  */
 export const exportPersonalData = async (userId: string): Promise<void> => {
   const response = await internalApiClient.fetch(

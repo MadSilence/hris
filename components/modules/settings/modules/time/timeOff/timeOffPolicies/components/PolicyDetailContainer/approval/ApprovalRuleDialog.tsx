@@ -15,15 +15,13 @@ import { NodRing } from "@/components/desact/nod";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { PersonFace } from "@/components/ui/PersonLine";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import type { FilterDTO } from "@/models/user/fields";
 import { emptySegment, hasConditions, type Segment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
-import { changedFields } from "@/lib/changedFields";
 import { Choice, StepBar } from "../../wizard/parts";
 import { newHow, problemOf, withFilters, type RuleDraft } from "./approvalDraft";
 import { HowFields } from "./HowFields";
@@ -49,7 +47,6 @@ export const ApprovalRuleDialog: FC<{ rule: RuleDraft | null; onSave: (rule: Rul
   const [step, setStep] = useState<Step>("who");
   const [unfinished, setUnfinished] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [leaving, setLeaving] = useState(false);
   const fields = useUserFields();
   const ids = useMemo(
     () => [...draft.people, ...draft.how.approvers.flatMap((one) => (one.userId ? [one.userId] : []))],
@@ -91,103 +88,93 @@ export const ApprovalRuleDialog: FC<{ rule: RuleDraft | null; onSave: (rule: Rul
     }
     onSave({ ...draft, name: draft.name.trim() || suggested });
   };
-  const close = () => (draft === opened ? onClose() : setLeaving(true));
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
-        <DialogContent
-          frame="simple"
-          hideClose
-          aria-describedby={undefined}
-          className="flex flex-col overflow-hidden p-0 sm:max-w-[720px]"
-          onInteractOutside={(event) => event.preventDefault()}
-        >
-          <div className="shrink-0 px-7 pt-6">
-            <StepBar
-              steps={STEPS.map((id) => ({ id, label: t(`rule.steps.${id}`) }))}
-              current={step}
-              done={step === "how" ? ["who"] : []}
-              onPick={go}
-            />
-            <DialogTitle className="mt-7 text-window-question">{t(`rule.questions.${step}`)}</DialogTitle>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto px-7 py-4">
-            {step === "who" ? (
-              <div className="flex flex-col gap-5">
-                <SettingsField label={t("rule.name")} htmlFor="approval-rule-name">
-                  <Input
-                    id="approval-rule-name"
-                    value={draft.name}
-                    maxLength={200}
-                    placeholder={suggested || t("rule.namePlaceholder")}
-                    onChange={(event) => patch({ name: event.target.value })}
-                  />
-                </SettingsField>
-                <div className="flex flex-col items-start gap-2">
-                  <span className="text-label text-primary">{t("rule.people")}</span>
-                  <Choice
-                    label={t("rule.people")}
-                    value={draft.who}
-                    onChange={(who) => patch({ who })}
-                    options={[
-                      { value: "MATCH", label: t("rule.match") },
-                      { value: "PICK", label: t("rule.pick") },
-                    ]}
-                  />
-                </div>
-                {draft.who === "MATCH" ? (
-                  <>
-                    <AudienceBuilder
-                      fields={fields.data}
-                      isLoadingFields={fields.isLoading}
-                      value={draft.conditions.filters}
-                      onChange={(filters) => patch({ conditions: withFilters(draft.conditions, filters) })}
-                      onUnfinishedChange={setUnfinished}
-                      mayBeEmpty
-                    />
-                    {hasConditions(draft.conditions) ? <Reached segment={draft.conditions} /> : null}
-                  </>
-                ) : (
-                  <PeopleChecklist picked={draft.people} onChange={(next) => patch({ people: next })} />
-                )}
+    <Dialog open onOpenChange={(open) => { if (!open) onClose(); }}>
+      <DialogContent
+        unsaved={draft !== opened}
+        frame="simple"
+        hideClose
+        aria-describedby={undefined}
+        className="flex flex-col overflow-hidden p-0 sm:max-w-[720px]"
+      >
+        <div className="shrink-0 px-7 pt-6">
+          <StepBar
+            steps={STEPS.map((id) => ({ id, label: t(`rule.steps.${id}`) }))}
+            current={step}
+            done={step === "how" ? ["who"] : []}
+            onPick={go}
+          />
+          <DialogTitle className="mt-7 text-window-question">{t(`rule.questions.${step}`)}</DialogTitle>
+        </div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-7 py-4">
+          {step === "who" ? (
+            <div className="flex flex-col gap-5">
+              <SettingsField label={t("rule.name")} htmlFor="approval-rule-name">
+                <Input
+                  id="approval-rule-name"
+                  value={draft.name}
+                  maxLength={200}
+                  placeholder={suggested || t("rule.namePlaceholder")}
+                  onChange={(event) => patch({ name: event.target.value })}
+                />
+              </SettingsField>
+              <div className="flex flex-col items-start gap-2">
+                <span className="text-label text-primary">{t("rule.people")}</span>
+                <Choice
+                  label={t("rule.people")}
+                  value={draft.who}
+                  onChange={(who) => patch({ who })}
+                  options={[
+                    { value: "MATCH", label: t("rule.match") },
+                    { value: "PICK", label: t("rule.pick") },
+                  ]}
+                />
               </div>
-            ) : (
-              <HowFields value={draft.how} onChange={(how) => patch({ how })} people={people} />
-            )}
-          </div>
-          <div className="shrink-0 px-7 pt-4 pb-6">
-            {error ? <FormError className="mb-3" message={error} /> : null}
-            <div className="flex items-center justify-between gap-2">
-              {step === "how" ? (
-                <Button type="button" variant="ghost" onClick={() => go("who")}>
-                  <Icon icon={ArrowLeft01Icon} size="sm" />
-                  {tCommon("actions.back")}
+              {draft.who === "MATCH" ? (
+                <>
+                  <AudienceBuilder
+                    fields={fields.data}
+                    isLoadingFields={fields.isLoading}
+                    value={draft.conditions.filters}
+                    onChange={(filters) => patch({ conditions: withFilters(draft.conditions, filters) })}
+                    onUnfinishedChange={setUnfinished}
+                    mayBeEmpty
+                  />
+                  {hasConditions(draft.conditions) ? <Reached segment={draft.conditions} /> : null}
+                </>
+              ) : (
+                <PeopleChecklist picked={draft.people} onChange={(next) => patch({ people: next })} />
+              )}
+            </div>
+          ) : (
+            <HowFields value={draft.how} onChange={(how) => patch({ how })} people={people} />
+          )}
+        </div>
+        <div className="shrink-0 px-7 pt-4 pb-6">
+          {error ? <FormError className="mb-3" message={error} /> : null}
+          <div className="flex items-center justify-between gap-2">
+            {step === "how" ? (
+              <Button type="button" variant="ghost" onClick={() => go("who")}>
+                <Icon icon={ArrowLeft01Icon} size="sm" />
+                {tCommon("actions.back")}
+              </Button>
+            ) : <span />}
+            <div className="flex gap-2">
+              <DialogCancel onClick={onClose} variant="secondary">{tCommon("actions.cancel")}</DialogCancel>
+              {step === "who" ? (
+                <Button type="button" onClick={() => go("how")}>
+                  {tCommon("actions.next")}
+                  <Icon icon={ArrowRight01Icon} size="sm" />
                 </Button>
-              ) : <span />}
-              <div className="flex gap-2">
-                <DialogCancel onClick={close} variant="secondary">{tCommon("actions.cancel")}</DialogCancel>
-                {step === "who" ? (
-                  <Button type="button" onClick={() => go("how")}>
-                    {tCommon("actions.next")}
-                    <Icon icon={ArrowRight01Icon} size="sm" />
-                  </Button>
-                ) : (
-                  <Button type="button" onClick={save}>{t("rule.save")}</Button>
-                )}
-              </div>
+              ) : (
+                <Button type="button" onClick={save}>{t("rule.save")}</Button>
+              )}
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        isOpen={leaving}
-        onSaveAction={save}
-        onCancelAction={() => setLeaving(false)}
-        onConfirmAction={onClose}
-        changes={changedFields(opened, draft).length}
-      />
-    </>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

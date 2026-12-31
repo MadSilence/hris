@@ -109,7 +109,6 @@ export const settingsGroups: SettingsMenuGroup[] = [
           { resource: "PEOPLE.TIME_OFF_POLICIES", action: "EDIT" },
         ],
       },
-      { labelKey: "settingsMenu.items.templates", href: "/settings/general/templates", resources: ["ROLES.ROLE", "PEOPLE.ATTRIBUTES", "PEOPLE.LIFECYCLE_TEMPLATES"] },
       { labelKey: "settingsMenu.items.integrations", resources: ["SETTINGS.GENERAL"] },
       { labelKey: "settingsMenu.items.api", resources: ["SETTINGS.GENERAL"] },
     ],

@@ -26,9 +26,9 @@ import {
   SettingsTableSection,
   SettingsTabs,
   SettingsValue,
-} from "@/components/modules/settings/shared/SettingsSheet";
+} from "@/components/ui/SettingsSheet";
 import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useUrlState } from "@/components/utils/useUrlState";
 import { canAccess } from "@/models/access";
@@ -165,7 +165,7 @@ const DepartmentPage: React.FC<{
             <SettingsSection icon={Building03Icon} title={tPlaces("general")}>
               {canEdit ? (
                 <>
-                  <SettingsField label={tCommon("fields.name")} htmlFor={`${id}-name`} error={nameError}>
+                  <SettingsField label={tCommon("fields.name")} required htmlFor={`${id}-name`} error={nameError}>
                     <Input
                       id={`${id}-name`}
                       value={values.name}
@@ -175,7 +175,7 @@ const DepartmentPage: React.FC<{
                       disabled={saving}
                     />
                   </SettingsField>
-                  <SettingsField label={t("lead")} htmlFor={`${id}-lead`}>
+                  <SettingsField label={t("lead")} required={false} htmlFor={`${id}-lead`}>
                     <UserPickerField
                       id={`${id}-lead`}
                       value={values.lead}
@@ -184,7 +184,7 @@ const DepartmentPage: React.FC<{
                       disabled={saving}
                     />
                   </SettingsField>
-                  <SettingsField label={t("labels.parent")} htmlFor={`${id}-parent`}>
+                  <SettingsField label={t("labels.parent")} required={false} htmlFor={`${id}-parent`}>
                     <DepartmentPicker
                       id={`${id}-parent`}
                       tree={parents}

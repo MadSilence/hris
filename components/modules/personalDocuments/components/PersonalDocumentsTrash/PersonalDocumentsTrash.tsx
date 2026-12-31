@@ -213,6 +213,7 @@ export const PersonalDocumentsTrash: FC<{
             return (
               <TableRow
                 key={document.id}
+                data-row={document.id}
                 data-state={picked.has(document.id) ? "selected" : undefined}
                 className={cn("group/row h-12", picked.has(document.id) && "bg-accent-subtle")}
               >

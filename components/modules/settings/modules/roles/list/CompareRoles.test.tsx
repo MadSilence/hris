@@ -5,6 +5,8 @@ import { partialMock } from "@/test/types";
 import { CompareRoles } from "./CompareRoles";
 
 const mockSave = jest.fn();
+let mockAddress = "";
+jest.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(mockAddress) }));
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }), useCanAccess: () => true }));
 jest.mock("@/components/hooks/useUnsavedChangesGuard", () => ({
   useUnsavedChangesGuard: () => ({ pendingHref: null, stay: jest.fn(), leave: jest.fn() }),
@@ -31,6 +33,7 @@ const roles = [
 ];
 
 beforeEach(() => {
+  mockAddress = "roles=hr,fin,all,own";
   mockSave.mockReset().mockResolvedValue(undefined);
   const put = (id: string, ...permissions: RolePermissionDTO[]) => { mockData[id] = { permissions, version: 1 }; };
   put("own");
@@ -43,8 +46,8 @@ beforeEach(() => {
 it("says the widest reach of each role, and everything for the owner", () => {
   render(<CompareRoles roles={roles} />);
   expect(screen.getAllByRole("columnheader")).toHaveLength(5);
-  expect(screen.getByRole("button", { name: "Finance, Notes: Company · sees" })).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "HR, Notes: Direct reports · sees" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Finance, Notes: Whole company · Sees" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "HR, Notes: Direct reports · Sees" })).toBeInTheDocument();
   expect(screen.getByRole("img", { name: "System owner, Notes: Everything" })).toBeInTheDocument();
 });
 
@@ -64,11 +67,28 @@ it("hides what the roles share", () => {
 
 it("changes a role in place and saves it through the review", async () => {
   render(<CompareRoles roles={roles} />);
-  fireEvent.keyDown(screen.getByRole("button", { name: "HR, Notes: Direct reports · sees" }), { key: "Enter" });
+  fireEvent.keyDown(screen.getByRole("button", { name: "HR, Notes: Direct reports · Sees" }), { key: "Enter" });
   fireEvent.click(screen.getByRole("menuitemradio", { name: /^Writes/ }));
   fireEvent.click(await screen.findByRole("button", { name: "Save" }));
   const review = screen.getByRole("dialog", { name: "Save changes to HR?" });
   fireEvent.click(within(review).getByRole("button", { name: "Save" }));
   await waitFor(() => expect(mockSave).toHaveBeenCalledTimes(1));
   expect(mockSave).toHaveBeenCalledWith("hr", expect.objectContaining({ version: 1 }));
+});
+
+it("opens on the roles every company has, and keeps in the address what was picked", () => {
+  mockAddress = "";
+  render(<CompareRoles roles={roles} />);
+  expect(screen.getAllByRole("columnheader")).toHaveLength(3);
+  fireEvent.click(screen.getByRole("button", { name: "Take System owner out" }));
+  expect(new URLSearchParams(window.location.search).get("roles")).toBe("all");
+});
+
+it("says whom a wide reach covers, and names what may be turned off", () => {
+  const mute = ["ORG_CHANGES", "POLICIES", "DOCUMENTS", "COMPANY_NEWS"].map((kind) => right(`NOTIFICATION.${kind}`, "MANAGE", "COMPANY"));
+  mockData.hr = { permissions: [right("PEOPLE.NOTES", "VIEW", "ALL_REPORTS")], version: 1 };
+  mockData.all = { permissions: mute, version: 1 };
+  render(<CompareRoles roles={roles} />);
+  expect(screen.getByRole("button", { name: "HR, Notes: Direct reports and everyone below · Sees" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "HR, Mute notifications: All but Approvals" })).toBeInTheDocument();
 });

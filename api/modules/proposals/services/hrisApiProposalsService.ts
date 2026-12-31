@@ -68,10 +68,7 @@ export class HrisApiProposalsService {
       const applied = await hrisApiProposalsClient.result(id, "APPLIED", null, result);
       return { ...applied, result: applied.result ?? result };
     } catch (error) {
-      // "Confirm it is you" puts the proposal back: the card asks, and applies it once more.
-      const code = codeOf(error);
-      const outcome = code === errorCodes.auth.STEP_UP_REQUIRED ? "PROPOSED" : "FAILED";
-      await hrisApiProposalsClient.result(id, outcome, code, null).catch(() => undefined);
+      await hrisApiProposalsClient.result(id, "FAILED", codeOf(error), null).catch(() => undefined);
       throw error;
     }
   };

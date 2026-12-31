@@ -52,7 +52,7 @@ export const PersonAnswersWindow: React.FC<{
           <div className="flex items-center gap-4 bg-accent-subtle px-8 pt-7 pb-6 pr-14">
             <FormIconTile colour={form.look.colour} icon={form.look.icon} className="size-10" />
             <div className="flex min-w-0 flex-col">
-              <DialogTitle className="truncate text-dialog-title" title={form.name}>
+              <DialogTitle className="truncate" title={form.name}>
                 {form.name}
               </DialogTitle>
               {data ? (
@@ -73,7 +73,7 @@ export const PersonAnswersWindow: React.FC<{
               <PersonAvatar name={name} avatarUrl={person?.avatarUrl} size={48} ring className="ring-[3px]" />
             )}
             <div className="flex min-w-0 flex-col">
-              <DialogTitle className="truncate text-dialog-title">
+              <DialogTitle className="truncate">
                 <PersonName id={person?.id} name={name} />
               </DialogTitle>
               <DialogDescription className={subtitle ? "truncate text-label text-secondary" : "sr-only"}>{subtitle || title}</DialogDescription>

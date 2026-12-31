@@ -129,4 +129,7 @@ None block it.
 - Cards: Edit on a leave request opens the ordinary request window filled with the draft (sent from there, the draft is withdrawn and the card becomes "Request sent to …"); Edit on a profile change opens the person's profile, not a filled form (the profile edits field by field in place); job/team changes, attendance entries, reports and automations have no Edit. The comment field is on Decline only — approving takes no comment in the product. "Request sent to {approver}" names the first approver the request window would name; without one it says "Request sent".
 - The limit note sits above the field in the panel and on the Chat screen; the refused question leaves the chat and its words go back into the field. The time is the server's (the start of the company's next day, the 1st of the next month for the monthly limits) on the reader's clock; the hourly limit says "within the hour".
 - The partial line is its own element under the answer (after any card), included in Copy.
+- One frame for every card in the chat (`chat/cardFrame.ts`), and the answer's own type sizes (`text-answer*`, `text-asked*` in `styles/globals.css`).
+- An answer opens Roles and access, its tabs, one role and the people of a role; a help article it read is shown as a card to open. A change to what a role gives and a
+  role from a later day are cards; a role until a day is set on its *People* tab.
 - Not built yet: "Now" rows and old values in What changes when (only scheduled changes are read), a task row opening the task window (Tasks has no link to one task).

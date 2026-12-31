@@ -2,15 +2,17 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useCanAccess } from "@/components/auth/useAccess";
-import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
+import { useCanAccess, useInvalidateAccessQuery } from "@/components/auth/useAccess";
+import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
+import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
+import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { PersonFace } from "@/components/ui/PersonLine";
+import { SettingsCell, SettingsList, SettingsRow } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
 import type { Role } from "@/models/role/Role";
 import { RoleKindBadge } from "./RoleKindBadge";
 import { useRoleFaces } from "../hooks/useRoleFaces";
-import { RoleActionDialog } from "../page/RoleActionDialog";
+import { useInvalidateRolesQuery } from "../hooks/useRoles";
 import { roleHref } from "../page/RolePageContainer";
 import { useRoleRights } from "../page/useRoleRights";
 import { rolesInOrder } from "../utils/roleOrder";
@@ -19,59 +21,60 @@ import { useRoleAbout } from "../utils/useRoleAbout";
 /** Every role: what it is for and who has it. */
 export const RolesList: React.FC<{ roles: Role[] }> = ({ roles }) => {
   const t = useTranslations("roles.list");
-  const tArchived = useTranslations("roles.archived");
   const canManage = useCanAccess("ROLES.ROLE", "MANAGE");
   const { mayChange } = useRoleRights();
   const about = useRoleAbout();
   const [query, setQuery] = React.useState("");
-  const [restoring, setRestoring] = React.useState<Role | null>(null);
+  const [showingArchived, setShowingArchived] = React.useState(false);
+  const archivedColumns = useArchivedColumns();
+  const invalidateRoles = useInvalidateRolesQuery();
+  const invalidateOwnAccess = useInvalidateAccessQuery();
+  const unarchive = useUnarchiveWithUndo({
+    kind: "ROLE_UNARCHIVE",
+    resource: "roles",
+    // The reader may hold it themselves.
+    invalidate: () => Promise.all([invalidateRoles(), invalidateOwnAccess()]),
+  });
   const word = query.trim().toLocaleLowerCase();
-  const listed = rolesInOrder(roles.filter((role) => !role.archived));
+  const gone = roles.filter((role) => role.archived && !unarchive.back.has(role.id));
+  const listed = rolesInOrder(showingArchived ? gone : roles.filter((role) => !gone.includes(role)));
   const shown = listed.filter((role) => [role.name, about(role) ?? ""].some((text) => text.toLocaleLowerCase().includes(word)));
   return (
     <>
       <SettingsList
+        className="max-w-[1000px]"
         find={t("find")}
         query={query}
         onQuery={setQuery}
         tools={
-          <ArchivedItems
-            title={tArchived("title")}
-            text={(restorable) => tArchived("text", { restorable: String(restorable) })}
-            items={roles.filter((role) => role.archived).map((role) => ({
-              id: role.id,
-              name: role.name,
-              archivedAt: role.archivedAt,
-              archivedByName: role.archivedByName,
-              href: roleHref(role.id),
-              onUnarchive: canManage && mayChange(role) ? () => setRestoring(role) : undefined,
-            }))}
-          />
+          <ArchivedToggle count={gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
         }
-        columns={[
-          { label: t("role"), width: "minmax(0,2fr)" },
-          { label: t("who"), width: "minmax(0,1fr)" },
-          { label: t("people"), width: "80px" },
+        endWidth={showingArchived ? ARCHIVED_END_WIDTH : undefined}
+        columns={showingArchived ? archivedColumns(t("role")) : [
+          { label: t("role"), width: "minmax(0,1fr)" },
+          { label: t("who"), width: "150px" },
+          { label: t("people"), width: "90px" },
         ]}
         nothingFound={word !== "" && shown.length === 0}
       >
-        {shown.map((role) => (
+        {shown.map((role) => showingArchived ? (
+          <ArchivedRow
+            key={role.id}
+            item={{
+              ...role,
+              about: about(role),
+              href: roleHref(role.id),
+              onUnarchive: canManage && mayChange(role) ? () => void unarchive.start(role) : undefined,
+            }}
+            busy={unarchive.busy}
+          />
+        ) : (
           <SettingsRow key={role.id} href={roleHref(role.id)} title={role.name} mark={<RoleKindBadge role={role} />} about={about(role)}>
             <SettingsCell><Faces role={role} /></SettingsCell>
             <SettingsCell quiet>{role.userCount}</SettingsCell>
           </SettingsRow>
         ))}
       </SettingsList>
-      {restoring && (
-        <RoleActionDialog
-          kind="restore"
-          role={restoring}
-          allRoles={roles}
-          onClose={() => setRestoring(null)}
-          onDuplicated={() => undefined}
-          onDeleted={() => undefined}
-        />
-      )}
     </>
   );
 };

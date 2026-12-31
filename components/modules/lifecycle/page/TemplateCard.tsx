@@ -79,7 +79,7 @@ export const TemplateCard: React.FC<{
   const icon = (glyph: IconSvgElement) => <Icon icon={glyph} size="sm" />;
 
   return (
-    <div data-test="template-card" {...hint} className="relative flex flex-col gap-3 rounded-card border border-divider bg-card p-4 shadow-card transition-colors duration-(--duration-hover) hover:border-strong">
+    <div data-test="template-card" data-row={template.id} {...hint} className="relative flex flex-col gap-3 rounded-card border border-divider bg-card p-4 shadow-card transition-colors duration-(--duration-hover) hover:border-strong">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <Link

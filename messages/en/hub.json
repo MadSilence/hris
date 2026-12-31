@@ -502,11 +502,8 @@
     "error": "We couldn’t load settings"
   },
   "errors": {
-    "privateTitle": "This page is private",
-    "privateLine": "Ask an admin for access",
     "goneTitle": "This page is gone",
     "goneLine": "It was removed or unpublished.",
-    "goToHub": "Go to Company hub",
     "goToHandbook": "Go to handbook"
   }
 }

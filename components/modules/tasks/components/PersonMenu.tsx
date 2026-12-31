@@ -9,12 +9,12 @@ import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/compon
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { displayName } from "@/models/user/personName";
 import { emptySegment, type Segment, type UserRefDTO } from "@/models/segment/Segment";
 import { cn } from "@/lib/cn";
 import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { selfFirst } from "@/components/modules/settings/shared/UserPickerField/selfFirst";
+import { selfFirst } from "@/components/ui/UserPickerField/selfFirst";
 
 /**
  * "Who does it" as a menu on a name. The trigger is the caller's (passed `asChild`), so the name stays where the window

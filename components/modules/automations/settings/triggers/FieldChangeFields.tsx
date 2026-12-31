@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { ReferenceValueSource } from "@/models/user/fields";
@@ -85,12 +85,12 @@ export const FieldChangeFields: React.FC<TriggerPartProps> = ({ trigger, catalog
           {custom ? (
             <Hint>{t("fieldChange.customFromHint")}</Hint>
           ) : (
-            <Field label={t("fieldChange.from")} error={errorFor(t, problems, "trigger.from")}>
+            <Field label={t("fieldChange.from")} required={false} error={errorFor(t, problems, "trigger.from")}>
               <ChangeValue field={field} kind={kind} label={label} value={trigger.from ?? null} onChange={(from) => onTrigger({ from })}
                 aria={t("fieldChange.from")} />
             </Field>
           )}
-          <Field label={t("fieldChange.to")} error={errorFor(t, problems, "trigger.to")}>
+          <Field label={t("fieldChange.to")} required={false} error={errorFor(t, problems, "trigger.to")}>
             <ChangeValue field={field} kind={kind} label={label} value={trigger.to ?? null} onChange={(to) => onTrigger({ to })}
               aria={t("fieldChange.to")} />
           </Field>

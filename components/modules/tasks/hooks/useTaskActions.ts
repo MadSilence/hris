@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { daysBetween } from "@/lib/date";
 import { useTranslations } from "next-intl";
+import { whileSeen } from "@/lib/motion";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -11,9 +12,12 @@ import type { Task } from "@/models/lifecycle";
 import { useTaskDates } from "../lib/taskDates";
 import { useInvalidateTasks } from "./useTasksQueries";
 
+/** The tick, the line through the words and a moment to see them, before the row leaves its list. */
+const TICK_SEEN_MS = 950;
+
 /**
  * What a card, a row and the task window do: done is held on the server with Undo (`TASK_COMPLETE`), so the card
- * leaves its column at once; an admin's tick on somebody else's task takes the on-behalf path on the server. Moving a
+ * leaves its column as soon as the tick has been seen; an admin's tick on somebody else's task takes the on-behalf path on the server. Moving a
  * date is direct.
  */
 export const useTaskActions = (today: string | undefined) => {
@@ -22,8 +26,10 @@ export const useTaskActions = (today: string | undefined) => {
   const invalidate = useInvalidateTasks();
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
 
-  const mark = (id: string, on: boolean) =>
-    setBusy((now) => {
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
+
+  const mark = (id: string, on: boolean, where = setBusy) =>
+    where((now) => {
       const next = new Set(now);
       if (on) next.add(id);
       else next.delete(id);
@@ -33,16 +39,20 @@ export const useTaskActions = (today: string | undefined) => {
   /** Resolves true once held; false when refused (shown by a card, or by the caller with `quiet`). */
   const complete = async (task: Task, options?: { documentId?: string | null; quiet?: boolean }): Promise<boolean> => {
     mark(task.id, true);
+    // From its own window there is no row to look at.
+    const seen = options?.quiet ? Promise.resolve() : whileSeen(TICK_SEEN_MS);
+    if (!options?.quiet) mark(task.id, true, setTicked);
     try {
       return await holdWithUndo({
         kind: "TASK_COMPLETE",
         targetId: task.id,
         payload: { documentId: options?.documentId ?? null },
         message: t("toast.done"),
-        invalidate,
+        invalidate: () => seen.then(invalidate),
         quietRefusal: options?.quiet,
       });
     } finally {
+      mark(task.id, false, setTicked);
       mark(task.id, false);
     }
   };
@@ -70,5 +80,5 @@ export const useTaskActions = (today: string | undefined) => {
     }
   };
 
-  return { complete, move, busy, invalidate };
+  return { complete, move, busy, ticked, invalidate };
 };

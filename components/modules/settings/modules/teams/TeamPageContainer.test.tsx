@@ -13,7 +13,7 @@ jest.mock("@/components/modules/settings/modules/teams/hooks/useUpdateTeam/useUp
   useUpdateTeam: () => ({ mutateAsync: mockSave }),
 }));
 jest.mock("@/components/modules/settings/shared/UnitActions", () => ({ UnitActions: () => null }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
 jest.mock("./TeamMembers", () => ({ TeamMembers: () => null }));
 
 const team = partialMock<Team>({ id: "t", name: "Design", status: "ACTIVE", lead: null, memberCount: 0, version: 1 });

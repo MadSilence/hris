@@ -1,12 +1,13 @@
 "use client";
 
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 
 import { Label } from "@/components/desact/label";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { useAttendanceCapabilities } from "@/components/modules/attendance/hooks";
 import { WorkSchedulePanel } from "./WorkSchedulePanel";
 
@@ -32,11 +33,7 @@ export const WorkScheduleSettingsContainer: React.FC = () => {
       ) : capabilities.error ? (
         <ErrorState error={capabilities.error} compact onRetry={() => void capabilities.refetch()}/>
       ) : capabilities.data && !capabilities.data.canViewSchedule ? (
-        <EmptyState
-          scene="policies"
-          title={t("schedule.settings.unavailableTitle")}
-          description={t("schedule.settings.unavailableDescription")}
-        />
+        <AccessDenied compact />
       ) : capabilities.data ? (
         <WorkSchedulePanel userId={person.id} canEdit={capabilities.data.canEditSchedule}/>
       ) : null}

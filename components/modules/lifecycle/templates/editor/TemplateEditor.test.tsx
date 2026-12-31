@@ -39,7 +39,7 @@ jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup
 jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: () => <span>person picker</span>,
 }));
 jest.mock("@/components/ui/RowActionsMenu", () => ({

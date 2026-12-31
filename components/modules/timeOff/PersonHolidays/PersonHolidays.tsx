@@ -87,7 +87,7 @@ const HolidaysWindow: FC<{ userId: string; calendar: CalendarRef | null; title: 
     <Dialog open onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent className="flex max-h-[calc(100vh-2rem)] flex-col gap-0 overflow-hidden p-0 sm:max-w-[1000px]">
         <div className="flex shrink-0 flex-col gap-4 border-b border-divider px-[34px] pt-6.5 pb-4">
-          <DialogTitle className="flex items-center gap-3 pr-8 text-section-title">
+          <DialogTitle className="flex items-center gap-3 pr-8">
             {calendar ? (
               <CalendarMark calendar={calendar} size={24} />
             ) : (

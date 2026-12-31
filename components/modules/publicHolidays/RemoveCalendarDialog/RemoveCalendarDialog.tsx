@@ -65,7 +65,7 @@ const Window: FC<RemoveCalendarDialogProps & { calendar: HolidayCalendar }> = ({
   return (
     <AlertDialog open onOpenChange={(open) => !open && !pending && onClose()}>
       <AlertDialogContent aria-describedby={undefined} className="gap-6 rounded-simple-dialog p-8 sm:max-w-[560px]">
-        <AlertDialogTitle className="text-dialog-title break-words">
+        <AlertDialogTitle className="break-words">
           {official ? t("removeTitle", { name }) : t("deleteTitle", { name })}
         </AlertDialogTitle>
         {removal.isError ? (

@@ -1,20 +1,14 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 
-import { Button } from "@/components/desact/button";
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
-import { Icon } from "@/components/desact/icon";
-import { cn } from "@/lib/cn";
-import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { StartCard, StartCards, StartCardsSkeleton, StartWindow } from "@/components/ui/StartWindow";
 import { useAutomationTemplates } from "@/components/modules/automations/hooks";
 import { useAutomationWords } from "./seams";
 import { AiPromptField, STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
@@ -64,7 +58,6 @@ export const NewAutomationDialog: React.FC<{
   onOpenChange: (open: boolean) => void;
 }> = ({ open, atTemplates = false, onOpenChange }) => {
   const t = useTranslations("automationsList");
-  const tCommon = useTranslations("common");
   const router = useRouter();
   const { ask } = useAssistant();
   const [prompt, setPrompt] = React.useState("");
@@ -88,77 +81,40 @@ export const NewAutomationDialog: React.FC<{
   const shown = (templates.data ?? []).filter((tpl) => category === null || tpl.category === category);
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="lg"
-        hideClose
-        aria-describedby={undefined}
-        className="flex h-[836px] max-h-[calc(100dvh-4rem)] flex-col gap-0 bg-card p-0 sm:max-w-[960px]"
-      >
-        <DialogHeader className="flex-row items-center justify-between gap-4 px-6 pt-6 pr-6">
-          <DialogTitle>{t("newDialog.title")}</DialogTitle>
-          <DialogClose asChild>
-            <Button type="button" variant="ghost" size="icon" className="text-secondary" aria-label={tCommon("actions.close")}>
-              <Icon icon={Cancel01Icon} />
-            </Button>
-          </DialogClose>
-        </DialogHeader>
-
-        <div className="shrink-0 px-6 pt-4">
-          <AiPromptField
-            value={prompt}
-            onChange={setPrompt}
-            onSubmit={(value) => {
-              onOpenChange(false);
-              ask(value);
-            }}
-            variant="dialog"
-            autoFocus={!atTemplates}
-          />
-        </div>
-
-        <div ref={templatesRef} className="flex shrink-0 flex-col gap-3 px-6 pt-6">
-          <div className="flex items-center gap-3">
-            <h3 className="shrink-0 text-card-title text-primary">{t("newDialog.section")}</h3>
-            <span aria-hidden className="h-px flex-1 bg-divider" />
-          </div>
-          {!templates.isLoading && !templates.error ? (
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t("newDialog.section")}>
-              <FilterChip noCheck selected={category === null} onClick={() => setCategory(null)}>
-                {t("newDialog.categories.all")}
-              </FilterChip>
-              {categories.map((name) => (
-                <FilterChip key={name} noCheck selected={category === name} onClick={() => setCategory(name)}>
-                  {t(`newDialog.categories.${name}`)}
-                </FilterChip>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 [mask-image:linear-gradient(to_bottom,black_calc(100%-48px),transparent)]">
-          {templates.isLoading ? (
-            <TemplatesSkeleton />
-          ) : templates.error ? (
-            <ErrorState error={templates.error} title={t("newDialog.templatesError")} compact onRetry={() => void templates.refetch()} />
-          ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {shown.map((template) => (
-                <li key={template.key} className="flex">
-                  <TemplateCard template={template} canUse />
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <DialogFooter className="shrink-0 border-t border-divider px-6 py-4">
-          <Button type="button" variant="secondary" onClick={() => router.push(automationsHref.newFromScratch)}>
-            {t("newDialog.fromScratch")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+    <StartWindow
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("newDialog.title")}
+      describe={
+        <AiPromptField
+          value={prompt}
+          onChange={setPrompt}
+          onSubmit={(value) => {
+            onOpenChange(false);
+            ask(value);
+          }}
+          variant="dialog"
+          autoFocus={!atTemplates}
+        />
+      }
+      section={t("newDialog.section")}
+      sectionRef={templatesRef}
+      chips={templates.data ? [
+        { id: null, label: t("newDialog.categories.all") },
+        ...categories.map((name) => ({ id: name, label: t(`newDialog.categories.${name}`) })),
+      ] : null}
+      chip={category}
+      onChip={setCategory}
+      scratch={{ label: t("newDialog.fromScratch"), onClick: () => router.push(automationsHref.newFromScratch) }}
+    >
+      {templates.isLoading ? (
+        <StartCardsSkeleton />
+      ) : templates.error ? (
+        <ErrorState error={templates.error} title={t("newDialog.templatesError")} compact onRetry={() => void templates.refetch()} />
+      ) : (
+        <StartCards>{shown.map((template) => <TemplateCard key={template.key} template={template} canUse />)}</StartCards>
+      )}
+    </StartWindow>
   );
 };
 
@@ -177,7 +133,7 @@ export const TemplatesTab: React.FC<{ canUse?: boolean }> = ({ canUse = true }) 
   const shown = (templates.data ?? []).filter(
     (tpl) => (category === null || tpl.category === category) && (!q || tpl.name.toLowerCase().includes(q)),
   );
-  if (templates.isLoading) return <TemplatesSkeleton />;
+  if (templates.isLoading) return <StartCardsSkeleton />;
   if (templates.error) {
     return <ErrorState error={templates.error} title={t("newDialog.templatesError")} onRetry={() => void templates.refetch()} />;
   }
@@ -199,9 +155,7 @@ export const TemplatesTab: React.FC<{ canUse?: boolean }> = ({ canUse = true }) 
       ) : (
         <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
           {shown.map((template) => (
-            <li key={template.key} className="flex">
-              <TemplateCard template={template} canUse={canUse} />
-            </li>
+            <TemplateCard key={template.key} template={template} canUse={canUse} />
           ))}
         </ul>
       )}
@@ -215,53 +169,19 @@ const TemplateCard: React.FC<{ template: AutomationTemplate; canUse: boolean }> 
   const words = useAutomationWords();
   const trigger = template.definition.trigger;
   const firstStep = template.definition.steps[0] ?? null;
-  const card = "flex w-full flex-col gap-2.5 rounded-card border border-divider bg-card p-4 text-left no-underline shadow-card";
-  const content = (
-    <>
-      <span className="text-hint text-tertiary">
-        {isKnownCategory(template.category) ? t(`newDialog.categories.${template.category}`) : template.category}
-      </span>
-      <span className="-mt-1.5 line-clamp-2 text-card-title text-primary">{template.name}</span>
-      <span className="flex flex-col gap-1 text-label font-normal text-secondary">
-        {trigger ? (
-          <span className="flex items-center gap-2">
-            <Icon icon={triggerLineIcon(trigger)} size="sm" className="shrink-0 text-tertiary" />
-            <span className="truncate">{words.triggerLine(trigger)}</span>
-          </span>
-        ) : null}
-        {firstStep ? (
-          <span className="flex items-center gap-2">
-            <Icon icon={STEP_TYPE_ICONS[firstStep.type]} size="sm" className="shrink-0 text-tertiary" />
-            <span className="truncate">
-              {isKnownTemplate(template.key) ? t(`newDialog.does.${template.key}`) : words.stepTitle(firstStep)}
-            </span>
-          </span>
-        ) : null}
-      </span>
-    </>
-  );
-  return canUse ? (
-    <Link
-      href={automationsHref.newFromTemplate(template.key)}
-      className={cn(card, "transition-colors duration-(--duration-hover) hover:border-strong hover:bg-subtle focus-visible:shadow-focus focus-visible:outline-none")}
-    >
-      {content}
-    </Link>
-  ) : (
-    <div className={card}>{content}</div>
+  const lines = [
+    ...(trigger ? [{ icon: triggerLineIcon(trigger), text: words.triggerLine(trigger) }] : []),
+    ...(firstStep ? [{
+      icon: STEP_TYPE_ICONS[firstStep.type],
+      text: isKnownTemplate(template.key) ? t(`newDialog.does.${template.key}`) : words.stepTitle(firstStep),
+    }] : []),
+  ];
+  return (
+    <StartCard
+      kind={isKnownCategory(template.category) ? t(`newDialog.categories.${template.category}`) : template.category}
+      name={template.name}
+      lines={lines}
+      {...(canUse ? { href: automationsHref.newFromTemplate(template.key) } : {})}
+    />
   );
 };
-
-/** Six cards in the grid's shape while the templates load. */
-const TemplatesSkeleton: React.FC = () => (
-  <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-busy="true">
-    {[0, 1, 2, 3, 4, 5].map((i) => (
-      <li key={i} className="flex flex-col gap-2.5 rounded-card border border-divider p-4">
-        <Skeleton className="h-3 w-16" />
-        <Skeleton className="h-5 w-3/4" />
-        <Skeleton className="h-4 w-2/3" />
-        <Skeleton className="h-4 w-1/2" />
-      </li>
-    ))}
-  </ul>
-);

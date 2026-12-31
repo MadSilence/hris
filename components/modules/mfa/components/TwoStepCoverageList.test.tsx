@@ -10,7 +10,7 @@ import { useSecurityCoverage } from "@/components/modules/mfa/hooks";
 import type { TwoStepCoveredPersonDTO } from "@/api/modules/mfa/dto";
 
 jest.mock("@/components/modules/mfa/hooks", () => ({ useSecurityCoverage: jest.fn() }));
-jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({
+jest.mock("@/components/ui/UserChip/UserChip", () => ({
   __esModule: true,
   default: ({ name }: { name: string }) => <span>{name}</span>,
 }));

@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { useShortDates } from "@/lib/date";
 import type { CompanyDaysOffYear, HolidayCalendar, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
 import { CompanyDaysRow } from "./CompanyDaysRow";

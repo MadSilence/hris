@@ -7,7 +7,7 @@ import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assi
 import { useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { SettingsList } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsList } from "@/components/ui/SettingsSheet";
 import type { CompanyUnitKind } from "@/models/placement";
 import { isUnread, MorePeople, PeopleUnread } from "./AssignedPeople";
 import { useUnitPeople } from "./useUnitPeople";

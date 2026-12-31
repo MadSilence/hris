@@ -7,7 +7,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { toast } from "sonner";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { withStepUp } from "@/components/modules/mfa/stepUp";
 
 /** The provider as the messages choose between them (`{provider, select, …}`); anything else is "other". */
 const providerArg = (provider: string | null): string =>
@@ -16,7 +15,7 @@ const providerArg = (provider: string | null): string =>
 
 /**
  * Connect — the person links their own account to the company's identity provider. The one way a
- * System Owner is ever linked: never by email. Asks "confirm it is you" first, then goes to the IdP and back.
+ * System Owner is ever linked: never by email.
  */
 export const ConnectIdentityProvider: React.FC<{ provider: string | null; connected?: boolean }> = ({ provider, connected }) => {
   const t = useTranslations("settings");
@@ -29,12 +28,11 @@ export const ConnectIdentityProvider: React.FC<{ provider: string | null; connec
     try {
       // The company's own Workspace or Microsoft 365 goes through our application; any other provider, its own.
       const shared = provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : provider === "MICROSOFT_365" ? "MICROSOFT" : null;
-      const res = await withStepUp(() => shared
+      const res = await (shared
         ? internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", { purpose: "CONNECT", provider: shared, returnTo: "/preferences" })
         : internalApiClient.post<{ redirectUrl: string }>("/auth/sso/connect"));
       window.location.assign(res.redirectUrl);
     } catch (e) {
-      // The dialog that asked "is it you" has closed: the refusal is a card, with the way to try again.
       toast.error(t("identity.connect.failed", args), {
         description: messageForError(e),
         action: { label: t("identity.connect.retry"), onClick: () => void connect() },

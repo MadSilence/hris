@@ -4,7 +4,6 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { accessQueryKeys } from "@/components/auth/accessQueryKeys";
 import { clearPermissionsStorage } from "@/components/auth/permissionsStorage";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { withStepUp } from "@/components/modules/mfa/stepUp";
 
 type StartResponse = {
   ok: boolean;
@@ -19,11 +18,8 @@ export function useStartImpersonation() {
   const { setIdentity, clearCurrentUserCache } = useCurrentUser();
 
   return useMutation({
-    mutationFn: async ({ targetUserId }: { targetUserId: string }) => {
-      // No password to log in as somebody: the server asks "confirm it is you" only for a protected account, and
-      // `withStepUp` answers that one case and replays the start.
-      return withStepUp(() => internalApiClient.post<StartResponse>("/auth/impersonate/start", { targetUserId }));
-    },
+    mutationFn: ({ targetUserId }: { targetUserId: string }) =>
+      internalApiClient.post<StartResponse>("/auth/impersonate/start", { targetUserId }),
 
     onSuccess: async (result) => {
       clearPermissionsStorage();

@@ -18,6 +18,7 @@ import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archi
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { MovingList } from "@/components/ui/ListMotion";
 import {
   deleteReviewFormAction,
   unarchiveReviewFormAction,
@@ -115,10 +116,11 @@ export function ReviewFormsContainer() {
           createAccess={{ resource: "REVIEWS.FORM", action: "EDIT" }}
         />
       ) : (
-        <ul className="space-y-2">
+        <MovingList view={`${query} ${showArchived}`} className="space-y-2">
           {rows.map((f) => (
             <li
               key={f.id}
+              data-row={f.id}
               role="link"
               tabIndex={0}
               aria-label={f.name}
@@ -172,7 +174,7 @@ export function ReviewFormsContainer() {
               )}
             </li>
           ))}
-        </ul>
+        </MovingList>
       )}
 
       <AddReviewFormDialog

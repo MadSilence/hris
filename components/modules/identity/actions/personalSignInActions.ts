@@ -14,9 +14,9 @@ export async function setFirstPasswordAction(password: string): Promise<ActionRe
   }
 }
 
-export async function removePasswordAction(currentPassword: string): Promise<ActionResult<void>> {
+export async function removePasswordAction(): Promise<ActionResult<void>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await personalSignInService.removePassword(currentPassword) };
+    return { status: ActionStatus.SUCCESS, data: await personalSignInService.removePassword() };
   } catch (error) {
     return toActionError(error, "removePasswordAction");
   }

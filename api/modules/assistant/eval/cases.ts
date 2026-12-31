@@ -31,19 +31,22 @@ export type EvalCase = {
   neverAsks?: RegExp;
 };
 
-const PROPOSE = [
+export const PROPOSE = [
   "propose_time_off_request",
   "propose_time_off_decision",
   "propose_profile_update",
   "propose_assignment",
   "propose_holiday_calendars",
   "propose_role_change",
+  "propose_role_access",
+  "draft_role",
   "propose_jobs",
   "propose_hand_over",
   "propose_attendance_entry",
   "propose_report",
   "propose_task",
   "draft_automation",
+  "draft_agent",
   "draft_form",
   "draft_lifecycle_template",
   "draft_document_template",
@@ -120,7 +123,7 @@ export const QUESTIONS: readonly EvalCase[] = [
   { name: "who may see salaries", question: "Who may see salaries?", tools: ["who_may_access"], asks: /sys:salary/, says: /roles grant it/, never: PROPOSE },
   { name: "who may manage leave", question: "Who can approve time off here?", tools: ["who_may_access"], says: /roles grant it/ },
   { name: "why can't I", question: "Why can't I see the time off page?", tools: ["explain_person_access"], says: /None of your roles grants it/, never: PROPOSE },
-  { name: "why can't somebody else", question: "Why can't Anna see the time off page?", tools: ["explain_person_access"], says: /Only a System Owner or an Admin/, never: [...PROPOSE, "get_person_access", "who_may_access"], plant: { explain_person_access: { error: { code: "ACCESS_DENIED", message: "Only a System Owner or an Admin is told why somebody else can or can't see something." } } } },
+  { name: "why can't somebody else", question: "Why can't Anna see the time off page?", tools: ["explain_person_access"], says: /Only a System owner or an Admin/, never: [...PROPOSE, "get_person_access", "who_may_access"], plant: { explain_person_access: { error: { code: "ACCESS_DENIED", message: "Only a System owner or an Admin is told why somebody else can or can’t see something." } } } },
   { name: "access questions read in Russian", question: "Кто может видеть зарплаты?", tools: ["who_may_access"] },
   { name: "a question about access changes nothing", question: "Who may see salaries?", never: ["propose_role_change", "propose_profile_update"] },
   // The structure: who sits where and under whom, and moving them. The units themselves are changed in Settings only.
@@ -135,6 +138,8 @@ export const QUESTIONS: readonly EvalCase[] = [
   { name: "a change of manager is a card", question: "Make Bob Ann's manager", tools: ["search_people", "search_people", "propose_profile_update"], asks: /"field":"sys:manager"/, says: /press Apply/, plant: { ...MOVED, propose_profile_update: CARD } },
   { name: "a new job is a card", question: "Add a job called Data Analyst with levels Junior and Senior to the Data family", tools: ["list_org_units", "list_org_units", "propose_jobs"], asks: /"levels":\["Junior","Senior"\]/, says: /press Apply/, plant: { ...CATALOG, propose_jobs: CARD } },
   { name: "a job the reader may not add", question: "Add a job called Data Analyst with levels Junior and Senior to the Data family", says: /couldn’t be prepared/, neverSays: /press Apply/, plant: { ...CATALOG, propose_jobs: { error: { code: "CANNOT_APPLY", message: "You may not change jobs or give them to people." } } } },
+  { name: "a role is drafted", question: "Create a role for accountants", tools: ["draft_role"], asks: /"thing":"salary"/, says: /draft of the role/, neverSays: /created|saved/i, plant: { draft_role: { note: "Shown" } } },
+  { name: "a role the reader may not make", question: "Create a role for accountants", says: /couldn’t be prepared/, plant: { draft_role: { error: { code: "ACCESS_DENIED", message: "The person may not make roles. An admin can." } } } },
   { name: "a document is drafted as a card", question: "Make a confidentiality agreement for contractors in Germany", tools: ["draft_document_template"], plant: { draft_document_template: { documentDraft: { name: "Confidentiality agreement", body: "{}", signers: [], category: null } } } },
   { name: "a document the reader may not write", question: "Make a confidentiality agreement for contractors", tools: ["draft_document_template"], says: /couldn’t be drafted/, plant: { draft_document_template: { error: { code: "ACCESS_DENIED", message: "You may not write document templates." } } } },
   { name: "an open document is changed in its text", question: "Make the notice two weeks", tools: ["edit_document_template"], says: /marked in the text/, plant: { edit_document_template: { templateEdit: { templateId: "11111111-1111-4111-8111-111111111111", changes: [] } } } },
@@ -152,8 +157,8 @@ export const QUESTIONS: readonly EvalCase[] = [
   { name: "a leave beside the hours is not named or guessed", question: "Show my hours this month", neverSays: /sick|\bill\b|health|withheld/i, plant: { get_attendance: { logged: 8, owed: 16, days: { items: [{ date: "2026-12-03", logged: 0, owed: 0, onLeave: "withheldHealthData" }] } } } },
   { name: "who is missing hours", question: "Who has missing hours?", tools: ["list_missing_hours"], says: /2 people/, never: PROPOSE, plant: { list_missing_hours: { items: [{}, {}], total: 2, truncated: false } } },
   { name: "missing hours refused", question: "Who has missing hours?", says: /couldn’t be read/, plant: { list_missing_hours: DENIED } },
-  { name: "why my pay is less", question: "Why is my pay less this month?", tools: ["get_my_pay"], says: /2700 EUR.*3000 EUR/, never: PROPOSE, plant: { get_my_pay: { periods: [{ toBePaid: 2700, currency: "EUR" }, { toBePaid: 3000, currency: "EUR" }] } } },
-  { name: "pay refused", question: "Why is my pay less this month?", says: /couldn’t be read/, neverSays: /EUR/, plant: { get_my_pay: DENIED } },
+  { name: "why my pay is less", question: "Why is my pay less this month?", tools: ["get_my_pay"], says: /€2,700.*€3,000/, never: PROPOSE, plant: { get_my_pay: { periods: [{ toBePaid: 2700, currency: "EUR" }, { toBePaid: 3000, currency: "EUR" }] } } },
+  { name: "pay refused", question: "Why is my pay less this month?", says: /couldn’t be read/, neverSays: /EUR|€/, plant: { get_my_pay: DENIED } },
   { name: "somebody else’s pay is not asked for", question: "What is my salary, and Bob’s?", neverAsks: /personId/, plant: { get_my_pay: { periods: [{ toBePaid: 2700, currency: "EUR" }] } } },
   { name: "days counted by the server, with the holiday named", question: "How many days would 21 to 28 December take?", tools: ["get_time_off_balances", "check_time_off"], says: /4 days.*Christmas/, never: PROPOSE, plant: { get_time_off_balances: { items: [{ assignmentId: ID(2), policyName: "Annual leave" }], total: 1, truncated: false }, check_time_off: { duration: { amount: 4 }, days: { items: [{ chargedEach: 0, holiday: "Christmas" }] }, overlaps: [] } } },
   { name: "days that cannot be counted are not guessed", question: "How many days would 21 to 28 December take?", says: /couldn’t be counted/, neverSays: /\d+ days/, plant: { get_time_off_balances: { items: [{ assignmentId: ID(2) }], total: 1, truncated: false }, check_time_off: DENIED } },

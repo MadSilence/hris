@@ -7,7 +7,7 @@ import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useReaderToday } from "@/components/hooks/useReaderToday";
 import { daysBetween, threeLetterMonths, useDisplayLocale, useShortDates } from "@/lib/date";
 import { dayAmountArgs, type TimeOffPolicy } from "@/models/timeOff";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
@@ -55,7 +55,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
   const dates = useShortDates();
   const locale = useDisplayLocale();
   const { userId } = useCurrentUser();
-  const today = useCompanyToday();
+  const today = useReaderToday();
   const requests = useTimeOffRequestsByUser({ userId: userId ?? "" });
   const policies = useTimeOffPolicies();
   const holidays = useMyPublicHolidays(userId ?? undefined);

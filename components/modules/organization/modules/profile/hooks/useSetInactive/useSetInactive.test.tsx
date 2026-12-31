@@ -1,7 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { errorCodes } from "@/lib/errors/codes";
-import { registerStepUpDialog } from "@/components/modules/mfa/stepUp";
 import { setInactiveAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { useSetInactive } from "./useSetInactive";
 
@@ -23,22 +21,15 @@ describe("useSetInactive", () => {
     refreshPerson.mockReset();
   });
 
-  it("asks to confirm it is you, then sets them inactive", async () => {
-    action
-      .mockResolvedValueOnce({ status: ActionStatus.ERROR, code: errorCodes.auth.STEP_UP_REQUIRED, errorMessage: "Confirm it is you." })
-      .mockResolvedValueOnce({ status: ActionStatus.SUCCESS });
-    const ask = jest.fn((answer: (proved: boolean) => void) => answer(true));
-    registerStepUpDialog(ask);
+  it("sets them inactive and reads the person again", async () => {
+    action.mockResolvedValueOnce({ status: ActionStatus.SUCCESS });
     const { result } = renderHook(() => useSetInactive("u1", "Ann"));
 
     let done = false;
     await act(async () => { done = await result.current.setInactive(); });
 
-    expect(ask).toHaveBeenCalledTimes(1);
-    expect(action).toHaveBeenCalledTimes(2);
     expect(done).toBe(true);
     expect(refreshPerson).toHaveBeenCalledWith("u1");
-    registerStepUpDialog(null);
   });
 
   it("keeps a refusal for the window that asked", async () => {

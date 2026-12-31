@@ -12,7 +12,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { useDateFormatter } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { approvePeersAction, nominatePeersAction } from "@/components/modules/reviews/actions/reviewCycleActions";

@@ -9,7 +9,7 @@ jest.mock("./ai/reportAiDraft", () => ({ reportAiDraft: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/companyDataContext", () => ({
   useOptionalCompanyData: () => ({ company: { name: "Acme" } }),
 }));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
+jest.mock("@/components/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: [], isLoading: false }),
 }));
 const createReport = jest.fn();

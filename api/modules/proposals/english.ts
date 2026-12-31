@@ -17,6 +17,7 @@ const wording = (): Wording => {
     t: (key, values) => (t as unknown as (k: string, v: Record<string, string | number>) => string)(key, values),
     date: (iso) => iso,
     range: (start, end) => `${start} – ${end}`,
+    role: createTranslator({ locale: "en", messages: catalogueFor("en"), namespace: "roles" }) as unknown as (key: string) => string,
   };
   return english;
 };

@@ -32,10 +32,12 @@ it("lists every role with what it is for, and says why some cannot be given", ()
   render(<PersonRolesDialog person={person} onClose={jest.fn()} />);
   expect(screen.getByRole("dialog", { name: "Anna Smith’s roles" })).toBeInTheDocument();
   expect(screen.getByText("Looks after people")).toBeInTheDocument();
-  expect(tick(/^All employees/)).toBeDisabled();
-  expect(tick(/^All employees/)).toBeChecked();
-  expect(tick(/^Manager/)).toBeDisabled();
-  expect(tick(/^Finance/)).toBeDisabled();
+  expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+  expect(tick(/^HR/)).toBeEnabled();
+  expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual([
+    expect.stringMatching(/^All employees.*Everyone has it/), expect.stringMatching(/^Manager.*Comes with having reports/),
+    expect.stringMatching(/^Finance/), expect.stringMatching(/^HR/),
+  ]);
   expect(screen.getByText("You can’t give this one")).toBeInTheDocument();
   expect(screen.queryByText("Old one")).not.toBeInTheDocument();
 });

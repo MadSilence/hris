@@ -5,21 +5,19 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { TooltipProvider } from "@/components/desact/tooltip";
 import type { TimeOffRequest } from "@/models/timeOff";
 import type { WaitingOnMe, WaitingRequestRow } from "@/models/notifications";
-import type { DeckCard } from "@/components/modules/home/widgets/waitingOnYouDeck";
+import type { DeckCard } from "@/components/modules/waiting/lib/deck";
 import { WaitingPanel } from "./WaitingPanel";
 
 const mockApprove = jest.fn();
 const mockHeld = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/inbox", useSearchParams: () => new URLSearchParams() }));
-jest.mock("@/components/modules/notifications/utils/answersHeld", () => ({ setAnswersHeld: (held: boolean) => mockHeld(held) }));
+jest.mock("@/components/modules/waiting/lib/answersHeld", () => ({ setAnswersHeld: (held: boolean) => mockHeld(held) }));
 jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-31" }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
-jest.mock("@/components/modules/home/widgets/WaitingOnYouWidget", () => ({
-  KIND_ICON: { TIME_OFF: [] },
-  hrefOf: () => "/inbox?leaveRequest=r1",
-  finishFields: () => [],
-  useChangeLine: () => () => "",
-  useAnswers: () => ({ approve: mockApprove, markDone: jest.fn() }),
+jest.mock("@/components/modules/waiting/lib/cards", () => ({ KIND_ICON: { TIME_OFF: [] }, hrefOf: () => "/inbox?leaveRequest=r1", finishFields: () => [] }));
+jest.mock("@/components/modules/waiting/hooks/useChangeLine", () => ({ useChangeLine: () => () => "" }));
+jest.mock("@/components/modules/waiting/hooks/useAnswers", () => ({ useAnswers: () => ({ approve: mockApprove, markDone: jest.fn() }) }));
+jest.mock("@/components/modules/waiting/components/DecisionDeck", () => ({
   DecisionDeck: ({ deck }: { deck: DeckCard[] }) => <p>deck of {deck.length}</p>,
 }));
 jest.mock("@/components/modules/profileChanges", () => ({ DeclineChangeDialog: () => null, useFieldNames: () => ({ list: () => "" }) }));

@@ -7,6 +7,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
+import { MovingBlock } from "@/components/ui/ListMotion";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
@@ -101,6 +102,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
           : <EmptyState scene="templates" title={t("lifecyclePage.templateCard.allArchived")} description={tCommon("emptyState.allArchived")} />;
     }
     return (
+      <MovingBlock view={`${query} ${showArchived}`}>
       <Columns>
         {PROCESS_TYPES.map((type) => (
           <Column key={type} type={type} count={columns[type].length}>
@@ -110,6 +112,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
           </Column>
         ))}
       </Columns>
+      </MovingBlock>
     );
   })();
 

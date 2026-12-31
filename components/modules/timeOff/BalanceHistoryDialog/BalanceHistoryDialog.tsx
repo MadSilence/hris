@@ -259,7 +259,6 @@ export const BalanceHistoryDialog: FC<{
                   length: lengthOf(t, r.requestedAmount, unit),
                 })}
               </span>
-              <span className="shrink-0 text-status-pending-text">{t("history.takenOff")}</span>
             </div>
           ))}
         </div>

@@ -12,9 +12,11 @@ jest.mock("@/models/access", () => ({
 }));
 jest.mock("./hooks/useDepartmentTree/useDepartmentTree", () => ({ useDepartmentTree: () => ({ data: mockTree, isError: false }) }));
 jest.mock("./hooks/useMoveDepartment/useMoveDepartment", () => ({ useMoveDepartment: () => ({ mutateAsync: (input: unknown) => { mockMove(input); return Promise.resolve(); } }) }));
-jest.mock("@/components/modules/settings/shared/UnitDialogs", () => ({
-  RestoreUnit: ({ unit }: { unit: { name: string } }) => <div>restoring {unit.name}</div>,
-}));
+const mockHold = jest.fn();
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (input: unknown) => mockHold(input) }));
+jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({ useRefreshUnits: () => jest.fn() }));
+const mockGet = jest.fn();
+jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockGet(path) } }));
 jest.mock("./AddDepartmentDialog", () => ({
   AddDepartmentDialog: ({ parentId }: { parentId: string | null }) => <div>adding inside {parentId ?? "nothing"}</div>,
 }));
@@ -42,14 +44,24 @@ describe("Settings › Departments", () => {
     expect(screen.getByRole("button", { name: "Fold Engineering" })).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("keeps archived departments in their own window, which says their people left", () => {
+  it("lists archived departments flat, each with where it was, and no way to edit", async () => {
+    mockTree = [node("t", "Technology", [{ ...node("o", "Old", [], "ARCHIVED"), parentId: "t" }])];
+    mockGet.mockResolvedValue({ pausedRules: [], archivedUnits: [], archivedParents: [{ id: "x", name: "Labs" }] });
+    mockHold.mockResolvedValue(true);
     render(<DepartmentsContainer />);
     expect(names().join()).not.toContain("Old");
     fireEvent.click(screen.getByRole("button", { name: /Archived\s*1/ }));
-    const window = screen.getByRole("dialog", { name: "Archived departments" });
-    expect(within(window).getByText(/^They keep their people’s history\./)).toBeInTheDocument();
-    fireEvent.click(within(window).getByRole("button", { name: "Unarchive Old" }));
-    expect(screen.getByText("restoring Old")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(screen.getAllByRole("cell").slice(0, 2).map((cell) => cell.textContent)).toEqual(["Old", "Technology"]);
+
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unarchive Old" })));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({
+      kind: "DEPARTMENT_UNARCHIVE", targetId: "o", payload: { restoreUnitIds: [], placement: "RESTORE_PARENTS" },
+      message: "Old unarchived, with Labs above it",
+    }));
+    // In its place while Undo is still offered, before the server has applied it.
+    expect(screen.queryByRole("button", { name: /Archived/ })).toBeNull();
+    expect(names()).toEqual(["Technology1 inside", "Old"]);
   });
 
   it("turns names into plain text while editing, and adds inside the row's department", () => {

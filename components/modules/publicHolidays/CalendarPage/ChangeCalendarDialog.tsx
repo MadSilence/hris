@@ -6,7 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import type { CalendarChoice, HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import { useWho, type HolderWindowProps } from "./holders";
 import { useHoldCalendarPick } from "./useHoldCalendarPick";

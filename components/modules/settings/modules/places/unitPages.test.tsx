@@ -48,7 +48,7 @@ jest.mock("@/components/modules/settings/modules/departments/actions/updateDepar
 jest.mock("@/components/modules/settings/modules/jobcatalog/actions/jobCatalogActions", () => ({ saveJobRoleAction: (sent: unknown) => mockSend(sent) }));
 jest.mock("@/components/modules/settings/modules/places/PlacePage", () => ({ PlacePage: ({ children }: { children: ReactNode }) => <>{children}</> }));
 jest.mock("@/components/modules/settings/shared/UnitActions", () => ({ UnitActions: () => null }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
 jest.mock("@/components/modules/settings/modules/jobcatalog/RoleActions", () => ({ RoleActions: () => null }));
 jest.mock("@/components/modules/settings/modules/teams/TeamMembers", () => ({ TeamMembers: () => null }));
 jest.mock("@/components/modules/settings/modules/departments/DepartmentPeople", () => ({ DepartmentPeople: () => <p>its people</p> }));

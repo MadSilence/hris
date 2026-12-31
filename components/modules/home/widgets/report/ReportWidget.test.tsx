@@ -6,10 +6,10 @@ import { AddToHomeDialog } from "./AddToHomeDialog";
 import { ReportWidgetView } from "./ReportWidget";
 
 // Saving a pin is a server action; these views never save one.
+jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: jest.fn() }));
 jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 // Saving Home is a server action; these views never save.
-jest.mock("@/components/modules/home/hooks", () => ({ useSaveHomeSettings: jest.fn() }));
 jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: jest.fn() }));
 
 const BY_DEPARTMENT: ReportDefinition = {

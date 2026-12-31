@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: phone-bar-title (Q-149.3)
 owner: Ulia
 updated: 2026-12-31
@@ -18,3 +18,9 @@ updated: 2026-12-31
 **Change from the build:** a colleague's profile no longer shows the company's name in the bar. The name takes one line and is cut with "…". Other pages outside the menu keep the company's name.
 
 The other 31 Dec answers need no drawing: `../ANSWERS-2026-12-31.md`.
+
+---
+
+## Built
+- **Where to see it:** a colleague's profile on a phone.
+- **Differs from the design:** none known.

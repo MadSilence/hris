@@ -52,7 +52,7 @@ export const AddToHomeDialog: React.FC<{
         className={cn("max-h-[calc(100dvh-4rem)] gap-5 overflow-y-auto rounded-simple-dialog bg-card p-8", sizes.length > 2 ? "sm:max-w-[1240px]" : "sm:max-w-[960px]")}
       >
         <DialogHeader>
-          <DialogTitle className="text-dialog-title">{t("dialog.title")}</DialogTitle>
+          <DialogTitle>{t("dialog.title")}</DialogTitle>
           <DialogDescription>{t("dialog.line", { name })}</DialogDescription>
         </DialogHeader>
         <div role="radiogroup" aria-label={t("dialog.sizes")} className="flex items-end justify-center gap-10 overflow-x-auto rounded-card bg-subtle p-10">

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-archive-list
 owner: Ulia
 updated: 2026-12-31
@@ -65,3 +65,10 @@ In `words.md`. Added: "{name} unarchived", "Undo".
 
 ## Changes to SPEC
 None.
+
+---
+
+## Built
+- **Where to see it:** Settings › Offices, Legal entities, Departments, Teams, Job catalog; Roles and access. Archive something, then press "Archived 1".
+- **Differs from the design:** none known. Unarchive in the list brings the item back where it was, a job family with the jobs archived along with it; another choice is made on the item's page.
+- **Seen running** in Departments, Teams and the Job catalog; not yet in Offices, Legal entities and Roles.

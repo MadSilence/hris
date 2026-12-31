@@ -12,8 +12,8 @@ import { CreateCalendarDialog } from "@/components/modules/publicHolidays/Create
 import { useCompanyDaysOff, useHolidayCalendars, useHolidayWay } from "@/components/modules/publicHolidays/data";
 import { FirstOpening } from "@/components/modules/publicHolidays/FirstOpening";
 import { WhoGetsWhat } from "@/components/modules/publicHolidays/WhoGetsWhat";
-import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
-import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { ExportDataModal, triggerExportDownload } from "@/components/ui/ExportDataModal";
+import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/ui/SettingsSheet";
 import { reportError } from "@/lib/monitoring/reportError";
 
 const HREF = "/settings/time/public-holidays";

@@ -22,7 +22,7 @@ import {
   SettingsPage,
   SettingsSheetSkeleton,
   SettingsTabs,
-} from "@/components/modules/settings/shared/SettingsSheet";
+} from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useUrlState } from "@/components/utils/useUrlState";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";

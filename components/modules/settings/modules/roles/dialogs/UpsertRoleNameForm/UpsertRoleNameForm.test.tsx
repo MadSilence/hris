@@ -95,7 +95,7 @@ describe("UpsertRoleNameForm", () => {
     expect(save).toBeEnabled();
     fireEvent.click(save);
 
-    expect(await screen.findByText("Role name must be at least 2 characters.")).toBeInTheDocument();
+    expect(await screen.findByText("Use at least 2 characters")).toBeInTheDocument();
     expect(onSubmitAction).not.toHaveBeenCalled();
   });
 });

@@ -11,11 +11,10 @@ import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { FieldMark } from "@/components/ui/RequiredLabel";
 import { SearchableSelect, type SearchableOption } from "@/components/ui/SearchableSelect";
 import { Combobox } from "@/components/ui/Combobox";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { useReferenceOptions, withHeld } from "@/components/hooks/useReferenceOptions";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -33,7 +32,6 @@ import {
 } from "@/components/modules/organization/modules/profile/actions/employmentActions";
 import { rehireAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { useEarlierService, useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
-import { changedFields } from "@/lib/changedFields";
 import { EarlierServiceSection } from "./EarlierServiceSection";
 import {
   earlierMonthsOf,
@@ -53,14 +51,14 @@ const sameValues = (a: EmploymentFormValues, b: EmploymentFormValues) =>
 const Field: React.FC<{ id: string; label: string; required?: boolean; error?: string | null; children: React.ReactNode }> = ({
   id,
   label,
-  required,
+  required = false,
   error,
   children,
 }) => (
   <div className="min-w-0">
     <Label htmlFor={id} className="mb-2 block">
       {label}
-      {required && <RequiredMark/>}
+      <FieldMark required={required} />
     </Label>
     {children}
     <FieldError>{error}</FieldError>
@@ -211,14 +209,9 @@ export const EmploymentWindow: React.FC<{
     }
   };
 
-  // An employment already planned is saved; starting one is an act, and only thrown away.
-  const discard = useConfirmDiscard({
-    dirty,
-    busy,
-    onClose: onCloseAction,
-    onSave: mode === "planned" ? () => void submit() : undefined,
-    changes: changedFields(initial, values).length,
-  });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   const remove = async () => {
     if (busy) return;
@@ -255,183 +248,179 @@ export const EmploymentWindow: React.FC<{
   const f = (key: string) => `employment-${mode}-${key}`;
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(next) => !next && discard.requestClose()}>
-        <DialogContent frame="simple" hideClose className="p-10 sm:max-w-[640px]">
-          <DialogTitle>{title}</DialogTitle>
-          <DialogDescription className="mt-2 mb-7">{line}</DialogDescription>
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} frame="simple" hideClose className="p-10 sm:max-w-[640px]">
+        <DialogTitle>{title}</DialogTitle>
+        <DialogDescription className="mt-2 mb-7">{line}</DialogDescription>
 
-          <form
-            noValidate
-            className="record-fields"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void submit();
-            }}
-          >
-            <FormError message={serverError} className="mb-5"/>
+        <form
+          noValidate
+          className="record-fields"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
+        >
+          <FormError message={serverError} className="mb-5"/>
 
-            <div className="grid grid-cols-2 gap-5">
-              <Field id={f("start")} label={t("profile.employment.fields.startDate")} required error={startError}>
-                <DatePicker
-                  id={f("start")}
-                  value={values.startDate}
-                  onChange={set("startDate")}
-                  placeholder={t("profile.employment.pickDate")}
-                  clearable={false}
-                  invalid={Boolean(startError)}
-                  disabled={busy}
-                />
-              </Field>
-              {mode !== "rehire" && (
-                <Field id={f("reason")} label={t("profile.employment.fields.reason")} error={fieldErrors.reason}>
-                  <SearchableSelect
-                    id={f("reason")}
-                    options={EMPLOYMENT_REASON_GROUPS.flatMap((group, index) =>
-                      group.map((reason, at) => ({
-                        value: reason,
-                        label: t(`profile.employment.reasons.${reason}`),
-                        dividerBefore: index > 0 && at === 0,
-                      })),
-                    )}
-                    value={values.reason ?? null}
-                    onChange={(v) => v && set("reason")(v as PickableEmploymentReason)}
-                    placeholder={tCommon("values.notSet")}
-                    findLabel={t("profile.employment.findReason")}
-                    clearable={false}
-                    disabled={busy}
-                  />
-                </Field>
-              )}
-            </div>
-
-            <div className="mt-7 grid grid-cols-2 gap-5">
-              <Field id={f("job")} label={t("profile.employment.fields.job")} required>
-                <SearchableSelect
-                  id={f("job")}
-                  options={jobOptions}
-                  value={values.jobId}
-                  onChange={set("jobId")}
-                  placeholder={jobs.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
-                  disabled={busy || jobs.isLoading}
-                />
-              </Field>
-              <Field id={f("department")} label={t("profile.employment.fields.department")}>
-                <ReferencePick
-                  id={f("department")}
-                  source="departments"
-                  held={user.department}
-                  value={values.departmentId}
-                  onChange={set("departmentId")}
-                  disabled={busy}
-                />
-              </Field>
-              <Field id={f("team")} label={t("profile.employment.fields.team")}>
-                <Combobox
-                  id={f("team")}
-                  multiple
-                  chips
-                  options={teamOptions}
-                  value={values.teamIds}
-                  onChange={set("teamIds")}
-                  placeholder={teams.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
-                  disabled={busy}
-                />
-              </Field>
-              <Field id={f("manager")} label={t("profile.employment.fields.manager")}>
-                <UserPickerField
-                  id={f("manager")}
-                  value={values.manager}
-                  onChange={set("manager")}
-                  placeholder={tCommon("values.notSet")}
-                  disabled={busy}
-                />
-              </Field>
-              <Field id={f("office")} label={t("profile.employment.fields.office")}>
-                <ReferencePick
-                  id={f("office")}
-                  source="offices"
-                  held={user.office}
-                  value={values.officeId}
-                  onChange={set("officeId")}
-                  disabled={busy}
-                />
-              </Field>
-            </div>
-
-            <div className="mt-7 grid grid-cols-2 gap-5">
-              <Field id={f("type")} label={t("profile.employment.fields.employmentType")} required>
-                <SearchableSelect
-                  id={f("type")}
-                  options={EMPLOYMENT_TYPES.map((type) => ({ value: type.id, label: tCommon(type.labelKey) }))}
-                  value={values.employmentType}
-                  onChange={set("employmentType")}
-                  placeholder={tCommon("values.notSet")}
-                  disabled={busy}
-                />
-              </Field>
-              <Field id={f("contract")} label={t("profile.employment.fields.contractEnd")}>
-                <DatePicker
-                  id={f("contract")}
-                  value={values.contractEnd}
-                  onChange={set("contractEnd")}
-                  placeholder={t("profile.employment.pickDate")}
-                  min={values.startDate || undefined}
-                  disabled={busy}
-                />
-              </Field>
-              <Field id={f("legal")} label={t("profile.employment.fields.legalEntity")}>
-                <ReferencePick
-                  id={f("legal")}
-                  source="legalEntities"
-                  held={user.legalEntity}
-                  value={values.legalEntityId}
-                  onChange={set("legalEntityId")}
-                  disabled={busy}
-                />
-              </Field>
-              <Field id={f("probation")} label={t("profile.employment.fields.probationEnd")}>
-                <DatePicker
-                  id={f("probation")}
-                  value={values.probationEnd}
-                  onChange={set("probationEnd")}
-                  placeholder={t("profile.employment.pickDate")}
-                  min={values.startDate || undefined}
-                  disabled={busy}
-                />
-              </Field>
-            </div>
-
-            {mode === "rehire" && earlier && earlier.months > 0 && (
-              <EarlierServiceSection
-                service={earlier}
-                firstName={firstName}
-                choice={values.earlierService}
-                years={values.earlierYears}
-                onChoice={set("earlierService")}
-                onYears={set("earlierYears")}
-                error={earlierError}
+          <div className="grid grid-cols-2 gap-5">
+            <Field id={f("start")} label={t("profile.employment.fields.startDate")} required error={startError}>
+              <DatePicker
+                id={f("start")}
+                value={values.startDate}
+                onChange={set("startDate")}
+                placeholder={t("profile.employment.pickDate")}
+                clearable={false}
+                invalid={Boolean(startError)}
                 disabled={busy}
               />
+            </Field>
+            {mode !== "rehire" && (
+              <Field id={f("reason")} label={t("profile.employment.fields.reason")} error={fieldErrors.reason}>
+                <SearchableSelect
+                  id={f("reason")}
+                  options={EMPLOYMENT_REASON_GROUPS.flatMap((group, index) =>
+                    group.map((reason, at) => ({
+                      value: reason,
+                      label: t(`profile.employment.reasons.${reason}`),
+                      dividerBefore: index > 0 && at === 0,
+                    })),
+                  )}
+                  value={values.reason ?? null}
+                  onChange={(v) => v && set("reason")(v as PickableEmploymentReason)}
+                  placeholder={tCommon("values.notSet")}
+                  findLabel={t("profile.employment.findReason")}
+                  clearable={false}
+                  disabled={busy}
+                />
+              </Field>
             )}
+          </div>
 
-            <div className="mt-9 flex items-center gap-2">
-              {mode === "planned" && (
-                <Button type="button" variant="destructive" onClick={() => void remove()} disabled={busy}>
-                  {t("profile.employment.remove")}
-                </Button>
-              )}
-              <span className="flex-1"/>
-              <DialogCancel onClick={discard.requestClose} disabled={busy}>
-                {tCommon("actions.cancel")}
-              </DialogCancel>
-              <Button type="submit" loading={busy}>{submitLabel}</Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
+          <div className="mt-7 grid grid-cols-2 gap-5">
+            <Field id={f("job")} label={t("profile.employment.fields.job")} required>
+              <SearchableSelect
+                id={f("job")}
+                options={jobOptions}
+                value={values.jobId}
+                onChange={set("jobId")}
+                placeholder={jobs.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
+                disabled={busy || jobs.isLoading}
+              />
+            </Field>
+            <Field id={f("department")} label={t("profile.employment.fields.department")}>
+              <ReferencePick
+                id={f("department")}
+                source="departments"
+                held={user.department}
+                value={values.departmentId}
+                onChange={set("departmentId")}
+                disabled={busy}
+              />
+            </Field>
+            <Field id={f("team")} label={t("profile.employment.fields.team")}>
+              <Combobox
+                id={f("team")}
+                multiple
+                chips
+                options={teamOptions}
+                value={values.teamIds}
+                onChange={set("teamIds")}
+                placeholder={teams.isLoading ? tCommon("states.loading") : tCommon("values.notSet")}
+                disabled={busy}
+              />
+            </Field>
+            <Field id={f("manager")} label={t("profile.employment.fields.manager")}>
+              <UserPickerField
+                id={f("manager")}
+                value={values.manager}
+                onChange={set("manager")}
+                placeholder={tCommon("values.notSet")}
+                disabled={busy}
+              />
+            </Field>
+            <Field id={f("office")} label={t("profile.employment.fields.office")}>
+              <ReferencePick
+                id={f("office")}
+                source="offices"
+                held={user.office}
+                value={values.officeId}
+                onChange={set("officeId")}
+                disabled={busy}
+              />
+            </Field>
+          </div>
 
-      <ConfirmCancelModal {...discard.confirmProps}/>
-    </>
+          <div className="mt-7 grid grid-cols-2 gap-5">
+            <Field id={f("type")} label={t("profile.employment.fields.employmentType")} required>
+              <SearchableSelect
+                id={f("type")}
+                options={EMPLOYMENT_TYPES.map((type) => ({ value: type.id, label: tCommon(type.labelKey) }))}
+                value={values.employmentType}
+                onChange={set("employmentType")}
+                placeholder={tCommon("values.notSet")}
+                disabled={busy}
+              />
+            </Field>
+            <Field id={f("contract")} label={t("profile.employment.fields.contractEnd")}>
+              <DatePicker
+                id={f("contract")}
+                value={values.contractEnd}
+                onChange={set("contractEnd")}
+                placeholder={t("profile.employment.pickDate")}
+                min={values.startDate || undefined}
+                disabled={busy}
+              />
+            </Field>
+            <Field id={f("legal")} label={t("profile.employment.fields.legalEntity")}>
+              <ReferencePick
+                id={f("legal")}
+                source="legalEntities"
+                held={user.legalEntity}
+                value={values.legalEntityId}
+                onChange={set("legalEntityId")}
+                disabled={busy}
+              />
+            </Field>
+            <Field id={f("probation")} label={t("profile.employment.fields.probationEnd")}>
+              <DatePicker
+                id={f("probation")}
+                value={values.probationEnd}
+                onChange={set("probationEnd")}
+                placeholder={t("profile.employment.pickDate")}
+                min={values.startDate || undefined}
+                disabled={busy}
+              />
+            </Field>
+          </div>
+
+          {mode === "rehire" && earlier && earlier.months > 0 && (
+            <EarlierServiceSection
+              service={earlier}
+              firstName={firstName}
+              choice={values.earlierService}
+              years={values.earlierYears}
+              onChoice={set("earlierService")}
+              onYears={set("earlierYears")}
+              error={earlierError}
+              disabled={busy}
+            />
+          )}
+
+          <div className="mt-9 flex items-center gap-2">
+            {mode === "planned" && (
+              <Button type="button" variant="destructive" onClick={() => void remove()} disabled={busy}>
+                {t("profile.employment.remove")}
+              </Button>
+            )}
+            <span className="flex-1"/>
+            <DialogCancel onClick={close} disabled={busy}>
+              {tCommon("actions.cancel")}
+            </DialogCancel>
+            <Button type="submit" loading={busy}>{submitLabel}</Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };

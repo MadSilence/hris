@@ -15,7 +15,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { LEAVE_TYPE_ICONS } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/lib/leaveTypeIcons";
 import { useLeaveLawCountries } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks";
 import { useTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";

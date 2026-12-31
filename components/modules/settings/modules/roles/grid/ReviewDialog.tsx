@@ -4,7 +4,7 @@ import * as React from "react";
 import { MinusSignIcon, PlusSignIcon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
-import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { FormError } from "@/components/feedback/FormError";
 import { cn } from "@/lib/cn";
@@ -33,7 +33,7 @@ export const ReviewDialog: React.FC<{
             {parts.length === 1 ? t("lead", { count: parts[0].people ?? 0 }) : title}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex max-h-[50vh] flex-col gap-5 overflow-y-auto">
+        <div className="-mt-1 flex max-h-[50vh] flex-col gap-5 overflow-y-auto">
           {parts.map((part) => (
             <section key={part.id} aria-label={part.name}>
               {part.name && (
@@ -59,7 +59,7 @@ export const ReviewDialog: React.FC<{
         </div>
         <FormError message={error} />
         <DialogFooter>
-          <DialogCancel type="button" variant="secondary" disabled={saving} onClick={onKeep}>{t("keep")}</DialogCancel>
+          <Button type="button" variant="secondary" onClick={() => !saving && onKeep()}>{t("keep")}</Button>
           <Button type="button" loading={saving} onClick={onSave}>{tCommon("actions.save")}</Button>
         </DialogFooter>
       </DialogContent>

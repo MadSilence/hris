@@ -10,22 +10,28 @@ import { groupByDay } from "./UpdateDays";
 const mockClear = jest.fn();
 const mockClearDay = jest.fn();
 const mockMoveBack = jest.fn();
-const mockDelete = jest.fn();
+const mockHold = jest.fn();
 const mockUndoToast = jest.fn();
 const mockSave = jest.fn();
 let mockPages: Record<string, unknown>;
 let mockDeck: Record<string, unknown>;
+jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: () => ({ mutate: mockSave }) }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/inbox", useSearchParams: () => new URLSearchParams() }));
-jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useNotificationPages: () => mockPages }));
+jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({
+  useNotificationPages: () => mockPages,
+  useInvalidateNotifications: () => jest.fn(),
+}));
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (held: unknown) => mockHold(held) }));
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/notifications/hooks/useNotificationMutations", () => ({
   useClearNotifications: () => ({ mutateAsync: mockClear }),
   useClearInboxDay: () => ({ mutateAsync: mockClearDay }),
   useMoveNotificationsBack: () => ({ mutateAsync: mockMoveBack }),
-  useDeleteTestItems: () => ({ mutateAsync: mockDelete }),
 }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: { inboxView: "STACK" } }) }));
-jest.mock("@/components/modules/home/hooks/useHomeQueries", () => ({ useSaveHomeSettings: () => ({ mutate: mockSave }) }));
-jest.mock("@/components/modules/home/widgets/WaitingOnYouWidget", () => ({ useDeck: () => mockDeck }));
+jest.mock("@/components/modules/firstRun/hooks", () => ({
+  useUserSettings: () => ({ data: { inboxView: "STACK" } }),
+}));
+jest.mock("@/components/modules/waiting/hooks/useDeck", () => ({ useDeck: () => mockDeck }));
 jest.mock("./WaitingPanel", () => ({
   WaitingPanel: ({ view }: { view: string }) => <p>panel {view}</p>,
   WaitingPanelSkeleton: () => <p>panel loading</p>,
@@ -95,15 +101,22 @@ describe("the inbox", () => {
     expect(screen.getByText("We couldn’t load your inbox")).toBeInTheDocument();
   });
 
-  it("deletes a test run's items once asked", async () => {
-    mockDelete.mockResolvedValue(undefined);
-    mockDeck = { ...mockDeck, waiting: partialMock<WaitingOnMe>({ testRuns: [{ automationId: "f1", flowName: "New hire", count: 2, refIds: [] }] }) };
+  it("deletes a test run's items at once, with Undo, and leaves out the ones on their way out", async () => {
+    mockHold.mockResolvedValue(true);
+    const runs = [
+      { automationId: "f1", flowName: "New hire", count: 2, refIds: [], leaving: false },
+      { automationId: null, flowName: null, count: 1, refIds: [], leaving: false },
+      { automationId: "f2", flowName: "Leaver", count: 1, refIds: [], leaving: true },
+    ];
+    mockDeck = { ...mockDeck, waiting: partialMock<WaitingOnMe>({ testRuns: runs }) };
     show(<InboxContainer />);
     expect(screen.getByText("2 test items from “New hire” are here")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "Delete test items" }));
-    expect(mockDelete).not.toHaveBeenCalled();
-    await userEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Delete" }));
-    await waitFor(() => expect(mockDelete).toHaveBeenCalledWith("f1"));
+    expect(screen.queryByText(/Leaver/)).not.toBeInTheDocument();
+    const buttons = screen.getAllByRole("button", { name: "Delete test items" });
+    await userEvent.click(buttons[0]);
+    expect(mockHold).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "TEST_ITEMS_DELETE", targetId: "f1" }));
+    await userEvent.click(buttons[1]);
+    expect(mockHold).toHaveBeenLastCalledWith(expect.objectContaining({ targetId: "me" }));
   });
 });
 

@@ -64,7 +64,7 @@ export const DeleteCompanyDayDialog: FC<Props> = ({ day, year, onClose }) => {
   return (
     <AlertDialog open onOpenChange={(open) => !open && !remove.isPending && onClose()}>
       <AlertDialogContent aria-describedby={undefined} className="gap-6 rounded-simple-dialog p-8 sm:max-w-[560px]">
-        <AlertDialogTitle className="text-dialog-title break-words">{t("deleteTitle", { name: day.name })}</AlertDialogTitle>
+        <AlertDialogTitle className="break-words">{t("deleteTitle", { name: day.name })}</AlertDialogTitle>
         {impact.isError ? (
           <ErrorState compact error={impact.error} onRetry={() => void impact.refetch()} />
         ) : impact.data ? (

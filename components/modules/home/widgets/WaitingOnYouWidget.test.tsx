@@ -19,6 +19,7 @@ let mockProfileFields: AskedDetail[] = [];
 const mockSkipProfile = jest.fn();
 const mockSaveSettings = jest.fn();
 
+jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: () => ({ mutate: mockSaveSettings }) }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@tanstack/react-query", () => ({
   ...jest.requireActual("@tanstack/react-query"),
@@ -26,12 +27,11 @@ jest.mock("@tanstack/react-query", () => ({
 }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => false }));
 jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-26" }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: {} }) }));
-jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
-jest.mock("@/components/modules/home/hooks", () => ({
-  useSaveHomeSettings: () => ({ mutate: mockSaveSettings }),
+jest.mock("@/components/modules/firstRun/hooks", () => ({
+  useUserSettings: () => ({ data: {} }),
 }));
-jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
+jest.mock("@/components/hooks/useWaitingOnMe", () => ({
   useWaitingOnMe: () => ({ data: { requests: mockRequests, tasks: mockTasks, profileChanges: mockProfileChanges, profileFields: mockProfileFields }, isLoading: false, error: null }),
 }));
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({ useLeaveRequestContext: () => ({ data: mockContext }) }));
@@ -53,7 +53,7 @@ jest.mock("@/components/modules/automations/runs", () => ({ useRunWords: () => (
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave" }] }),
 }));
-jest.mock("./MyTasksWidget", () => ({ useTickTask: () => jest.fn() }));
+jest.mock("@/components/modules/tasks/hooks/useTickTask", () => ({ useTickTask: () => jest.fn() }));
 jest.mock("@/components/ui/PersonName", () => ({ PersonName: ({ children }: { children?: ReactNode }) => <>{children}</> }));
 
 const context = (over: Partial<TimeOffDecisionContext>) =>

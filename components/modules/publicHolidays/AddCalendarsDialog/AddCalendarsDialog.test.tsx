@@ -88,10 +88,12 @@ describe("AddCalendarsDialog", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("The source is down");
   });
 
-  it("asks before what was ticked is lost", async () => {
+  it("keeps what was ticked on Esc, and drops it at once on Cancel", async () => {
     show();
     tick("Estonia");
-    await press("Cancel");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onOpenChange).not.toHaveBeenCalled();
+    await press("Cancel");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

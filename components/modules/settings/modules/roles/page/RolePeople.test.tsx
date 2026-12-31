@@ -4,12 +4,17 @@ import type { Role } from "@/models/role/Role";
 import { partialMock } from "@/test/types";
 import { RolePeople } from "./RolePeople";
 
-jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ user: { id: "me" } }) }));
-jest.mock("./useRoleRights", () => ({ useRoleRights: () => ({ mayTake: () => false, mayExport: mockMayExport }) }));
-jest.mock("../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction", () => ({ useRemoveUserFromRoleAction: () => ({ mutateAsync: jest.fn() }) }));
-jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({ AssignmentHistoryList: () => null, HistoryToggle: () => null }));
-jest.mock("@/components/modules/settings/shared/UserChip/UserChip", () => ({ __esModule: true, default: ({ name }: { name: string }) => <span>{name}</span> }));
+jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ user: { id: mockMe } }) }));
+jest.mock("./useRoleRights", () => ({ useRoleRights: () => ({ mayTake: () => mockMayTake, mayExport: mockMayExport }) }));
+const mockTake = jest.fn();
+let mockTaken = new Set<string>();
+jest.mock("../hooks/useTakeRole", () => ({ useTakeRole: () => ({ taken: mockTaken, take: mockTake }) }));
+const mockGiveUp = jest.fn();
+jest.mock("../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction", () => ({ useRemoveUserFromRoleAction: () => ({ mutateAsync: mockGiveUp }) }));
+jest.mock("@/components/ui/UserChip/UserChip", () => ({ __esModule: true, default: ({ name }: { name: string }) => <span>{name}</span> }));
 let mockMayExport = false;
+let mockMayTake = false;
+let mockMe = "me";
 const mockCancel = jest.fn();
 const mockMove = jest.fn();
 let mockStarts: unknown[] = [];
@@ -73,5 +78,33 @@ describe("a role given from a later day", () => {
     await userEvent.click(screen.getByRole("menuitem", { name: "Change date" }));
     await userEvent.click(screen.getByRole("button", { name: "Save date" }));
     await waitFor(() => expect(mockMove).toHaveBeenCalledWith({ roleId: "r", userId: "c", from: "2027-02-01" }));
+  });
+});
+
+describe("taking the role from somebody", () => {
+  beforeEach(() => { mockMayTake = true; });
+  afterEach(() => { mockMayTake = false; mockTaken = new Set(); mockMe = "me"; });
+
+  it("takes it at once, with no question", async () => {
+    render(<RolePeople role={role} />);
+    await userEvent.click(screen.getByRole("button", { name: "Take Payroll from Bo Kept" }));
+    expect(mockTake).toHaveBeenCalledWith("b", "Bo Kept");
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+  });
+
+  it("leaves out whoever it was just taken from", () => {
+    mockTaken = new Set(["b"]);
+    render(<RolePeople role={role} />);
+    expect(screen.queryByText("Bo Kept")).toBeNull();
+    expect(screen.getByText("Ann Dated")).toBeInTheDocument();
+  });
+
+  it("asks before the reader gives up being an owner", async () => {
+    mockMe = "b";
+    render(<RolePeople role={partialMock<Role>({ id: "r", name: "System owner", archived: false, systemOwner: true })} />);
+    await userEvent.click(screen.getByRole("button", { name: "Take System owner from Bo Kept" }));
+    expect(mockGiveUp).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Take System owner" }));
+    await waitFor(() => expect(mockGiveUp).toHaveBeenCalledWith({ userId: "b", roleId: "r" }));
   });
 });

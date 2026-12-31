@@ -1,7 +1,7 @@
 "use client";
 
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import * as React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Download04Icon, Notification03Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -13,7 +13,7 @@ import { useMayChange } from "@/components/auth/useMayChange";
 import BackLink from "@/components/layout/BackLink";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
+import { triggerExportDownload } from "@/components/ui/ExportDataModal";
 import { TagChip } from "@/components/ui/TagChip";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { QuestionSummary, SendingPerson } from "@/models/forms";
@@ -42,7 +42,6 @@ const ToForms: React.FC = () => {
 export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId }) => {
   const t = useTranslations("formsAnswers");
   const tForms = useTranslations("forms");
-  const tCommon = useTranslations("common");
   const mayChange = useMayChange("FORMS.FORM");
   const invalidate = useInvalidateForms();
 
@@ -103,23 +102,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
   const data = sending.data;
   const { row } = data;
 
-  if (!data.mayRead) {
-    return (
-      <div className="flex flex-col gap-6">
-        <ToForms />
-        <EmptyState
-          scene="policies"
-          title={tForms("noAccess.title")}
-          description={tForms("noAccess.description")}
-          action={
-            <Button asChild variant="secondary">
-              <Link href="/dashboard">{tCommon("actions.goHome")}</Link>
-            </Button>
-          }
-        />
-      </div>
-    );
-  }
+  if (!data.mayRead) return <AccessDenied />;
 
   const remindCount = remindableCount(data);
   const heldBack = summary.data?.heldBack === true;

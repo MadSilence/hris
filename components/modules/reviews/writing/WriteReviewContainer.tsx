@@ -11,7 +11,7 @@ import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsP
 import { StickyPageBar } from "@/components/layout/StickyPageBar";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { FormMarks, RequiredLabel } from "@/components/ui/RequiredLabel";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
@@ -205,7 +205,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
           )}
 
           {writable ? (
-            <ol className="space-y-6 rounded-card border border-divider bg-card p-5 sm:p-6">
+            <FormMarks><ol className="space-y-6 rounded-card border border-divider bg-card p-5 sm:p-6">
               {(() => {
                 let n = 0;
                 return (w.form?.questions ?? []).map((q) => {
@@ -233,7 +233,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
                   );
                 });
               })()}
-            </ol>
+            </ol></FormMarks>
           ) : (
             <section className="space-y-3 rounded-card border border-divider bg-card p-5">
               {w.status === "SUBMITTED" ? (

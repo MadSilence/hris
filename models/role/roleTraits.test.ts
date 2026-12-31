@@ -11,7 +11,7 @@ describe("whyNotByHand", () => {
     expect(whyNotByHand(role({ isTeamLead: true }), { readerIsOwner: true, held: false })).toBe("teamLead");
   });
 
-  it("leaves System Owner to an owner", () => {
+  it("leaves System owner to an owner", () => {
     expect(whyNotByHand(role({ systemOwner: true }), { readerIsOwner: false, held: true })).toBe("owner");
     expect(whyNotByHand(role({ systemOwner: true }), { readerIsOwner: true, held: false })).toBeNull();
   });

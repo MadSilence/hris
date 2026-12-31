@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForCode, messageForError } from "@/lib/errors/errorMessages";
-import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import type { PeopleImportCellErrorDTO, PeopleImportDTO } from "@/api/modules/peopleImport/dto";
 import {
   useEditPeopleImportRows,

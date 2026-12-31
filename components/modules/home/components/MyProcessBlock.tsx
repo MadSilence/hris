@@ -16,7 +16,7 @@ import { useTaskActions } from "@/components/modules/tasks/hooks/useTaskActions"
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { cn } from "@/lib/cn";
 import { daysBetween, useShortDates } from "@/lib/date";
-import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useReaderToday } from "@/components/hooks/useReaderToday";
 import type { MyProcess, TaskKind } from "@/models/lifecycle";
 import { initialsOf } from "@/models/user/personName";
 
@@ -71,7 +71,7 @@ const MyProcessCard: React.FC<{ mine: MyProcess }> = ({ mine }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
   const [openId, setOpenId] = React.useState<string | null>(null);
-  const today = useCompanyToday();
+  const today = useReaderToday();
   const offboarding = mine.type === "OFFBOARDING";
   const days = mine.anchorDate ? daysBetween(today, mine.anchorDate) : null;
   const long = mine.anchorDate ? dates.long(mine.anchorDate, { weekday: true, hideYear: true }) : null;

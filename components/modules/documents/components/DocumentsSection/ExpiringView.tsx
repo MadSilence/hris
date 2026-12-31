@@ -51,7 +51,7 @@ export function ExpiringView({
   const rows = expiring.data ?? [];
   if (!expiring.isLoading && rows.length === 0) return <SectionEmpty scene="documents" title={t("section.empty.expiring")} body={t("section.empty.expiringBody")} {...narrowing} />;
   return (
-    <DataTable {...frameOf(fit)}>
+    <DataTable view={JSON.stringify(filters)} {...frameOf(fit)}>
       <TableHeader>
         <TableRow>
           <TableHead style={fit.head(0)} {...stickyColumn("name")}>{t("section.cols.name")}</TableHead>
@@ -66,6 +66,7 @@ export function ExpiringView({
         {expiring.isLoading ? <SkeletonRows /> : rows.map((r) => (
           <TableRow
             key={r.document.id}
+            data-row={r.document.id}
             tabIndex={0}
             className="group/row h-12 cursor-pointer"
             onClick={(e) => isRowClick(e) && onOpenAction(r)}

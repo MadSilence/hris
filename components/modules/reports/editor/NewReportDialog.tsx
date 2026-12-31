@@ -2,13 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Calendar03Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
-import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
-import { Icon } from "@/components/desact/icon";
-import { Skeleton } from "@/components/desact/skeleton";
+import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { FilterChip } from "@/components/ui/FilterChip";
+import { StartCard, StartCards, StartCardsSkeleton, StartWindow } from "@/components/ui/StartWindow";
 import { AiField, useControlledAiFieldState } from "@/components/modules/assistant";
 import { useDateFormatter, isoToday } from "@/lib/date";
 import { chartHint, type ChartKind } from "../charts";
@@ -72,23 +68,12 @@ export const NewReportDialog: React.FC<{
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="lg"
-        hideClose
-        aria-describedby={undefined}
-        className="flex h-[836px] max-h-[calc(100dvh-4rem)] flex-col gap-0 bg-card p-0 sm:max-w-[960px]"
-      >
-        <DialogHeader className="flex-row items-center justify-between gap-4 px-6 pt-6 pr-6">
-          <DialogTitle>{t("start.title")}</DialogTitle>
-          <DialogClose asChild>
-            <Button type="button" variant="ghost" size="icon" className="text-secondary" aria-label={t("start.close")}>
-              <Icon icon={Cancel01Icon} />
-            </Button>
-          </DialogClose>
-        </DialogHeader>
-
-        <div className="flex shrink-0 flex-col px-6 pt-4">
+    <StartWindow
+      open={open}
+      onOpenChange={onOpenChange}
+      title={t("start.title")}
+      describe={
+        <>
           <label htmlFor={promptId} className="mb-1.5 text-label text-primary">
             {t("start.describe")}
           </label>
@@ -105,77 +90,40 @@ export const NewReportDialog: React.FC<{
               if (asked) onStart({ kind: "scratch", aiPrompt: asked });
             }}
           />
-        </div>
-
-        <div className="flex shrink-0 flex-col gap-3 px-6 pt-4">
-          <div className="flex items-center gap-3">
-            <h3 className="shrink-0 text-card-title text-primary">{t("start.orTemplates")}</h3>
-            <span aria-hidden className="h-px flex-1 bg-divider" />
-          </div>
-          {!ready.isLoading && !ready.error ? (
-            <div className="flex flex-wrap gap-2" role="group" aria-label={t("start.templates")}>
-              <FilterChip noCheck selected={category === null} onClick={() => setCategory(null)}>
-                {t("start.all")}
-              </FilterChip>
-              {categories.map((c) => (
-                <FilterChip key={c} noCheck selected={category === c} onClick={() => setCategory(c)}>
-                  {tReports(`categories.${c}.name`)}
-                </FilterChip>
-              ))}
-            </div>
-          ) : null}
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4 [mask-image:linear-gradient(to_bottom,black_calc(100%-48px),transparent)]">
-          {ready.isLoading ? (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3" aria-busy="true">
-              {[0, 1, 2, 3, 4, 5].map((i) => (
-                <li key={i} className="flex flex-col gap-2.5 rounded-card border border-divider p-4">
-                  <Skeleton className="h-3 w-16" />
-                  <Skeleton className="h-5 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                </li>
-              ))}
-            </ul>
-          ) : ready.error ? (
-            <ErrorState error={ready.error} title={t("start.templatesError")} compact onRetry={() => void ready.refetch()} />
-          ) : (
-            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              {shown.map((report) => {
-                const chart = chartOfReport(report);
-                return (
-                  <li key={report.key} className="flex">
-                    <button
-                      type="button"
-                      onClick={() => start(report)}
-                      className="flex w-full flex-col gap-2.5 rounded-card border border-divider bg-card p-4 text-left shadow-card transition-colors duration-(--duration-hover) hover:border-strong hover:bg-subtle focus-visible:shadow-focus focus-visible:outline-none"
-                    >
-                      <span className="text-hint text-tertiary">{tReports(`categories.${report.category}.name`)}</span>
-                      <span className="-mt-1.5 line-clamp-2 text-card-title text-primary">{report.name}</span>
-                      <span className="flex flex-col gap-1 text-label font-normal text-secondary">
-                        <span className="flex items-center gap-2">
-                          <Icon icon={CHART_ICONS[chart]} size="sm" className="shrink-0 text-tertiary" />
-                          <span className="truncate">{t(`charts.${chart}`)}</span>
-                        </span>
-                        <span className="flex items-center gap-2">
-                          <Icon icon={Calendar03Icon} size="sm" className="shrink-0 text-tertiary" />
-                          <span className="truncate">{periodWords(report)}</span>
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-
-        <DialogFooter className="shrink-0 border-t border-divider px-6 py-4">
-          <Button type="button" variant="secondary" onClick={() => onStart({ kind: "scratch" })}>
-            {t("start.fromScratch")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </>
+      }
+      section={t("start.orTemplates")}
+      chips={ready.isLoading || ready.error ? null : [
+        { id: null, label: t("start.all") },
+        ...categories.map((c) => ({ id: c, label: tReports(`categories.${c}.name`) })),
+      ]}
+      chip={category}
+      onChip={setCategory}
+      scratch={{ label: t("start.fromScratch"), onClick: () => onStart({ kind: "scratch" }) }}
+    >
+      {ready.isLoading ? (
+        <StartCardsSkeleton />
+      ) : ready.error ? (
+        <ErrorState error={ready.error} title={t("start.templatesError")} compact onRetry={() => void ready.refetch()} />
+      ) : (
+        <StartCards>
+          {shown.map((report) => {
+            const chart = chartOfReport(report);
+            return (
+              <StartCard
+                key={report.key}
+                kind={tReports(`categories.${report.category}.name`)}
+                name={report.name}
+                lines={[
+                  { icon: CHART_ICONS[chart], text: t(`charts.${chart}`) },
+                  { icon: Calendar03Icon, text: periodWords(report) },
+                ]}
+                onClick={() => start(report)}
+              />
+            );
+          })}
+        </StartCards>
+      )}
+    </StartWindow>
   );
 };

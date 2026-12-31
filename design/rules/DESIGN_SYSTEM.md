@@ -21,7 +21,7 @@ here is changed (as with sentence case: `NAMING.md` § 1). Ulia's product-wide r
 | What | Where |
 |---|---|
 | The rules and values | `hris/styles/noddo/` — never edited by hand; a new package version replaces the files |
-| The one stylesheet | `hris/styles/globals.css` — imports Tailwind, then `tokens.css` unlayered, then maps the tokens onto Tailwind's theme |
+| The one stylesheet | `hris/styles/globals.css` — imports Tailwind, then `tokens.css` unlayered, then maps the tokens onto Tailwind's theme. `documentPage.css` beside it is a copy of the server's: the page of a document (`DOCUMENTS.md`) |
 | The component kit ("Desact") | `hris/components/desact/` — our code, written to SPEC |
 | Brand | `hris/components/brand/` — `NoddoWordmark`, `NoddoMark`, `PoweredByNoddo`; the only files that hard-code Wine and Rose |
 | Illustrations | `hris/components/illustrations/` — the 59 ring scenes as React, `<Illustration scene size>`, generated from the SVGs in `hris/styles/noddo/assets/illustrations/` by `npm run illustrations` (never edited by hand); the 404 page's moving drawing is `<NotFoundDrawing>` |
@@ -128,9 +128,9 @@ A rule that is not a component drifts, so these are the only ways to draw what t
 | Something that scrolls inside a box | `ScrollFade` (`components/ui/ScrollFade`), or `useScrollFade` + the `scroll-fade` class — § 9 | a hard cut, a `mask-image` written by hand |
 | A list of records in a table | `DataTable` + `stickyColumn` (`components/ui/DataTable`) — TABLES_AND_LISTS.md § 7 | Desact's bare `Table` for a list with a Name column |
 | A line that may not fit | `TruncatedText` (`components/ui/DataTable`) — … and, only when cut, the light tooltip | `truncate` with a `title`, a tooltip that is always there |
-| A required field | `RequiredLabel required` or `RequiredMark` — FORMS_AND_FIELDS.md § 1 | an asterisk typed into the words, "Optional" on the others |
+| A required or optional field | `RequiredLabel` with `required` or `required={false}` — FORMS_AND_FIELDS.md § 1 | an asterisk or "Optional" typed into the words |
 | An add / create or a complete button | `Button glyph="add"` / `glyph="complete"` — ACTIONS_AND_MENUS.md § 6 | an `Icon` typed into the label, another glyph |
-| A simple window | `DialogContent frame="simple"` — 520, radius 24, the 22/30 title (§ 7) | a hand-set radius, width and title size |
+| A simple window | `DialogContent frame="simple"` — 520, radius 24 (§ 7) | a hand-set radius, width and title size |
 | Sharing anything with people or by link | `ShareDialog` (`components/ui/ShareDialog`) — the product's one Share window: grantees, roles, the link row, a confirm in its place | a popover of chips per feature |
 | A public page opened without a session | `GuestPage` (`components/ui/GuestPage`) — the company bar and the "Made with" + wordmark footer | a page-specific header |
 | A chart | the report charts (`components/modules/reports/charts`, `size` card / window / widget) on `--chart-1…6`, text in ink, a tooltip on every chart — SPEC § 15 | a chart library, a series colour on text |
@@ -239,9 +239,10 @@ From the designers' rules of 25–30 Nov (`DECISIONS.md` § "Design system and U
   headers, sub-pages (a person, a cycle, a process) and anything inside a dialog. The title starts on the shell's top
   inset, 32, with no margin of its own; 28 between the title block and a tab row under it. Home keeps its greeting; the hub's own
   `HubTitle` already was 32/40.
-- **A simple window is 520 wide, radius 24, 32 inside, its title Inter Tight 22/30 600 −0.015em**
-  (`DialogContent frame="simple"`, `text-dialog-title`; drawn first as "Request time off"). SPEC § 13.7 has radius 20,
-  560 and an 18/26 title. A wider simple window keeps the frame and sets its width (the request in full, 680).
+- **A window's title is Inter Tight 20/28 600 −0.015em everywhere** (`text-dialog-title`, drawn by `DialogTitle` — Ulia);
+  no window sets its own. SPEC § 13.7 has 18/26. A side panel's title is `text-panel-title`, 22/30.
+- **A simple window is 520 wide, radius 24, 32 inside, its title that of every window**
+  (`DialogContent frame="simple"`; drawn first as "Request time off"). SPEC § 13.7 has radius 20 and 560. A wider simple window keeps the frame and sets its width (the request in full, 680).
   Confirmations (`ConfirmActionModal`, `sm` 400) and pickers (`lg` 800) are not simple windows; the other form dialogs
   move to the frame when they are next touched.
 - **Process colours, product-wide** (the Tasks package): onboarding the approved green with Login03, offboarding the
@@ -275,6 +276,9 @@ From the designers' answers of 8 Dec (`hris/design/screens/fields-accessibility`
   (`text-report-*`), the canvas tools at radius 12 and the edit bar at 14 (`--radius-canvas-tool`, `--radius-canvas-bar`),
   and a picked card's accent glow (`--shadow-picked`).
 
+- **noddo AI's answers have type roles of their own** (`text-answer*`, `text-asked*`), and every card in the chat is one frame
+  (`components/modules/assistant/chat/cardFrame.ts`): a new card takes it and adds no border or shadow.
+
 From the Forms package of 14 Dec:
 
 - **A form's colour is its own palette**, not the tags': the company accent first (a new form's default), then
@@ -296,6 +300,16 @@ From Ulia's package of first-time hints and friendly details:
   exception to § 7's untinted shadows, for this one card.
 - **Rings that wave** (every 5 s) at *Welcome back*, an anniversary and the first approved time off: the only motion that repeats by itself. It stands
   still under `prefers-reduced-motion`.
+
+From Ulia's package of motions:
+
+- **The nod is no longer the one motion.** Something moves **only after a person has done something, only once, and to show that it worked or where a
+  thing went**: an approved card leaving the deck, a ticked task, a progress bar growing, a row leaving or entering a list, the save bar going, a first-time hint
+  being drawn. Pages, tabs, menus, the sidebar and a table that opens stay still. Which motion is which: `hris/design/screens/motion/spec.md`.
+- **A list moves through `components/ui/ListMotion`,** never by an animation of its own: `MovingList` / `MovingBlock` around the rows (or the `view` of
+  `DataTable` and `SettingsList`), `data-row` with the id on each row. **`view` names what the reader looks at** — filters, search, sorting, what is unfolded:
+  without it a row that a filter hides would seem to leave. Rows with `data-row` are never nested in one another.
+- **A wait for a motion goes through `lib/motion`** (`whileSeen`), which does not wait where nothing moves.
 
 **An exception for one screen is in that screen's spec** ("Changes to SPEC" and "Built"), not here: the joiner's link
 page and the Start a process window (`lifecycle-*`), the profile's two tabs and the Employment windows

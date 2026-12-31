@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { showActionError } from "@/lib/errors/errorToast";
-import { useAnswers } from "@/components/modules/home/widgets/WaitingOnYouWidget";
-import { setAnswersHeld } from "@/components/modules/notifications/utils/answersHeld";
+import { useAnswers } from "@/components/modules/waiting/hooks/useAnswers";
+import { setAnswersHeld } from "@/components/modules/waiting/lib/answersHeld";
 import type { KeptAnswer, RowAnswer, WaitingItem } from "./waitingItems";
 
 /** How long a declined row stays to say so. */

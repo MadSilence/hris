@@ -11,10 +11,11 @@ import { useShortDates } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { Answer, Answers, FileAnswer, FillForm } from "@/models/forms";
 import { isRequired, visibleQuestions } from "@/models/forms/questions";
-import { FormIconTile, RequiredStar, formBand, formTint } from "../shared";
+import { FormIconTile, formBand, formTint } from "../shared";
 import { fromWire, isFileAnswer, problemsOf, summaryOf, toWire, type Problem } from "./answers";
 import { FileAnswerField, type LocalFile } from "./FileAnswerField";
 import { QuestionField } from "./QuestionField";
+import { FieldMark, FormMarks } from "@/components/ui/RequiredLabel";
 
 /** What a form needs to be drawn: a sent form (`FillForm`) is one; a form being previewed is made into one. */
 export type FillContent = Pick<FillForm, "name" | "description" | "look" | "questions"> &
@@ -257,7 +258,7 @@ export function FormFill({
             <p className="text-body text-secondary">{t("closed.description", { date: dates.date(form.closedAt, { weekday: true }) })}</p>
           </EndCard>
         ) : (
-          <>
+          <FormMarks>
             {visible.map((q) => {
               const problem = shownProblem(q.id);
               const fieldId = `${base}-field-${q.id}`;
@@ -276,7 +277,7 @@ export function FormFill({
                   <div className="flex flex-col gap-1">
                     <label id={`${base}-label-${q.id}`} htmlFor={fieldId} className="text-card-title break-words text-primary">
                       {q.label}
-                      {isRequired(q) && <RequiredStar />}
+                      <FieldMark required={isRequired(q)} sometimes={Boolean(q.condition)} />
                     </label>
                     {q.description && <p className="text-body break-words whitespace-pre-line text-tertiary">{q.description}</p>}
                   </div>
@@ -334,7 +335,7 @@ export function FormFill({
                 </p>
               )}
             </div>
-          </>
+          </FormMarks>
         )}
       </div>
     </div>
@@ -388,7 +389,7 @@ function EndCard({ icon, tone, title, children }: {
       >
         <Icon icon={icon} size="lg" />
       </span>
-      <h3 className="text-dialog-title text-primary">{title}</h3>
+      <h3 className="text-panel-title text-primary">{title}</h3>
       {children}
     </section>
   );

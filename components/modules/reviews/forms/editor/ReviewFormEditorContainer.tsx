@@ -14,7 +14,7 @@ import {
 } from "@/components/desact/dropdown-menu";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { StickyPageBar } from "@/components/layout/StickyPageBar";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { FormMarks, RequiredLabel } from "@/components/ui/RequiredLabel";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FormError } from "@/components/feedback/FormError";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -236,31 +236,33 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
 
         <TabsContent value="questions" className="mt-0 space-y-4">
           <section className="space-y-4 rounded-card border border-divider bg-card p-5">
-            <div className="space-y-1.5">
-              <RequiredLabel htmlFor="review-form-name" required>{tCommon("fields.name")}</RequiredLabel>
-              <Input
-                id="review-form-name"
-                value={draft.name}
-                disabled={readOnly}
-                aria-invalid={nameError ? true : undefined}
-                onChange={(e) => { patch({ name: e.target.value }); setNameError(null); }}
-              />
-              {nameError && <FieldError>{nameError}</FieldError>}
-            </div>
-            <div className="space-y-1.5">
-              <RequiredLabel htmlFor="review-form-description">{t("editor.introduction")}</RequiredLabel>
-              <MentionField
-                id="review-form-description"
-                multiline
-                rows={2}
-                value={draft.description}
-                disabled={readOnly}
-                onChange={(description) => patch({ description })}
-              />
-              <p className="text-hint text-tertiary">
-                {t("editor.introductionHint")}
-              </p>
-            </div>
+            <FormMarks>
+              <div className="space-y-1.5">
+                <RequiredLabel htmlFor="review-form-name" required>{tCommon("fields.name")}</RequiredLabel>
+                <Input
+                  id="review-form-name"
+                  value={draft.name}
+                  disabled={readOnly}
+                  aria-invalid={nameError ? true : undefined}
+                  onChange={(e) => { patch({ name: e.target.value }); setNameError(null); }}
+                />
+                {nameError && <FieldError>{nameError}</FieldError>}
+              </div>
+              <div className="space-y-1.5">
+                <RequiredLabel htmlFor="review-form-description" required={false}>{t("editor.introduction")}</RequiredLabel>
+                <MentionField
+                  id="review-form-description"
+                  multiline
+                  rows={2}
+                  value={draft.description}
+                  disabled={readOnly}
+                  onChange={(description) => patch({ description })}
+                />
+                <p className="text-hint text-tertiary">
+                  {t("editor.introductionHint")}
+                </p>
+              </div>
+            </FormMarks>
           </section>
 
           {draft.questions.length === 0 ? (

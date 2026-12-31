@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
-import AssignedUsersPanel from "@/components/modules/settings/shared/AssignedUsersPanel/AssignedUsersPanel";
+import AssignedUsersPanel from "@/components/modules/mfa/components/AssignedUsersPanel";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { TwoStepBadge } from "@/components/ui/StatusBadge";
 import { useSecurityCoverage } from "@/components/modules/mfa/hooks";

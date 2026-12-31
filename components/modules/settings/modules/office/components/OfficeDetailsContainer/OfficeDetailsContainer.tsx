@@ -31,8 +31,8 @@ import {
   SettingsSheet,
   SettingsSheetSkeleton,
   SettingsValue,
-} from "@/components/modules/settings/shared/SettingsSheet";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+} from "@/components/ui/SettingsSheet";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { useDisplayLanguage } from "@/lib/date";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
@@ -172,7 +172,7 @@ const OfficeDetails: React.FC<{
           <SettingsSection icon={Building03Icon} title={tPlaces("general")}>
             {canEdit ? (
               <>
-                <SettingsField label={tCommon("fields.name")} htmlFor={`${id}-name`} error={nameError}>
+                <SettingsField label={tCommon("fields.name")} required htmlFor={`${id}-name`} error={nameError}>
                   <Input
                     id={`${id}-name`}
                     value={values.name}
@@ -182,7 +182,7 @@ const OfficeDetails: React.FC<{
                     disabled={saving}
                   />
                 </SettingsField>
-                <SettingsField label={t("manager")} htmlFor={`${id}-manager`} error={errors.managerUserId}>
+                <SettingsField label={t("manager")} required={false} htmlFor={`${id}-manager`} error={errors.managerUserId}>
                   <UserPickerField
                     id={`${id}-manager`}
                     value={values.manager}
@@ -226,7 +226,7 @@ const OfficeDetails: React.FC<{
           <SettingsSection icon={Mail01Icon} title={t("details.contact")}>
             {canEdit ? (
               <div className="grid gap-4 sm:grid-cols-2">
-                <SettingsField label={tCommon("fields.email")} htmlFor={`${id}-email`} error={errors.email}>
+                <SettingsField label={tCommon("fields.email")} required={false} htmlFor={`${id}-email`} error={errors.email}>
                   <Input
                     id={`${id}-email`}
                     type="email"
@@ -236,7 +236,7 @@ const OfficeDetails: React.FC<{
                     disabled={saving}
                   />
                 </SettingsField>
-                <SettingsField label={t("phone")} htmlFor={`${id}-phone`} error={errors.phone}>
+                <SettingsField label={t("phone")} required={false} htmlFor={`${id}-phone`} error={errors.phone}>
                   <Input
                     id={`${id}-phone`}
                     type="tel"

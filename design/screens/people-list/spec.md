@@ -53,6 +53,7 @@ The calendar's filter builder, unchanged (conditions, "and", Add a condition, Re
 As the calendar: Group ▾ opens "Group by" (None · Department · Team · Office), 220 wide, right-aligned under the button, the picked one in accent with a tick. Grouped: the button becomes the picked pill "Group: Team ▾ | ×". **Group band**: 32 high, 32 in from both edges, padding 0 12, 2 px border-divider above and below (two bands in a row share one line), chevron 14 + team 13/18 600 accent-text + count 13/18 400 text-tertiary. Chevron folds the group (H06). People A–Z inside each group.
 
 ### Selection (H07) — the Documents selection bar
+**Replaced on 31 December by `people-selection-bar`**: *Ask noddo* and *Edit* only, × the one way to clear.
 Ticking a row replaces the toolbar with the bar from Documents T05: white, 1 px border-divider, shadow-1, radius popover, **48** high, padding 0 8 0 16. Left: partial checkbox · "3 selected" (500) · 1 × 20 divider · **Select all 245** (accent, 500) — after it, "All 245 selected" and "Clear selection" as today. Right: **Edit** (PencilEdit02) · **Request documents** (File01) — only for those who may, as today · × (clears). Selected rows: accent-subtle plate, radius 8, 20 in from each edge.
 
 ### Demo companies

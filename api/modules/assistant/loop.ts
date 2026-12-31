@@ -20,6 +20,7 @@ import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutoma
 import { documentDraftOf, templateEditOf, type DocumentDraftCard, type TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { formDraftOf, type FormDraftCard } from "@/api/modules/operations/propose/draftForm";
 import { hubDraftOf, type HubDraftCard } from "@/api/modules/operations/propose/draftHub";
+import { roleDraftOf, type RoleDraft } from "@/api/modules/operations/propose/draftRole";
 import { policyDraftOf, type PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
 import { templateDraftOf, type TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
 import type { DataBlock } from "@/components/modules/assistant/model/blocks";
@@ -71,6 +72,8 @@ export type ChatEvent =
   | { type: "templateEdit"; edit: TemplateEditEvent }
   /** A leave policy: stored only when the person saves it in the policy window. */
   | { type: "policyDraft"; policy: PolicyDraftCard }
+  /** A role: stored only when the person saves it on the new role's page. */
+  | { type: "roleDraft"; role: RoleDraft }
   | { type: "stopped"; reason: StopReason }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -404,6 +407,11 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           if (policy) {
             proposals++;
             emit({ type: "policyDraft", policy });
+          }
+          const role = roleDraftOf(value);
+          if (role) {
+            proposals++;
+            emit({ type: "roleDraft", role });
           }
           const proposal = proposalIn(value);
           if (proposal) {

@@ -12,7 +12,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { useDocumentTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { displayName } from "@/models/user/personName";

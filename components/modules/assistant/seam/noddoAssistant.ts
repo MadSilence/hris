@@ -3,7 +3,7 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
-import type { AgentDraft, AnswerBlock, DocumentDraft, FormDraft, HubDraft, PolicyDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { AgentDraft, AnswerBlock, DocumentDraft, FormDraft, HubDraft, PolicyDraft, RoleDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
@@ -63,6 +63,7 @@ export type LiveWords = {
   hubIntro: string;
   /** The same over a drafted leave policy. */
   policyIntro: string;
+  roleIntro: string;
 };
 
 const TOPICS: Record<string, WorkingTopic> = {
@@ -120,6 +121,7 @@ type ServerEvent =
   | { type: "templateEdit"; edit: TemplateEditEvent }
   | { type: "hubDraft"; hub: HubDraft }
   | { type: "policyDraft"; policy: PolicyDraft }
+  | { type: "roleDraft"; role: RoleDraft }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -329,6 +331,9 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
       case "policyDraft":
         cards.push({ kind: "policyDraft", id: id(), state: "draft", draft: event.policy });
         break;
+      case "roleDraft":
+        cards.push({ kind: "roleDraft", id: id(), state: "draft", draft: event.role });
+        break;
       case "stopped":
         notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
         break;
@@ -342,7 +347,7 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
-  // A drafted agent, flow, form, template, hub text or policy is introduced in the product's own sentence: the card under it says the rest.
+  // A drafted agent, flow, form, template, hub text, policy or role is introduced in the product's own sentence: the card under it says the rest.
   const said = cards.some((c) => c.kind === "agent")
     ? words.agentIntro
     : cards.some((c) => c.kind === "flowDraft")
@@ -355,11 +360,13 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
             ? words.hubIntro
             : cards.some((c) => c.kind === "policyDraft")
               ? words.policyIntro
-              : cards.some((c) => c.kind === "documentDraft")
-                ? words.documentIntro
-                : changed > 0
-                  ? words.templateChanged(changed)
-                  : text.trim();
+              : cards.some((c) => c.kind === "roleDraft")
+                ? words.roleIntro
+                : cards.some((c) => c.kind === "documentDraft")
+                  ? words.documentIntro
+                  : changed > 0
+                    ? words.templateChanged(changed)
+                    : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
     ...(said ? [{ kind: "text" as const, text: said }] : []),

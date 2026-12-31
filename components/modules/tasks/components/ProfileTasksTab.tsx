@@ -15,7 +15,7 @@ import { PeopleFilter } from "./PeopleFilter";
 import { ProcessLine } from "./ProcessLine";
 import { TaskBoardSkeleton } from "./TaskBoard";
 import { firstNameOf } from "./TaskPieces";
-import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
+import { TasksWorkspace } from "./TasksWorkspace";
 import { displayName, givenName } from "@/models/user/personName";
 import { canBeInvited } from "@/models/user/status";
 
@@ -46,7 +46,6 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
   const [assignee, setAssignee] = React.useState<string | null>(null);
   const [showCompleted, setShowCompleted] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
-  const [justAdded, setJustAdded] = useJustAdded();
   const query = usePersonTasks(userId, assignee);
   const invalidate = useInvalidateTasks();
   const completed = usePersonCompletedTasks(userId, assignee, showCompleted);
@@ -125,7 +124,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
             today={data.today}
             who="assignee"
             viewerId={viewer?.id}
-            justAdded={justAdded}
+            view={String(assignee)}
             endLine={t("comingUp.end", { name: personFirst })}
             emptyComingUp={pickedAssignee ? t("comingUp.filterNothing", { name: firstNameOf(pickedAssignee) }) : null}
           />
@@ -135,10 +134,7 @@ export const ProfileTasksTab: React.FC<{ userId: string }> = ({ userId }) => {
         <AddTaskDialog
           open={adding}
           onClose={() => setAdding(false)}
-          onAdded={(id) => {
-            setJustAdded(id);
-            void invalidate();
-          }}
+          onAdded={() => void invalidate()}
           viewer={viewerPerson}
           subject={own ? null : subject}
           own={own}

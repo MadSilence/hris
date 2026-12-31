@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: roles-and-access (UX review, module 1)
 owner: Ulia
 updated: 2026-12-31
@@ -95,3 +95,10 @@ Every string on each frame is in `words.md`. The strings this spec adds that are
 
 ## Changes to SPEC
 None. Every value comes from the approved frames: the role page RK01, the create window AG2-N1 and the sidebar DB4.
+
+## Built
+- **Where to see it:** Settings › Roles and access. Code: `components/modules/settings/modules/roles/` (`page/` is a role's page, `NewRoleDialog.tsx` the window).
+- **Draft with AI** opens the panel with the words; noddo AI answers with a card, and *Open* on it opens the new role's page unsaved, on Access. Nothing exists until
+  *Save*. The page is not opened by itself: the person sees in the chat what was drafted first. A page of a draft that was reloaded says that the draft is gone.
+- **A drafted role covers Access only.** Profile fields come with a copy of a role, or are set after it is saved.
+- **The New role window** has no templates until their texts come, and Manager is left out as one of the company's roles: the chips are *All* and *Your roles*.

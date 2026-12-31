@@ -2,6 +2,7 @@ import type { Tool } from "@anthropic-ai/sdk/resources/messages";
 import { parseFilter } from "@/api/modules/operations/read/searchPeople";
 import { NOT_VISIBLE } from "@/api/modules/operations/operation";
 import { WITHHELD } from "@/api/modules/operations/healthScope";
+import { settingsGroups } from "@/components/modules/settings/config/settings.config";
 import type {
   ChangeRow,
   DataBlock,
@@ -10,6 +11,7 @@ import type {
   PageView,
   PeopleRow,
   Place,
+  SettingKey,
   TaskRow,
   TeamRow,
   WaitingRow,
@@ -42,13 +44,23 @@ const SOURCES = [
   "get_team_staffing",
   "list_automation_runs",
   "list_person_reviews",
+  "get_role",
 ] as const;
 type Source = (typeof SOURCES)[number];
 
 const PARTIAL_MAX = 200;
 
-const PAGES = ["people", "orgChart", "calendar", "myTimeOff", "tasks", "inbox", "reports", "documents", "agents", "hub"] as const;
-const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear"] as const;
+const PAGES = [
+  "people", "orgChart", "calendar", "myTimeOff", "tasks", "inbox", "reports", "documents", "agents", "hub",
+  "attendance", "salary", "processes", "reviews", "forms", "person", "roles", "role", "settings", "setting",
+] as const;
+const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear", "compare", "profileFields", "people"] as const;
+
+/** The pages of Settings that are built, each by its key in the menu. */
+const SETTINGS = new Map(
+  settingsGroups.flatMap((group) => group.items).flatMap(({ labelKey, href }) =>
+    (href ? [[labelKey.slice("settingsMenu.items.".length) as SettingKey, href] as const] : [])),
+);
 
 export const SHOW_TOOL: Tool = {
   name: SHOW_TOOL_NAME,
@@ -56,7 +68,9 @@ export const SHOW_TOOL: Tool = {
     "Shows the answer's facts to the person as the app's own blocks, drawn from what your tools returned in this answer. " +
     "Call it once, together with your final sentence. blocks: up to three results to draw, each by the tool that returned " +
     "it, with ids to show only some rows (a person, request, task, unit or article id, or a holiday's date) and, for " +
-    "run_report, the chart to draw. page: a place in noddo to offer with a Go button, for \"take me to\" questions. " +
+    "run_report, the chart to draw. page: the place in noddo the answer is about, drawn as a button that opens it: every \"where\", \"how\", \"open\" and \"take me to\" answer carries one. " +
+    "Its id is the role's (page role) or the person's (page person), read with a tool in this answer; setting names a page of Settings (page setting). " +
+    "view opens the page at one part: compare (page roles), profileFields or people (page role), byTeam or byDepartment (orgChart), joinedThisYear or leftThisYear (page people). " +
     "choices: two or three short answers the person can press when you need to ask back. " +
     "partial: one plain sentence on what could not be checked and why, in the person's words, shown under the answer.",
   input_schema: {
@@ -78,7 +92,12 @@ export const SHOW_TOOL: Tool = {
       },
       page: {
         type: "object",
-        properties: { page: { type: "string", enum: [...PAGES] }, view: { type: "string", enum: [...VIEWS] } },
+        properties: {
+          page: { type: "string", enum: [...PAGES] },
+          view: { type: "string", enum: [...VIEWS] },
+          id: { type: "string", maxLength: 64 },
+          setting: { type: "string", enum: [...SETTINGS.keys()] },
+        },
         required: ["page"],
         additionalProperties: false,
       },
@@ -92,7 +111,7 @@ export const SHOW_TOOL: Tool = {
 
 export type ShowInput = {
   blocks?: { source: Source; ids?: string[]; chart?: "bar" | "line" | "donut" }[];
-  page?: { page: PageKey; view?: PageView };
+  page?: { page: PageKey; view?: PageView; id?: string; setting?: SettingKey };
   choices?: string[];
   choicesArePeople?: boolean;
   partial?: string;
@@ -166,6 +185,7 @@ const knownPeople = (runs: ToolRun[]): Map<string, Known> => {
   };
   for (const r of resultsOf(runs, "search_people")) arr(obj(r.value).people).forEach((p) => add(obj(p)));
   for (const r of resultsOf(runs, "get_person")) add(obj(r.value));
+  for (const r of resultsOf(runs, "get_role")) arr(obj(obj(r.value).people).items).forEach((p) => add(obj(p)));
   return known;
 };
 
@@ -347,7 +367,8 @@ const datesBlock = (runs: ToolRun[], ctx: BlockContext, ids?: string[]): DataBlo
 
 const helpBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   const read = resultsOf(runs, "read_help_article").map((r) => obj(r.value));
-  const found = resultsOf(runs, "search_help").flatMap((r) => arr(obj(r.value).results).map(obj));
+  // What a search found is only listed when it is picked by its id: an answer names the articles it used.
+  const found = ids?.length ? resultsOf(runs, "search_help").flatMap((r) => arr(obj(r.value).results).map(obj)) : [];
   const rows = uniqueBy(picked([...read, ...found], (a) => [str(a.slug)], ids), (a) => String(a.slug))
     .filter((a) => str(a.slug) && str(a.title))
     .slice(0, 3)
@@ -492,6 +513,27 @@ const reviewsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   return rows.length ? { kind: "people", rows, total: rows.length, hidden: 0 } : null;
 };
 
+const ROLES = "/settings/people/roles";
+const roleHref = (id: string, tab?: string) => `${ROLES}/${encodeURIComponent(id)}${tab ? `?tab=${tab}` : ""}`;
+
+/** The people who have one role. */
+const rolePeopleBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
+  const role = resultsOf(runs, "get_role").map((r) => obj(r.value)).filter((r) => str(r.id)).at(-1);
+  if (!role) return null;
+  const people = obj(role.people);
+  const rows: PeopleRow[] = picked(arr(people.items).map(obj), (p) => [str(p.id)], ids)
+    .filter((p) => str(p.name))
+    .map((p) => ({ id: str(p.id), name: String(p.name), avatarUrl: str(p.avatarUrl) }));
+  if (rows.length === 0) return null;
+  return {
+    kind: "people",
+    rows,
+    ...counted(rows.length, num(people.total), ids),
+    hidden: 0,
+    place: { kind: "rolePeople", href: roleHref(String(role.id), "people"), name: str(role.name) },
+  };
+};
+
 const tasksBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   const last = resultsOf(runs, "list_my_tasks").at(-1);
   if (!last) return null;
@@ -586,6 +628,46 @@ const reportBlock = (runs: ToolRun[], ctx: BlockContext, chart?: "bar" | "line" 
   };
 };
 
+/** The roles this turn has read, by id: a role's page is named from them, never from the model's words. */
+const knownRoles = (runs: ToolRun[]): Map<string, string> => {
+  const known = new Map<string, string>();
+  const add = (role: Obj) => {
+    if (str(role.id) && str(role.name)) known.set(String(role.id), String(role.name));
+  };
+  for (const r of resultsOf(runs, "get_role")) [obj(r.value), ...arr(obj(obj(r.value).roles).items).map(obj)].forEach(add);
+  for (const name of ["who_may_access", "get_person_access"]) {
+    for (const r of resultsOf(runs, name)) arr(obj(r.value).roles).map(obj).forEach(add);
+  }
+  return known;
+};
+
+/** A page whose id the turn has not read opens the list it is in: there is no name to say and no page to trust. */
+const pageBlock = (asked: NonNullable<ShowInput["page"]>, runs: ToolRun[], ctx: BlockContext): Extract<DataBlock, { kind: "page" }> | null => {
+  const { id } = asked;
+  let page = asked.page;
+  if (page === "role") {
+    const name = id && knownRoles(runs).get(id);
+    if (id && name) {
+      const view = asked.view === "profileFields" || asked.view === "people" ? asked.view : null;
+      return { kind: "page", page, view, name, href: roleHref(id, view === "profileFields" ? "field-access" : (view ?? undefined)) };
+    }
+    page = "roles";
+  }
+  if (page === "person") {
+    const name = id && (id === ctx.personId ? null : knownPeople(runs).get(id)?.name);
+    if (id && name) return { kind: "page", page, view: null, name, href: profileHref(id) };
+    page = "people";
+  }
+  if (page === "setting") {
+    const href = asked.setting && SETTINGS.get(asked.setting);
+    if (asked.setting && href) return asked.setting === "rolesAccess" ? { kind: "page", page: "roles", view: null, href: ROLES } : { kind: "page", page, view: null, setting: asked.setting, href };
+    page = "settings";
+  }
+  if (!PAGES.includes(page)) return null;
+  const view = asked.view && PAGE_VIEWS[page]?.includes(asked.view) ? asked.view : null;
+  return { kind: "page", page, view, href: pageHref(page, view ?? undefined, ctx) };
+};
+
 const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext): string => {
   const year = (ctx.today ?? "").slice(0, 4);
   const span = (field: string) =>
@@ -613,6 +695,24 @@ const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext):
       return "/automations";
     case "hub":
       return "/hub";
+    case "attendance":
+      return "/attendance";
+    case "salary":
+      return "/salary";
+    case "processes":
+      return "/processes";
+    case "reviews":
+      return "/reviews";
+    case "forms":
+      return "/forms";
+    case "roles":
+    case "role":
+      return view === "compare" ? `${ROLES}?tab=compare` : ROLES;
+    case "person":
+      return PEOPLE;
+    case "settings":
+    case "setting":
+      return "/settings";
   }
 };
 
@@ -620,6 +720,7 @@ const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext):
 const PAGE_VIEWS: Partial<Record<PageKey, readonly PageView[]>> = {
   people: ["joinedThisYear", "leftThisYear"],
   orgChart: ["byTeam", "byDepartment"],
+  roles: ["compare"],
 };
 
 export const blocksFor = (show: ShowInput, runs: ToolRun[], ctx: BlockContext): DataBlock[] => {
@@ -710,6 +811,11 @@ export const blocksFor = (show: ShowInput, runs: ToolRun[], ctx: BlockContext): 
         if (block) out.push(block);
         break;
       }
+      case "get_role": {
+        const block = rolePeopleBlock(runs, b.ids);
+        if (block) out.push(block);
+        break;
+      }
       case "list_person_reviews": {
         const block = reviewsBlock(runs, b.ids);
         if (block) out.push(block);
@@ -718,10 +824,8 @@ export const blocksFor = (show: ShowInput, runs: ToolRun[], ctx: BlockContext): 
     }
   }
   const blocks = out.slice(0, 4);
-  if (show.page && PAGES.includes(show.page.page)) {
-    const view = show.page.view && PAGE_VIEWS[show.page.page]?.includes(show.page.view) ? show.page.view : null;
-    blocks.push({ kind: "page", page: show.page.page, view, href: pageHref(show.page.page, view ?? undefined, ctx) });
-  }
+  const page = show.page && pageBlock(show.page, runs, ctx);
+  if (page) blocks.push(page);
   const choices = (show.choices ?? []).map((c) => c.trim()).filter(Boolean).slice(0, 3);
   if (choices.length >= 2) blocks.push({ kind: "choices", choices: choices.map((label) => ({ label, person: show.choicesArePeople === true })) });
   return blocks;

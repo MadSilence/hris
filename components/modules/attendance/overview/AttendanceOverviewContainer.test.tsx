@@ -14,7 +14,7 @@ jest.mock("./useAttendanceView", () => ({
     setTab: jest.fn(), setDate: jest.fn(), setQuery: jest.fn(), setFilters: jest.fn(), setGroup: jest.fn(), apply: jest.fn(),
   }),
 }));
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: { id: "c1" } }) }));
 jest.mock("@/components/modules/attendance/hooks", () => ({

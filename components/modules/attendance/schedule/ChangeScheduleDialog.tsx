@@ -1,7 +1,7 @@
 "use client";
 
 import { nextDay } from "@/lib/date";
-import { useEffect, useRef, useState, type FC } from "react";
+import { useEffect, useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
@@ -12,7 +12,6 @@ import { Switch } from "@/components/desact/switch";
 import { FieldError } from "@/components/desact/field-error";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
@@ -145,19 +144,14 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
   };
 
   const dirty = opened !== "" && shapeOf(days, perDay, same, each, from, logsHours) !== opened;
-  const leaveFormRef = useRef<HTMLDivElement>(null);
   const busy = add.isPending || change.isPending || setLogsHours.isPending;
-  const discard = useConfirmDiscard({
-    dirty,
-    busy,
-    onClose: () => onOpenChange(false),
-    onSave: () => submitFormIn(leaveFormRef),
-  });
+  const close = () => {
+    if (!busy) onOpenChange(false);
+  };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : discard.requestClose())}>
-      <DialogContent ref={leaveFormRef} className="sm:max-w-130">
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent unsaved={dirty} className="sm:max-w-130">
         <DialogHeader>
           <DialogTitle>{t("changeSchedule.title")}</DialogTitle>
           {currentLine && (
@@ -247,13 +241,11 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
 
           <FormError message={error} />
           <DialogFooter>
-            <DialogCancel variant="ghost" onClick={discard.requestClose}>{tCommon("actions.cancel")}</DialogCancel>
+            <DialogCancel variant="ghost" onClick={close}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" loading={busy}>{t("changeSchedule.save")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 };

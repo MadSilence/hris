@@ -25,8 +25,8 @@ export type AccountOverviewDTO = {
   /** They have signed in through the company's identity provider. */
   companySso: boolean;
   /**
-   * The viewer may reset their two-step login: false for one's own account, and for a protected one (a System Owner,
-   * a holder of a SETTINGS MANAGE right) unless the viewer is a System Owner, or an Admin holding the right and the
+   * The viewer may reset their two-step login: false for one's own account, and for a protected one (a System owner,
+   * a holder of a SETTINGS MANAGE right) unless the viewer is a System owner, or an Admin holding the right and the
    * account is not an owner's.
    */
   mayReset: boolean;

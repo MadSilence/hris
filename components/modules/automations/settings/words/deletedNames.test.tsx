@@ -13,7 +13,7 @@ jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: nu
 jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: () => true }));
 jest.mock("../../hooks", () => ({ ...jest.requireActual("../../hooks"), useAutomationCatalog: () => ({ data: undefined }) }));
 jest.mock("@/components/modules/forms/hooks", () => ({ useFormsById: () => [] }));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: () => ({ data: mockFields }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: mockFields }) }));
 jest.mock("@/components/hooks/useReferenceOptions", () => ({
   useReferenceOptions: (source: string) => ({ known: mockIsRead && source === "teams" ? [{ id: "t1", label: "Mobile" }] : [], isRead: mockIsRead }),
 }));

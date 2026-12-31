@@ -15,11 +15,10 @@ import { Input } from "@/components/desact/input";
 import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { Switch } from "@/components/desact/switch";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { TimePicker } from "@/components/ui/TimePicker";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -45,7 +44,6 @@ import {
 } from "./postDraft";
 import { forgetPostWritten, usePostAutosave, usePostWrittenBeforeLogOut } from "./usePostAutosave";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { changedFields } from "@/lib/changedFields";
 
 type Then = "DRAFT" | "PUBLISH" | "SCHEDULE";
 
@@ -195,8 +193,8 @@ const SchedulePopover: React.FC<{ busy: boolean; publishAt: string | null; onSch
 
 /**
  * New post / Edit post: the cover, the title (required), the text, who sees it, Pin to the top and Notify people; Save
- * draft, Schedule, Publish. A published post's footer is Cancel / Save changes, and closing it with changes asks first;
- * a draft saves itself. Show on Home is not offered until the Company news widget exists.
+ * draft, Schedule, Publish. A published post's footer is Cancel / Save changes; a draft
+ * saves itself. Show on Home is not offered until the Company news widget exists.
  */
 export const PostEditorDialog: React.FC<{
   open: boolean;
@@ -220,7 +218,8 @@ export const PostEditorDialog: React.FC<{
   // A new post has no edit answer to carry "Unpins …", so the post pinned now comes from the hub's home.
   const home = useHubHome("ALL");
   const pinnedNow = postId ? null : home.data?.pinned?.title ?? null;
-  // The form asks before it lets go of something written; until it is mounted, closing is plain.
+  const [unsaved, setUnsaved] = React.useState(false);
+  // The form saves a draft on its way out; until it is mounted, closing is plain.
   const requestClose = React.useRef<() => void>(() => onOpenChange(false));
   React.useEffect(() => {
     if (!open) requestClose.current = () => onOpenChange(false);
@@ -228,7 +227,7 @@ export const PostEditorDialog: React.FC<{
   return (
     <Dialog open={open} onOpenChange={(next) => !next && requestClose.current()}>
       {open && (
-        <DialogContent size="lg" className="flex max-h-[90vh] flex-col gap-0 p-0" hideClose>
+        <DialogContent unsaved={unsaved} size="lg" className="flex max-h-[90vh] flex-col gap-0 p-0" hideClose>
           {postId && edit.isLoading ? (
             <div className="flex justify-center py-16">
               <DialogTitle className="sr-only">{t("post.editTitle")}</DialogTitle>
@@ -254,6 +253,7 @@ export const PostEditorDialog: React.FC<{
               registerClose={(close) => {
                 requestClose.current = close;
               }}
+              onUnsavedChange={setUnsaved}
             />
           )}
         </DialogContent>
@@ -277,9 +277,11 @@ export const PostForm: React.FC<{
   restored?: boolean;
   pinnedElsewhereTitle: string | null;
   onClose: () => void;
-  /** Hands the dialog this form's own close, which asks first when something is written. */
+  /** Hands the dialog this form's own close, which saves a draft first. */
   registerClose?: (close: () => void) => void;
-}> = ({ postId, initial, written = null, status, publishAt = null, version = null, restored = false, pinnedElsewhereTitle, onClose, registerClose }) => {
+  /** Whether closing now would lose something written. */
+  onUnsavedChange?: (unsaved: boolean) => void;
+}> = ({ postId, initial, written = null, status, publishAt = null, version = null, restored = false, pinnedElsewhereTitle, onClose, registerClose, onUnsavedChange }) => {
   const t = useTranslations("hub");
   const router = useRouter();
   const invalidate = useInvalidateHub();
@@ -288,7 +290,6 @@ export const PostForm: React.FC<{
   const [formError, setFormError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState<Then | null>(null);
   const [audienceOpen, setAudienceOpen] = React.useState(false);
-  const [confirmDiscard, setConfirmDiscard] = React.useState(false);
   const published = status === "PUBLISHED";
   // What this form last wrote: a publish or a schedule refused after the save leaves the form open, and trying again
   // saves the same post at its new version — not a second one, nor over "somebody else's".
@@ -303,9 +304,14 @@ export const PostForm: React.FC<{
     startsFrom: initial,
     saved,
   });
+  const dirty = isPostDirty(draft, initial);
+  const unsaved = dirty && (!autosaves || !draft.title.trim());
+  React.useEffect(() => {
+    onUnsavedChange?.(unsaved);
+    return () => onUnsavedChange?.(false);
+  }, [unsaved, onUnsavedChange]);
   const tryClose = async () => {
-    if (!isPostDirty(draft, initial)) return onClose();
-    if (!autosaves || !draft.title.trim()) return setConfirmDiscard(true);
+    if (!dirty || unsaved) return onClose();
     const failure = await autosave.flush();
     if (failure) return setFormError(messageForError(failure));
     void invalidate();
@@ -363,7 +369,7 @@ export const PostForm: React.FC<{
         onKeyDown={(e) => {
           if (e.key === "Escape") {
             e.preventDefault();
-            void tryClose();
+            if (!unsaved) void tryClose();
           }
         }}
       >
@@ -464,16 +470,6 @@ export const PostForm: React.FC<{
         subject="post"
         value={draft.audience}
         onApply={(audience: typeof draft.audience, _resolved: AudienceResolved | undefined) => set("audience", audience)}
-      />
-      <ConfirmCancelModal
-        onSaveAction={() => void submit("DRAFT")}
-        changes={changedFields(initial, draft).length}
-        isOpen={confirmDiscard}
-        onCancelAction={() => setConfirmDiscard(false)}
-        onConfirmAction={() => {
-          setConfirmDiscard(false);
-          onClose();
-        }}
       />
     </>
   );

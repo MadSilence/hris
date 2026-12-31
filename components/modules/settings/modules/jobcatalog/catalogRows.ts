@@ -25,6 +25,27 @@ const positionsByRole = (family: JobFamily): Job[][] => {
   return [...byName.values()];
 };
 
+type Returning = {
+  /** A family, and the positions that come back with it. */
+  families: ReadonlyMap<string, { restoreJobIds: string[] } | undefined>;
+  /** A role, by any of its positions: it comes back at all of its levels. */
+  roles: { has: (id: string) => boolean };
+};
+
+/** The catalog as if these were already back from the archive. */
+export const withBack = (families: JobFamily[], back: Returning): JobFamily[] =>
+  families.map((family) => {
+    const returned = new Set(back.families.get(family.id)?.restoreJobIds);
+    for (const jobs of positionsByRole(family)) {
+      if (jobs.some((job) => back.roles.has(job.id))) for (const job of jobs) returned.add(job.id);
+    }
+    return {
+      ...family,
+      archived: family.archived && !back.families.has(family.id),
+      jobs: family.jobs.map((job) => (returned.has(job.id) ? { ...job, archived: false } : job)),
+    };
+  });
+
 /** The live families and their live roles. */
 export const familyRows = (families: JobFamily[], query = ""): FamilyRows[] => {
   const words = query.trim().toLowerCase();

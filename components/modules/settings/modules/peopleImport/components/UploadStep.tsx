@@ -11,7 +11,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
 import type { PeopleImportKind } from "@/api/modules/peopleImport/dto";
-import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { useImportKinds, useUploadPeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
 import { IMPORT_KINDS, KIND_ORDER } from "./importKinds";
 import { InlineAlert } from "@/components/desact/alert";

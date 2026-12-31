@@ -3,7 +3,7 @@
 import { use, useState } from "react";
 import { notFound } from "next/navigation";
 import { PageGate } from "@/components/auth/PageGate";
-import { ReportsCategoryPage, ReportsNoAccess } from "@/components/modules/reports/page";
+import { ReportsCategoryPage } from "@/components/modules/reports/page";
 import { NewReport, useCanMakeReports } from "@/components/modules/reports/editor";
 import { categoryOfSlug } from "@/components/modules/reports/ready";
 import { useReportWindow } from "@/components/modules/reports/window";
@@ -16,7 +16,7 @@ export default function ReportsCategoryRoute({ params }: { params: Promise<{ cat
   const reportWindow = useReportWindow();
   if (!category) notFound();
   return (
-    <PageGate resource="REPORTS.REPORT" fallback={<ReportsNoAccess />}>
+    <PageGate resource="REPORTS.REPORT">
       <ReportsCategoryPage category={category} onNewReport={canMake ? () => setCreating(true) : undefined} />
       {canMake ? <NewReport open={creating} onOpenChange={setCreating} onSaved={(id) => reportWindow?.open(id)} /> : null}
     </PageGate>

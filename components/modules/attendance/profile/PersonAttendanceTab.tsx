@@ -42,7 +42,7 @@ import {
 } from "./AttendanceSideCard";
 import { rangesMinutes, type TimeRange } from "./TimeRanges";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
-import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { ActionError } from "@/lib/errors/ActionError";
 
 type AttendanceTranslator = ReturnType<typeof useTranslations<"attendance">>;

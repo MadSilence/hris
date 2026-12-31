@@ -19,7 +19,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { useStartImpersonation } from "@/components/modules/auth/impersonation/hooks/useStartImpersonation";
-import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { RowAction, RowActionDestructive, RowActionSeparator, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import type { ProcessType } from "@/models/lifecycle";
 import type { User } from "@/models/user/User";

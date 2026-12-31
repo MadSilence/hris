@@ -5,10 +5,9 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, RequiredMark } from "@/components/ui/RequiredLabel";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
@@ -77,14 +76,14 @@ export const MakeTaskDialog: React.FC<{
   };
 
   const [opened] = React.useState(() => ({ title, assignee }));
-  const changes = [title !== opened.title, assignee !== opened.assignee, due !== ""].filter(Boolean).length;
-  const leaveFormRef = React.useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty: changes > 0, changes, busy, onClose, onSave: () => submitFormIn(leaveFormRef) });
+  const dirty = title !== opened.title || assignee !== opened.assignee || due !== "";
+  const close = () => {
+    if (!busy) onClose();
+  };
 
   return (
-    <>
-    <Dialog open onOpenChange={(open) => !open && discard.requestClose()}>
-      <DialogContent ref={leaveFormRef}>
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={dirty}>
         <DialogHeader>
           <DialogTitle>{t("task.title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("task.title")}</DialogDescription>
@@ -127,9 +126,9 @@ export const MakeTaskDialog: React.FC<{
                 />
               </div>
               <div className="flex min-w-0 flex-col gap-2">
-                <Label htmlFor="note-task-due">
+                <RequiredLabel htmlFor="note-task-due" required={false}>
                   {t("task.due")}
-                </Label>
+                </RequiredLabel>
                 <DatePicker id="note-task-due" value={due} onChange={setDue} placeholder={t("task.noDueDate")} clearable />
               </div>
             </div>
@@ -148,7 +147,7 @@ export const MakeTaskDialog: React.FC<{
           {error && <FormError message={error} />}
 
           <DialogFooter>
-            <DialogCancel variant="ghost" onClick={discard.requestClose}>
+            <DialogCancel variant="ghost" onClick={close}>
               {t("task.cancel")}
             </DialogCancel>
             <Button type="submit" loading={busy}>
@@ -158,7 +157,5 @@ export const MakeTaskDialog: React.FC<{
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 };

@@ -6,8 +6,9 @@ import { ClipboardIcon, FileImportIcon, FileTextIcon, IdCardIcon, SignatureIcon 
 import type { IconSvgElement } from "@/components/desact/icon";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { hubIcon } from "@/components/modules/hub/shared";
-import { agreementLineKey } from "@/components/modules/home/widgets/waitingOnYouDeck";
-import { KIND_ICON, finishFields, useChangeLine } from "@/components/modules/home/widgets/WaitingOnYouWidget";
+import { useChangeLine } from "@/components/modules/waiting/hooks/useChangeLine";
+import { KIND_ICON, finishFields } from "@/components/modules/waiting/lib/cards";
+import { agreementLineKey, taskCardKind } from "@/components/modules/waiting/lib/deck";
 import { useFieldNames } from "@/components/modules/profileChanges";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
@@ -72,11 +73,12 @@ export const useWaitingWords = () => {
     const go = (label: string): RowAction => ({ kind: "go", label });
     const own = Boolean(userId) && task.subject?.id === userId;
     const subject = task.subject?.name ?? "";
+    const kind = taskCardKind(task);
 
-    if (task.source === "DETAILS") {
+    if (kind === "DETAILS") {
       return { face, icon: IdCardIcon, title: t.rich("waiting.details", { ...from, b: Bold }), detail: withDay(task.description, task.dueDate, "by"), action: go(t("waiting.fillIn")) };
     }
-    if (task.kind === "QUESTIONNAIRE" && task.formRecipientId) {
+    if (kind === "FORM" && task.formRecipientId) {
       const answered = task.formAnsweredCount ?? 0;
       const progress = answered > 0 ? t("waiting.answered", { answered, total: task.formQuestionCount ?? answered }) : "";
       return {
@@ -86,10 +88,10 @@ export const useWaitingWords = () => {
         action: go(answered > 0 ? t("waiting.continue") : t("waiting.fillIn")),
       };
     }
-    if (task.kind === "SIGN" && task.envelopeId) {
+    if (kind === "SIGN" && task.envelopeId) {
       return { face, icon: SignatureIcon, title: t.rich("waiting.signDocument", { ...from, b: Bold }), detail: withDay(title, task.dueDate, "sign"), action: go(t("waiting.sign")) };
     }
-    if (task.kind === "DOCUMENT") {
+    if (kind === "DOCUMENT") {
       const about = task.timeOff ? joined(title, t("waiting.documentFor", { policy: task.timeOff.policyName })) : title;
       return { face, icon: FileImportIcon, title: t.rich("waiting.document", { ...from, b: Bold }), detail: withDay(about, task.dueDate, "by"), action: go(t("waiting.upload")) };
     }
@@ -99,7 +101,7 @@ export const useWaitingWords = () => {
         title: t.rich("waiting.peers", { name: subject, b: Bold }), detail: withDay(task.description?.trim(), task.dueDate, "due"), action: go(t("waiting.review")),
       };
     }
-    if (task.kind === "REVIEW" || task.kind === "NOMINATE_PEERS" || task.kind === "APPROVE_REVIEW") {
+    if (kind === "REVIEW") {
       return {
         face: !own && subject ? { name: subject, avatarUrl: task.subject.avatarUrl } : null, icon: KIND_ICON.REVIEW,
         title: Bold(title), detail: withDay(task.description?.trim(), task.dueDate, task.kind === "REVIEW" ? "write" : "due"),

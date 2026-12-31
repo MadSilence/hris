@@ -168,7 +168,7 @@ class HrisAuthSessionService {
 
   /**
    * What the second step's screen shows before anything is typed: the step, and for how many days *Remember this
-   * device* would remember — 0 when it is not offered (the company does not allow it, or a System Owner).
+   * device* would remember — 0 when it is not offered (the company does not allow it, or a System owner).
    */
   public async describeMfaChallenge(challengeToken: string, subdomain: string): Promise<{ purpose: "SIGN_IN" | "ENROL_AT_SIGN_IN"; rememberDays: number }> {
     const { data } = await hrisApiClient.postWithResponse<{ purpose: "SIGN_IN" | "ENROL_AT_SIGN_IN"; rememberDays: number }>(

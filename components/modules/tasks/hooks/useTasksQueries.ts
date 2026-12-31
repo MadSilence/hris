@@ -3,7 +3,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
-import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
+import { NOTIFICATIONS_QUERY_KEY } from "@/lib/notificationsQueryKeys";
 import type { CompletedTasksPage, PersonProcessSummary, PersonTasks, TaskResult, TasksPage, TasksView } from "@/models/lifecycle";
 
 /** The Tasks tab, the Tasks page and the header's process slot. */

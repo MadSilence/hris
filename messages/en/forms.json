@@ -43,10 +43,6 @@
     "ownHint": "{place, select, AUTOMATION {This flow’s own copy. Opens in a new tab.} other {This template’s own copy. Opens in a new tab.}}",
     "formHint": "Opens in a new tab."
   },
-  "noAccess": {
-    "title": "Not available to you",
-    "description": "Ask an admin of your company for access."
-  },
   "sendingName": "{name} · {month}",
   "page": {
     "all": "All",

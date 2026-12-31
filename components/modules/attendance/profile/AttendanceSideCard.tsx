@@ -49,7 +49,7 @@ const Head: FC<{ label?: string; title: string; sub?: string; onClose?: () => vo
   <div className="flex items-start justify-between gap-2">
     <div className="flex min-w-0 flex-col">
       {label && <span className="text-hint font-medium text-tertiary">{label}</span>}
-      <span className="text-dialog-title text-primary">{title}</span>
+      <span className="text-panel-title text-primary">{title}</span>
       {sub && <span className="text-body text-secondary">{sub}</span>}
     </div>
     {onClose && (

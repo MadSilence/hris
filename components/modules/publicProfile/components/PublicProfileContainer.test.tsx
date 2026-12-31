@@ -18,7 +18,7 @@ jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: 
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "u1" }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: { name: "Acme" } }) }));
 jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: undefined }) }));
-jest.mock("@/components/modules/organization/modules/profile/context/ProfileEditGuard", () => {
+jest.mock("@/components/hooks/ProfileEditGuard", () => {
   const setDirty = jest.fn();
   return { useProfileEditGuard: () => ({ setDirty }) };
 });

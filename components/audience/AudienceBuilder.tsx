@@ -8,7 +8,7 @@ import { Input } from "@/components/desact/input";
 import { Checkbox } from "@/components/desact/checkbox";
 import { optionChip } from "@/components/audience/optionChip";
 import { useAccess } from "@/components/auth/useAccess";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { canAccess } from "@/models/access";
 import { catalogGate, usePeopleListFilter } from "@/components/audience/peopleListFilter";
@@ -71,6 +71,8 @@ type Props = {
   readOnly?: boolean;
   /** At the end of the line of "Add a condition". */
   aside?: React.ReactNode;
+  /** "Add a condition" as tall as a button. */
+  roomy?: boolean;
   /** Whether a condition is begun and not finished; an unfinished one is not in `value`. */
   onUnfinishedChange?: (unfinished: boolean) => void;
 };
@@ -98,6 +100,7 @@ export const AudienceBuilder: React.FC<Props> = ({
   mayBeEmpty = false,
   readOnly = false,
   aside,
+  roomy = false,
   onUnfinishedChange,
 }) => {
   const t = useTranslations("access");
@@ -260,7 +263,7 @@ export const AudienceBuilder: React.FC<Props> = ({
 
       {((allComplete && !readOnly) || aside) && (
         <div className="flex min-h-[26px] items-center justify-between gap-3 py-1">
-          {allComplete && !readOnly ? <AddConditionButton onClick={addRow}>{t("audience.builder.addCondition")}</AddConditionButton> : <span />}
+          {allComplete && !readOnly ? <AddConditionButton roomy={roomy} onClick={addRow}>{t("audience.builder.addCondition")}</AddConditionButton> : <span />}
           {aside}
         </div>
       )}

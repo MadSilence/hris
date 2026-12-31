@@ -3,9 +3,8 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { AiMagicIcon, Alert02Icon, ArrowRight02Icon, File02Icon } from "@hugeicons/core-free-icons";
+import { File02Icon } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/desact/badge";
-import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { parseDoc, type DocNode } from "@/components/modules/hub/document";
@@ -16,6 +15,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { AnswerBlock } from "../model/types";
+import { DraftCard } from "./DraftCard";
 
 type DocumentBlock = Extract<AnswerBlock, { kind: "documentDraft" }>;
 type Section = { title: string; fields: string[]; toWrite: number };
@@ -93,21 +93,25 @@ export const DocumentDraftCard: React.FC<{
   // Nothing is published with words still to write, so a published one has none left.
   const blanks = (count: number) => (published ? 0 : count);
   return (
-    <div data-slot="document-draft-card" className="flex w-full max-w-[480px] flex-col gap-3 rounded-card bg-card px-[18px] pt-4 pb-3.5 shadow-card">
-      {!opened && (
-        <span className="flex items-center gap-1.5 text-hint text-tertiary">
-          <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
-          {t("drafted")}
-        </span>
-      )}
-      <span className="flex min-w-0 items-center gap-2">
+    <DraftCard
+      slot="document-draft-card"
+      title={draft.name}
+      tile={
         <span className="flex size-9 shrink-0 items-center justify-center rounded-popover border border-divider bg-card text-accent">
           <Icon icon={File02Icon} size="md" />
         </span>
-        <span className="truncate text-card-title text-primary">{draft.name}</span>
-        {draft.category && <Badge className="shrink-0 rounded-pill bg-subtle text-secondary">{draft.category.name}</Badge>}
-        {!opened && <StatusBadge status="draft" label={t("draft")} />}
-      </span>
+      }
+      kind={draft.category && <Badge className="shrink-0 rounded-pill bg-subtle text-secondary">{draft.category.name}</Badge>}
+      drafted={t("drafted")}
+      opening={busy}
+      failure={block.state === "failed" ? block.failure : undefined}
+      onDismiss={dismiss}
+      onOpen={() => void open()}
+      opened={!opened ? null : {
+        status: published ? <StatusBadge status="approved" label={t("published")} /> : <StatusBadge status="draft" label={t("draft")} />,
+        onOpen: () => go(opened),
+      }}
+    >
       {outline.sections.length > 0 && (
         <ol aria-label={t("sections")} className="flex flex-col gap-1.5">
           {outline.sections.map((section, i) => (
@@ -122,32 +126,6 @@ export const DocumentDraftCard: React.FC<{
         </ol>
       )}
       <p className="text-hint text-tertiary">{t("summary", { fields: outline.fields, signatures: outline.signatures, blanks: blanks(outline.toWrite) })}</p>
-      {block.state === "failed" && block.failure && (
-        <p role="alert" className="flex items-start gap-2 text-label font-normal text-secondary">
-          <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0 text-tertiary" />
-          {block.failure}
-        </p>
-      )}
-      <div className="mt-1 flex items-center gap-3">
-        {opened ? (
-          <>
-            {published ? <StatusBadge status="approved" label={t("published")} /> : <StatusBadge status="draft" label={t("draft")} />}
-            <Button type="button" variant="secondary" size="sm" className="ml-auto" onClick={() => go(opened)}>
-              {t("open")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={dismiss}>
-              {t("dismiss")}
-            </Button>
-            <Button type="button" size="sm" className="ml-auto" loading={busy} loadingLabel={t("opening")} onClick={() => void open()}>
-              {t("openInEditor")}
-              <Icon icon={ArrowRight02Icon} size="sm" />
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
+    </DraftCard>
   );
 };

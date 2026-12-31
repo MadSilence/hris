@@ -177,8 +177,8 @@ const PostError: React.FC<{ error: unknown; onRetry: () => void; onClose: () => 
         scene={refused ? "policies" : "no-results"}
         size="m"
         titleSize="section"
-        title={refused ? t("errors.privateTitle") : t("errors.goneTitle")}
-        line={refused ? t("errors.privateLine") : t("errors.goneLine")}
+        title={refused ? tc("access.pagePrivate") : t("errors.goneTitle")}
+        line={refused ? tc("access.askAdmin") : t("errors.goneLine")}
         className="min-h-[420px] px-10 py-10"
         action={
           <div className="flex gap-3">

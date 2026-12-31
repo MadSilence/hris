@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: people-selection-bar
 owner: Ulia
 updated: 2026-12-31
@@ -25,3 +25,9 @@ In `words.md`.
 
 ## Changes to SPEC
 None.
+
+---
+
+## Built
+- **Where to see it:** Organization › People, tick a row. Documents uses the same bar.
+- **Differs from the design:** none known. Asking many people for documents or details at once can no longer be started from People.

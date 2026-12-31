@@ -7,7 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FieldError } from "@/components/desact/field-error";
 import { Label } from "@/components/desact/label";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { FieldMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
 
 /*
@@ -39,7 +39,7 @@ export const Field: React.FC<{
     {label != null && (
       <Label htmlFor={htmlFor} className="mb-0 text-label">
         <span id={labelId}>{label}</span>
-        {required && <RequiredMark />}
+        {required !== undefined && <FieldMark required={required} />}
       </Label>
     )}
     {children}

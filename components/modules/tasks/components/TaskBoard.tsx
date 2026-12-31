@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { MovingBlock } from "@/components/ui/ListMotion";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
 import { useWeekStartsOn } from "@/lib/date";
@@ -18,8 +19,8 @@ export type TaskBoardHandlers = {
   onTick: (task: Task) => void;
   onMove: (task: Task, dueDate: string) => void;
   busy: ReadonlySet<string>;
-  /** The task just added: its card wears the accent ring for a moment. */
-  justAdded: string | null;
+  /** Ticked a moment ago, still in their places. */
+  ticked: ReadonlySet<string>;
 };
 
 /** The four columns (fixed height, scrolling inside), then Coming up grouped by period. */
@@ -29,10 +30,12 @@ export const TaskBoard: React.FC<
     today: string;
     who: TaskWho;
     endLine: string;
+    /** The filters the tasks were read by. */
+    view: string;
     /** Shown only when a filter left Coming up empty. */
     emptyComingUp?: string | null;
   }
-> = ({ tasks, today, who, endLine, emptyComingUp, ...handlers }) => {
+> = ({ tasks, today, who, endLine, view, emptyComingUp, ...handlers }) => {
   const t = useTranslations("tasks");
   const dates = useTaskDates();
   const weekStartsOn = useWeekStartsOn();
@@ -63,6 +66,7 @@ export const TaskBoard: React.FC<
               <span className="font-normal text-tertiary">{columns[key].length}</span>
               {header[key].date && <span className="ml-auto text-hint font-normal text-tertiary">{header[key].date}</span>}
             </h3>
+            <MovingBlock view={view} className="flex min-h-0 flex-1 flex-col">
             {columns[key].length === 0 ? (
               <p className="grid flex-1 place-items-center text-label font-normal text-tertiary">{t("columns.nothingDue")}</p>
             ) : (
@@ -76,12 +80,13 @@ export const TaskBoard: React.FC<
                     onOpen={() => handlers.onOpen(task)}
                     onTick={() => handlers.onTick(task)}
                     busy={handlers.busy.has(task.id)}
-                    justAdded={handlers.justAdded === task.id}
+                    done={handlers.ticked.has(task.id)}
                     move={move(task)}
                   />
                 ))}
               </ScrollFade>
             )}
+            </MovingBlock>
           </section>
         ))}
       </div>
@@ -94,7 +99,7 @@ export const TaskBoard: React.FC<
         {upCount === 0 ? (
           emptyComingUp ? <p className="text-label font-normal text-tertiary">{emptyComingUp}</p> : null
         ) : (
-          <>
+          <MovingBlock view={view} className="flex flex-col gap-3">
             {comingUp.map((group) => (
               <div key={group.key} className="flex flex-col gap-1.5">
                 <p className="pt-2 text-hint font-medium text-tertiary">
@@ -113,7 +118,7 @@ export const TaskBoard: React.FC<
                       onOpen={() => handlers.onOpen(task)}
                       onTick={() => handlers.onTick(task)}
                       busy={handlers.busy.has(task.id)}
-                      justAdded={handlers.justAdded === task.id}
+                      done={handlers.ticked.has(task.id)}
                       move={move(task)}
                     />
                   ))}
@@ -121,7 +126,7 @@ export const TaskBoard: React.FC<
               </div>
             ))}
             <p className={cn("pt-2 text-label font-normal text-tertiary")}>{endLine}</p>
-          </>
+          </MovingBlock>
         )}
       </section>
     </div>

@@ -75,11 +75,9 @@
       "emptyArchived": "Nobody has this archived role."
     },
     "removeUser": {
-      "title": "Remove person from role",
-      "body": "This will remove <b>{name}</b> from this role.",
-      "warning": "Warning",
-      "ownOwner": "This is you. You will lose the System Owner role and be logged out at once; another owner can give it back.",
-      "other": "They lose the access this role gives until it is given again."
+      "title": "Take System owner from yourself?",
+      "body": "You will be logged out at once. Another owner can give it back.",
+      "confirm": "Take System owner"
     },
     "exportAssigned": {
       "title": "Export people",
@@ -92,30 +90,15 @@
       "included": "Included: role name, status, whether it is built in, permissions, people."
     },
     "form": {
-      "useTemplate": "Choose from a template",
-      "useTemplateHint": "Pick a ready configuration and customize it in the future.",
       "roleName": "Role name",
-      "template": "Template",
-      "selectTemplate": "Select template",
-      "templateNote": "The next step previews exactly what the template creates in your company — and lets you rename it if a role of that name exists — before anything is applied.",
-      "nameRequired": "Please enter a role name.",
-      "nameRequiredShort": "Role name is required.",
-      "nameMin": "Role name must be at least 2 characters.",
-      "nameMax": "Role name must be at most 120 characters.",
-      "nameTooLong": "Role name is too long.",
-      "nameTaken": "A role with this name already exists.",
-      "descriptionMax": "Description must be at most 500 characters.",
-      "templateRequired": "Please select a template."
-    },
-    "add": {
-      "title": "Add new role",
-      "description": "Create a new role from scratch or start from a template and adjust it later."
+      "nameRequired": "Add a name",
+      "nameMin": "Use at least 2 characters",
+      "nameTooLong": "Use 100 characters or fewer",
+      "nameTaken": "Another role has this name"
     },
     "upsert": {
       "renameTitle": "Edit role",
-      "duplicateTitle": "Duplicate role",
-      "duplicateDescription": "Create a new role based on this one. You can edit permissions later.",
-      "duplicateSubmit": "Create duplicate"
+      "duplicateTitle": "Duplicate role"
     },
     "delete": {
       "title": "Delete role",
@@ -226,9 +209,7 @@
           "parent": "New parent department"
         }
       },
-      "peopleKept": "People who hold these jobs kept them while they were archived.",
       "description": {
-        "positions": "Choose which archived jobs come back with {name}.",
         "subDepartments": "Choose which archived sub-departments come back with {name}.",
         "subTeams": "Choose which archived sub-teams come back with {name}."
       }
@@ -396,7 +377,8 @@
         "DOCUMENT_SENDING": "documents sent to many people",
         "DOCUMENT_TEMPLATE_IMPORT": "a document import",
         "TemplateImportSchedule": "a document import"
-      }
+      },
+      "morePeople": "{count, plural, one {and # more person} other {and # more people}}"
     },
     "detail": {
       "action": "Action",
@@ -529,104 +511,6 @@
     "title": "{title} is not available yet",
     "description": "We’re building it — nothing to set up yet."
   },
-  "templates": {
-    "description": "Ready-made roles, profile fields, onboarding checklists and review forms. Open one to see exactly what it would create in your company, adjust it, and apply it as a copy you can change afterwards.",
-    "suggested": "Suggested",
-    "sensitive": "Sensitive",
-    "kind": {
-      "fieldSet": {
-        "label": "Field sets",
-        "description": "A section of the profile and the fields in it."
-      },
-      "role": {
-        "label": "Roles",
-        "description": "A role with its permissions and field access."
-      },
-      "process": {
-        "label": "Onboarding checklists",
-        "description": "A checklist for a new joiner's first days, ready for the canvas."
-      },
-      "reviewForm": {
-        "label": "Review forms",
-        "description": "A performance review form, ready for a review cycle."
-      }
-    },
-    "catalogue": {
-      "emptyTitle": "No templates to apply",
-      "emptyDescription": "Start from one — it takes about five minutes.",
-      "applied": "Applied v{version}",
-      "appliedAt": "Applied v{version} · {date}",
-      "available": "v{version} Available",
-      "items": "{count, plural, one {# item} other {# items}}"
-    },
-    "outcome": {
-      "new": "New",
-      "existing": "Already there",
-      "clash": "Name taken",
-      "dropped": "Dropped"
-    },
-    "type": {
-      "section": "Section",
-      "field": "Field",
-      "fieldOf": "Field · {type}",
-      "role": "Role",
-      "checklist": "Checklist",
-      "reviewForm": "Review form"
-    },
-    "scope": {
-      "company": "Company",
-      "directReports": "Direct reports",
-      "allReports": "Everybody below",
-      "self": "Own"
-    },
-    "due": {
-      "beforeStart": "Before the start",
-      "day": "Day {day}",
-      "daysBefore": "{count, plural, one {# day before} other {# days before}}"
-    },
-    "assignee": {
-      "target": "the new joiner",
-      "onboardingManager": "the onboarding manager"
-    },
-    "preview": {
-      "findChoice": "Find a choice",
-      "fallbackTitle": "Template",
-      "description": "{summary} Version {version}. Applying copies it into the company: what it creates is yours to change afterwards, and nothing links it back to the template.",
-      "nothingToCreate": "Nothing to create",
-      "apply": "Apply · {count} to create",
-      "summary": {
-        "existing": "{count} already there",
-        "skipped": "{count} skipped",
-        "dropped": "{count} dropped"
-      },
-      "include": "Include {title}",
-      "appliedBefore": "Applied before — its fields are already in the company, so it is not needed again.",
-      "usesFields": "This template uses fields from it. Left out, what points at those fields is dropped.",
-      "applyItem": "Apply {name}",
-      "onlyOwner": "Only the System Owner will see it until a role is given access.",
-      "seenBy": "Seen by {readers} and the System Owner.",
-      "clashChoice": "What to do with {name}",
-      "clashSkip": "Skip — keep the company's own",
-      "clashRename": "Create as “{name} (template)”",
-      "renameTaken": "“{name}” is taken too. Skip it, or rename the company's own first.",
-      "grantsCount": "{selected} of {count} Grants",
-      "entriesCount": "{count, plural, one {# Entry} other {# Entries}}",
-      "tasksCount": "{count, plural, one {# Task} other {# Tasks}}",
-      "existingField": "{count, plural, one {Existing field · # value} other {Existing field · # values}}",
-      "permissions": "Permissions",
-      "fieldAccess": "Field access"
-    },
-    "result": {
-      "title": "{title} Applied",
-      "fallbackTitle": "Template applied",
-      "description": "Everything below is an ordinary part of the company now. Change it on its own page.",
-      "back": "Back to templates",
-      "outcome": {
-        "created": "Created",
-        "skipped": "Skipped"
-      }
-    }
-  },
   "loginSso": {
     "description": "How people log in to the company, and how long a login lasts.",
     "signInSecurity": "Login security"
@@ -645,7 +529,7 @@
     "mode": {
       "off": "Off",
       "optional": "Optional — password or single sign-on",
-      "required": "Required — single sign-on only (System Owners keep the password)",
+      "required": "Required — single sign-on only (System owners keep the password)",
       "badge": {
         "off": "Off",
         "optional": "Optional",
@@ -657,10 +541,10 @@
       "findDuration": "Find a duration",
       "saved": "Single sign-on saved",
       "title": "Single sign-on",
-      "ownerOnlyHint": "Only a System Owner can change the provider, its address, and whether its two-step login and its email are trusted.",
-      "ownerOnly": "Only a System Owner can change this",
+      "ownerOnlyHint": "Only a System owner can change the provider, its address, and whether its two-step login and its email are trusted.",
+      "ownerOnly": "Only a System owner can change this",
       "trustIdpMfa": "Trust the provider's two-step login",
-      "trustIdpMfaHint": "People who pass the provider's second step skip ours. System Owners always answer ours.",
+      "trustIdpMfaHint": "People who pass the provider's second step skip ours. System owners always answer ours.",
       "providerOther": "another provider",
       "address": "Identity provider address",
       "addressHint": "Paste the OpenID Connect issuer, or the address of the SAML metadata. Which provider it is, and the protocol, are read from what it answers.",
@@ -676,15 +560,15 @@
       "secretNotSet": "Not set.",
       "entityId": "Entity ID — paste into the identity provider",
       "acsUrl": "Assertion consumer service URL",
-      "requiredWarning": "Saving logs out everyone who logged in with a password, except the System Owners. Every System Owner needs two-step login first.",
+      "requiredWarning": "Saving logs out everyone who logged in with a password, except the System owners. Every System owner needs two-step login first.",
       "sessionLasts": "A single sign-on session lasts",
       "test": "Test connection",
       "testSecretAccepted": "The client secret works.",
       "testSecretRejected": "The provider refused the client secret. Paste the current one and save.",
       "testSecretNotChecked": "The client secret was not checked: this provider doesn't let it be tried without a login.",
       "secretExpires": "Secret expires on",
-      "expiresHint": "We remind the System Owners and Admins 30 and 7 days before.",
-      "certificateExpires": "The certificate expires on {date}. We remind the System Owners and Admins 30 and 7 days before.",
+      "expiresHint": "We remind the System owners and Admins 30 and 7 days before.",
+      "certificateExpires": "The certificate expires on {date}. We remind the System owners and Admins 30 and 7 days before.",
       "trustEmail": "Trust the email this provider sends",
       "trustEmailHint": "For a provider that doesn't mark addresses as verified. The first login links people by this address, so turn it on only if your provider controls it.",
       "remove": "Remove",
@@ -1192,7 +1076,8 @@
       },
       "units": {
         "days": "days"
-      }
+      },
+      "added": "Added"
     }
   }
 }

@@ -3,7 +3,6 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { toast } from "sonner";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp/stepUp";
 import { showActionError, showError } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { HeldActionKind } from "@/models/heldActions";
@@ -96,9 +95,8 @@ export const holdWithUndo = async ({
   /** A second action on the toast, before Undo: pressing it applies the answer now, then runs. */
   action?: { label: string; onClick: () => void };
 }): Promise<boolean> => {
-  // An answer that gives an administrator's right asks who it is, as the direct call would.
   const held = await call(() =>
-    withStepUpAction(() => holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload })),
+    holdActionAction(payload === undefined ? { kind, targetId } : { kind, targetId, payload }),
   );
   if (held === null) return false;
   if (held.status !== ActionStatus.SUCCESS || !held.data) {

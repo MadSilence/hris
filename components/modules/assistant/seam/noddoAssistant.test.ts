@@ -71,7 +71,7 @@ describe("a drafted agent in the live answer", () => {
       formIntro: "form",
       templateIntro: "template", documentIntro: "template", templateChanged: () => "",
       hubIntro: "Here’s a draft for the hub.",
-      policyIntro: "Here’s a draft policy.",
+      policyIntro: "Here’s a draft policy.", roleIntro: "A draft role.",
     };
     const events = [];
     for await (const event of askLive(
@@ -110,7 +110,7 @@ describe("a drafted agent in the live answer", () => {
       formIntro: "form",
       templateIntro: "template", documentIntro: "template", templateChanged: () => "",
       hubIntro: "Here’s a draft for the hub.",
-      policyIntro: "Here’s a draft policy.",
+      policyIntro: "Here’s a draft policy.", roleIntro: "A draft role.",
     };
     const events = [];
     for await (const event of askLive(
@@ -148,7 +148,7 @@ describe("a drafted agent in the live answer", () => {
       formIntro: "Here’s a draft form. Check it in the editor — it’s saved only from there.",
       templateIntro: "template", documentIntro: "template", templateChanged: () => "",
       hubIntro: "Here’s a draft for the hub.",
-      policyIntro: "Here’s a draft policy.",
+      policyIntro: "Here’s a draft policy.", roleIntro: "A draft role.",
     };
     const events = [];
     for await (const event of askLive(
@@ -186,7 +186,7 @@ describe("a drafted agent in the live answer", () => {
       formIntro: "form",
       templateIntro: "Here’s a draft template.", documentIntro: "Here’s a draft template.", templateChanged: () => "",
       hubIntro: "Here’s a draft for the hub.",
-      policyIntro: "Here’s a draft policy.",
+      policyIntro: "Here’s a draft policy.", roleIntro: "A draft role.",
     };
     const events = [];
     for await (const event of askLive(
@@ -211,7 +211,7 @@ describe("a drafted agent in the live answer", () => {
     const none = () => "";
     const words = {
       working: none, done: none, stopped: none, unreadable: none, aboutFiles: none,
-      agentIntro: "", flowIntro: "", formIntro: "", templateIntro: "", documentIntro: "", templateChanged: () => "", hubIntro: "A draft for the hub.", policyIntro: "A draft policy.",
+      agentIntro: "", flowIntro: "", formIntro: "", templateIntro: "", documentIntro: "", templateChanged: () => "", hubIntro: "A draft for the hub.", policyIntro: "A draft policy.", roleIntro: "A draft role.",
     };
     const events = [];
     for await (const one of askLive(

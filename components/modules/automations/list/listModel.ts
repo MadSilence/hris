@@ -82,6 +82,7 @@ export const pauseFixFor = (automation: AutomationSummary, viewerId?: string | n
   if (automation.status !== "PAUSED" || !automation.pause) return null;
   switch (automation.pause.reason) {
     case "OWNER_LEFT":
+    case "OWNER_BLOCKED":
       return "makeMeOwner";
     case "OWNER_LACKS_RIGHT":
       // The owner who lost the right is the one person the server refuses to make the owner again:

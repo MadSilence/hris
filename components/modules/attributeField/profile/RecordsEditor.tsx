@@ -6,7 +6,7 @@ import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { FieldMark } from "@/components/ui/RequiredLabel";
 import type { ObjectFieldDef, ObjectRecord } from "@/models/attribute/objectFields";
 import { asRecords } from "../reading/RecordsView";
 import { GroupFieldEditor } from "./GroupFieldEditor";
@@ -26,7 +26,7 @@ const RecordFieldsEditor: FC<{
           <div key={f.key} className="space-y-1">
             <span aria-hidden className="text-hint text-primary">
               {label}
-              {f.required && <RequiredMark />}
+              <FieldMark required={Boolean(f.required)} />
             </span>
             <GroupFieldEditor field={f} label={label} value={record[f.key]} onChange={(v) => onChange({ ...record, [f.key]: v })} />
           </div>

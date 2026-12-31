@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ListMotion } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
 
 /** A list's Name column is never narrower than this. */
@@ -34,6 +35,8 @@ type DataTableProps = Omit<React.ComponentProps<"table">, "ref"> & {
   frameClassName?: string;
   /** Inside the scrolling box, after the table — an endless list's sentinel and its "Loading more". */
   after?: React.ReactNode;
+  /** What the reader looks at — filter, search, sorting, pages: rows with `data-row` move only when it stays the same. */
+  view?: string;
 };
 
 /**
@@ -51,6 +54,7 @@ export function DataTable({
   scrollRef,
   frameClassName,
   after,
+  view,
   className,
   style,
   ...props
@@ -93,6 +97,7 @@ export function DataTable({
         style={{ minWidth, ...style }}
         {...props}
       />
+      <ListMotion list={frame} view={view} />
       {after}
     </div>
   );

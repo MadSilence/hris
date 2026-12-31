@@ -1,5 +1,5 @@
 import { PageGate } from "@/components/auth/PageGate";
-import { TemplateEditor, TemplateNoAccess } from "@/components/modules/lifecycle/templates/editor";
+import { TemplateEditor } from "@/components/modules/lifecycle/templates/editor";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -7,7 +7,7 @@ type Props = { params: Promise<{ id: string }> };
 export default async function TemplateEditorPage({ params }: Props) {
   const { id } = await params;
   return (
-    <PageGate resource="PEOPLE.LIFECYCLE_TEMPLATES" action="VIEW" fallback={<TemplateNoAccess />}>
+    <PageGate resource="PEOPLE.LIFECYCLE_TEMPLATES" action="VIEW">
       <TemplateEditor templateId={id} />
     </PageGate>
   );

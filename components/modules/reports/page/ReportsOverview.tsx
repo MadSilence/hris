@@ -1,14 +1,12 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { PinIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/desact/tabs";
-import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import PageTitle from "@/components/layout/PageTitle";
 import { FilterChip } from "@/components/ui/FilterChip";
@@ -203,26 +201,6 @@ export const ReportsOverview: React.FC<{ onNewReport?: () => void }> = ({ onNewR
           </TabsContent>
         ))}
       </Tabs>
-    </div>
-  );
-};
-
-/** Reports for someone without the right to read them. */
-export const ReportsNoAccess: React.FC = () => {
-  const t = useTranslations("reports.page");
-  return (
-    <div className="flex h-(--page-fill-height) min-h-0 flex-col">
-      <PageTitle>{t("title")}</PageTitle>
-      <EmptyState
-        scene="analytics"
-        title={t("noAccess")}
-        description={t("noAccessLine")}
-        action={
-          <Button asChild variant="secondary">
-            <Link href="/dashboard">{t("goHome")}</Link>
-          </Button>
-        }
-      />
     </div>
   );
 };

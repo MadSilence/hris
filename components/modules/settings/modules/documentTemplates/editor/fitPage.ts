@@ -1,6 +1,7 @@
 import { PAGE } from "./paginate";
 
-const SIDE = 76;
+/** The printed page's side margin. */
+export const SIDE = 76;
 const NARROW_SIDE = 24;
 const MARGIN = 24;
 const SMALLEST = 0.84;

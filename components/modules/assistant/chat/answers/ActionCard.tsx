@@ -7,7 +7,6 @@ import dynamic from "next/dynamic";
 import { QueryClientContext } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import {
-  AiMagicIcon,
   Alert02Icon,
   ArrowRight02Icon,
   CalendarAdd01Icon,
@@ -27,8 +26,8 @@ import { cn } from "@/lib/cn";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type { AnswerBlock, ChangeVerb } from "../../model/types";
+import { DraftedLabel } from "../DraftCard";
 import { AnswerCard, Face } from "./AnswerCard";
 import { PeopleChanges } from "./PeopleChanges";
 import { formatTime } from "@/lib/date";
@@ -101,8 +100,7 @@ export const ActionCard: React.FC<{
     const proposalId = block.proposalId;
     const result = dismiss
       ? await dismissProposalAction(proposalId)
-      // A change that asks "confirm it is you" on its own screen asks it here too, then applies once more.
-      : await withStepUpAction(() => applyProposalAction(proposalId, block.edit?.kind === "comment" ? { comment } : {}));
+      : await applyProposalAction(proposalId, block.edit?.kind === "comment" ? { comment } : {});
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS) {
       onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });
@@ -190,10 +188,7 @@ export const ActionCard: React.FC<{
   return (
     <div className="flex w-full flex-col gap-2.5">
       <AnswerCard className={cn("px-4.5 pt-4 pb-3.5", expired && "opacity-60")}>
-        <span className="flex items-center gap-1.5 text-hint text-tertiary">
-          <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
-          {t(`label.${verb}`)}
-        </span>
+        <DraftedLabel text={t(`label.${verb}`)} />
         {block.title && <p className="mt-3.5 text-card-title text-primary">{say(block.title)}</p>}
         {isPeople && <PeopleChanges changes={block.changes} />}
         {(!isPeople || block.from) && <dl className="mt-2.5 flex flex-col">

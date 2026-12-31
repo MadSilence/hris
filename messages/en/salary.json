@@ -295,9 +295,7 @@
     "openPeople": "Open People",
     "noMatch": "No people match",
     "error": "We couldn’t load salaries",
-    "errorDescription": "Nothing is lost. Try again in a moment.",
-    "noAccess": "Not available to you",
-    "noAccessDescription": "Ask an admin of your company for access."
+    "errorDescription": "Nothing is lost. Try again in a moment."
   },
   "settings": {
     "description": "How the company's pay periods run.",

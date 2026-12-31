@@ -16,6 +16,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { MovingList } from "@/components/ui/ListMotion";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
@@ -359,18 +360,18 @@ export const AutomationsListContainer: React.FC<{
         )
       ) : (
         // Up to three across, never a card under 280: the room decides, so the panel beside the page takes a column away.
-        <ul className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
+        <MovingList view={JSON.stringify([filters, showArchived, scope])} className="grid grid-cols-[repeat(auto-fill,minmax(max(280px,calc((100%-2rem)/3)),1fr))] gap-4">
           {shownAgents.map((agent) => (
             <li key={agent.id}>
               <AgentCard agent={agent} />
             </li>
           ))}
           {shown.map((automation) => (
-            <li key={automation.id}>
+            <li key={automation.id} data-row={automation.id}>
               <AutomationCard automation={automation} canManage={canManage} showOwner={scope === "company"} onAction={onAction} />
             </li>
           ))}
-        </ul>
+        </MovingList>
       )}
 
       <ConfirmActionModal
@@ -403,7 +404,7 @@ export const AutomationsListContainer: React.FC<{
         title={t("makeMeOwner.title", { name: confirm?.automation.name ?? "" })}
         description={confirm?.automation.status === "DRAFT" && confirm.automation.ownerGone ? (
           <p>{t("card.draftOwnerGone", { owner: confirm.automation.owner?.name ?? t("card.someone") })}</p>
-        ) : confirm?.automation.pause?.reason === "OWNER_LEFT" || confirm?.automation.pause?.reason === "OWNER_LACKS_RIGHT" ? (
+        ) : confirm?.automation.pause?.reason === "OWNER_LEFT" || confirm?.automation.pause?.reason === "OWNER_BLOCKED" || confirm?.automation.pause?.reason === "OWNER_LACKS_RIGHT" ? (
           <p>
             {t(`makeMeOwner.${confirm.automation.pause.reason}`, {
               owner: confirm.automation.owner?.name ?? t("card.someone"),

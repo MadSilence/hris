@@ -8,6 +8,8 @@ import { labelOfChange } from "@/components/modules/organization/modules/profile
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
 import type { ChangeRow, DataBlock, Place, RowValue } from "../../model/blocks";
 
+type PageBlock = Extract<DataBlock, { kind: "page" }>;
+
 /** People rows shown before "Show all". */
 export const PEOPLE_SHOWN = 5;
 
@@ -18,12 +20,16 @@ export const PEOPLE_SHOWN = 5;
 export const useAnswerWords = () => {
   const t = useTranslations("assistant.answers");
   const tCommon = useTranslations("common");
+  const tNav = useTranslations("navigation");
   const dates = useShortDates();
 
   return React.useMemo(() => {
     const value = (v: RowValue | null | undefined) =>
       !v ? "" : v.kind === "text" ? v.text : dates.range(v.start, v.end ?? v.start, { weekday: !v.end || v.end === v.start });
-    const place = (p: Place) => (p.kind === "theirTimeOff" ? t("link.theirTimeOff", { name: p.name ?? "" }) : t(`link.${p.kind}`));
+    const place = (p: Place) => (p.kind === "theirTimeOff" || p.kind === "rolePeople" ? t(`link.${p.kind}`, { name: p.name ?? "" }) : t(`link.${p.kind}`));
+    const pageName = (p: PageBlock): string => (p.name ? p.name : p.page === "setting" && p.setting ? tNav(`settingsMenu.items.${p.setting}`) : t(`page.name.${p.page}`));
+    /** The button that opens a page, where the answer has more to it than the page. */
+    const openPage = (p: PageBlock): string => t("page.open", { page: p.page, name: pageName(p) });
     const change = (row: ChangeRow) => labelOfChange(tCommon, row as unknown as ScheduledChange);
     const lateBy = (due: string) => Math.max(1, daysBetween(due, isoToday()));
     const hidden = (count: number) => t("hidden", { count });
@@ -94,7 +100,7 @@ export const useAnswerWords = () => {
           }
           break;
         case "page":
-          lines.push(t(`page.name.${block.page}`));
+          lines.push(pageName(block));
           break;
         case "choices":
           lines.push(block.choices.map((c) => c.label).join(" · "));
@@ -103,8 +109,8 @@ export const useAnswerWords = () => {
       return lines.join("\n");
     };
 
-    return { t, dates, value, place, change, lateBy, hidden, days, plainOf };
-  }, [t, tCommon, dates]);
+    return { t, dates, value, place, pageName, openPage, change, lateBy, hidden, days, plainOf };
+  }, [t, tCommon, tNav, dates]);
 };
 
 export type AnswerWords = ReturnType<typeof useAnswerWords>;

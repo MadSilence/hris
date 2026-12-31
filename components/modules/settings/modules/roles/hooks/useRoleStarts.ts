@@ -14,6 +14,5 @@ export const useRoleStarts = (roleId: string) => {
   });
 };
 
-// Moving or canceling a start is giving or taking the role: one that administers asks "confirm it is you".
-export const useMoveRoleStart = () => useRoleMutation(moveRoleStartAction, { stepUp: true });
-export const useCancelRoleStart = () => useRoleMutation(cancelRoleStartAction, { stepUp: true });
+export const useMoveRoleStart = () => useRoleMutation(moveRoleStartAction);
+export const useCancelRoleStart = () => useRoleMutation(cancelRoleStartAction);

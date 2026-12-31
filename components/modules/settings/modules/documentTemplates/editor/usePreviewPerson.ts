@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 
 const KEY = "noddo.templatePreview";
 

@@ -52,7 +52,7 @@ export const NewChatIntro: React.FC<{
         <span className="flex size-14 items-center justify-center rounded-card bg-accent-subtle">
           <Icon icon={AiMagicIcon} size="lg" className="size-8 text-accent" />
         </span>
-        <h2 className="mt-4 text-dialog-title text-primary">
+        <h2 className="mt-4 text-panel-title text-primary">
           {selection
             ? t("intro.selectionTitle", { noun: selection.noun, count: selection.count })
             : t("intro.askAbout", { page: pageName(context?.kind === "page" ? context.page : origin) })}

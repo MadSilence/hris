@@ -4,7 +4,7 @@ import { useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import type { TimeOffPolicyAssignment } from "@/models/timeOff";
 import { useEndTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useEndTimeOffPolicyAssignment";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { isoToday } from "@/lib/date";

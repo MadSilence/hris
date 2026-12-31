@@ -10,7 +10,7 @@ import {
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 import { useCalendarViewMutations, useCalendarViews } from "@/components/modules/calendar/hooks/useCalendarViews";
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { CalendarView } from "@/models/calendarView";
 import type { CompanyCalendarAbsence, CompanyCalendarGrouping } from "@/models/calendar";
@@ -31,7 +31,7 @@ jest.mock("@tanstack/react-query", () => ({ ...jest.requireActual("@tanstack/rea
 jest.mock("@/components/hooks/useDebouncedValue", () => ({
   useDebouncedValue: (value: string) => value,
 }));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: jest.fn() }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: jest.fn() }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
@@ -496,7 +496,8 @@ describe("CompanyCalendarBoardContainer", () => {
 
       (useCompanyCalendarAbsences as jest.Mock).mockReturnValue({ ...failed, error: new ForbiddenError("no"), data: [] });
       render(<CompanyCalendarBoardContainer />);
-      expect(screen.getByTestId("board")).not.toHaveTextContent("flat board");
+      expect(screen.queryByTestId("board")).toBeNull();
+      expect(screen.getByText("This page is private")).toBeInTheDocument();
     });
 
     it("gives the board up when the leave of newly loaded days fails, and tries that read again", () => {

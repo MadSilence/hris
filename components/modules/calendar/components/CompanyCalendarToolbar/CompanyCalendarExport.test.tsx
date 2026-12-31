@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { CompanyCalendarExport } from "@/components/modules/calendar/components/CompanyCalendarToolbar/CompanyCalendarExport";
-import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { triggerExportPostDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 
 jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: ({ children }: { children: ReactNode }) => children }));
-jest.mock("@/components/modules/settings/shared/ExportDataModal/triggerExportDownload", () => ({ triggerExportPostDownload: jest.fn() }));
-jest.mock("@/components/modules/settings/shared/ExportDataModal", () => ({
+jest.mock("@/components/ui/ExportDataModal/triggerExportDownload", () => ({ triggerExportPostDownload: jest.fn() }));
+jest.mock("@/components/ui/ExportDataModal", () => ({
   ExportDataForm: ({ onSubmitAction }: { onSubmitAction: (values: { format: "csv" }) => void }) => (
     <button type="button" onClick={() => onSubmitAction({ format: "csv" })}>go</button>
   ),

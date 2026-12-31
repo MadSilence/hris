@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { HistoryIcon, InboxIcon, Menu01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { useUser } from "@/components/hooks/useUser/useUser";
+import { displayName } from "@/models/user/personName";
 import { useActiveSection } from "@/components/layout/Sidebar/useActiveSection";
 
 type PhoneBarProps = {
@@ -24,9 +26,12 @@ export const PhoneBar = ({ sections, profileId, companyName, waiting, onMenu }: 
   const t = useTranslations("navigation.menu");
   const pathname = usePathname();
   const { isActive, onOwnProfile } = useActiveSection(sections.map((s) => s.href), profileId);
+  // On a colleague's profile whose it is says more than the section it was opened from.
+  const colleague = useUser(onOwnProfile ? "" : pathname.match(/^\/organization\/people\/([^/]+)/)?.[1] ?? "").data;
   const title =
-    sections.find((s) => isActive(s.href))?.label
-    ?? (onOwnProfile ? t("myProfile") : pathname.startsWith("/preferences") ? t("myPreferences") : companyName);
+    colleague ? displayName(colleague)
+    : sections.find((s) => isActive(s.href))?.label
+      ?? (onOwnProfile ? t("myProfile") : pathname.startsWith("/preferences") ? t("myPreferences") : companyName);
 
   return (
     <header className="box-content flex h-14 shrink-0 items-center gap-1 border-b border-divider bg-page px-2 md:hidden">

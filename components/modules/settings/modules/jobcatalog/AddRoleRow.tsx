@@ -6,7 +6,7 @@ import { Add01Icon } from "@hugeicons/core-free-icons";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
-import { useSettingsTracks } from "@/components/modules/settings/shared/SettingsSheet";
+import { useSettingsTracks } from "@/components/ui/SettingsSheet";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { JobFamily, JobLevel, JobRole } from "@/models/job";
 import { useCreateJobRole, useOpenJobRoleLevel } from "./hooks/useJobCatalog";

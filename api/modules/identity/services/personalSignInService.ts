@@ -23,7 +23,7 @@ export type SignInOverviewDTO = {
 /** "Log in faster next time": whether this login has yet to see it, and what it offers — empty when nothing. */
 export type ConnectOfferDTO = { due: boolean; providers: ("GOOGLE" | "MICROSOFT")[] };
 
-/** `/me/sign-in` — Java decides what may go; every change there asks for step-up first. */
+/** `/me/sign-in` — Java decides what may go. */
 class PersonalSignInService {
   public async overview(): Promise<SignInOverviewDTO> {
     return hrisApiClient.get<SignInOverviewDTO>("/me/sign-in");
@@ -46,8 +46,8 @@ class PersonalSignInService {
     await hrisApiClient.post<void>("/me/sign-in/password", { password });
   }
 
-  public async removePassword(currentPassword: string): Promise<void> {
-    await hrisApiClient.post<void>("/me/sign-in/password/remove", { currentPassword });
+  public async removePassword(): Promise<void> {
+    await hrisApiClient.post<void>("/me/sign-in/password/remove");
   }
 
   public async disconnect(provider: "GOOGLE" | "MICROSOFT"): Promise<void> {

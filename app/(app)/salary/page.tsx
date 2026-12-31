@@ -2,7 +2,7 @@
 
 import { Suspense } from "react";
 import { PageGate } from "@/components/auth/PageGate";
-import { SalaryNoAccess, SalaryPageContainer } from "@/components/modules/salary/page";
+import { SalaryPageContainer } from "@/components/modules/salary/page";
 
 /**
  * Everyone's pay: the pay period and the salaries, for whoever holds the salary right. Without it
@@ -10,7 +10,7 @@ import { SalaryNoAccess, SalaryPageContainer } from "@/components/modules/salary
  */
 export default function SalaryPage() {
   return (
-    <PageGate resource="PEOPLE.SALARY" fallback={<SalaryNoAccess/>}>
+    <PageGate resource="PEOPLE.SALARY">
       <Suspense fallback={null}>
         <SalaryPageContainer/>
       </Suspense>

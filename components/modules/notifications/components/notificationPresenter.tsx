@@ -126,7 +126,7 @@ const automationHref = (ruleId: string, query?: { run: string }): string =>
 
 /** The `{reason, select, …}` argument of a pause: one of the four codes, else `other`. */
 const pauseReason = (reason: unknown): string =>
-  reason === "MANUAL" || reason === "OWNER_LEFT" || reason === "OWNER_LACKS_RIGHT" || reason === "TARGET_GONE" ? reason : "other";
+  reason === "MANUAL" || reason === "OWNER_LEFT" || reason === "OWNER_BLOCKED" || reason === "OWNER_LACKS_RIGHT" || reason === "TARGET_GONE" ? reason : "other";
 
 /** A formatted due date, with its select. */
 const dueOn = (value: unknown, language?: string) => ({ hasDue: has(value), due: sentenceDate(value, language) });
@@ -177,6 +177,15 @@ const HELD_TARGET_HREF: Record<HeldActionKind, (targetId: string) => string | nu
   REVIEW_FORM_ARCHIVE: (id) => `/reviews/forms/${id}`,
   AUTOMATION_ARCHIVE: (id) => `/automations/${id}`,
   DOCUMENT_TEMPLATE_ARCHIVE: (id) => `/settings/people/document-templates/${id}`,
+  ROLE_TAKE: (id) => `/organization/people/${id}`,
+  OFFICE_UNARCHIVE: (id) => `/settings/general/offices/${id}`,
+  LEGAL_ENTITY_UNARCHIVE: (id) => `/settings/general/legal-entities/${id}`,
+  DEPARTMENT_UNARCHIVE: (id) => `/settings/general/departments/${id}`,
+  TEAM_UNARCHIVE: (id) => `/settings/general/teams/${id}`,
+  JOB_ROLE_UNARCHIVE: (id) => `/settings/general/job-catalog/${id}`,
+  TEST_ITEMS_DELETE: () => "/inbox",
+  JOB_FAMILY_UNARCHIVE: () => "/settings/general/job-catalog",
+  ROLE_UNARCHIVE: (id) => `/settings/general/roles/${id}`,
   PEOPLE_VIEW_DELETE: () => "/organization/people",
   CALENDAR_VIEW_DELETE: () => "/calendar",
   ATTENDANCE_VIEW_DELETE: () => "/attendance",
@@ -688,7 +697,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       };
     }
     case "AUTOMATION_RULE_PAUSED": {
-      // The reason is a code (MANUAL, OWNER_LEFT, OWNER_LACKS_RIGHT, TARGET_GONE); `detail` is the engine's and not shown.
+      // The reason is a code (MANUAL, OWNER_LEFT, OWNER_BLOCKED, OWNER_LACKS_RIGHT, TARGET_GONE); `detail` is the engine's and not shown.
       const ruleId = str(p.automationRuleId);
       return {
         title: t("presenter.automationPaused.title"),

@@ -1,4 +1,4 @@
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import type { LeaverDecisionsDTO, LeaverReassignment } from "@/api/modules/users/clients/hrisApiUsersClient";
 
 /**

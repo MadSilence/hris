@@ -68,11 +68,7 @@ describe("applying a proposal", () => {
     expect((await hrisApiProposalsService.apply("p1")).result).toEqual({ id: "new", approverName: "Sarah Wilson" });
   });
 
-  it("puts the proposal back to waiting when the write asks to confirm it is you, and fails it on any other refusal", async () => {
-    apply.mockRejectedValueOnce(new ApiError("Confirm it is you", { status: 403, code: "AUTH00009" }));
-    await expect(hrisApiProposalsService.apply("p1")).rejects.toThrow("Confirm it is you");
-    expect(result).toHaveBeenLastCalledWith("p1", "PROPOSED", "AUTH00009", null);
-
+  it("fails the proposal with the code of the refusal", async () => {
     apply.mockRejectedValueOnce(new ApiError("No", { status: 403, code: "E00403" }));
     await expect(hrisApiProposalsService.apply("p1")).rejects.toThrow("No");
     expect(result).toHaveBeenLastCalledWith("p1", "FAILED", "E00403", null);

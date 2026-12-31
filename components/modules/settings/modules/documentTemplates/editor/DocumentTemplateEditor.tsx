@@ -17,8 +17,8 @@ import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archi
 import { NotFoundError } from "@/components/clients/exceptions";
 import { useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
 import { newBlockId, parseDoc } from "@/components/modules/hub/document";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { saveResponse } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
+import { saveResponse } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -281,6 +281,15 @@ const OpenTemplate: React.FC<{ loaded: DocumentTemplate }> = ({ loaded }) => {
   };
 
   const addField = (key: string) => editor && insertInline(editor, { type: FIELD, attrs: { key } }, touched.current);
+  /** With nobody signing, the first thing to fill in opens its window, which asks who does. */
+  const askWhoFillsIn = () => {
+    if (!editor || signers.length > 0) return;
+    let at: number | null = null;
+    editor.state.doc.descendants((node, pos) => {
+      if (at === null && node.type.name === FILL_IN) at = pos;
+    });
+    if (at !== null) show(at);
+  };
   const addFillIn = () => {
     if (!editor) return;
     const fillIn = `f${newBlockId()}`;
@@ -304,7 +313,7 @@ const OpenTemplate: React.FC<{ loaded: DocumentTemplate }> = ({ loaded }) => {
     const signer = suggestedSigner(signers, { employee: t("signature.employee"), employer: t("signature.employer") });
     place(signer, [...signers, signer], touched.current, true);
   };
-  const addSigner = (choice: SignerChoice, together: number | null) => {
+  const signerFor = (choice: SignerChoice, together: number | null) => {
     if (choice.userId) draft.addName(choice.userId, choice.name);
     const base = suggestedSigner(signers, { employee: t("signature.employee"), employer: t("signature.employer") }, together ?? nextStep(signers));
     const signer = {
@@ -313,7 +322,24 @@ const OpenTemplate: React.FC<{ loaded: DocumentTemplate }> = ({ loaded }) => {
       userId: choice.userId,
       label: choice.kind === "PERSON" ? t("signature.employee") : signers.length === 1 ? t("signature.employer") : null,
     };
+    return signer;
+  };
+  const addSigner = (choice: SignerChoice, together: number | null) => {
+    const signer = signerFor(choice, together);
     place(signer, closeUp([...signers, signer]), false, false);
+  };
+  /** Whoever fills it in signs too: their place goes to the end, and everything to fill in becomes theirs. */
+  const addFirstSigner = (choice: SignerChoice) => {
+    if (!editor) return;
+    const signer = signerFor(choice, null);
+    draft.setSigners([signer]);
+    insertSignature(editor, signer.key, false);
+    editor.commands.command(({ tr }) => {
+      tr.doc.descendants((node, pos) => {
+        if (node.type.name === FILL_IN) tr.setNodeMarkup(pos, undefined, { ...node.attrs, signer: signer.key });
+      });
+      return true;
+    });
   };
   const removeSigner = (key: string) =>
     editor?.commands.command(({ tr }) => {
@@ -570,7 +596,10 @@ const OpenTemplate: React.FC<{ loaded: DocumentTemplate }> = ({ loaded }) => {
                   signer={(signers.find((s) => s.kind === "PERSON") ?? signers[0])?.key ?? null}
                   selected={blank}
                   onSelect={showBlank}
-                  onDone={see}
+                  onDone={() => {
+                    see();
+                    askWhoFillsIn();
+                  }}
                 />
               ) : (
               <SideBlock folded={assistantOpen} tab={tab} open={sideOpen} onTab={openTab} onOpen={setSideOpen}>
@@ -609,6 +638,7 @@ const OpenTemplate: React.FC<{ loaded: DocumentTemplate }> = ({ loaded }) => {
           refused={refused}
           onSigners={draft.setSigners}
           onName={draft.addName}
+          onFirstSigner={addFirstSigner}
           onClose={() => setOpenAt(null)}
         />
       )}

@@ -2,28 +2,11 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
-import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/modules/signing/dto";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
- * Requests for documents: ask, withdraw (the toast's Undo), and upload into one. Java
- * checks who may ask and who may upload — the request is the asked person's permission for that one file.
+ * Uploading into a request for documents, and a document's expiry date. Java checks who may upload — the request is the asked person's permission for that one file.
  */
-
-/** Several asks at once — one per document to replace, and one for "something else"; their tasks and who was skipped. */
-export async function requestDocumentsAction(payloads: DocumentRequestPayload[]): Promise<ActionResult<DocumentRequestResult>> {
-  try {
-    const out: DocumentRequestResult = { taskIds: [], skipped: [] };
-    for (const p of payloads) {
-      const r = await hrisApiSigningService.request(p);
-      out.taskIds.push(...r.taskIds);
-      out.skipped.push(...r.skipped);
-    }
-    return { status: ActionStatus.SUCCESS, data: out };
-  } catch (error) {
-    return toActionError(error, "requestDocumentsAction");
-  }
-}
 
 /** Edit expiry date: a new date, or none. */
 export async function updateDocumentExpiryAction(documentId: string, expiresOn: string | null): Promise<ActionResult<void>> {

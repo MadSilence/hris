@@ -47,6 +47,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TreePage, TreeSection } from "@/models/hub";
+import { MovingBlock } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
 import {
   hubIcon,
@@ -146,6 +147,7 @@ const PageRow: React.FC<{
   return (
     <div
       ref={sortable?.setNodeRef}
+      data-row={overlay ? undefined : page.id}
       className={cn(
         ROW,
         sortable?.isDragging && "opacity-40",
@@ -289,6 +291,9 @@ const SectionBlock: React.FC<{
   handlers: PageTreeHandlers;
   expanded: boolean;
   onToggle: () => void;
+  /** Every page of it, not the first three. */
+  all: boolean;
+  onAll: () => void;
   renaming: boolean;
   setRenaming: (id: string | null) => void;
   dragging: "page" | "section" | null;
@@ -301,6 +306,8 @@ const SectionBlock: React.FC<{
   handlers,
   expanded,
   onToggle,
+  all,
+  onAll,
   renaming,
   setRenaming,
   dragging,
@@ -309,7 +316,6 @@ const SectionBlock: React.FC<{
   joining,
 }) => {
   const t = useTranslations("hub");
-  const [all, setAll] = React.useState(false);
   const sortable = useSortable({ id: sectionDragId(section.id) });
   const drop = useDroppable({ id: dropDragId(section.id) });
   const pages = all ? section.pages : section.pages.slice(0, 3);
@@ -323,6 +329,7 @@ const SectionBlock: React.FC<{
       <LandingLine at={dragging === "section" ? landing : null} />
       <div
         ref={drop.setNodeRef}
+        data-row={section.id}
         className={cn(
           ROW,
           joining && dragging === "page" && "bg-accent-subtle hover:bg-accent-subtle",
@@ -405,7 +412,7 @@ const SectionBlock: React.FC<{
               <button
                 type="button"
                 className="ml-[102px] text-hub-small font-medium text-accent hover:underline"
-                onClick={() => setAll((open) => !open)}
+                onClick={onAll}
               >
                 {all
                   ? t("handbook.showLess")
@@ -417,6 +424,12 @@ const SectionBlock: React.FC<{
       )}
     </div>
   );
+};
+
+const toggled = (all: Set<string>, id: string) => {
+  const next = new Set(all);
+  if (!next.delete(id)) next.add(id);
+  return next;
 };
 
 /**
@@ -464,6 +477,7 @@ export const PageTree: React.FC<{
   const [open, setOpen] = React.useState<Set<string>>(
     () => new Set(sections.filter((s) => s.mustReadCount > 0).map((s) => s.id)),
   );
+  const [whole, setWhole] = React.useState<Set<string>>(new Set());
   const [active, setActive] = React.useState<{ kind: "page" | "section"; id: string } | null>(null);
   const [overId, setOverId] = React.useState<string | null>(null);
   const [mounted, setMounted] = React.useState(false);
@@ -552,7 +566,7 @@ export const PageTree: React.FC<{
   );
 
   return (
-    <div role="tree" aria-label={t("manage.tabs.pages")} className="flex max-w-[1000px] flex-col">
+    <MovingBlock role="tree" aria-label={t("manage.tabs.pages")} view={[expandAll, ...open, "all", ...whole].join()} className="flex max-w-[1000px] flex-col">
       <div className="flex h-[33px] items-center gap-2 border-b border-divider px-2 text-hint font-medium text-tertiary">
         <span className="min-w-0 flex-1">{t("manage.pages.columns.page")}</span>
         <span className="w-40 shrink-0">{t("manage.pages.columns.owner")}</span>
@@ -579,13 +593,10 @@ export const PageTree: React.FC<{
               handlers={handlers}
               expanded={expandAll || open.has(section.id)}
               onToggle={() =>
-                setOpen((prev) => {
-                  const next = new Set(prev);
-                  if (next.has(section.id)) next.delete(section.id);
-                  else next.add(section.id);
-                  return next;
-                })
+                setOpen((prev) => toggled(prev, section.id))
               }
+              all={whole.has(section.id)}
+              onAll={() => setWhole((prev) => toggled(prev, section.id))}
               renaming={renamingId === section.id}
               setRenaming={setRenamingId}
               dragging={active?.kind ?? null}
@@ -599,6 +610,6 @@ export const PageTree: React.FC<{
         </SortableContext>
         {mounted ? createPortal(overlay, document.body) : overlay}
       </DndContext>
-    </div>
+    </MovingBlock>
   );
 };

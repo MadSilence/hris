@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { PageGate } from "@/components/auth/PageGate";
-import { ReportsNoAccess, ReportsOverview } from "@/components/modules/reports/page";
+import { ReportsOverview } from "@/components/modules/reports/page";
 import { NewReport, useCanMakeReports } from "@/components/modules/reports/editor";
 import { useReportWindow } from "@/components/modules/reports/window";
 
@@ -12,7 +12,7 @@ export default function ReportsPage() {
   const [creating, setCreating] = useState(false);
   const reportWindow = useReportWindow();
   return (
-    <PageGate resource="REPORTS.REPORT" fallback={<ReportsNoAccess />}>
+    <PageGate resource="REPORTS.REPORT">
       <ReportsOverview onNewReport={canMake ? () => setCreating(true) : undefined} />
       {canMake ? <NewReport open={creating} onOpenChange={setCreating} onSaved={(id) => reportWindow?.open(id)} /> : null}
     </PageGate>

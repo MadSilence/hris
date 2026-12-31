@@ -20,25 +20,22 @@ const pulse = { id: "f1", name: "Pulse", questionCount: 2 };
 describe("SendFormDialog", () => {
   beforeEach(() => jest.mocked(holdWithUndo).mockReset());
 
-  it("closes untouched without asking", () => {
+  it("closes untouched on Esc", () => {
     const onOpenChange = jest.fn();
     render(<SendFormDialog open onOpenChange={onOpenChange} form={pulse} />);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onOpenChange).toHaveBeenCalledWith(false);
-    expect(screen.queryByText("Discard changes?")).not.toBeInTheDocument();
   });
 
-  it("asks before it drops what was filled in, and never offers to send it from there", () => {
+  it("once something is filled in, Esc does nothing and Cancel closes at once", () => {
     const onOpenChange = jest.fn();
     render(<SendFormDialog open onOpenChange={onOpenChange} form={pulse} />);
     const message = screen.getByLabelText(/^Message/);
     message.textContent = "Thanks!";
     fireEvent.input(message);
-    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    expect(screen.getByText("Discard changes?")).toBeInTheDocument();
+    fireEvent.keyDown(message, { key: "Escape" });
     expect(onOpenChange).not.toHaveBeenCalled();
-    expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Discard" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

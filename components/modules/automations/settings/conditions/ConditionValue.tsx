@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { optionChip } from "@/components/audience/optionChip";
 import { withHeld } from "@/components/hooks/useReferenceOptions";

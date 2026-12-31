@@ -73,8 +73,17 @@ export const TickSlot: React.FC<{
   task: Task;
   onTick: () => void;
   busy?: boolean;
-}> = ({ task, onTick, busy }) => {
+  /** Ticked a moment ago and on its way out of the list. */
+  done?: boolean;
+}> = ({ task, onTick, busy, done }) => {
   const t = useTranslations("tasks");
+  if (done) {
+    return (
+      <span role="checkbox" aria-checked aria-disabled aria-label={t("card.tick", { title: task.title })} className="grid size-5 shrink-0 place-items-center rounded-pill bg-status-approved-fill text-on-accent">
+        <Icon icon={Tick02Icon} size="sm" className="tick-drawn size-3" />
+      </span>
+    );
+  }
   if (task.status === "WAITING") {
     return (
       <span className="grid size-5 shrink-0 place-items-center rounded-pill bg-mist" role="img" aria-label={t("card.waiting")}>

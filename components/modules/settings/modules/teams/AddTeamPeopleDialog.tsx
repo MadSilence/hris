@@ -17,8 +17,7 @@ import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { PersonFace } from "@/components/ui/PersonLine";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
@@ -38,7 +37,6 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
   const people = useTeamPeople();
   const [query, setQuery] = React.useState("");
   const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set());
-  const [leaving, setLeaving] = React.useState(false);
   const add = useMutation({
     mutationFn: async () =>
       unwrapAction(
@@ -58,10 +56,9 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
 
   const words = query.trim().toLowerCase();
   const shown = (people.data ?? []).filter((person) => mayJoin(person) && isCalled(person, words));
+  const dirty = picked.size > 0 && !add.isSuccess;
   const close = () => {
-    if (add.isPending) return;
-    if (picked.size > 0 && !add.isSuccess) setLeaving(true);
-    else onClose();
+    if (!add.isPending) onClose();
   };
   const toggle = (id: string) =>
     setPicked((before) => {
@@ -71,80 +68,71 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
     });
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent size="lg" aria-describedby={undefined}>
-          <DialogHeader>
-            <DialogTitle>{t("addPeople.title", { team: team.name })}</DialogTitle>
-          </DialogHeader>
-          {skipped ? <p className="m-0 text-body text-primary">{skipped}</p> : <>
-          <div className="relative">
-            <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-primary" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder={tPlaces("findPerson")}
-              aria-label={tPlaces("findPerson")}
-              className="pl-10"
-              autoFocus
-            />
-          </div>
-          <div className="h-[312px] overflow-y-auto">
-            {people.error ? (
-              <ErrorState error={people.error} onRetry={() => void people.refetch()} />
-            ) : !people.data ? (
-              <div className="flex h-full items-center justify-center"><NodRing size="md" /></div>
-            ) : shown.length === 0 ? (
-              <NoResults title={words ? tCommon("emptyState.nothingCalled", { query: query.trim() }) : undefined} />
-            ) : (
-              <ul>
-                {shown.map((person) => {
-                  const inTeam = person.teamIds.includes(team.id);
-                  return (
-                    <li key={person.id} className="border-b border-divider last:border-b-0">
-                      <label className={cn("flex h-[51px] items-center gap-3 text-body", inTeam ? "opacity-50" : "cursor-pointer")}>
-                        {inTeam ? (
-                          <span aria-hidden className="size-4 shrink-0" />
-                        ) : (
-                          <Checkbox
-                            checked={picked.has(person.id)}
-                            onCheckedChange={() => toggle(person.id)}
-                            disabled={add.isPending}
-                          />
-                        )}
-                        <PersonFace person={person} className="size-7" />
-                        <span className="min-w-0 flex-1 truncate font-medium text-primary">{displayName(person) || person.email}</span>
-                        <span className="max-w-[45%] shrink-0 truncate text-label font-normal text-secondary">
-                          {inTeam ? t("addPeople.already") : person.departmentName}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </div>
-          <FormError message={add.error ? messageForError(add.error) : null} />
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={dirty} size="lg" aria-describedby={undefined}>
+        <DialogHeader>
+          <DialogTitle>{t("addPeople.title", { team: team.name })}</DialogTitle>
+        </DialogHeader>
+        {skipped ? <p className="m-0 text-body text-primary">{skipped}</p> : <>
+        <div className="relative">
+          <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-primary" />
+          <Input
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={tPlaces("findPerson")}
+            aria-label={tPlaces("findPerson")}
+            className="pl-10"
+            autoFocus
+          />
+        </div>
+        <div className="h-[312px] overflow-y-auto">
+          {people.error ? (
+            <ErrorState error={people.error} onRetry={() => void people.refetch()} />
+          ) : !people.data ? (
+            <div className="flex h-full items-center justify-center"><NodRing size="md" /></div>
+          ) : shown.length === 0 ? (
+            <NoResults title={words ? tCommon("emptyState.nothingCalled", { query: query.trim() }) : undefined} />
+          ) : (
+            <ul>
+              {shown.map((person) => {
+                const inTeam = person.teamIds.includes(team.id);
+                return (
+                  <li key={person.id} className="border-b border-divider last:border-b-0">
+                    <label className={cn("flex h-[51px] items-center gap-3 text-body", inTeam ? "opacity-50" : "cursor-pointer")}>
+                      {inTeam ? (
+                        <span aria-hidden className="size-4 shrink-0" />
+                      ) : (
+                        <Checkbox
+                          checked={picked.has(person.id)}
+                          onCheckedChange={() => toggle(person.id)}
+                          disabled={add.isPending}
+                        />
+                      )}
+                      <PersonFace person={person} className="size-7" />
+                      <span className="min-w-0 flex-1 truncate font-medium text-primary">{displayName(person) || person.email}</span>
+                      <span className="max-w-[45%] shrink-0 truncate text-label font-normal text-secondary">
+                        {inTeam ? t("addPeople.already") : person.departmentName}
+                      </span>
+                    </label>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+        <FormError message={add.error ? messageForError(add.error) : null} />
+        </>}
+        <DialogFooter>
+          {skipped ? <Button type="button" onClick={onClose}>{tCommon("actions.done")}</Button> : <>
+          <DialogCancel type="button" variant="secondary" disabled={add.isPending} onClick={close}>
+            {tCommon("actions.cancel")}
+          </DialogCancel>
+          <Button type="button" disabled={picked.size === 0} loading={add.isPending} onClick={() => add.mutate()}>
+            {picked.size === 0 ? t("addPeople.button") : t("addPeople.submit", { count: picked.size })}
+          </Button>
           </>}
-          <DialogFooter>
-            {skipped ? <Button type="button" onClick={onClose}>{tCommon("actions.done")}</Button> : <>
-            <DialogCancel type="button" variant="secondary" disabled={add.isPending} onClick={close}>
-              {tCommon("actions.cancel")}
-            </DialogCancel>
-            <Button type="button" disabled={picked.size === 0} loading={add.isPending} onClick={() => add.mutate()}>
-              {picked.size === 0 ? t("addPeople.button") : t("addPeople.submit", { count: picked.size })}
-            </Button>
-            </>}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        isOpen={leaving}
-        onSaveAction={() => add.mutate()}
-        onCancelAction={() => setLeaving(false)}
-        onConfirmAction={onClose}
-        changes={picked.size}
-      />
-    </>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };

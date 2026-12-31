@@ -47,7 +47,7 @@ export const SendingTableRow: React.FC<{ sending: DocumentSendingDTO; due: React
   const sentTo = useSentTo();
   const onItsWay = sending.status === "SENDING";
   return (
-    <TableRow className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && router.push(sendingHref(sending.id))}>
+    <TableRow data-row={sending.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && router.push(sendingHref(sending.id))}>
       <TableCell {...stickyColumn("name")}>
         <span className="flex min-w-0 items-center gap-3">
           <FileTypeTile mimeType="application/pdf" name={sending.title} />

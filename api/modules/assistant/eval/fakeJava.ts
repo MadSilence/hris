@@ -1,6 +1,6 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { ConflictError } from "@/components/clients/exceptions";
-import type { ModelUsage, StoredMessage, TurnOutcome, TurnStart } from "../turns";
+import type { ModelUsage, StoredMessage, TurnContext, TurnOutcome, TurnStart } from "../turns";
 
 /**
  * Java's side of a turn, in memory: enough of the ledger for the loop to be run without a backend — the history is
@@ -20,6 +20,8 @@ export class FakeJava {
   constructor(
     private readonly provider: "stub" | "anthropic" = "stub",
     private readonly models: TurnStart["models"] = { chat: "claude-sonnet-5-5", draft: "claude-opus-5-6", small: "claude-haiku-5-5" },
+    /** Who asks, and on which day, when it is not Ann Lee on 10 Dec. */
+    private readonly asking: Partial<TurnContext> = {},
   ) {}
 
   start(append: StoredMessage[]): TurnStart {
@@ -40,6 +42,7 @@ export class FakeJava {
         companyZone: "Europe/Berlin",
         personZone: null,
         sensitiveData: false,
+        ...this.asking,
       },
       history: [...append],
     };

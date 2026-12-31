@@ -9,7 +9,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
 import { isUnread, MorePeople, PeopleUnread, useUnitPeople } from "@/components/modules/settings/shared/AssignedPeople";
-import { SettingsTable, SettingsTableSection } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsTable, SettingsTableSection } from "@/components/ui/SettingsSheet";
 
 /** Who is in the team, with the job and the department each brings. */
 export const TeamMembers: React.FC<{ teamId: string; leadId?: string | null; canEdit: boolean }> = ({ teamId, leadId, canEdit }) => {

@@ -94,7 +94,7 @@ export function SigningView({
     );
   }
   return (
-    <DataTable {...frameOf(fit)}>
+    <DataTable view={JSON.stringify(filters)} {...frameOf(fit)}>
       <TableHeader>
         <TableRow>
           <TableHead style={fit.head(0)} {...stickyColumn("name")}>{t("section.cols.document")}</TableHead>
@@ -112,7 +112,7 @@ export function SigningView({
           const steps = [...new Set(e.signers.map((s) => s.order))].sort((a, b) => a - b);
           const turn = e.signers.find((s) => s.status === "PENDING");
           return (
-            <TableRow key={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && onOpenAction(r)}>
+            <TableRow key={e.id} data-row={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && onOpenAction(r)}>
               <TableCell {...stickyColumn("name")}>
                 <span className="flex min-w-0 items-center gap-3">
                   <FileTypeTile mimeType="application/pdf" name={e.title} />

@@ -11,7 +11,7 @@ import {
   ExportDataModal,
   triggerExportDownload,
   type ExportDataFormValues,
-} from "@/components/modules/settings/shared/ExportDataModal";
+} from "@/components/ui/ExportDataModal";
 import { useCycleResults } from "@/components/modules/reviews/hooks";
 import { Illustration } from "@/components/illustrations";
 import {

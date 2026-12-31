@@ -84,3 +84,4 @@ Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956
 - Company hub lists *Reminders and celebrations*.
 - *Overtime* is shown as *Soon*: it has no page. *Who can post* is left out: posting is set in roles.
 - Approvals, Notifications and Support left the menu: they were pages with nothing on them.
+- The changes of 31 December (the air around the groups, the line under *What’s new*) are in the code and not seen running yet.

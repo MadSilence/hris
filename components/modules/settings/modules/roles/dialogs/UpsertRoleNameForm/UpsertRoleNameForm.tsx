@@ -7,7 +7,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { DialogCancel, DialogFooter } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
-import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
@@ -43,7 +42,7 @@ const buildSchema = (takenNames: string[], t: ReturnType<typeof useTranslations<
     name: yup
       .string()
       .trim()
-      .required(t("roles.form.nameRequiredShort"))
+      .required(t("roles.form.nameRequired"))
       .min(2, t("roles.form.nameMin"))
       .max(100, t("roles.form.nameTooLong"))
       .test(
@@ -138,7 +137,7 @@ export const UpsertRoleNameForm: FC<UpsertRoleNameFormProps> = ({
 
       {showDescription && (
         <div className="mt-4 space-y-2">
-          <Label htmlFor="role-description">{tCommon("fields.description")}</Label>
+          <RequiredLabel htmlFor="role-description" required={false}>{tCommon("fields.description")}</RequiredLabel>
 
           <Textarea
             id="role-description"

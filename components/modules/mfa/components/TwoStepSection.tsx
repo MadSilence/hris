@@ -1,8 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { SIGN_IN_OVERVIEW_QK } from "@/components/modules/identity/hooks/useIdentity";
-import { useQuery } from "@tanstack/react-query";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
 import { ComputerIcon, SmartPhone01Icon } from "@hugeicons/core-free-icons";
@@ -10,7 +8,6 @@ import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
-import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
 import {
@@ -23,7 +20,6 @@ import {
 } from "@/components/desact/dialog";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useDateFormatter } from "@/lib/date";
@@ -38,11 +34,10 @@ import {
   regenerateBackupCodesAction,
   startMfaEnrolmentAction,
 } from "@/components/modules/mfa/actions";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { BackupCodesSheet, CodeField, TotpEnrolment } from "@/components/modules/mfa/pieces";
 
-type Dialogs = "setup" | "disable" | "codes" | null;
+type Dialogs = "disable" | "codes" | null;
+type Enrolment = { otpauthUri: string; secret: string };
 
 /**
  * "Two-Step Sign-In" on a person's own preferences: on or off, setting it up, new
@@ -55,13 +50,15 @@ export const TwoStepSection: React.FC = () => {
   const invalidate = useInvalidateMfaStatus();
   const [dialog, setDialog] = React.useState<Dialogs>(null);
   const [codes, setCodes] = React.useState<string[] | null>(null);
+  const [enrolment, setEnrolment] = React.useState<Enrolment | null>(null);
+  const [starting, setStarting] = React.useState(false);
 
   if (status.isLoading) return <Skeleton className="h-12 w-full" />;
   if (status.error) return <ErrorState error={status.error} />;
   const s = status.data!;
 
   const regenerate = async () => {
-    const res = await withStepUpAction(() => regenerateBackupCodesAction());
+    const res = await regenerateBackupCodesAction();
     if (res.status === ActionStatus.SUCCESS && res.data) {
       setCodes(res.data.backupCodes);
       setDialog("codes");
@@ -69,6 +66,14 @@ export const TwoStepSection: React.FC = () => {
     } else if (res.status === ActionStatus.ERROR) {
       showActionError(res);
     }
+  };
+
+  const setUp = async () => {
+    setStarting(true);
+    const res = await startMfaEnrolmentAction();
+    setStarting(false);
+    if (res.status === ActionStatus.SUCCESS && res.data) setEnrolment(res.data);
+    else showActionError(res);
   };
 
   const forget = async (id?: string) => {
@@ -104,7 +109,7 @@ export const TwoStepSection: React.FC = () => {
               )}
             </>
           ) : (
-            <Button type="button" variant="secondary" size="sm" onClick={() => setDialog("setup")}>{t("mfa.section.setUp")}</Button>
+            <Button type="button" variant="secondary" size="sm" loading={starting} onClick={() => void setUp()}>{t("mfa.section.setUp")}</Button>
           )}
         </div>
       </div>
@@ -139,7 +144,7 @@ export const TwoStepSection: React.FC = () => {
         </div>
       )}
 
-      <SetUpDialog open={dialog === "setup"} onClose={() => { setDialog(null); void invalidate(); }} />
+      {enrolment && <SetUpDialog enrolment={enrolment} onClose={() => { setEnrolment(null); void invalidate(); }} />}
       <DisableDialog open={dialog === "disable"} onClose={() => { setDialog(null); void invalidate(); }} />
       <Dialog open={dialog === "codes"} onOpenChange={(o) => !o && setDialog(null)}>
         <DialogContent className="sm:max-w-md">
@@ -154,50 +159,13 @@ export const TwoStepSection: React.FC = () => {
   );
 };
 
-/** Password again (a stolen session alone cannot enrol a phone), then the app, then the codes. */
-const SetUpDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+/** The app, then the codes. */
+const SetUpDialog: React.FC<{ enrolment: Enrolment; onClose: () => void }> = ({ enrolment, onClose }) => {
   const t = useTranslations("auth");
-  const tCommonSetup = useTranslations("common");
-  const [password, setPassword] = React.useState("");
-  const [triedSetup, setTriedSetup] = React.useState(false);
-  const [enrolment, setEnrolment] = React.useState<{ otpauthUri: string; secret: string } | null>(null);
   const [signOutOthers, setSignOutOthers] = React.useState(true);
   const [codes, setCodes] = React.useState<string[] | null>(null);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-
-  React.useEffect(() => {
-    if (open) {
-      setPassword("");
-      setEnrolment(null);
-      setCodes(null);
-      setSignOutOthers(true);
-      setError(null);
-    }
-  }, [open]);
-
-  // Somebody with no password (Google, Microsoft, the company's provider) confirms it is them by step-up instead.
-  const { internalApiClient } = useAppDataContext();
-  const ways = useQuery<{ hasPassword: boolean }>({
-    queryKey: SIGN_IN_OVERVIEW_QK,
-    queryFn: () => internalApiClient.get<{ hasPassword: boolean }>("/me/sign-in"),
-    enabled: open,
-  });
-  const noPassword = ways.data?.hasPassword === false;
-
-  const start = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setTriedSetup(true);
-    if (!password && !noPassword) return;
-    setBusy(true);
-    setError(null);
-    const res = noPassword
-      ? await withStepUpAction(() => startMfaEnrolmentAction(""))
-      : await startMfaEnrolmentAction(password);
-    setBusy(false);
-    if (res.status === ActionStatus.SUCCESS && res.data) setEnrolment(res.data);
-    else setError(res.errorMessage ?? null);
-  };
 
   const confirm = async (code: string) => {
     setBusy(true);
@@ -209,20 +177,16 @@ const SetUpDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, o
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => !o && !busy && !codes && onClose()}>
+    <Dialog open onOpenChange={(o) => !o && !busy && !codes && onClose()}>
       {/* With the QR code on screen the paragraph under it is the description; a line above it said the same. */}
-      <DialogContent className="sm:max-w-md" {...(enrolment && !codes ? { "aria-describedby": undefined } : {})}>
+      <DialogContent className="sm:max-w-md" {...(codes ? {} : { "aria-describedby": undefined })}>
         <DialogHeader>
           <DialogTitle>{t("mfaSignIn.enrol.title")}</DialogTitle>
-          {(codes || !enrolment) && (
-            <DialogDescription>
-              {codes ? t("mfa.setup.on") : noPassword ? t("mfa.setup.confirmFirst") : t("mfa.setup.enterPassword")}
-            </DialogDescription>
-          )}
+          {codes && <DialogDescription>{t("mfa.setup.on")}</DialogDescription>}
         </DialogHeader>
         {codes ? (
           <BackupCodesSheet codes={codes} onDone={onClose} />
-        ) : enrolment ? (
+        ) : (
           <div className="space-y-4">
             <TotpEnrolment otpauthUri={enrolment.otpauthUri} secret={enrolment.secret} busy={busy} error={error} onConfirm={confirm} />
             <div className="flex items-center gap-2">
@@ -230,24 +194,6 @@ const SetUpDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, o
               <Label htmlFor="mfa-sign-out-others">{t("mfa.setup.signOutOthers")}</Label>
             </div>
           </div>
-        ) : (
-          <form method="post" className="space-y-4" onSubmit={start}>
-            {!noPassword && <div className="space-y-2">
-              <RequiredLabel htmlFor="mfa-setup-password" required>{t("login.passwordLabel")}</RequiredLabel>
-              <Input
-                id="mfa-setup-password"
-                type="password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.currentTarget.value)}
-                disabled={busy}
-                autoFocus
-              />
-              <FieldError>{triedSetup && !password ? tCommonSetup("validation.enterPassword") : null}</FieldError>
-            </div>}
-            <FormError message={error} />
-            <Button type="submit" className="w-full" disabled={busy}>{busy ? t("mfa.setup.continueBusy") : t("mfa.setup.continue")}</Button>
-          </form>
         )}
       </DialogContent>
     </Dialog>

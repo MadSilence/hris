@@ -16,7 +16,6 @@ import type { MfaRequirement, SecuritySettingsDTO } from "@/api/modules/mfa/dto"
 import { SECURITY_COVERAGE_QK, SECURITY_SETTINGS_QK, useSecuritySettings } from "@/components/modules/mfa/hooks";
 import { TwoStepCoverageList } from "./TwoStepCoverageList";
 import { updateSecuritySettingsAction } from "@/components/modules/mfa/actions";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 
 const REQUIREMENT = {
   NOBODY: "mfa.security.requirement.nobody",
@@ -38,7 +37,7 @@ const UNIT_KEY = { hours: "time.hours", days: "time.days", minutes: "time.minute
 
 /**
  * Settings → Login & SSO → Sign-in Security: who must use two-step sign-in, how long a device is remembered, and how
- * long a session may go unused. Changed after "confirm it is you"; every owner is told. The screen says how many people
+ * long a session may go unused. Every owner is told of a change. The screen says how many people
  * a stricter level covers before saving.
  */
 export const SecuritySettingsForm: React.FC = () => {
@@ -59,18 +58,15 @@ export const SecuritySettingsForm: React.FC = () => {
   const change = (next: Partial<SecuritySettingsDTO>) => setDraft((d) => ({ version: settings.data!.version, ...d, ...next }));
 
   const save = async () => {
-    // Nothing changed: nothing to send (and no step-up to ask for).
     if (!dirty) return;
     setBusy(true);
     setError(null);
-    const res = await withStepUpAction(() =>
-      updateSecuritySettingsAction({
-        mfaRequired: s.mfaRequired,
-        mfaRememberDays: s.mfaRememberDays,
-        sessionIdleMinutes: s.sessionIdleMinutes,
-        version: s.version,
-      }),
-    );
+    const res = await updateSecuritySettingsAction({
+      mfaRequired: s.mfaRequired,
+      mfaRememberDays: s.mfaRememberDays,
+      sessionIdleMinutes: s.sessionIdleMinutes,
+      version: s.version,
+    });
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setDraft({});

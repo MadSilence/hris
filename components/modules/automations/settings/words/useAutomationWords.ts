@@ -9,7 +9,7 @@ import { flatten } from "../../model/tree";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
 import { useReferenceOptions, type ReferenceOption } from "@/components/hooks/useReferenceOptions";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { REFERENCE_RESOURCE } from "@/components/audience/fieldCatalog";
 import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import { isReferenceField, type FieldDTO, type FilterDTO, type ReferenceValueSource } from "@/models/user/fields";

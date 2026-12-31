@@ -56,6 +56,7 @@ import {
   proposeAssignment,
   proposeHolidayCalendars,
   proposeRoleChange,
+  proposeRoleAccess,
   proposeJobs,
   proposeHandOver,
   proposeAttendanceEntry,
@@ -69,6 +70,7 @@ import {
   draftHubPage,
   draftHubPost,
   draftTimeOffPolicy,
+  draftRole,
 } from "./propose";
 import { validateArgs } from "./validate";
 
@@ -129,12 +131,14 @@ export const OPERATIONS: readonly Operation[] = [
   draftHubPost,
   draftHubPage,
   draftTimeOffPolicy,
+  draftRole,
   proposeTimeOffRequest,
   proposeTimeOffDecision,
   proposeProfileUpdate,
   proposeAssignment,
   proposeHolidayCalendars,
   proposeRoleChange,
+  proposeRoleAccess,
   proposeJobs,
   proposeHandOver,
   proposeAttendanceEntry,

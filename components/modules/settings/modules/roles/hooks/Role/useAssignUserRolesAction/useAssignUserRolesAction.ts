@@ -20,7 +20,6 @@ export const useAssignUserRolesAction = () => {
   const queryClient = useQueryClient();
   const invalidateOwnAccess = useInvalidateAccessQuery();
   return useRoleMutation(asChange, {
-    stepUp: true,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
       // The reader may have changed their own roles; the stored copy of their access goes too.

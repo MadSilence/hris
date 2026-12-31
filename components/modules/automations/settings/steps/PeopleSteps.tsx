@@ -81,7 +81,7 @@ export const TaskFields: React.FC<StepPartProps> = ({ step, catalog, problems, o
         <TokenTextField aria-labelledby={ids.title} value={step.title ?? ""} onChange={(title) => onStep({ title })}
           placeholders={placeholders} invalid={Boolean(errorFor(t, problems, "title"))} />
       </Field>
-      <Field label={t("task.description")} labelId={ids.description} error={errorFor(t, problems, "description")} hint={t("tokens.type")}>
+      <Field label={t("task.description")} required={false} labelId={ids.description} error={errorFor(t, problems, "description")} hint={t("tokens.type")}>
         <TokenTextField multiline aria-labelledby={ids.description} value={step.description ?? ""}
           onChange={(description) => onStep({ description: description || null })} placeholders={placeholders} />
       </Field>
@@ -91,7 +91,7 @@ export const TaskFields: React.FC<StepPartProps> = ({ step, catalog, problems, o
           onChange={(v) => onStep({ assignee: v[0] ?? null })} catalog={catalog} event={event}
           invalid={Boolean(errorFor(t, problems, "assignee"))} />
       </Field>
-      <Field label={t("task.due")} error={errorFor(t, problems, "dueDays")}>
+      <Field label={t("task.due")} required={false} error={errorFor(t, problems, "dueDays")}>
         <DueRow label={t("task.due")} value={step.dueDays} onChange={(dueDays) => onStep({ dueDays })} after={t("task.afterCreated")}
           invalid={Boolean(errorFor(t, problems, "dueDays"))} />
       </Field>

@@ -2,8 +2,6 @@
   "page": {
     "title": "Reports",
     "newReport": "New report",
-    "noAccess": "You do not have access to Reports",
-    "noAccessLine": "Ask an admin for access",
     "goHome": "Go to Home"
   },
   "tabs": {

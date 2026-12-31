@@ -7,10 +7,9 @@ import { FileImportIcon, InformationCircleIcon } from "@hugeicons/core-free-icon
 
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, RequiredMark } from "@/components/ui/RequiredLabel";
 import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
@@ -107,14 +106,14 @@ export function RequestDocumentsDialog({
     onSentAction();
   };
 
-  // Asking is an act, not a save: leaving with something changed only offers to discard it.
   const dirty = uploaderId !== person.id || due !== "" || noteEdited;
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(next) => !next && discard.requestClose()}>
-      <DialogContent size="md">
+    <Dialog open={open} onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} size="md">
         <DialogHeader className="min-w-0">
           <DialogTitle>{t("requests.newOne")}</DialogTitle>
           <DialogDescription className="truncate">
@@ -150,13 +149,13 @@ export function RequestDocumentsDialog({
             <FieldError>{whoError}</FieldError>
           </div>
           <div className="flex w-[250px] max-w-full flex-col gap-1.5">
-            <Label htmlFor="request-due">
+            <RequiredLabel htmlFor="request-due" required={false}>
               {t("requests.dueBy")}
-            </Label>
+            </RequiredLabel>
             <DatePicker id="request-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="request-note">{t("requests.note")}</Label>
+            <RequiredLabel htmlFor="request-note" required={false}>{t("requests.note")}</RequiredLabel>
             <Textarea
               id="request-note"
               className="h-[72px] min-h-[72px]"
@@ -174,7 +173,7 @@ export function RequestDocumentsDialog({
               {t("requests.hintThey", { name: uploaderFirst })}
             </p>
             <div className="flex flex-none gap-2">
-              <DialogCancel onClick={discard.requestClose}>
+              <DialogCancel onClick={close}>
                 {t("requests.cancel")}
               </DialogCancel>
               <Button type="submit" loading={busy}>
@@ -186,7 +185,5 @@ export function RequestDocumentsDialog({
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

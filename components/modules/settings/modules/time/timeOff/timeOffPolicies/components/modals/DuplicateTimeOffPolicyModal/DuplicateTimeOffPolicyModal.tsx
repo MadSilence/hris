@@ -6,7 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { freeCopyName } from "@/lib/copyName";
 import { PolicyInTitle } from "../../PolicyInTitle";
 

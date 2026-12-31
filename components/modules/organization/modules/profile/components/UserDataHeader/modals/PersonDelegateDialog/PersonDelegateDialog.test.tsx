@@ -6,14 +6,14 @@ import type { PersonDelegateDTO } from "@/api/modules/delegations/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { chooseDelegateForPersonAction } from "@/components/modules/delegations/actions";
 import { personDelegateQK } from "@/components/modules/delegations/hooks";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { PersonDelegateDialog } from "./PersonDelegateDialog";
 
 jest.mock("@/components/modules/delegations/actions", () => ({ chooseDelegateForPersonAction: jest.fn() }));
 jest.mock("@/components/providers/AppDataProvider", () => ({
   useAppDataContext: () => ({ internalApiClient: { get: () => new Promise(() => undefined) } }),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ value, onChange, placeholder }: {
     value: PickedUser | null; onChange: (u: PickedUser | null) => void; placeholder?: string;
   }) => (

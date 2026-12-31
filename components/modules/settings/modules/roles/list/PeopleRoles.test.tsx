@@ -15,7 +15,8 @@ const person = (over: object) => ({ id: "a", firstName: "Ann", lastName: "Lee", 
 it("opens the roles of the people the reader manages, and of nobody else", () => {
   mockPeople = [person({}), person({ id: "b", firstName: "Bo", mayManage: false })];
   render(<PeopleRoles roles={roles} />);
-  expect(screen.getByRole("button", { name: /Ann Lee/ })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Change roles of Ann Lee" })).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "Ann Lee" })).toHaveAttribute("href", expect.stringContaining("/organization/people/a/"));
   expect(screen.queryByRole("button", { name: /Bo Lee/ })).toBeNull();
   expect(screen.getAllByText("All employees")).toHaveLength(2);
 });

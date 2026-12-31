@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
+import { MovingList } from "@/components/ui/ListMotion";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { ManagePostRow, PostStatusFilter } from "@/models/hub";
@@ -112,11 +113,11 @@ export const PostsContainer: React.FC = () => {
             <EmptyState scene="announcements" title={emptyTab} description={status === "DRAFT" ? t("manage.posts.noDraftsLine") : ""} />
           )
         ) : (
-          <ul className="flex flex-col">
+          <MovingList view={`${q} ${status}`} className="flex flex-col">
             {shown.map((post) => (
               <ManagePostRowView key={post.id} post={post} onEdit={dialog.openEdit} />
             ))}
-          </ul>
+          </MovingList>
         )}
       </div>
       <PostEditorDialog open={dialog.open} postId={dialog.postId} written={dialog.written} onOpenChange={(open) => !open && dialog.close()} />

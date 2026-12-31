@@ -10,9 +10,8 @@ import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
 import { CALENDAR_ICONS, CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useCalendarChoices, useHolidayMutation } from "@/components/modules/publicHolidays/data";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { cn } from "@/lib/cn";
 import {
   HOLIDAY_CALENDAR_ICONS,
@@ -48,7 +47,6 @@ const Window: FC<{ onClose: () => void; onCreated?: CreateCalendarDialogProps["o
   const t = useTranslations("holidays.own");
   const router = useRouter();
   const id = useId();
-  const box = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
   const [icon, setIcon] = useState<HolidayCalendarIcon>("CALENDAR");
   const [start, setStart] = useState(EMPTY);
@@ -77,13 +75,10 @@ const Window: FC<{ onClose: () => void; onCreated?: CreateCalendarDialogProps["o
     return { options: listed, titles: full };
   }, [choices.data, t]);
 
-  const { requestClose, confirmProps } = useConfirmDiscard({
-    dirty: name.trim() !== "" || icon !== "CALENDAR" || start !== EMPTY,
-    changes: [name.trim() !== "", icon !== "CALENDAR", start !== EMPTY].filter(Boolean).length,
-    busy: create.isPending,
-    onClose,
-    onSave: () => submitFormIn(box),
-  });
+  const dirty = name.trim() !== "" || icon !== "CALENDAR" || start !== EMPTY;
+  const close = () => {
+    if (!create.isPending) onClose();
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -101,55 +96,52 @@ const Window: FC<{ onClose: () => void; onCreated?: CreateCalendarDialogProps["o
   };
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && requestClose()}>
-        <DialogContent ref={box} frame="simple" aria-describedby={undefined}>
-          <form onSubmit={submit} noValidate className="flex flex-col gap-5">
-            <DialogTitle>{t("title")}</DialogTitle>
-            <SettingsField label={t("name")} htmlFor={`${id}-name`} error={nameError}>
-              <Input
-                id={`${id}-name`}
-                value={name}
-                maxLength={NAME_MAX}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  create.reset();
-                }}
-                aria-required
-                aria-invalid={Boolean(nameError) || undefined}
-                disabled={create.isPending}
-                autoFocus
-              />
-            </SettingsField>
-            <SettingsField label={t("icon")} labelId={`${id}-icon`}>
-              <IconPicker labelledBy={`${id}-icon`} value={icon} onChange={setIcon} disabled={create.isPending} />
-            </SettingsField>
-            <SettingsField
-              label={t("startFrom")}
-              htmlFor={`${id}-start`}
-              hint={choices.isError ? t("loadFailed") : t("startHint")}
-            >
-              <Combobox
-                id={`${id}-start`}
-                options={options}
-                value={start}
-                onChange={(value) => setStart(value ?? EMPTY)}
-                clearable={false}
-                displayLabel={titles.get(start)}
-                findLabel={t("find")}
-                disabled={create.isPending}
-              />
-            </SettingsField>
-            <FormError message={refusal.form} />
-            <DialogFooter className="pt-1">
-              <DialogCancel onClick={requestClose} disabled={create.isPending} />
-              <Button type="submit" loading={create.isPending}>{t("submit")}</Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal {...confirmProps} />
-    </>
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={dirty} frame="simple" aria-describedby={undefined}>
+        <form onSubmit={submit} noValidate className="flex flex-col gap-5">
+          <DialogTitle>{t("title")}</DialogTitle>
+          <SettingsField label={t("name")} htmlFor={`${id}-name`} error={nameError}>
+            <Input
+              id={`${id}-name`}
+              value={name}
+              maxLength={NAME_MAX}
+              onChange={(event) => {
+                setName(event.target.value);
+                create.reset();
+              }}
+              aria-required
+              aria-invalid={Boolean(nameError) || undefined}
+              disabled={create.isPending}
+              autoFocus
+            />
+          </SettingsField>
+          <SettingsField label={t("icon")} labelId={`${id}-icon`}>
+            <IconPicker labelledBy={`${id}-icon`} value={icon} onChange={setIcon} disabled={create.isPending} />
+          </SettingsField>
+          <SettingsField
+            label={t("startFrom")}
+            htmlFor={`${id}-start`}
+            hint={choices.isError ? t("loadFailed") : t("startHint")}
+          >
+            <Combobox
+              id={`${id}-start`}
+              options={options}
+              value={start}
+              onChange={(value) => setStart(value ?? EMPTY)}
+              clearable={false}
+              displayLabel={titles.get(start)}
+              findLabel={t("find")}
+              disabled={create.isPending}
+            />
+          </SettingsField>
+          <FormError message={refusal.form} />
+          <DialogFooter className="pt-1">
+            <DialogCancel onClick={close} disabled={create.isPending} />
+            <Button type="submit" loading={create.isPending}>{t("submit")}</Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };
 

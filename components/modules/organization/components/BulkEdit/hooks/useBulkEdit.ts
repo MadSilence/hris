@@ -5,7 +5,6 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { bulkEditAction } from "@/components/modules/organization/components/BulkEdit/actions/bulkEditAction";
 import type { BulkEditRequest, BulkEditResult } from "@/models/bulkEdit";
 import {
@@ -16,8 +15,7 @@ import {
 export const useBulkEdit = () => {
   const queryClient = useQueryClient();
   return useMutation<BulkEditResult, Error, BulkEditRequest>({
-    // Adding an administrator's role asks "confirm it is you" first, then replays.
-    mutationFn: async (req) => unwrapAction(await withStepUpAction(() => bulkEditAction(req))),
+    mutationFn: async (req) => unwrapAction(await bulkEditAction(req)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
     },

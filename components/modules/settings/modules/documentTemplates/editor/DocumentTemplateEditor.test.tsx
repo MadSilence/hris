@@ -294,6 +294,16 @@ describe("the template editor", () => {
     expect(screen.queryByText(/blanks? to fill/)).not.toBeInTheDocument();
   });
 
+  it("asks at once who fills it in while nobody signs, and puts their signature into the text", async () => {
+    await open(template({ signers: [], draftBody: text(paragraph("p", words("Account:"))) }));
+    fireEvent.click(screen.getByRole("button", { name: /^To fill in/ }));
+    fireEvent.click(await screen.findByRole("option", { name: "The person" }));
+    await waitFor(() => expect(saveDraft.mock.lastCall?.[0].draft.signers).toMatchObject([{ kind: "PERSON", order: 1, label: "Employee" }]), { timeout: 2000 });
+    const { draft } = saveDraft.mock.lastCall![0];
+    expect(draft.body.split(`"signer":"${draft.signers[0].key}"`)).toHaveLength(3);
+    expect(await screen.findByRole("textbox", { name: "What to fill in" })).toBeInTheDocument();
+  });
+
   it("asks noddo AI nothing where there is none, and Skip leaves the text as it was", async () => {
     await open(template({ signers: [], blanks: 2, draftBody: BLANKS }));
     expect(match).not.toHaveBeenCalled();

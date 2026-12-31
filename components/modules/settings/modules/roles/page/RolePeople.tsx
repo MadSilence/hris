@@ -3,23 +3,22 @@
 import * as React from "react";
 import { Calendar03Icon, Cancel01Icon, Download01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
-import { AssignmentHistoryList, HistoryToggle } from "@/components/audience/assignment/history/AssignmentHistory";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
-import { SettingsCell, SettingsList, SettingsRow } from "@/components/modules/settings/shared/SettingsSheet";
-import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
+import { ExportDataModal, triggerExportDownload } from "@/components/ui/ExportDataModal";
+import { SettingsCell, SettingsList, SettingsRow } from "@/components/ui/SettingsSheet";
+import UserChip from "@/components/ui/UserChip/UserChip";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { useDateFormatter } from "@/lib/date";
+import { daysUntil, useDateFormatter } from "@/lib/date";
 import type { Role } from "@/models/role/Role";
 import type { RoleStart } from "@/models/role/RoleStart";
 import { displayName } from "@/models/user/personName";
-import RemoveAssignedUserDialog from "../dialogs/RemoveAssignedUserDialog";
-import { useRemoveUserFromRoleAction } from "../hooks/Role/useRemoveUserFromRoleAction/useRemoveUserFromRoleAction";
+import { GiveUpOwnerDialog } from "../dialogs/GiveUpOwnerDialog";
+import { useTakeRole } from "../hooks/useTakeRole";
 import { useRoleStarts } from "../hooks/useRoleStarts";
 import { useRoleUsers } from "../hooks/useRoleUsers";
 import { CancelRoleStartDialog, MoveRoleStartDialog } from "./RoleStartDialogs";
@@ -37,8 +36,8 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
   const settled = useDebouncedValue(query.trim(), 250);
   const word = settled.length >= 2 ? settled : null;
   const people = useRoleUsers(role.id, word);
-  const remove = useRemoveUserFromRoleAction();
-  const [history, setHistory] = React.useState(false);
+  const { taken, take } = useTakeRole(role);
+  const [givingUp, setGivingUp] = React.useState(false);
   const [exporting, setExporting] = React.useState(false);
   const later = useRoleStarts(role.id);
   const [moving, setMoving] = React.useState<RoleStart | null>(null);
@@ -47,7 +46,8 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
   const failed = people.error ?? later.error;
   if (failed) return <ErrorState error={failed} onRetry={() => { void people.refetch(); void later.refetch(); }} />;
   const starts = (later.data ?? []).filter((start) => word === null || start.name.toLowerCase().includes(word.toLowerCase()));
-  const nobody = Boolean(people.data) && Boolean(later.data) && people.items.length === 0 && starts.length === 0;
+  const items = people.items.filter((person) => !taken.has(person.id));
+  const nobody = Boolean(people.data) && Boolean(later.data) && items.length === 0 && starts.length === 0;
   return (
     <>
       <SettingsList
@@ -56,22 +56,18 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
         query={query}
         onQuery={setQuery}
         tools={
-          <span className="flex items-center gap-1">
-            <HistoryToggle showing={history} onChange={setHistory} />
-            {mayExport && (
-              <Button type="button" variant="ghost" size="icon" aria-label={tSettings("roles.exportAssigned.title")} onClick={() => setExporting(true)}>
-                <Icon icon={Download01Icon} size="sm" />
-              </Button>
-            )}
-          </span>
+          mayExport && (
+            <Button type="button" variant="ghost" size="icon" aria-label={tSettings("roles.exportAssigned.title")} onClick={() => setExporting(true)}>
+              <Icon icon={Download01Icon} size="sm" />
+            </Button>
+          )
         }
         columns={[
-          { label: t("person"), width: "minmax(0,1.2fr)" },
-          { label: t("job"), width: "minmax(0,1.2fr)" },
-          { label: t("since"), width: "minmax(0,0.7fr)" },
+          { label: t("person"), width: "minmax(0,348fr)" },
+          { label: t("job"), width: "minmax(0,268fr)" },
+          { label: t("since"), width: "minmax(0,130fr)" },
         ]}
         loading={people.isLoading}
-        instead={history ? <AssignmentHistoryList assignableType="ROLE" assignableId={role.id} /> : undefined}
         nothingFound={nobody && word !== null}
         empty={nobody && word === null && (
           <EmptyState
@@ -89,30 +85,29 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
           </div>
         )}
       >
-        {people.items.map((person) => {
+        {items.map((person) => {
           const name = displayName(person) || person.email || "";
           return (
             <SettingsRow
               key={person.id}
               end={mayTake(role) && (
-                <RemoveAssignedUserDialog
-                  userLabel={name}
-                  removingOwnOwnerRole={role.systemOwner && person.id === me}
-                  onConfirm={() => remove.mutateAsync({ userId: person.id, roleId: role.id })}
-                  trigger={
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label={t("remove", { role: role.name, name })}>
-                      <Icon icon={Cancel01Icon} size="sm" />
-                    </Button>
-                  }
-                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t("remove", { role: role.name, name })}
+                  onClick={() => (role.systemOwner && person.id === me ? setGivingUp(true) : void take(person.id, name))}
+                >
+                  <Icon icon={Cancel01Icon} size="sm" />
+                </Button>
               )}
             >
               <SettingsCell>
-                <UserChip leading id={person.id} name={name} avatarUrl={person.avatarUrl} />
+                <UserChip leading large id={person.id} name={name} avatarUrl={person.avatarUrl} />
               </SettingsCell>
-              <SettingsCell>{person.jobName ?? <span className="text-tertiary">{tCommon("values.none")}</span>}</SettingsCell>
+              <SettingsCell quiet>{person.jobName || tCommon("values.empty")}</SettingsCell>
               <SettingsCell quiet>
-                {person.assignedAt && formatDate(person.assignedAt, { style: "medium" })}
+                {person.assignedAt && (daysUntil(person.assignedAt) === 0 ? tCommon("values.today") : formatDate(person.assignedAt, { style: "medium" }))}
                 {person.assignedUntil && <span className="block">{t("until", { date: formatDate(person.assignedUntil, { style: "medium" }) })}</span>}
               </SettingsCell>
             </SettingsRow>
@@ -133,9 +128,9 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
             )}
           >
             <SettingsCell>
-              <UserChip leading id={start.userId} name={start.name} avatarUrl={start.avatarUrl} />
+              <UserChip leading large id={start.userId} name={start.name} avatarUrl={start.avatarUrl} />
             </SettingsCell>
-            <SettingsCell>{start.jobName ?? <span className="text-tertiary">{tCommon("values.none")}</span>}</SettingsCell>
+            <SettingsCell quiet>{start.jobName || tCommon("values.empty")}</SettingsCell>
             <SettingsCell quiet>
               {t("from", { date: formatDate(start.from, { style: "medium" }) })}
               {start.until && <span className="block">{t("until", { date: formatDate(start.until, { style: "medium" }) })}</span>}
@@ -143,6 +138,7 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
           </SettingsRow>
         ))}
       </SettingsList>
+      {givingUp && me && <GiveUpOwnerDialog roleId={role.id} userId={me} onClose={() => setGivingUp(false)} />}
       {moving && <MoveRoleStartDialog role={role} start={moving} onClose={() => setMoving(null)} />}
       {canceling && <CancelRoleStartDialog role={role} start={canceling} onClose={() => setCanceling(null)} />}
       <ExportDataModal

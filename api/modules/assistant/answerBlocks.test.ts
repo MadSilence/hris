@@ -127,6 +127,36 @@ describe("an answer's blocks", () => {
     ]);
   });
 
+  it("opens a role by the name a tool read, at the part asked for, and a role nobody read as the list of roles", () => {
+    const runs: ToolRun[] = [{ name: "get_role", input: {}, value: { roles: { items: [{ id: "r1", name: "Team lead" }] } } }];
+    expect(blocksFor({ page: { page: "role", id: "r1", view: "profileFields" } }, runs, ctx)).toEqual([
+      { kind: "page", page: "role", view: "profileFields", name: "Team lead", href: "/settings/people/roles/r1?tab=field-access" },
+    ]);
+    expect(blocksFor({ page: { page: "role", id: "made-up" } }, runs, ctx)).toEqual([
+      { kind: "page", page: "roles", view: null, href: "/settings/people/roles" },
+    ]);
+    expect(blocksFor({ page: { page: "roles", view: "compare" } }, [], ctx)).toMatchObject([{ href: "/settings/people/roles?tab=compare" }]);
+    expect(blocksFor({ page: { page: "setting", setting: "logs" } }, [], ctx)).toMatchObject([{ setting: "logs", href: "/settings/admin/logs" }]);
+  });
+
+  it("shows who has a role, with the way to its people", () => {
+    const people = { total: 1, items: [{ id: "u1", name: "Lena Berg", avatarUrl: null }] };
+    const runs: ToolRun[] = [{ name: "get_role", input: { roleId: "r1" }, value: { id: "r1", name: "Admin", people } }];
+    expect(blocksFor({ blocks: [{ source: "get_role" }] }, runs, ctx)).toMatchObject([
+      { kind: "people", rows: [{ name: "Lena Berg" }], total: 1, place: { kind: "rolePeople", name: "Admin", href: "/settings/people/roles/r1?tab=people" } },
+    ]);
+  });
+
+  it("lists the help articles read, and one only found when it is picked", () => {
+    const article = (slug: string) => ({ slug, title: slug, summary: "" });
+    const runs: ToolRun[] = [
+      { name: "search_help", input: {}, value: { results: [article("found"), article("read")] } },
+      { name: "read_help_article", input: {}, value: article("read") },
+    ];
+    expect(blocksFor({ blocks: [{ source: "search_help" }] }, runs, ctx)).toMatchObject([{ rows: [{ slug: "read" }] }]);
+    expect(blocksFor({ blocks: [{ source: "search_help", ids: ["found"] }] }, runs, ctx)).toMatchObject([{ rows: [{ slug: "found" }] }]);
+  });
+
   it("names the reader's own balance as theirs and neither names nor counts their withheld policy", () => {
     const runs: ToolRun[] = [
       {

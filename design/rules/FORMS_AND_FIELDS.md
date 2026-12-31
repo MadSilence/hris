@@ -6,24 +6,27 @@
 
 > The required mark, placeholders, empty values, durations, selects, the date picker, multi-value fields. What is built and verified: `HISTORY.md` § "Design system and UI consistency". Why: `DECISIONS.md` § "Design system and UI consistency".
 
-## 1. A required field carries a star, and nothing says "Optional"
+## 1. A form marks its smaller group of fields
 
-**A field that must be filled for the form to be sent carries a star after its label; an optional field carries nothing.** Every form.
+**Either a star on each required field or "Optional" on each optional one, never both.** Fewer required fields, or as many: the star. Fewer
+optional ones: "Optional". Every field of one kind: no marks at all.
 
-- **The look:** the star in Wine `#6E1630`, whatever the company's accent, never the error red.
-- **The wrapper is `RequiredLabel`** (`components/ui/RequiredLabel`) with `required`. A label with its own layout (a checkbox row, a label inside
-  a flex) puts **`RequiredMark`** after its words. The star is drawn by the stylesheet, so it is no part of the field's name for a screen reader or a test.
+- **The form counts, the label only draws.** `FormMarks` counts the labels inside it and says which group is marked. `DialogContent`,
+  `SettingsSheet`, a profile card, a flow step's window and the first-run screens are forms already; any other form on a page wraps itself.
+- **The label is `RequiredLabel`** (`components/ui/RequiredLabel`): `required` for a field that must be filled, `required={false}` for one that may stay
+  empty, neither for a choice that always has a value — it is not counted. A label with its own layout puts `FieldMark` or `RequiredMark` after its words.
+- **`sometimes`** is a field that comes and goes with an answer in the form. It is drawn by the group the form marks and does not decide it, so the
+  other marks do not jump.
+- **The look:** the star in Wine, whatever the company's accent, never the error red; "Optional" in tertiary. Both are drawn by the stylesheet, so
+  they are no part of the field's name for a screen reader or a test.
 
 ```tsx
-<RequiredLabel htmlFor="name" required>Name</RequiredLabel>   {/* Name * */}
-<RequiredLabel htmlFor="note">Note</RequiredLabel>             {/* Note */}
+<RequiredLabel htmlFor="name" required>Name</RequiredLabel>
+<RequiredLabel htmlFor="note" required={false}>Note</RequiredLabel>
 ```
 
-**The one exception: the sign-in screens** — a company's login, "sign in to your company", "find your
-company". One or two fields, every one of them required; they use plain `Label`.
-
 **Which field is required is read from the form's own validation** — its Yup schema, or its hand-written checks — never from
-what usually ends up filled: Manager and Team carry no star. No star is typed into a label's words; HTML `required` alone is not a marker.
+what usually ends up filled: Manager and Team are optional. No mark is typed into a label's words; HTML `required` alone is not a marker.
 
 ## 2. No placeholders
 

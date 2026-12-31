@@ -1,5 +1,6 @@
 "use client";
 
+import { NamedFace } from "@/components/ui/NamedFace";
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -11,7 +12,6 @@ import { useShortDates, useWeekStartDay } from "@/lib/date";
 import type { Celebration } from "@/models/home";
 import { useCelebrations } from "@/components/modules/home/hooks";
 import {
-  PersonFace,
   WidgetCard,
   WidgetEmpty,
   WidgetError,
@@ -114,7 +114,7 @@ const Row: React.FC<{ item: Celebration; variant: "s" | "m" | "l"; joined?: bool
               variant === "l" && "h-[34px] gap-2.5",
             )}
           >
-            <PersonFace name={name} avatarUrl={item.avatarUrl} size={variant === "s" ? 22 : variant === "m" ? 24 : 28} />
+            <NamedFace name={name} avatarUrl={item.avatarUrl} size={variant === "s" ? 22 : variant === "m" ? 24 : 28} />
             {variant === "l" ? (
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-label leading-[17px] text-primary">{firstOf(item, t)}</span>
@@ -174,7 +174,7 @@ const Faces: React.FC<{ items: Celebration[]; label: string; size: 22 | 28 | 32 
       <TooltipTrigger asChild>
         <span className={"flex shrink-0 items-center -space-x-2"} tabIndex={0}>
           {items.slice(0, 3).map((item) => (
-            <PersonFace key={keyOf(item)} name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={size} />
+            <NamedFace key={keyOf(item)} name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={size} />
           ))}
           {items.length > 3 && (
             // "+N" sizes its digits like the faces' initials.
@@ -213,7 +213,7 @@ const MoreThisWeek: React.FC<{ later: Celebration[]; joined: Celebration[]; face
           {faces && (
             <span className="flex shrink-0 -space-x-2">
               {all.slice(0, 3).map((item) => (
-                <PersonFace key={keyOf(item)} name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={22} />
+                <NamedFace key={keyOf(item)} name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={22} />
               ))}
             </span>
           )}
@@ -379,7 +379,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
           {confetti}
           <span className="flex-1" />
           <Link href={profileOf(hero)} tabIndex={preview ? -1 : undefined} className="flex min-w-0 items-center gap-2.5">
-            <PersonFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={36} />
+            <NamedFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={36} />
             <span className="line-clamp-2 w-[168px] text-home-sentence leading-5 font-medium break-words text-primary">
               {todaySentence(hero, t)}
             </span>
@@ -420,7 +420,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
     if (hero) {
       top = (
         <Link href={profileOf(hero)} tabIndex={preview ? -1 : undefined} className="flex min-w-0 items-center gap-2.5">
-          <PersonFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={44} />
+          <NamedFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={44} />
           <span className="line-clamp-2 text-home-sentence-m leading-[23px] font-medium break-words text-primary">{todaySentence(hero, t)}</span>
         </Link>
       );
@@ -448,7 +448,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
                   tabIndex={preview ? -1 : undefined}
                   className="flex h-[34px] min-w-0 items-center gap-2 rounded-tint bg-accent-subtle py-[5px] pr-2.5 pl-1.5"
                 >
-                  <PersonFace name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={24} />
+                  <NamedFace name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={24} />
                   <span className="min-w-0 flex-1 truncate text-label leading-[22px] font-normal">
                     <span className="font-medium text-primary">{firstOf(item, t)}</span>
                     <span className="text-tertiary">{t("thisWeek.rowWhat", { what: what(item, t) })}</span>
@@ -474,7 +474,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
   if (hero) {
     left = (
       <Link href={profileOf(hero)} tabIndex={preview ? -1 : undefined} className="flex min-w-0 flex-col items-start gap-2.5">
-        <PersonFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={64} />
+        <NamedFace name={nameOf(hero, t)} avatarUrl={hero.avatarUrl} size={64} />
         <span className="line-clamp-3 text-home-sentence-l font-medium tracking-[-0.02em] break-words text-primary">{todaySentence(hero, t)}</span>
       </Link>
     );
@@ -499,7 +499,7 @@ export const ThisWeekWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => 
                 tabIndex={preview ? -1 : undefined}
                 className="flex h-11 min-w-0 items-center gap-2.5 rounded-tint bg-accent-subtle py-1.5 pr-3 pl-1.5"
               >
-                <PersonFace name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={32} />
+                <NamedFace name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={32} />
                 <span className="min-w-0 flex-1 truncate text-body">
                   <span className="font-medium text-primary">{firstOf(item, t)}</span>{" "}
                   <span className="text-tertiary">{what(item, t)}</span>
@@ -529,7 +529,7 @@ const TodayRowS: React.FC<{ item: Celebration; preview?: boolean }> = ({ item, p
         tabIndex={preview ? -1 : undefined}
         className="-mx-2 flex h-[22px] min-w-0 items-center gap-2 rounded-control px-2 hover:bg-subtle"
       >
-        <PersonFace name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={22} />
+        <NamedFace name={nameOf(item, t)} avatarUrl={item.avatarUrl} size={22} />
         <span className="min-w-0 flex-1 truncate text-label leading-[22px] font-normal">
           <span className="font-medium text-primary">{firstOf(item, t)}</span>
           <span className="text-tertiary">{t("thisWeek.rowWhatPlain", { what: what(item, t) })}</span>

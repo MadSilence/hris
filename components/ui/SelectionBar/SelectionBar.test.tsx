@@ -15,21 +15,23 @@ describe("SelectionBar", () => {
 });
 
 describe("SelectionBar — People's bar", () => {
-  it("leads with a partial checkbox and ends with ×, both of which clear", () => {
+  it("offers Ask noddo first, and × last as the only way to clear", () => {
     const onClear = jest.fn();
     render(
       <SelectionBar
-        lead="checkbox"
+        clearLast
         count={3}
         onClear={onClear}
+        onAskNoddo={() => undefined}
         extra={<button type="button">Select all 245</button>}
         actions={[{ key: "star", label: "Star", icon: StarIcon, onClick: () => undefined }]}
       />,
     );
-    const clears = screen.getAllByRole("button", { name: "Clear selection" }).concat(screen.getAllByRole("checkbox"));
-    expect(screen.getByRole("checkbox")).toHaveAttribute("data-state", "indeterminate");
     expect(screen.getByText("3 selected")).toBeInTheDocument();
-    clears.forEach((el) => el.click());
-    expect(onClear).toHaveBeenCalledTimes(clears.length);
+    expect(screen.queryByRole("checkbox")).toBeNull();
+    const buttons = screen.getAllByRole("button");
+    expect(buttons.map((one) => one.getAttribute("aria-label") ?? one.textContent)).toEqual(["Select all 245", "Ask noddo", "Star", "Clear selection"]);
+    buttons[3].click();
+    expect(onClear).toHaveBeenCalledTimes(1);
   });
 });

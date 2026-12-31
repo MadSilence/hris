@@ -14,7 +14,10 @@ jest.mock("@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesServic
 }));
 const getOwnAccess = jest.fn();
 jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
-  hrisApiUsersService: { getOwnAccess: () => getOwnAccess() },
+  hrisApiUsersService: {
+    getOwnAccess: () => getOwnAccess(),
+    getFields: async () => [{ id: "sys:salary", label: "Salary" }, { id: "sys:email", label: "Email" }],
+  },
 }));
 jest.mock("@/api/clients/hrisApiClient/callerId", () => ({ callerId: async () => "me" }));
 
@@ -26,7 +29,7 @@ const role = (id: string, name: string, over: Record<string, unknown> = {}) => (
 });
 const hr = role("hr", "HR");
 const everybody = role("default", "All employees", { isDefault: true, userCount: 40 });
-const owner = role("owner", "System Owner", { systemOwner: true });
+const owner = role("owner", "System owner", { systemOwner: true });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -44,7 +47,7 @@ describe("who_may_access", () => {
   it("names the roles that grant an area, over whom in words, and leaves the owner to one sentence", async () => {
     const answer = (await whoMayAccess.handler({ area: "PEOPLE.TIME_OFF" })) as { roles: unknown[]; systemOwner: string };
     expect(answer.roles).toEqual([
-      { id: "hr", name: "HR", holders: 3, everybody: undefined, grants: [{ action: "MANAGE", over: ["their department"] }] },
+      { id: "hr", name: "HR", people: 3, everybody: undefined, grants: [{ level: "Manages", over: ["their department"] }] },
     ]);
     expect(answer.systemOwner).toContain("everything");
     expect(getRolePermissions).not.toHaveBeenCalledWith("owner");
@@ -53,6 +56,13 @@ describe("who_may_access", () => {
   it("reads a field's view, edit and manage", async () => {
     const answer = (await whoMayAccess.handler({ field: "sys:salary", action: "VIEW" })) as { roles: { name: string }[] };
     expect(answer.roles.map((r) => r.name)).toEqual(["HR", "All employees"]);
+  });
+
+  it("says everyone sees their own pay, and calls things by the page's names", async () => {
+    const answer = (await whoMayAccess.handler({ area: "PEOPLE.SALARY" })) as { subject: string; everyone: string };
+    expect(answer.subject).toBe("Salary");
+    expect(answer.everyone).toContain("their own pay");
+    expect(JSON.stringify(answer)).not.toMatch(/PEOPLE\.|VIEW|EDIT|MANAGE/);
   });
 
   it("asks for one subject", async () => {
@@ -74,7 +84,7 @@ describe("explain_person_access", () => {
   it("names the role that grants it and over whom", async () => {
     getUserRoles.mockResolvedValue([everybody]);
     const answer = (await explainPersonAccess.handler({ personId: "p1", field: "sys:salary" })) as { by: unknown[] };
-    expect(answer.by).toEqual([{ role: "All employees", grants: [{ action: "VIEW", over: ["their own record"] }] }]);
+    expect(answer.by).toEqual([{ role: "All employees", grants: [{ level: "Sees", over: ["their own record"] }] }]);
   });
 
   it("counts an archived role as giving nothing", async () => {
@@ -90,7 +100,7 @@ describe("explain_person_access", () => {
       permissions: { "PEOPLE.TIME_OFF": { VIEW: ["SELF"] } }, fields: { "sys:email": "VIEW" },
     });
     expect(await explainPersonAccess.handler({ area: "PEOPLE.TIME_OFF" })).toMatchObject({
-      granted: true, may: [{ action: "VIEW", over: ["their own record"] }],
+      granted: true, may: [{ level: "Sees", over: ["their own record"] }],
     });
     expect(await explainPersonAccess.handler({ personId: "me", area: "PEOPLE.TIME_OFF", action: "MANAGE" })).toMatchObject({ granted: false });
     expect(await explainPersonAccess.handler({ field: "sys:email", action: "EDIT" })).toMatchObject({ granted: false });

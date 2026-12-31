@@ -16,9 +16,9 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
+import { PersonFace } from "@/components/ui/PersonLine";
+import { SettingsField } from "@/components/ui/SettingsSheet";
+import { FieldError } from "@/components/desact/field-error";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { useDateFormatter, isoToday } from "@/lib/date";
@@ -29,7 +29,7 @@ import { rolesQueryKeys } from "../utils/rolesQueryKeys";
 import { useHint } from "@/components/modules/hints";
 
 /** Mounted while open. Whoever has the role already is listed, so nobody looks for them in vain. */
-export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; onByRule: () => void }> = ({ role, onClose, onByRule }) => {
+export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void }> = ({ role, onClose }) => {
   const t = useTranslations("roles.add");
   const tPeople = useTranslations("roles.people");
   const tCommon = useTranslations("common");
@@ -53,19 +53,16 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
   const [picked, setPicked] = React.useState<ReadonlySet<string>>(new Set());
   const [dates, setDates] = React.useState<{ from: string; until: string } | null>(null);
   const [tried, setTried] = React.useState(false);
-  const [leaving, setLeaving] = React.useState(false);
   const today = isoToday();
   const datesHint = useHint("role-dates", !dates);
   const wrongOrder = Boolean(dates?.until && dates.until < (dates.from || today));
 
   const close = () => {
-    if (add.isPending) return;
-    if (picked.size > 0 && !skipped) setLeaving(true);
-    else onClose();
+    if (!add.isPending) onClose();
   };
   const submit = async () => {
     setTried(true);
-    if (wrongOrder) return;
+    if (picked.size === 0 || wrongOrder) return;
     const from = dates?.from || today;
     try {
       const result = await add.mutateAsync({
@@ -97,9 +94,8 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
   const [skipped, setSkipped] = React.useState<string | null>(null);
 
   return (
-    <>
       <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent className="sm:max-w-[560px]" aria-describedby={undefined}>
+        <DialogContent unsaved={picked.size > 0 && !skipped} className="sm:max-w-[560px]" aria-describedby={undefined}>
           <DialogHeader>
             <DialogTitle>{t("title", { role: role.name })}</DialogTitle>
           </DialogHeader>
@@ -161,14 +157,20 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
               </ul>
             )}
           </div>
+          {tried && picked.size === 0 && <FieldError className="mt-0">{t("pickOne")}</FieldError>}
           {dates ? (
             <div className="grid gap-4 sm:grid-cols-2">
+              <Button type="button" variant="link" size="sm" className="justify-self-start px-0 text-accent-text sm:col-span-2" onClick={() => setDates(null)}>
+                {t("noDates")}
+              </Button>
               <SettingsField label={t("from")}>
-                <DatePicker ariaLabel={t("from")} value={dates.from} min={today} onChange={(from) => setDates({ ...dates, from })} disabled={add.isPending} />
+                <DatePicker ariaLabel={t("from")} sayToday value={dates.from} min={today} onChange={(from) => setDates({ ...dates, from })} disabled={add.isPending} />
               </SettingsField>
               <SettingsField label={t("until")} hint={t("untilHint")} error={tried && wrongOrder ? t("order") : null}>
                 <DatePicker
                   ariaLabel={t("until")}
+                  placeholder=""
+                  sayToday
                   value={dates.until}
                   min={dates.from || today}
                   invalid={tried && wrongOrder}
@@ -178,33 +180,22 @@ export const AddRolePeopleDialog: React.FC<{ role: Role; onClose: () => void; on
               </SettingsField>
             </div>
           ) : (
-            <div className="flex items-center justify-between gap-3">
-              <Button type="button" {...datesHint} variant="link" size="sm" className="px-0 text-accent-text" onClick={() => setDates({ from: today, until: "" })}>
+              <Button type="button" {...datesHint} variant="link" size="sm" className="justify-self-start px-0 text-accent-text" onClick={() => setDates({ from: today, until: "" })}>
                 <Icon icon={Calendar03Icon} size="sm" />
                 {t("forAWhile")}
               </Button>
-              <Button type="button" variant="link" size="sm" className="px-0 text-secondary" onClick={onByRule}>{t("rules")}</Button>
-            </div>
           )}
           <FormError message={add.error?.message ?? refusal} />
           </>}
           <DialogFooter>
             {skipped ? <Button type="button" onClick={onClose}>{tCommon("actions.done")}</Button> : <>
             <DialogCancel type="button" variant="secondary" disabled={add.isPending} onClick={close}>{tCommon("actions.cancel")}</DialogCancel>
-            <Button type="button" disabled={picked.size === 0} loading={add.isPending} onClick={() => void submit()}>
+            <Button type="button" loading={add.isPending} onClick={() => void submit()}>
               {picked.size === 0 ? t("button") : t("submit", { count: picked.size })}
             </Button>
             </>}
           </DialogFooter>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal
-        isOpen={leaving}
-        onSaveAction={() => { setLeaving(false); void submit(); }}
-        onCancelAction={() => setLeaving(false)}
-        onConfirmAction={onClose}
-        changes={picked.size}
-      />
-    </>
   );
 };

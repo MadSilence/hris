@@ -21,6 +21,8 @@ import { currentAsks, isLedTo, leadTo, onAsksChange, onHintNews, type HintAsk } 
 const LOOK_EVERY = 300;
 /** A place with no room for its card is tried again after this long: the page may have changed. */
 const NO_ROOM_FOR = 3000;
+/** The card, its line and the outline, all in. */
+const PLAYS_FOR = 900;
 const DAY = 24 * 60 * 60 * 1000;
 
 const NO_ASKS: readonly HintAsk[] = [];
@@ -58,6 +60,8 @@ const Hints: React.FC<{ settings: UserSettingsDTO }> = ({ settings }) => {
   const seenWhenAsked = React.useRef(new WeakMap<HintAsk, boolean>());
   const noRoom = React.useRef(new Map<string, number>());
   const settling = React.useRef<{ mark: string; box: Box } | null>(null);
+  // A hint is drawn once: moved with its page, it is simply there.
+  const played = React.useRef<HintAsk["mark"] | null>(null);
   const latest = React.useRef(settings);
   latest.current = settings;
 
@@ -196,6 +200,15 @@ const Hints: React.FC<{ settings: UserSettingsDTO }> = ({ settings }) => {
     setShown({ ...shown, placed });
   }, [record, shown, topDialog]);
 
+  const placedMark = shown?.placed ? shown.ask.mark : null;
+  React.useEffect(() => {
+    if (!placedMark) return;
+    const timer = window.setTimeout(() => {
+      played.current = placedMark;
+    }, PLAYS_FOR);
+    return () => window.clearTimeout(timer);
+  }, [placedMark]);
+
   React.useEffect(() => {
     if (!shown?.placed) return;
     const onKey = (event: KeyboardEvent) => {
@@ -219,7 +232,7 @@ const Hints: React.FC<{ settings: UserSettingsDTO }> = ({ settings }) => {
 
   return createPortal(
     // Usable over an open window as the side panel is; what is outside the card lets every click through.
-    <div data-beside-dialogs="" data-hint-card="" className="pointer-events-none fixed inset-0 z-[60]">
+    <div data-beside-dialogs="" data-hint-card="" data-hint-plays={played.current === ask.mark ? undefined : ""} className="pointer-events-none fixed inset-0 z-[60]">
       {placed ? (
         <>
           <span
@@ -229,14 +242,17 @@ const Hints: React.FC<{ settings: UserSettingsDTO }> = ({ settings }) => {
             style={{ left: ring.box.left, top: ring.box.top, width: ring.box.width, height: ring.box.height, borderRadius: ring.radius }}
           />
           <svg aria-hidden className="absolute inset-0 size-full text-accent">
-            <path d={`${placed.line} ${placed.head}`} fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round" />
+            <g fill="none" stroke="currentColor" strokeWidth={1.75} strokeLinecap="round" strokeLinejoin="round">
+              <path data-slot="hint-line" pathLength={1} d={placed.line} />
+              <path data-slot="hint-head" d={placed.head} />
+            </g>
           </svg>
         </>
       ) : null}
       <div
         ref={cardRef}
         role="status"
-        data-motion="menu"
+        data-slot="hint-card"
         data-state={placed ? "open" : "closed"}
         style={placed ? placed.card : { left: 0, top: 0 }}
         className={cn(

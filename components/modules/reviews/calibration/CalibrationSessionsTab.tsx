@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -17,14 +17,13 @@ import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useDateFormatter } from "@/lib/date";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { createCalibrationAction } from "@/components/modules/reviews/actions/reviewCycleActions";
 import { useCalibrations, useInvalidateReviews } from "@/components/modules/reviews/hooks";
 import { CalibrationStatusBadge } from "@/components/modules/reviews/shared/ReviewBadges";
@@ -123,19 +122,14 @@ function AddSessionDialog({ cycleId, open, onCloseAction }: { cycleId: string; o
     }
   };
 
-  const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({
-    dirty: open && (name.trim() !== "" || filters.length > 0),
-    changes: (name.trim() === "" ? 0 : 1) + filters.length,
-    busy,
-    onClose: onCloseAction,
-    onSave: () => submitFormIn(leaveFormRef),
-  });
+  const dirty = open && (name.trim() !== "" || filters.length > 0);
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
-      <DialogContent ref={leaveFormRef} className="sm:max-w-2xl">
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={dirty} className="sm:max-w-2xl">
         <form onSubmit={(e) => { e.preventDefault(); void save(); }}>
           <DialogHeader>
             <DialogTitle>{t("calibration.sessions.add")}</DialogTitle>
@@ -154,13 +148,11 @@ function AddSessionDialog({ cycleId, open, onCloseAction }: { cycleId: string; o
           </div>
           <FormError message={error} />
           <DialogFooter className="mt-4">
-            <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+            <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" disabled={busy}>{busy ? t("addForm.adding") : tCommon("actions.add")}</Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

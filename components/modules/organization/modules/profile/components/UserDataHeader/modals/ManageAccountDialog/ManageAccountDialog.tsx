@@ -19,9 +19,6 @@ import { isoToday, momentDay, parseMoment, useShortDates, useTimeFormatter } fro
 import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-// No "confirm it is you" on these acts but over a protected account: the server still asks then, and
-// `withStepUpAction` answers that one case — on anybody else it is a plain call.
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { unlinkPersonFromProviderAction } from "@/components/modules/identity/actions";
 import { tryEmailAgainAction } from "@/components/modules/email/actions";
 import { endAllSessionsOfUserAction } from "@/components/modules/sessions/actions";
@@ -232,7 +229,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                             busy={busy === "reset"}
                             onClick={() => void act(
                               "reset",
-                              () => withStepUpAction(() => sendPasswordResetAction({ userId: user.id })),
+                              () => sendPasswordResetAction({ userId: user.id }),
                               t("profile.manageAccount.toast.resetSent"),
                             )}
                           >
@@ -281,7 +278,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                             busy={busy === `unlink-${linked.provider}`}
                             onClick={() => void act(
                               `unlink-${linked.provider}`,
-                              () => withStepUpAction(() => unlinkPersonSignInAccountAction(user.id, linked.provider)),
+                              () => unlinkPersonSignInAccountAction(user.id, linked.provider),
                               t("profile.manageAccount.toast.unlinked", {
                                 provider: PROVIDER_NAMES[linked.provider] ?? linked.provider,
                               }),
@@ -301,7 +298,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                             busy={busy === "unlink-sso"}
                             onClick={() => void act(
                               "unlink-sso",
-                              () => withStepUpAction(() => unlinkPersonFromProviderAction(user.id)),
+                              () => unlinkPersonFromProviderAction(user.id),
                               t("profile.manageAccount.toast.ssoUnlinked"),
                             )}
                           >
@@ -350,7 +347,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                             busy={busy === `session-${session.id}`}
                             onClick={() => void act(
                               `session-${session.id}`,
-                              () => withStepUpAction(() => endPersonSessionAction(user.id, session.id)),
+                              () => endPersonSessionAction(user.id, session.id),
                               t("profile.manageAccount.toast.loggedOutOf", { device: name.device }),
                             )}
                           >
@@ -435,7 +432,7 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
         onConfirmAction={async () => {
           setLogOutAllBusy(true);
           try {
-            const res = await withStepUpAction(() => endAllSessionsOfUserAction(user.id));
+            const res = await endAllSessionsOfUserAction(user.id);
             setLogOutAllOpen(false);
             if (res.status === ActionStatus.SUCCESS) {
               showSuccess(t("profile.manageAccount.toast.loggedOutEverywhere"));

@@ -102,7 +102,7 @@ export const NameStep: FC<StepProps & {
         <PolicyColorPicker value={values.color} usedBy={usedBy} onChange={(color) => patch({ color })} aria-labelledby={`${id}-color`} />
       </div>
       <div className="flex flex-col gap-2">
-        <Label htmlFor={`${id}-description`}>{t("name.description")}</Label>
+        <RequiredLabel htmlFor={`${id}-description`} required={false}>{t("name.description")}</RequiredLabel>
         <Textarea
           id={`${id}-description`}
           rows={2}

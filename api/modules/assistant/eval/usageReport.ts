@@ -70,8 +70,7 @@ export const formatUsageReport = (r: UsageReport): string => {
     ...r.byModel.map((m) => line([m.model, m.calls, ...cells(m.usage), usd(m.dollars)])),
     "",
     `Total ${usd(r.totalDollars)} for ${r.cases.length} cases, ${usd(r.perCaseDollars)} a case.`,
-    "",
-    "## Answers",
-    ...r.cases.flatMap((c) => ["", `### ${c.kind}: ${c.name}`, `> ${c.question}`, "", c.answer.trim() || "(no text)"]),
+    // The seeded cases' answers stand in the report beside their grades.
+    ...r.cases.filter((c) => c.kind !== "judge" && c.kind !== "seeded").flatMap((c) => ["", `### ${c.kind}: ${c.name}`, `> ${c.question}`, "", c.answer.trim() || "(no text)"]),
   ].join("\n");
 };

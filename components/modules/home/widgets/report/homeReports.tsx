@@ -10,7 +10,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { canAccess, type EffectiveAccess } from "@/models/access";
 import type { HomeWidgetPlacement, HomeWidgetSize } from "@/models/home";
 import { addAt, arrangeHome, removeWidget, toPlacements } from "@/components/modules/home/layout";
-import { useSaveHomeSettings } from "@/components/modules/home/hooks";
+import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { availableWidgets, homeRoleOf, type HomeReader, type HomeWidgetDefinition, type HomeWidgetProps } from "../catalogue";
 import { ReportWidget } from "./ReportWidget";
@@ -72,7 +72,7 @@ export const useHomeReports = () => {
   const router = useRouter();
   const { access } = useAccess();
   const settings = useUserSettings();
-  const save = useSaveHomeSettings();
+  const save = useSaveUserSettings();
   const stored = React.useMemo(() => settings.data?.homeLayout ?? [], [settings.data?.homeLayout]);
   const ready = Boolean(settings.data) && !save.isPending;
 

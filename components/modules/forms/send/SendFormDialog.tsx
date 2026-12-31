@@ -11,7 +11,6 @@ import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { FormError, referenceFor } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { isoToday } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
@@ -222,44 +221,25 @@ export function SendFormDialog({
   const chosen = form ?? picked;
   const close = () => onOpenChange(false);
 
-  // A filled window asks before it closes. The question offers no Save: that would send the form.
-  const [asking, setAsking] = React.useState(false);
-  const left = React.useRef(false);
-  const onChanged = React.useCallback((changed: boolean) => {
-    left.current = changed;
-  }, []);
-  const requestClose = () => {
-    if (chosen && left.current) setAsking(true);
-    else close();
-  };
+  const [changed, setChanged] = React.useState(false);
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <DialogContent frame="simple" className="gap-6 sm:max-w-[600px]">
-          {chosen ? (
-            <SendWindow
-              key={`${round}-${chosen.id}`}
-              form={chosen}
-              person={person}
-              onPickAnother={form ? null : () => setPicked(null)}
-              onDone={close}
-              onCancel={requestClose}
-              onChanged={onChanged}
-            />
-          ) : (
-            <FormPicker onPick={setPicked} onCancel={close} />
-          )}
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        isOpen={asking}
-        onCancelAction={() => setAsking(false)}
-        onConfirmAction={() => {
-          setAsking(false);
-          close();
-        }}
-      />
-    </>
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent unsaved={chosen !== null && changed} frame="simple" className="gap-6 sm:max-w-[600px]">
+        {chosen ? (
+          <SendWindow
+            key={`${round}-${chosen.id}`}
+            form={chosen}
+            person={person}
+            onPickAnother={form ? null : () => setPicked(null)}
+            onDone={close}
+            onCancel={close}
+            onChanged={setChanged}
+          />
+        ) : (
+          <FormPicker onPick={setPicked} onCancel={close} />
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }

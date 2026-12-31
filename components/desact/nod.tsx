@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 
 /*
- * The nod — the brand's only motion. Used for loaders, the Approve button, the splash screens and, as a wave of rings,
+ * The nod — the brand's own motion. Used for loaders, the Approve button, the splash screens and, as a wave of rings,
  * a person's own small celebrations, nowhere else;
  * three dots and classic spinners do not exist in noddo.
  */

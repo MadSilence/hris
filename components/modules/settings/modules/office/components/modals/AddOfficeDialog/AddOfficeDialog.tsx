@@ -7,7 +7,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { CreateOfficeActionOutput } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
 import { useCreateOfficeAction } from "@/components/modules/settings/modules/office/hooks/useCreateOfficeAction";
 import { AddPlaceDialog } from "@/components/modules/settings/modules/places";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { messageForError } from "@/lib/errors/errorMessages";
 
 const BLANK = { email: "", phone: "" };
@@ -28,7 +28,7 @@ export const AddOfficeDialog: React.FC<{
       blank={BLANK}
       fields={(value, onChange, errors) => (
         <div className="grid gap-4 sm:grid-cols-2">
-          <SettingsField label={tCommon("fields.email")} htmlFor={`${id}-email`} error={errors.email}>
+          <SettingsField label={tCommon("fields.email")} required={false} htmlFor={`${id}-email`} error={errors.email}>
             <Input
               id={`${id}-email`}
               type="email"
@@ -37,7 +37,7 @@ export const AddOfficeDialog: React.FC<{
               aria-invalid={Boolean(errors.email) || undefined}
             />
           </SettingsField>
-          <SettingsField label={t("phone")} htmlFor={`${id}-phone`} error={errors.phone}>
+          <SettingsField label={t("phone")} required={false} htmlFor={`${id}-phone`} error={errors.phone}>
             <Input
               id={`${id}-phone`}
               type="tel"

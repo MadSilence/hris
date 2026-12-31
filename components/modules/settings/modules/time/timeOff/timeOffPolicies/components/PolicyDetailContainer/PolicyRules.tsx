@@ -13,7 +13,7 @@ import { LawChangeDialog } from "@/components/modules/settings/modules/time/time
 import { useLeaveLawChanges } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/hooks";
 import { newsOf } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/lib";
 import { longLeaveOf } from "@/models/timeOff/longLeave";
-import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { momentDay, useDisplayLocale, useShortDates } from "@/lib/date";
 import type { TagColor } from "@/lib/theme/tags";
 import { useTimeOffPolicyLastChange } from "../../hooks/useTimeOffPolicyLastChange";

@@ -14,8 +14,8 @@ import {
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { PersonLine } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsCell, useSettingsCellRole, useSettingsTracks } from "@/components/modules/settings/shared/SettingsSheet";
+import { PersonLine } from "@/components/ui/PersonLine";
+import { SettingsCell, useSettingsCellRole, useSettingsTracks } from "@/components/ui/SettingsSheet";
 import { HighlightedLabel } from "@/components/ui/Combobox";
 import { cn } from "@/lib/cn";
 import type { TreeRow } from "./departmentTree";
@@ -64,6 +64,7 @@ export const DepartmentRow: React.FC<Props> = ({ row: { node, depth, inside, ope
     <div
       ref={setRowRef}
       role="row"
+      data-row={node.id}
       aria-level={depth + 1}
       aria-expanded={inside > 0 ? open : undefined}
       style={{ gridTemplateColumns: tracks }}

@@ -10,7 +10,7 @@ import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import type { HandoverChoice } from "./handover";
 
 export type HandoverManager = { id: string; name: string; avatarUrl?: string | null };

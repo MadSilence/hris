@@ -8,7 +8,6 @@ export const useRemoveUserFromRoleAction = () => {
   const queryClient = useQueryClient();
   const invalidateOwnAccess = useInvalidateAccessQuery();
   return useRoleMutation(removeUserFromRoleAction, {
-    stepUp: true,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: [PEOPLE_SEARCH_QK] });
       // Taking a role off oneself narrows what the screen may offer at once.

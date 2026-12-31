@@ -42,7 +42,7 @@ const fields: FieldDTO[] = [
   field("sys:two_step", "Two-step login"),
   field("attr:skills", "Skills"),
 ];
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({
+jest.mock("@/components/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: fields, isLoading: false, error: null }),
 }));
 jest.mock("@/components/modules/organization/hooks/useDraftCount", () => ({ useDraftCount: () => ({ data: { count: 0 } }) }));
@@ -142,7 +142,6 @@ jest.mock("@/components/modules/organization/components/PeopleTable/PeopleTable"
 jest.mock("@/components/modules/organization/components/PeopleTopbar/components/PeopleExport", () => ({ PeopleExport: () => null }));
 jest.mock("@/components/modules/organization/components/BulkEdit/BulkEditModal", () => ({ __esModule: true, default: () => null }));
 jest.mock("@/components/modules/organization/components/AddPerson", () => ({ AddPersonModal: () => null }));
-jest.mock("@/components/modules/documents/components/RequestManyDialog", () => ({ RequestManyDialog: () => null }));
 
 const address = () => new URLSearchParams(window.location.search);
 

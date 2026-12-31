@@ -1,7 +1,6 @@
 import { NewEntity, UpdatedEntity } from "@/models/misc";
 import { hrisJobFamilyClient } from "@/api/modules/jobfamily/clients";
 import {
-  ActivateJobFamilyRequest,
   CreateJobFamilyRequest,
   UpdateJobFamilyRequest,
 } from "@/api/modules/jobfamily/dto";
@@ -21,10 +20,6 @@ export class JobFamilyService {
 
   public async updateJobFamily(payload: UpdateJobFamilyRequest): Promise<UpdatedEntity> {
     return hrisJobFamilyClient.updateJobFamily(payload);
-  }
-
-  public async activateJobFamily(payload: ActivateJobFamilyRequest): Promise<UpdatedEntity> {
-    return hrisJobFamilyClient.activateJobFamily(payload);
   }
 
   public async getRestoreImpact(id: string): Promise<JobFamilyRestoreImpact> {

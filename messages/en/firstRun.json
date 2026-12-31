@@ -163,7 +163,7 @@
     "about": {
       "title": "A bit <em>about you</em>",
       "lead": "A few details for your profile. All of it can wait",
-      "nameHint": "What your colleagues call you",
+      "nameHint": "Your first name only, the way you want colleagues to see it",
       "languages": "Languages you speak",
       "timeIn": "{time} in {city}",
       "noddoIn": "noddo in {language}",

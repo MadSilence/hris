@@ -1,19 +1,12 @@
-/**
- * Something archived under the record being restored. One shape for flat lists (a job family's positions:
- * `parentId` null, `depth` 1) and trees (sub-units, parents before children).
- */
+/** An archived unit under the one being restored. */
 export type RestoreChild = {
   id: string;
   name: string;
-  /** Shown muted after the name — a position's code. */
-  detail?: string | null;
   /** The sub-unit above it; null, or an id outside the list, when it sits right under the restored record. */
   parentId: string | null;
   /** 1 = directly under the restored record. */
   depth: number;
   archivedAt: string | null;
-  /** Archiving the parent took it along, as a job family does with its positions; a sub-unit is only ever archived on its own. */
-  archivedWithParent?: boolean;
 };
 
 const byId = (items: RestoreChild[]) => new Map(items.map((item) => [item.id, item]));
@@ -29,21 +22,6 @@ const ancestorsOf = (index: Map<string, RestoreChild>, id: string): string[] => 
     parentId = index.get(parentId)?.parentId ?? null;
   }
   return result;
-};
-
-/**
- * What is ticked when the dialog opens: whatever the cascade took along, unless something above it
- * was archived on its own and therefore starts unticked — a child cannot come back without its parent,
- * so pre-ticking it would open the dialog on a choice the backend refuses.
- */
-export const initialSelection = (items: RestoreChild[]): Set<string> => {
-  const index = byId(items);
-  return new Set(
-    items
-      .filter((item) => item.archivedWithParent)
-      .filter((item) => ancestorsOf(index, item.id).every((ancestor) => index.get(ancestor)?.archivedWithParent))
-      .map((item) => item.id),
-  );
 };
 
 /**

@@ -5,8 +5,10 @@ export { documentDraftOf, draftDocumentTemplate, editDocumentTemplate, templateE
 export { draftForm, formDraftOf, type FormDraftCard } from "./draftForm";
 export { draftHubPage, draftHubPost, hubDraftOf, type HubDraftCard } from "./draftHub";
 export { draftTimeOffPolicy, policyDraftOf, type PolicyDraftCard } from "./draftPolicy";
+export { draftRole, roleDraftOf, type RoleDraft } from "./draftRole";
 export { draftTemplate, templateDraftOf, type TemplateDraftCard } from "./draftTemplate";
 export { proposeAssignment } from "./proposeAssignment";
+export { proposeRoleAccess } from "./proposeRoleAccess";
 export { proposeRoleChange } from "./proposeRoleChange";
 export { proposeAttendanceEntry } from "./proposeAttendanceEntry";
 export { proposeHandOver } from "./proposeHandOver";

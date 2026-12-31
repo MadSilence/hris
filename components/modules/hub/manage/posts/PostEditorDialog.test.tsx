@@ -33,7 +33,7 @@ jest.mock("../../hooks", () => ({
 let mockUserId = "me";
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: mockUserId }) }));
 jest.mock("@/components/auth", () => ({ useCanAccess: () => true }));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: { name: "Acme" } }),
 }));
@@ -105,15 +105,14 @@ describe("New post", () => {
     expect(onClose).toHaveBeenCalled();
   });
 
-  it("asks before throwing away what was written", () => {
-    const onClose = renderForm();
+  it("with text and no title, Esc does nothing and the corner x closes at once", () => {
+    const onOpenChange = jest.fn();
+    render(<PostEditorDialog open postId={null} onOpenChange={onOpenChange} />);
     fireEvent.change(screen.getByLabelText("Text body"), { target: { value: "Tickets are open" } });
     fireEvent.keyDown(screen.getByLabelText("Title"), { key: "Escape" });
-    expect(screen.getByText("Save your changes?")).toBeInTheDocument();
-    expect(screen.getByText("You have 1 unsaved change")).toBeInTheDocument();
-    expect(onClose).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "Don’t save" }));
-    expect(onClose).toHaveBeenCalled();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("closes at once when nothing was written", () => {

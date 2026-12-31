@@ -1,5 +1,5 @@
-import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal";
-import type { ExportDataFormat } from "@/components/modules/settings/shared/ExportDataModal";
+import { triggerExportPostDownload } from "@/components/ui/ExportDataModal";
+import type { ExportDataFormat } from "@/components/ui/ExportDataModal";
 import type { ReportDefinition, ReportTime } from "@/api/modules/reports/dto";
 
 /** A saved report by its id, or an unsaved definition (the builder); `time` overrides the saved one. */

@@ -16,7 +16,7 @@ import {
   SettingsSaveRow,
   SettingsSection,
   SettingsSheet,
-} from "@/components/modules/settings/shared/SettingsSheet";
+} from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { saveRefusal } from "@/lib/errors/savedElsewhere";

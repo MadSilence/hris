@@ -1,13 +1,8 @@
 "use client";
 
 import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
-import type { UpdateUserSettingsRequest } from "@/api/modules/firstRun/dto";
 import type { AutomationsWeek, Celebrations, WhosOut, WhosOutAudience, WhosOutRange } from "@/models/home";
 import type { UserPublicHoliday } from "@/models/publicHolidays/userHoliday";
 
@@ -62,22 +57,5 @@ export const useMyPublicHolidays = (userId: string | undefined) => {
     queryFn: () => internalApiClient.get<UserPublicHoliday[]>(`/users/${userId}/public-holidays`),
     enabled: Boolean(userId),
     staleTime: 60 * 60_000,
-  });
-};
-
-/**
- * Saves the reader's own Home preferences — the arrangement with its sizes, the header, the deck's skip order — with
- * their other preferences. The cache is written with the answer, so the page shows the new state without a second read.
- */
-export const useSaveHomeSettings = () => {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: async (request: Pick<UpdateUserSettingsRequest, "homeLayout" | "homeHeader" | "homeSkipped" | "inboxView">) => {
-      const result = await updateUserSettingsAction(request);
-      return unwrapAction(result);
-    },
-    onSuccess: (settings: UserSettingsDTO) => {
-      queryClient.setQueryData(USER_SETTINGS_QK, settings);
-    },
   });
 };

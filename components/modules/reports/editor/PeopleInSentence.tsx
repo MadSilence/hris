@@ -6,7 +6,7 @@ import { buildAudienceFields, isListOperator, isNegativeOperator, isValuelessOpe
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
 import { useRelativeDateWords } from "@/components/audience/hooks/useRelativeDateWords";
 import { useUser } from "@/components/hooks/useUser/useUser";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useDateFormatter, useDisplayLocale } from "@/lib/date";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";

@@ -31,7 +31,7 @@ import {
   type PlacedWidget,
 } from "@/components/modules/home/layout";
 import type { HomeWidgetDefinition } from "@/components/modules/home/widgets";
-import { useSaveHomeSettings } from "@/components/modules/home/hooks";
+import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
 import { WidgetCell, WidgetGrid } from "@/components/modules/home/components/WidgetGrid";
 import { HomeBand } from "@/components/modules/home/components/HomeHeader";
 import { ScrollFade } from "@/components/ui/ScrollFade";
@@ -258,7 +258,7 @@ export const EditHome: React.FC<{
   const [added, setAdded] = useState<HomeWidgetDefinition[]>([]);
   const available = useMemo(() => [...given.filter((w) => !added.some((a) => a.id === w.id)), ...added], [given, added]);
   const catalogue = useMemo(() => available.filter((w) => !w.instance), [available]);
-  const save = useSaveHomeSettings();
+  const save = useSaveUserSettings();
   const [placed, setPlaced] = useState<Placed[]>(start);
   const [header, setHeaderState] = useState<HomeHeaderStyle>(startHeader);
   /** After Reset the header follows the company again, until the person picks one. */

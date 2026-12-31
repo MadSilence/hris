@@ -8,6 +8,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
 import { useRowWindow } from "@/components/ui/DataTable";
 import { useMeasuredColumns } from "@/components/ui/FittedColumns";
+import { ListMotion } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
 import { displayName } from "@/models/user/personName";
 import type { UsersSearchItemDTO } from "@/models/user/fields";
@@ -227,6 +228,7 @@ export const PeopleRow = React.memo(React.forwardRef<
     <div
       ref={ref}
       role="row"
+      data-row={row.id}
       data-grid-row="body"
       data-selected={checked || undefined}
       className="group/row cursor-pointer"
@@ -308,6 +310,8 @@ type PeopleTableProps = {
   overlay?: React.ReactNode;
   /** Under the rows: what went wrong reading more of them. */
   foot?: React.ReactNode;
+  /** The search, the filters and the sorting the rows were read by. */
+  view?: string;
 };
 
 const NO_SELECTION: Set<string> = new Set();
@@ -328,6 +332,7 @@ export default function PeopleTable({
   visibleColumns,
   overlay,
   foot,
+  view = "",
 }: PeopleTableProps) {
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const pageIds = useMemo(() => data.map((r) => r.id), [data]);
@@ -371,6 +376,7 @@ export default function PeopleTable({
         Array.from({ length: 12 }).map((_, i) => <PeopleSkeletonRow key={i} index={i} visibleColumns={visibleColumns} />)
       ) : (
         <>
+          <ListMotion list={scrollRef} view={`${view} ${rows.start} ${rows.end - data.length} ${isLoadingMore}`} />
           {rows.before > 0 ? <div aria-hidden style={{ height: rows.before }} /> : null}
           {data.slice(rows.start, rows.end).map((row, i) => (
             <PeopleRow

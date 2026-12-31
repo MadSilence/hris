@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/components/hooks/useUser/useUser";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import type { AskedDetail } from "@/models/profileChanges";
 import { FillInWindow } from "./FillInWindow";

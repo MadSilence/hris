@@ -1,29 +1,26 @@
 "use client";
 
 import * as React from "react";
+import { FieldMark } from "@/components/desact/field-mark";
 import { Label } from "@/components/desact/label";
-import { cn } from "@/lib/cn";
+
+/** The mark of a field that must be filled, for a label that is not a `RequiredLabel`. */
+export const RequiredMark: React.FC<{ className?: string; sometimes?: boolean }> = (props) => <FieldMark required {...props} />;
 
 /**
- * The star after a required field's label. Always Wine, whatever the company's accent: it marks a rule of the form, not
- * the brand. Drawn by the stylesheet, so the label's own words stay the field's name.
- */
-export const RequiredMark: React.FC<{ className?: string }> = ({ className }) => (
-  <span aria-hidden className={cn("ml-1 font-semibold text-required-mark after:content-['*']", className)} />
-);
-
-/**
- * A field label that stars a **required** field: one that must be filled for the form to be sent. An optional field says
- * nothing.
+ * A field label that says whether the field must be filled, when its form marks that group. `required={false}` is a field
+ * that may stay empty; left out, the label says nothing — a choice that always has a value.
  */
 export const RequiredLabel: React.FC<{
+  id?: string;
   htmlFor?: string;
   required?: boolean;
+  sometimes?: boolean;
   children: React.ReactNode;
   className?: string;
-}> = ({ htmlFor, required = false, children, className }) => (
-  <Label htmlFor={htmlFor} className={className}>
+}> = ({ id, htmlFor, required, sometimes, children, className }) => (
+  <Label id={id} htmlFor={htmlFor} className={className}>
     {children}
-    {required && <RequiredMark />}
+    {required !== undefined && <FieldMark required={required} sometimes={sometimes} />}
   </Label>
 );

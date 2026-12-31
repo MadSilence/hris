@@ -20,7 +20,7 @@ export const HelpArticleDialog: React.FC<{ slug: string; onClose: () => void; on
       <DialogContent frame="simple">
         <DialogTitle>{article?.title ?? slug}</DialogTitle>
         {article && <DialogDescription className="text-body text-secondary">{article.summary}</DialogDescription>}
-        {article && <Markdown text={article.body} onHelp={onHelp} onNavigate={onClose} className="mt-4" />}
+        {article && <Markdown text={article.body} onHelp={onHelp} onNavigate={onClose} className="mt-4 text-body" />}
       </DialogContent>
     </Dialog>
   );

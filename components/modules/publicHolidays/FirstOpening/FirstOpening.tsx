@@ -8,7 +8,7 @@ import { FieldError } from "@/components/desact/field-error";
 import { CalendarField, useCalendarReader } from "@/components/modules/publicHolidays/CalendarField";
 import { useCalendarChoices, useHolidayMutation, useHolidayWay } from "@/components/modules/publicHolidays/data";
 import { WayCards } from "@/components/modules/publicHolidays/WhoGetsWhat";
-import { SettingsLoadError, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsLoadError, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { formatShortDate, useDisplayLanguage } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { CalendarChoice, HolidayWay, HolidayWayRow, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";

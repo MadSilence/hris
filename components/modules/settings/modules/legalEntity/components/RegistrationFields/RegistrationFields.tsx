@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { DatePicker } from "@/components/ui/DatePicker";
 
 export type RegistrationValues = { registrationNumber: string; taxId: string; registeredOn: string };
@@ -19,7 +19,7 @@ export const RegistrationFields: React.FC<{
   const id = React.useId();
   const dateId = `${id}-registeredOn`;
   const text = (part: "registrationNumber" | "taxId") => (
-    <SettingsField label={t(part)} htmlFor={`${id}-${part}`} error={errors[part]}>
+    <SettingsField label={t(part)} required={false} htmlFor={`${id}-${part}`} error={errors[part]}>
       <Input
         id={`${id}-${part}`}
         value={value[part]}
@@ -34,7 +34,7 @@ export const RegistrationFields: React.FC<{
     <div className="grid gap-4 sm:grid-cols-2">
       {text("registrationNumber")}
       {text("taxId")}
-      <SettingsField label={t("registeredOn")} htmlFor={dateId} error={errors.registeredOn}>
+      <SettingsField label={t("registeredOn")} required={false} htmlFor={dateId} error={errors.registeredOn}>
         <DatePicker
           id={dateId}
           value={value.registeredOn}

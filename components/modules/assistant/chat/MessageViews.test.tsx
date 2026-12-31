@@ -97,6 +97,16 @@ describe("a noddo message", () => {
     expect(screen.queryByRole("link", { name: /Go/ })).toBeNull();
   });
 
+  it("offers a page as a card on its own, and as a button under steps", () => {
+    const page = { kind: "data" as const, block: { kind: "page" as const, page: "role" as const, view: null, name: "Manager", href: "/settings/people/roles/m" } };
+    const { unmount } = render(noddo([{ kind: "text", text: "Here’s the Manager role." }, page]));
+    expect(screen.getByRole("link", { name: /Go/ })).toHaveAttribute("href", "/settings/people/roles/m");
+    unmount();
+    render(noddo([{ kind: "text", text: "On the role.\n\n1. Select **Manager**." }, page]));
+    expect(screen.getByRole("link", { name: "Open the Manager role" })).toHaveAttribute("href", "/settings/people/roles/m");
+    expect(screen.queryByRole("link", { name: /Go/ })).toBeNull();
+  });
+
   it("draws a balance from the data, with one link to where it lives", () => {
     render(
       noddo([

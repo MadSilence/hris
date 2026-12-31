@@ -56,7 +56,7 @@ export function StatusHero({
             {eyebrow.text}
           </span>
         )}
-        <h2 className="font-heading text-dialog-title text-primary">{title}</h2>
+        <h2 className="font-heading text-panel-title text-primary">{title}</h2>
         {line && <p className="text-status-line text-secondary">{line}</p>}
         {extra && <div className="mt-2.5">{extra}</div>}
       </div>

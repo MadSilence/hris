@@ -8,20 +8,22 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
-import { useRestoreAsking } from "@/components/modules/archive";
+import { useUnarchiveWithUndo } from "@/components/modules/archive";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
-import { ArchivedItems } from "@/components/modules/settings/shared/ArchivedItems";
-import { ExportDataModal, triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
+import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
+import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
+import { ExportDataModal, triggerExportDownload } from "@/components/ui/ExportDataModal";
 import {
+  SettingsCell,
   SettingsList,
   SettingsLoadError,
   SettingsPage,
   SettingsRow,
   SettingsTabs,
   type SettingsColumn,
-} from "@/components/modules/settings/shared/SettingsSheet";
-import { useRestoreUnit } from "@/components/modules/settings/shared/unitLifecycle";
+} from "@/components/ui/SettingsSheet";
+import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 import { useDisplayLanguage } from "@/lib/date";
 import { reportError } from "@/lib/monitoring/reportError";
 import { canAccess } from "@/models/access";
@@ -59,12 +61,15 @@ export function PlacesList<T extends Place>({
   const [query, setQuery] = React.useState("");
   const [exporting, setExporting] = React.useState(false);
   const language = useDisplayLanguage();
-  const restore = useRestoreUnit(place.api);
-  const restoring = useRestoreAsking({ resource: place.api, restore: (id) => restore.mutateAsync({ id }) });
+  const archivedColumns = useArchivedColumns();
+  const [showingArchived, setShowingArchived] = React.useState(false);
+  const refresh = useRefreshUnits(place.api);
+  const unarchive = useUnarchiveWithUndo({ kind: place.unarchive, resource: place.api, invalidate: () => refresh() });
 
   if (error && !rows) return <SettingsLoadError error={error} onRetry={onRetry} />;
 
-  const live = (list: Place[] | undefined) => list?.filter((one) => !one.archived).length;
+  const isArchived = (one: Place) => one.archived && !unarchive.back.has(one.id);
+  const live = (list: Place[] | undefined) => list?.filter((one) => !isArchived(one)).length;
   const tabs = [
     { id: "offices", label: t("offices.page.title"), icon: Location01Icon, count: live(offices.data) },
     { id: "legalEntities", label: t("legalEntities.page.title"), icon: BankIcon, count: live(entities.data) },
@@ -72,12 +77,12 @@ export function PlacesList<T extends Place>({
     .filter((tab) => maySee(access, tab.id as PlaceKind))
     .map((tab) => ({ ...tab, href: PLACES[tab.id as PlaceKind].href }));
 
-  const shown = (rows ?? []).filter((row) => !row.archived);
+  const shown = (rows ?? []).filter((row) => isArchived(row) === showingArchived);
   const words = query.trim().toLowerCase();
   const found = shown.filter((row) =>
     [row.name, ...searched(row)].some((value) => value?.toLowerCase().includes(words)),
   );
-  const gone = (rows ?? []).filter((row) => row.archived);
+  const gone = (rows ?? []).filter(isArchived);
   const add = canEdit && (
     <Button type="button" glyph="add" onClick={onAdd}>{t(`${kind}.list.add`)}</Button>
   );
@@ -111,32 +116,29 @@ export function PlacesList<T extends Place>({
           query={query}
           onQuery={setQuery}
           tools={
-            <ArchivedItems
-              title={t(`${kind}.archivedTitle`)}
-              busy={restoring.isPending}
-              items={gone.map((row) => ({
-                id: row.id,
-                name: row.name,
-                about: row.country && countryName(row.country, language),
-                archivedAt: row.archivedAt,
-                archivedByName: row.archivedByName,
-                href: `${place.href}/${row.id}`,
-                onUnarchive: canEdit ? () => void restoring.start(row) : undefined,
-              }))}
-            />
+            <ArchivedToggle count={gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
           }
-          columns={columns}
+          columns={showingArchived ? archivedColumns(tCommon("fields.name"), t("places.country")) : columns}
+          endWidth={showingArchived ? ARCHIVED_END_WIDTH : undefined}
           loading={rows === undefined}
           nothingFound={words !== "" && found.length === 0}
           empty={
-            rows !== undefined && shown.length === 0 && (
+            rows !== undefined && shown.length === 0 && !showingArchived && (
               <div className="border-t border-divider py-12">
                 <EmptyState scene="office" title={t(`${kind}.list.allArchivedTitle`)} description={tCommon("emptyState.allArchived")} action={add} />
               </div>
             )
           }
         >
-          {found.map((row) => (
+          {found.map((row) => showingArchived ? (
+            <ArchivedRow
+              key={row.id}
+              item={{ ...row, href: `${place.href}/${row.id}`, onUnarchive: canEdit ? () => void unarchive.start(row) : undefined }}
+              busy={unarchive.busy}
+            >
+              <SettingsCell>{row.country && countryName(row.country, language)}</SettingsCell>
+            </ArchivedRow>
+          ) : (
             <SettingsRow
               key={row.id}
               href={`${place.href}/${row.id}`}
@@ -165,7 +167,6 @@ export function PlacesList<T extends Place>({
           }
         }}
       />
-      {restoring.dialog}
       {children}
     </SettingsPage>
   );

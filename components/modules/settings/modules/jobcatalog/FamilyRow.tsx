@@ -19,7 +19,7 @@ export const FamilyRow: React.FC<{
   const t = useTranslations("structure.jobCatalog.list");
   const summary = [t("roles", { count: roles }), t("peopleCount", { count: people })].join(" · ");
   return (
-    <div role="row" className="flex min-h-[51px] items-center gap-2.5 border-t border-divider px-[34px] pt-2">
+    <div role="row" data-row={family.id} className="flex min-h-[51px] items-center gap-2.5 border-t border-divider px-[34px] pt-2">
       <span role="rowheader" className="flex min-w-0 flex-1 items-center gap-2.5">
         <button
           type="button"

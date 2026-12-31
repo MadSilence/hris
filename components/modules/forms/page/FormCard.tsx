@@ -49,6 +49,7 @@ export function FormCard({
       tabIndex={0}
       aria-label={name}
       data-test="form-card"
+      data-row={form.id}
       onClick={on.onOpen}
       onKeyDown={(e) => {
         if (e.key === "Enter") on.onOpen();

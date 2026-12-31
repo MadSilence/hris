@@ -33,16 +33,14 @@ export const Paper: React.FC<{
       ))}
       {/* Starts where the first sheet does: the text is measured from here. */}
       <div className="relative" style={{ paddingTop: PAGE.padTop, paddingInline: side }}>
-        <div className="relative mb-7 flex h-6 items-center gap-2">
+        <div className="document-head">
           {company?.companyLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={company.companyLogo} alt={name} className="h-6 max-w-48 object-contain object-left" />
+            <img src={company.companyLogo} alt={name} />
           ) : (
             <>
-              <span className="flex size-6 items-center justify-center rounded-tag bg-accent text-hint font-semibold text-on-accent">
-                {name.slice(0, 1).toUpperCase()}
-              </span>
-              <span className="truncate text-body font-semibold text-primary">{name}</span>
+              <span className="document-initial">{name.slice(0, 1).toUpperCase()}</span>
+              <span className="document-name">{name}</span>
             </>
           )}
         </div>

@@ -8,13 +8,13 @@ import { StepFields, placeholdersOf } from "./StepFields";
 jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/components/hooks/useReferenceOptions", () => jest.requireActual("@/test/automationSettingsMocks").referenceOptions);
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
+jest.mock("@/components/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
 jest.mock("@/components/auth/useAccess", () => jest.requireActual("@/test/automationSettingsMocks").access);
 jest.mock("@/components/modules/forms/hooks", () => jest.requireActual("@/test/automationSettingsMocks").formsHooks);
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => jest.requireActual("@/test/automationSettingsMocks").audienceFieldOptions);
 jest.mock("@/components/audience/hooks/useSegmentResolve", () => jest.requireActual("@/test/automationSettingsMocks").segmentResolve);
 jest.mock("@/components/hooks/useUser/useUser", () => jest.requireActual("@/test/automationSettingsMocks").user);
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => jest.requireActual("@/test/automationSettingsMocks").userPicker);
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => jest.requireActual("@/test/automationSettingsMocks").userPicker);
 jest.mock("@/components/modules/publicHolidays/data", () =>
   jest.requireActual("@/test/automationSettingsMocks").holidayCalendars);
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () =>

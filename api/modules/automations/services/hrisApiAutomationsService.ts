@@ -39,7 +39,6 @@ export class HrisApiAutomationsService {
   testCases = (definition: AutomationDefinition) => hrisApiAutomationsClient.testCases(definition);
   testRun = (request: TestRunRequest) => hrisApiAutomationsClient.testRun(request);
   testSend = (request: TestSendRequest) => hrisApiAutomationsClient.testSend(request);
-  deleteTestItems = (automationId: string | null) => hrisApiAutomationsClient.deleteTestItems(automationId);
 
   runs = (request: RunQuery) => hrisApiAutomationsClient.runs(request);
   run = (runId: string) => hrisApiAutomationsClient.run(runId);

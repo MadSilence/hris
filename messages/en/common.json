@@ -63,6 +63,7 @@
     "endDate": "End date",
     "notes": "Notes",
     "required": "Required",
+    "optional": "Optional",
     "personName": "Name"
   },
   "values": {
@@ -70,6 +71,7 @@
     "yes": "Yes",
     "no": "No",
     "none": "None",
+    "empty": "—",
     "notAdded": "Not added",
     "all": "All",
     "today": "Today",
@@ -88,7 +90,8 @@
     "empty": "Nothing here yet",
     "noResults": "No results",
     "copied": "Copied",
-    "loadingShort": "Loading"
+    "loadingShort": "Loading",
+    "changesSaved": "Changes saved"
   },
   "people": {
     "count": "{count, plural, one {# person} other {# people}}"
@@ -332,7 +335,6 @@
       "max": "Must have at most {max, plural, one {# item} other {# items}}"
     },
     "enterCode": "Enter the code from your app.",
-    "enterPassword": "Enter your password.",
     "enterName": "Enter a name."
   },
   "archiveImpact": {
@@ -354,6 +356,7 @@
     "ruleOnEvent": "{name} — acts when its trigger next fires",
     "ruleBroken": "{name} — cannot be turned on until fixed: {reason}"
   },
+  "unarchivedToast": "{name} unarchived{parents, select, none {} other {, with {parents} above it}}{flows, plural, =-1 {. We couldn’t check which flows stay off} =0 {} one {. # flow stays off} other {. # flows stay off}}",
   "toast": {
     "region": "Notifications",
     "close": "Close"

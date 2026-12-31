@@ -27,7 +27,8 @@
     "keepVoice": "Keep the words",
     "dropVoice": "Drop the words",
     "removeContext": "Leave it out",
-    "removeFile": "Remove {name}"
+    "removeFile": "Remove {name}",
+    "emptyDraft": "Write a few words first"
   },
   "chip": {
     "page": "About: {page}",
@@ -85,6 +86,10 @@
       "one": "What is waiting for me?",
       "two": "Who’s out next week?",
       "three": "How does time off work here?"
+    },
+    "roles": {
+      "one": "Who can see salaries?",
+      "two": "Why can’t Anna see Reports?"
     }
   },
   "message": {
@@ -347,7 +352,8 @@
     "hubIntro": "Here’s a draft for the hub. Check it in the editor — it’s published only from there.",
     "policyIntro": "Here’s a draft policy. Check it in the policy window — it’s saved only from there.",
     "documentIntro": "Here’s a draft. Check it in the editor and publish it there.",
-    "templateChanged": "{count, plural, one {Changed one paragraph. It’s marked in the text, keep it or undo it there.} other {Changed # paragraphs. They’re marked in the text, keep or undo each one there.}}"
+    "templateChanged": "{count, plural, one {Changed one paragraph. It’s marked in the text: keep it or undo it there.} other {Changed # paragraphs. They’re marked in the text: keep or undo each one there.}}",
+    "roleIntro": "Here’s a draft role. Check it on the new role’s page — it’s saved only from there."
   },
   "draftCard": {
     "drafted": "Drafted by AI — review it in the editor",
@@ -355,7 +361,8 @@
     "dismiss": "Dismiss",
     "dismissed": "{name} · dismissed",
     "openInEditor": "Open in editor",
-    "opening": "Opening…"
+    "opening": "Opening…",
+    "open": "Open"
   },
   "hubCard": {
     "kind": {
@@ -407,14 +414,7 @@
     "hint": "Anything you didn’t mention starts with noddo’s usual choice."
   },
   "templateCard": {
-    "drafted": "Drafted by AI — review it in the editor",
-    "draft": "Draft",
-    "dismiss": "Dismiss",
-    "openInEditor": "Open in editor",
-    "opening": "Opening…",
-    "open": "Open",
     "saved": "Saved",
-    "dismissed": "{name} · dismissed",
     "map": "The template’s stages",
     "type": {
       "ONBOARDING": "Onboarding",
@@ -452,12 +452,6 @@
     "summary": "{count, plural, one {# task} other {# tasks}}{days, plural, =0 {} one { · # day} other { · # days}}{hasPeople, select, yes { · {people}} other {}}"
   },
   "flowCard": {
-    "drafted": "Drafted by AI — review it in the editor",
-    "draft": "Draft",
-    "dismiss": "Dismiss",
-    "openInEditor": "Open in editor",
-    "opening": "Opening…",
-    "open": "Open",
     "on": "On",
     "turnedOn": "Turned on {day} at {time}",
     "noTrigger": "No trigger yet",
@@ -466,11 +460,6 @@
     "map": "The flow’s trigger and steps"
   },
   "formCard": {
-    "drafted": "Drafted by AI — review it in the editor",
-    "draft": "Draft",
-    "dismiss": "Dismiss",
-    "openInEditor": "Open in editor",
-    "dismissed": "{name} · dismissed",
     "questions": "The form’s questions",
     "summary": "{count, plural, one {# question} other {# questions}} · {required} required",
     "category": {
@@ -506,7 +495,8 @@
       "inbox": "Open in Inbox",
       "tasks": "Open Tasks",
       "orgChart": "Open org chart",
-      "people": "Open in People"
+      "people": "Open in People",
+      "rolePeople": "Open the {name} role"
     },
     "picked": "{shown} of {total}",
     "showAll": "Show all {count} in People",
@@ -572,7 +562,17 @@
         "reports": "Reports",
         "documents": "Documents",
         "agents": "Agents & flows",
-        "hub": "Company hub"
+        "hub": "Company hub",
+        "attendance": "Attendance",
+        "salary": "Salary",
+        "processes": "Lifecycle",
+        "reviews": "Reviews",
+        "forms": "Forms",
+        "person": "Profile",
+        "roles": "Roles and access",
+        "role": "Role",
+        "settings": "Settings",
+        "setting": "Settings"
       },
       "section": {
         "people": "Organization",
@@ -584,14 +584,28 @@
         "reports": "Reports",
         "documents": "Documents",
         "agents": "Agents & flows",
-        "hub": "Company"
+        "hub": "Company",
+        "attendance": "Attendance",
+        "salary": "Salary",
+        "processes": "Lifecycle",
+        "reviews": "Reviews",
+        "forms": "Forms",
+        "person": "People",
+        "roles": "Settings",
+        "role": "Roles and access",
+        "settings": "Company",
+        "setting": "Settings"
       },
       "view": {
         "byTeam": "Grouped by team",
         "byDepartment": "Grouped by department",
         "joinedThisYear": "Joined in {year}",
-        "leftThisYear": "Left in {year}"
-      }
+        "leftThisYear": "Left in {year}",
+        "compare": "Compare",
+        "profileFields": "Profile fields",
+        "people": "People"
+      },
+      "open": "{page, select, role {Open the {name} role} person {Open {name}’s profile} myTimeOff {Open my time off} settings {Open Settings} other {Open {name}}}"
     },
     "limit": {
       "hour": "Your requests for this hour are used up. You can ask again within the hour.",
@@ -656,7 +670,8 @@
       "handOver": "Give what {from} looks after to {to}",
       "holidayWay": "{from, select, NONE {Switch} EVERYONE {Switch from The same for everyone} BY_OFFICE {Switch from By office} BY_COUNTRY {Switch from By country} other {Switch from Custom mix}} to {to, select, EVERYONE {The same for everyone} BY_OFFICE {By office} BY_COUNTRY {By country} other {Custom mix}}",
       "holidayLines": "Change who gets which holiday calendar",
-      "holidayPeople": "Change the holiday calendar of {count, plural, =1 {{hasName, select, yes {{name}} other {one person}}} other {# people}}"
+      "holidayPeople": "Change the holiday calendar of {count, plural, =1 {{hasName, select, yes {{name}} other {one person}}} other {# people}}",
+      "roleAccess": "Change what {role} can do"
     },
     "row": {
       "dates": "Dates",
@@ -685,7 +700,8 @@
       "mentor": "Mentor",
       "tasks": "Tasks",
       "linkTo": "Their link goes to",
-      "jobLevels": "Job levels"
+      "jobLevels": "Job levels",
+      "access": "{what}"
     },
     "value": {
       "date": "{date}",
@@ -701,7 +717,9 @@
       "noRoles": "No roles",
       "newJobFamily": "New job family",
       "job": "{isNew, select, yes {New job in {family}} other {Adds levels}}{hasLevels, select, yes {: {levels}} other {}}",
-      "noHolidays": "No public holidays"
+      "noHolidays": "No public holidays",
+      "access": "{whose} · {level}",
+      "noAccess": "{none}"
     },
     "warning": {
       "takesBelowZero": "{own, select, yes {This takes you} other {This takes {name}}} {unit, select, hours {{count, plural, one {# hour} other {# hours}}} other {{count, plural, one {# day} other {# days}}}} below zero.{limit, select, some { {own, select, yes {Your policy} other {The policy}} allows up to {allowed, number}.} zero { {own, select, yes {Your policy} other {The policy}} does not allow that.} other {}}",
@@ -712,15 +730,14 @@
       "alsoOff": "Also off: {name} ({dates}).",
       "approveBelowZero": "Approving takes the balance below zero.",
       "approveAgainstPolicy": "The request is outside the policy",
-      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no start date for an anniversary policy} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
+      "skipped": "{name} is skipped: {reason, select, DUPLICATE {already has it} USER_ARCHIVED {has left} USER_NOT_FOUND {was not found} HAND_OVERRIDE {keeps a value set by hand} RULE_CONFLICT {gets this field from a live rule} POLICY_DRAFT {cannot take a draft policy} NO_HIRE_DATE {has no start date for an anniversary policy} LEADS_IT {leads the team they would be taken out of} OUT_OF_SCOPE {is outside what you may manage} other {cannot take it}}.",
       "automationProblems": "{count, plural, one {# thing needs} other {# things need}} fixing in the builder before it can be turned on.",
       "alreadyLogged": "Already logged: {span}{hasNote, select, yes { ({note})} other {}}.",
       "narrowed": "Some fields limit this report to the people you may see them on.",
       "taskNotPossible": "{name} can’t do “{title}” as things stand.",
       "messageWaits": "The welcome message waits for {count, plural, one {# profile field} other {# profile fields}} still to be filled in.",
-      "roleNotByHand": "{role} is not given or taken by hand: Manager follows the reporting line, System Owner is the owner's, All employees is everybody's.",
+      "roleNotByHand": "{why, select, teamLead {{role} isn’t given or taken by hand: it follows who leads a team.} manager {{role} isn’t given or taken by hand: it follows who has people reporting to them.} default {{role} isn’t given or taken by hand: everyone has it.} other {noddo AI doesn’t give or take {role}. A System owner does it on the role’s page.}}",
       "roleArchived": "{role} is archived and grants nothing: it is not given.",
-      "roleConfirm": "Giving or taking Admin asks you to confirm it is you.",
       "roleOutOfReach": "{name} is skipped: you may not change their roles.",
       "noHomeAddress": "{count, plural, one {# person has} other {# people have}} no home address yet and {count, plural, one {gets} other {get}} {hasCalendar, select, yes {{calendar}} other {no public holidays}}"
     },
@@ -728,7 +745,8 @@
       "calendarsAdded": "Adds {count, plural, one {# calendar} other {# calendars}}: {names}",
       "pickedByHand": "{count, plural, one {# person picked by hand keeps theirs} other {# people picked by hand keep theirs}}",
       "morePeople": "And {count, plural, one {# more person} other {# more people}}",
-      "nobodyMoves": "Nobody gets another calendar"
+      "nobodyMoves": "Nobody gets another calendar",
+      "roleHeldBy": "{count, plural, =0 {Nobody has this role yet} one {# person has this role} other {# people have this role}}"
     },
     "done": {
       "holidayWay": "Switched to {to, select, EVERYONE {The same for everyone} BY_OFFICE {By office} BY_COUNTRY {By country} other {Custom mix}}"
@@ -747,11 +765,14 @@
     "sections": "The document’s sections",
     "blanks": "{count, plural, one {# blank} other {# blanks}}",
     "summary": "{fields, plural, =0 {No fields} one {# field} other {# fields}} · {signatures, plural, =0 {no signatures} one {# signature} other {# signatures}}{blanks, plural, =0 {} one { · # blank to fill} other { · # blanks to fill}}",
-    "dismiss": "Dismiss",
     "dismissed": "{name}: dismissed",
-    "dismissedToast": "Draft dismissed",
-    "openInEditor": "Open in editor",
-    "opening": "Opening…",
-    "open": "Open"
+    "dismissedToast": "Draft dismissed"
+  },
+  "roleCard": {
+    "kind": "Role",
+    "copyOf": "A copy of {role}",
+    "hint": "Everyone’s own access comes on top of this.",
+    "more": "{count, plural, one {And # more thing} other {And # more things}} on the page.",
+    "nothing": "It gives nothing yet beyond what everyone has."
   }
 }

@@ -16,17 +16,14 @@ import {
 } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
-import { Label } from "@/components/desact/label";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { createUserAction } from "@/components/modules/organization/components/AddPerson/actions/createUserAction";
 import { FieldError } from "@/components/desact/field-error";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions/useReferenceOptions";
-import { changedFields } from "@/lib/changedFields";
 
 type Props = {
   open: boolean;
@@ -90,13 +87,8 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   }, [open]);
 
   const busy = formik.isSubmitting;
-  const [confirmClose, setConfirmClose] = useState(false);
-
-  // What was typed is not thrown away on Escape or a click outside: a dirty form asks first.
-  const requestClose = () => {
-    if (busy) return;
-    if (formik.dirty) setConfirmClose(true);
-    else onCloseAction();
+  const close = () => {
+    if (!busy) onCloseAction();
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -107,9 +99,8 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
   };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-      <DialogContent onKeyDown={handleKeyDown} className="sm:max-w-lg">
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={formik.dirty} onKeyDown={handleKeyDown} className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t("addPerson.title")}</DialogTitle>
           <DialogDescription>
@@ -154,7 +145,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="person-email">{tCommon("fields.email")}</Label>
+            <RequiredLabel htmlFor="person-email" required={false}>{tCommon("fields.email")}</RequiredLabel>
             <Input
               id="person-email"
               name="email"
@@ -171,7 +162,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="person-hire-date">{t("addPerson.hireDate")}</Label>
+            <RequiredLabel htmlFor="person-hire-date" required={false}>{t("addPerson.hireDate")}</RequiredLabel>
             <DatePicker
               id="person-hire-date"
               value={formik.values.hireDate}
@@ -182,7 +173,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="person-department">{t("addPerson.department")}</Label>
+            <RequiredLabel htmlFor="person-department" required={false}>{t("addPerson.department")}</RequiredLabel>
             <SearchableSelect
               id="person-department"
               options={departments.options.map((o) => ({ value: o.id, label: o.label }))}
@@ -198,7 +189,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </div>
 
         <DialogFooter>
-          <DialogCancel onClick={requestClose} disabled={busy}>
+          <DialogCancel onClick={close} disabled={busy}>
             {tCommon("actions.cancel")}
           </DialogCancel>
           <Button type="button" onClick={() => formik.handleSubmit()} disabled={busy}>
@@ -207,16 +198,5 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal
-      onSaveAction={() => formik.handleSubmit()}
-      isOpen={confirmClose}
-      changes={changedFields(formik.initialValues, formik.values).length}
-      onCancelAction={() => setConfirmClose(false)}
-      onConfirmAction={() => {
-        setConfirmClose(false);
-        onCloseAction();
-      }}
-    />
-    </>
   );
 }

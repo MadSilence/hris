@@ -17,17 +17,19 @@
     "people": "People",
     "add": "Add role",
     "download": "Export roles",
-    "kind": {"systemOwner": "System", "admin": "Required", "manager": "From reporting lines", "teamLead": "From teams", "default": "Default"},
+    "kind": {
+      "systemOwner": "System",
+      "admin": "Required",
+      "manager": "From reporting lines",
+      "teamLead": "From teams",
+      "default": "Default"
+    },
     "more": "+{count}"
   },
   "menu": {
     "edit": "Edit name and description",
     "archive": "Archive role",
     "delete": "Delete role"
-  },
-  "archived": {
-    "title": "Archived roles",
-    "text": "{restorable, select, true {Their people keep them without the access. Bring one back and they have it again.} other {Their people keep them without the access.}}"
   },
   "about": {
     "systemOwner": "Everything, including billing and who owns the account",
@@ -59,16 +61,9 @@
     "ledTeams": "Teams they lead",
     "department": "Same department",
     "company": "Whole company",
-    "other": "Other"
-  },
-  "short": {
-    "own": "Own",
-    "reports": "Direct reports",
-    "team": "Team",
-    "ledTeams": "Led teams",
-    "department": "Department",
-    "company": "Company",
-    "other": "Other"
+    "other": "Chosen people",
+    "reportsBelow": "Direct reports and everyone below",
+    "departmentSub": "Same department and sub-departments"
   },
   "groups": {
     "people": "People",
@@ -164,7 +159,7 @@
           "lossOwn": "No longer see their own salary history"
         },
         "changes": {
-          "hint": "Changes them",
+          "hint": "Edits pay and adds changes ahead",
           "gain": "Change salary of <b>{who}</b>",
           "loss": "No longer change salary of <b>{who}</b>"
         }
@@ -261,7 +256,6 @@
       "about": "Task lists processes start from",
       "levels": {
         "sees": {
-          "hint": "Opens the templates",
           "gain": "See process templates",
           "loss": "No longer see process templates"
         },
@@ -375,7 +369,6 @@
       "label": "Departments",
       "levels": {
         "sees": {
-          "hint": "Opens departments",
           "gain": "See departments",
           "loss": "No longer see departments"
         },
@@ -390,7 +383,6 @@
       "label": "Teams",
       "levels": {
         "sees": {
-          "hint": "Opens teams",
           "gain": "See teams",
           "loss": "No longer see teams"
         },
@@ -405,7 +397,6 @@
       "label": "Offices",
       "levels": {
         "sees": {
-          "hint": "Opens offices",
           "gain": "See offices",
           "loss": "No longer see offices"
         },
@@ -420,7 +411,6 @@
       "label": "Legal entities",
       "levels": {
         "sees": {
-          "hint": "Opens legal entities",
           "gain": "See legal entities",
           "loss": "No longer see legal entities"
         },
@@ -435,7 +425,6 @@
       "label": "Public holidays",
       "levels": {
         "sees": {
-          "hint": "Opens public holidays",
           "gain": "See public holidays",
           "loss": "No longer see public holidays"
         },
@@ -451,7 +440,6 @@
       "about": "Families, levels, titles",
       "levels": {
         "sees": {
-          "hint": "Opens the job catalog",
           "gain": "See the job catalog",
           "loss": "No longer see the job catalog"
         },
@@ -488,7 +476,6 @@
       "about": "Company profile, appearance",
       "levels": {
         "sees": {
-          "hint": "Opens company settings",
           "gain": "See company settings",
           "loss": "No longer see company settings"
         },
@@ -504,7 +491,6 @@
       "about": "Sections and custom fields",
       "levels": {
         "sees": {
-          "hint": "Opens the profile fields settings",
           "gain": "See the profile fields settings",
           "loss": "No longer see the profile fields settings"
         },
@@ -519,7 +505,6 @@
       "label": "Time off policies",
       "levels": {
         "sees": {
-          "hint": "Opens time off policies",
           "gain": "See time off policies",
           "loss": "No longer see time off policies"
         },
@@ -534,7 +519,6 @@
       "label": "Roles and access",
       "levels": {
         "sees": {
-          "hint": "Opens the roles",
           "gain": "See roles and access",
           "loss": "No longer see roles and access"
         },
@@ -617,7 +601,7 @@
     },
     "integrations": {
       "label": "Integrations",
-      "about": "Assistant, outside AI clients and webhooks switches",
+      "about": "noddo AI, outside AI clients and webhooks switches",
       "levels": {
         "manages": {
           "hint": "Switches, webhooks and connections",
@@ -638,13 +622,12 @@
       }
     },
     "assistant": {
-      "label": "Assistant",
+      "label": "noddo AI",
       "about": "Ask noddo in the app",
       "levels": {
         "uses": {
-          "hint": "Asks noddo in the app",
-          "gain": "Use the assistant",
-          "loss": "No longer use the assistant"
+          "gain": "Use noddo AI",
+          "loss": "No longer use noddo AI"
         }
       }
     },
@@ -666,7 +649,6 @@
   },
   "mute": {
     "title": "May turn off",
-    "count": "{count} of {total}",
     "kinds": {
       "approvals": {
         "label": "Approvals",
@@ -689,16 +671,17 @@
       }
     },
     "gain": "Turn off notifications: <b>{kind}</b>",
-    "loss": "No longer turn off notifications: <b>{kind}</b>"
+    "loss": "No longer turn off notifications: <b>{kind}</b>",
+    "all": "Everything",
+    "allBut": "All but {kind}"
   },
   "grid": {
     "find": "Find something",
     "can": "What {role} can do",
     "everything": "Everything",
     "ofGroup": "{count} of {total}",
-    "foot": "{count} of {total} things. Everything else: no access.",
+    "foot": "{count} of {total} things",
     "nothingYet": "{role} adds nothing yet. People with it have what everyone has — the grey boxes.",
-    "clickBox": "Click a box to give {role} more.",
     "showEverything": "Show everything",
     "nothing": "Nothing called “{query}”",
     "nothingHint": "Try another word.",
@@ -712,13 +695,22 @@
     "withSub": "{level} + sub-departments",
     "below": "Include everyone below",
     "belowHint": "Their reports’ reports too",
-    "withBelow": "{level} + below",
+    "withBelow": "{level} + all below",
     "everyoneHas": "Everyone has this",
     "companyHas": "Whole company already gives this",
     "ownerOnly": "Only the System owner",
     "adminOnly": "Only Admin and the System owner",
     "conditions": "{levels} · {count}",
-    "someone": "{level} · {names}"
+    "someone": "{level} · {names}",
+    "footMore": "{count} of {total} things, plus what everyone has. Everything else: no access.",
+    "key": {
+      "everyone": "What everyone has",
+      "adds": "What {role} adds",
+      "give": "Click to give more",
+      "chosen": "Chosen people"
+    },
+    "foldEveryone": "Fold what everyone has",
+    "unfoldEveryone": "Show what everyone has"
   },
   "locked": {
     "SYSTEM_OWNER": "The System owner can do everything. That can’t be changed.",
@@ -727,11 +719,11 @@
     "archived": "This role is archived. It gives its people nothing and can’t be given until it is unarchived."
   },
   "other": {
-    "title": "{row}: other people",
+    "title": "{row}: chosen people",
     "lead": "Anyone beyond the boxes in the row.",
     "count": "{count, plural, one {# person} other {# people}}",
     "seeWho": "See who",
-    "nobody": "Nobody else",
+    "nobody": "Nobody",
     "depends": "Depends on who has the role",
     "done": "Done",
     "find": "Find a person",
@@ -749,10 +741,8 @@
     "only": "Now only: {level}.",
     "blocksGain": "Block <b>{who}</b>, reset their passwords",
     "blocksLoss": "No longer block <b>{who}</b> or reset their passwords",
-    "conditions": "{row}: the conditions for <b>other people</b> change",
+    "conditions": "{row}: the conditions for <b>chosen people</b> change",
     "field": "{field}, for <b>{who}</b>: {level}",
-    "saved": "Role saved",
-    "savedMany": "Roles saved",
     "savedPart": "{role} was not saved",
     "who": {
       "own": "themselves",
@@ -825,7 +815,6 @@
       "keep": "Keep it",
       "canceled": "The role will not be given"
     },
-    "defaultOnly": "All employees",
     "withheld": "You cannot see their roles",
     "empty": "Nobody has this role yet",
     "emptyText": "Add people to give it to them.",
@@ -833,15 +822,14 @@
     "nobodyHereText": "People appear here once they are added to the company.",
     "remove": "Take {role} from {name}",
     "more": "Show more",
-    "history": "History",
-    "current": "Back to people",
     "title": "{name}’s roles",
     "everyone": "Everyone has it",
     "byReports": "Comes with having reports",
     "byTeams": "Comes with leading a team",
     "tooHigh": "You can’t give this one",
     "cannotTake": "You can’t take this one",
-    "none": "No roles"
+    "change": "Change roles of {name}",
+    "taken": "{role} taken from {name}"
   },
   "add": {
     "button": "Add people",
@@ -851,10 +839,28 @@
     "forAWhile": "Only for a while: set dates",
     "from": "From",
     "until": "Until",
-    "untilHint": "Leave empty to keep it with no end.",
+    "untilHint": "Leave empty to keep it with no end",
     "order": "The last day can’t be before the first.",
     "added": "{count, plural, one {# person has {role} now} other {# people have {role} now}}",
     "planned": "{count, plural, one {# person gets {role} on {date}} other {# people get {role} on {date}}}",
-    "rules": "Give it by a rule"
-  }
+    "pickOne": "Pick at least one person",
+    "noDates": "Give it with no dates"
+  },
+  "new": {
+    "title": "New role",
+    "section": "Or start from a role or template",
+    "all": "All",
+    "yours": "Your roles",
+    "yourRole": "Your role",
+    "gives": "{level} · {row}",
+    "fromScratch": "Start from scratch",
+    "scratchName": "New role",
+    "created": "Role created",
+    "describe": "Describe what this role does",
+    "describeHint": "noddo AI drafts the access. You check it before saving",
+    "draft": "Draft with AI",
+    "drafting": "Drafting…",
+    "ask": "Draft a new role: {text}"
+  },
+  "draftGone": "This draft is no longer here"
 }

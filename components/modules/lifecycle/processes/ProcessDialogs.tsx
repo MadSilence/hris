@@ -12,7 +12,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { Label } from "@/components/desact/label";
 import { Input } from "@/components/desact/input";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { firstNameOf } from "@/components/modules/tasks/components/TaskPieces";
@@ -99,7 +99,7 @@ export function ChangePersonDialog({
           </DialogTitle>
           <div className="flex flex-col gap-1.5">
             {mentor ? (
-              <Label htmlFor="process-person">{assigneeKindText(t, role, type)}</Label>
+              <RequiredLabel htmlFor="process-person" required={false}>{assigneeKindText(t, role, type)}</RequiredLabel>
             ) : (
               <RequiredLabel htmlFor="process-person" required>{assigneeKindText(t, role, type)}</RequiredLabel>
             )}

@@ -8,7 +8,8 @@ import { longLeaveOf, type TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffPolicyRenewalType, TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { Icon } from "@/components/desact/icon";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
-import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { MovingList } from "@/components/ui/ListMotion";
+import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { LawFlag } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -27,7 +28,7 @@ const Figure: FC<{ value: ReactNode; label: ReactNode; wrap?: boolean }> = ({ va
 );
 
 /** The policies of one category; the whole row opens the policy. */
-export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
+export const PolicyRows: FC<{ policies: TimeOffPolicy[]; view: string }> = ({ policies, view }) => {
   const t = useTranslations("timeOff.main");
   const tAmount = useTranslations("timeOff.amount");
   const { format } = useDayAmount();
@@ -66,9 +67,9 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
 
   return (
     <SettingsSheet className="max-w-[1000px] overflow-x-auto overflow-y-hidden">
-      <ul aria-label={t("list")}>
+      <MovingList aria-label={t("list")} view={view} className="relative">
         {policies.map((policy) => (
-          <li key={policy.id} className={cn(ROW, "relative hover:bg-accent-subtle")}>
+          <li key={policy.id} data-row={policy.id} className={cn(ROW, "relative hover:bg-accent-subtle")}>
             <span className="flex min-w-0 items-center gap-3">
               <PolicyMarker color={policy.status === TimeOffPolicyStatus.Off ? null : policy.color} />
               {policy.lawCountry ? <LawFlag countryCode={policy.lawCountry} /> : null}
@@ -99,7 +100,7 @@ export const PolicyRows: FC<{ policies: TimeOffPolicy[] }> = ({ policies }) => {
             <Icon icon={ArrowRight01Icon} size="sm" className="justify-self-end text-tertiary" />
           </li>
         ))}
-      </ul>
+      </MovingList>
     </SettingsSheet>
   );
 };

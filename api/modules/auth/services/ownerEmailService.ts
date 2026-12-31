@@ -5,7 +5,7 @@ export type OwnerEmailStatus = { unverified: boolean; email: string | null };
 
 /**
  * The owner proving the address they registered with. Until they do, the company sends no email and invites nobody;
- * Java decides who is asked (a System Owner of such a company) and holds the mail.
+ * Java decides who is asked (a System owner of such a company) and holds the mail.
  */
 class OwnerEmailService {
   public async status(): Promise<OwnerEmailStatus> {

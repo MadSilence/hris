@@ -10,7 +10,7 @@ Tech stack:
 - TanStack Query (feature modules)
 - SWR (auth/user/company providers — legacy global state)
 - The noddo design system: `styles/noddo/` (SPEC, tokens — never edited by hand), `styles/globals.css` (the
-  only stylesheet), Desact — our Radix kit in `components/desact/` — and Hugeicons. How it fits together:
+  only stylesheet, but for the page of a document: `styles/documentPage.css`, a copy of the server's), Desact — our Radix kit in `components/desact/` — and Hugeicons. How it fits together:
   `(claude)/technical_documentation/ui/DESIGN_SYSTEM.md`. Read `styles/noddo/SPEC.md` before building UI.
 - Work with the designers goes through `design/` (`design/README.md`, `design/HANDOFF.md`): a screen is built
   only from `design/screens/<name>/spec.md` with `status: ready`, and when built its "Built" section is filled.
@@ -255,8 +255,9 @@ Two things that are easy to get wrong:
 - Support:
   - ESC to close
   - ENTER to submit
-- If form is dirty → ask with `ConfirmCancelModal`, giving it `onSaveAction` so it asks *Save your changes?*
-  (`(claude)/technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7, "Leaving a form with changes")
+- A window with something typed gets `unsaved` on its `DialogContent`: Cancel and × still close at once, a click outside
+  does nothing. Only a page asks *Save your changes?* — `ConfirmCancelModal` with `onSaveAction`
+  (`(claude)/technical_documentation/ui/ACTIONS_AND_MENUS.md` § 7, "Closing a window", "Leaving a page with changes")
 
 ## Forms
 

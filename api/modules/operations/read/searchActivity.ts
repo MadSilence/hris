@@ -42,6 +42,16 @@ const codesOf = (catalog: ActivityCatalog, { module, action }: Args): { module?:
   return refused(`There is no action "${action}".${offered.length > 0 ? ` Some there are: ${offered.join(", ")}.` : " Give a module to be told its actions."}`);
 };
 
+const PEOPLE = 20;
+
+/** Everybody a line about several people names. */
+const namesOf = (entry: ActivityLogEntry) => {
+  const people = entry.targetPeople ?? [];
+  if (people.length === 0) return null;
+  const more = people.length - PEOPLE;
+  return people.slice(0, PEOPLE).map((person) => person.name ?? "somebody who left").join(", ") + (more > 0 ? ` and ${more} more` : "");
+};
+
 /** The text matches what is said, not what was withheld: an entry found by a withheld name would tell it. */
 const stillMatches = (text: string, entry: ActivityLogEntry, said: SaidEntry) => {
   const needle = text.trim().toLowerCase();
@@ -98,7 +108,7 @@ export const searchActivity: Operation<Args> = {
         by: entry.actorName ?? entry.actorType,
         ...(entry.source ? { through: entry.source } : entry.via ? { through: entry.via } : {}),
         ...(entry.impersonatedByName ? { actingAsThem: entry.impersonatedByName } : {}),
-        about: entry.targetUserName,
+        about: entry.targetUserName ?? namesOf(entry),
         ...(said.objectName && said.objectName !== entry.targetUserName ? { object: said.objectName } : {}),
         ...(said.mentions.length > 0 ? { names: Object.fromEntries(said.mentions.slice(0, CHANGES).map((m) => [m.key.replace(/Id/, ""), m.name])) } : {}),
         ...(said.changes.length > 0

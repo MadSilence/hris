@@ -424,6 +424,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                   )
                 ) : (
                 <PersonalDocumentsFilesTable
+                  view={`${view} ${currentFolderId} ${search}`}
                   documents={documents}
                   sort={sort}
                   onSortChange={setSort}

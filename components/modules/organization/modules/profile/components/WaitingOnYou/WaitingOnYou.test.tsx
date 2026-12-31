@@ -31,7 +31,7 @@ const request = (id: string, createdAt: string) => ({
   createdAt,
 });
 
-jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({
+jest.mock("@/components/hooks/useWaitingOnMe", () => ({
   useWaitingOnMe: () => ({
     data: { requests: [request("r1", "2026-11-01"), request("r2", "2026-11-02"), request("r3", "2026-11-03")] },
   }),

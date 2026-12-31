@@ -8,6 +8,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { useMayChange } from "@/components/auth/useMayChange";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { MovingBlock } from "@/components/ui/ListMotion";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
@@ -140,7 +141,8 @@ export function SentContainer() {
           <NoResults title={t("sent.noResults.filterTitle")} hint={t("sent.noResults.filterDescription")} />
         )
       ) : (
-        groups.map((group) => (
+        <MovingBlock view={`${query} ${filter}`}>
+        {groups.map((group) => (
           <section key={group.month}>
             <h2 className="pt-5 pb-2 text-label font-semibold text-tertiary">{monthTitle(group.month)}</h2>
             <ul>
@@ -161,7 +163,8 @@ export function SentContainer() {
               ))}
             </ul>
           </section>
-        ))
+        ))}
+        </MovingBlock>
       )}
       {dating && (
         <DueDateDialog

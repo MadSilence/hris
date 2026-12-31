@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { User } from "@/models/user/User";
 import { UserDataHeader } from "@/components/modules/organization/modules/profile/components/UserDataHeader";
 import { ProfileTabsNav } from "@/components/modules/organization/modules/profile/components/ProfileTabsNav/ProfileTabsNav";
-import { ProfileEditGuardProvider } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { ProfileEditGuardProvider } from "@/components/hooks/ProfileEditGuard";
 import { ProfileNoteLinkGate } from "@/components/modules/notes";
 import { ProfileBackLink } from "./ProfileBackLink";
 

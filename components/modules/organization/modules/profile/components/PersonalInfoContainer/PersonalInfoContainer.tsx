@@ -13,11 +13,10 @@ import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { useActiveSectionScroll } from "@/components/modules/organization/modules/profile/hooks/useActiveSectionScroll";
-import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { useAssignmentProvenance } from "@/components/modules/automations/hooks";
@@ -351,16 +350,15 @@ export const PersonalInfoContainer: React.FC<PersonalInfoContainerProps> = ({ us
     };
 
     // One request: the server checks each field it carries before writing any, and refuses the whole save if one of
-    // them may not be written. A change of one's own email asks "confirm it is you" and then confirms by a link to the
-    // new address; an admin's change of somebody else's applies at once — but over a protected account, where the
-    // server asks too.
+    // them may not be written. A change of one's own email is confirmed by a link to the new address; an admin's
+    // change of somebody else's applies at once.
     const saveProfile = async (): Promise<SaveOutcome | "takenIn"> => {
-      const res = await withStepUpAction(() => updateUserAction({
+      const res = await updateUserAction({
         userId: user.id,
         version,
         ...systemChanges,
         ...(Object.keys(attributeChanges).length > 0 ? { attributes: attributeChanges } : {}),
-      }));
+      });
       if (res.status === ActionStatus.SUCCESS) {
         custom.settle();
         // Read again before Edit closes: a person or a file just picked has no name in the draft.

@@ -19,8 +19,8 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import {
   ExportDataForm,
   type ExportDataFormValues,
-} from "@/components/modules/settings/shared/ExportDataModal";
-import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+} from "@/components/ui/ExportDataModal";
+import { triggerExportPostDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import type { FilterDTO } from "@/models/user/fields";
 
 type Props = {

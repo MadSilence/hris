@@ -21,7 +21,10 @@ import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { Skeleton } from "@/components/desact/skeleton";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { showError } from "@/lib/errors/errorToast";
+import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { explain } from "@/lib/feedback/explainToast";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -30,7 +33,6 @@ import {
   automationTestCasesAction,
   automationTestRunAction,
   automationTestSendAction,
-  deleteAutomationTestItemsAction,
 } from "@/components/modules/automations/actions/automationActions";
 import { allSteps, APPROVED, branchList, DECLINED, findStep, numbers } from "@/components/modules/automations/model/tree";
 import type { TestRunWindowProps } from "@/components/modules/automations/contracts";
@@ -162,6 +164,9 @@ const useTestRun = (automationId: string | null, definition: AutomationDefinitio
   const [sent, setSent] = React.useState<Record<string, TestSent["outcome"]>>({});
   const [items, setItems] = React.useState<number | null>(null);
   const [sending, setSending] = React.useState<string | null>(null);
+  const [deleting, setDeleting] = React.useState(false);
+  const { userId } = useCurrentUser();
+  const invalidateNotifications = useInvalidateNotifications();
 
   const chosen = caseId && cases.data?.some((c) => c.id === caseId) ? caseId : cases.data?.[0]?.id ?? null;
 
@@ -175,10 +180,6 @@ const useTestRun = (automationId: string | null, definition: AutomationDefinitio
   const send = useMutation<TestSent, Error, TestSendRequest>({
     mutationFn: async (request) => unwrapAction(await automationTestSendAction(request)),
   });
-  const remove = useMutation<{ deleted: number }, Error, string | null>({
-    mutationFn: async (id) => unwrapAction(await deleteAutomationTestItemsAction(id)),
-  });
-
   const start = () => {
     // Pressed with no case to try it on, it says so rather than greying out.
     if (!chosen) {
@@ -203,13 +204,25 @@ const useTestRun = (automationId: string | null, definition: AutomationDefinitio
   };
 
   const deleteItems = async () => {
-    try {
-      await remove.mutateAsync(automationId);
+    // A flow not saved yet has no id: its items are held under their tester.
+    const targetId = automationId ?? userId;
+    if (!targetId) return;
+    const before = { items: items ?? run.data?.testItems ?? 0, sent };
+    setDeleting(true);
+    const held = await holdWithUndo({
+      kind: "TEST_ITEMS_DELETE",
+      targetId,
+      message: t("test.itemsDeleted"),
+      invalidate: invalidateNotifications,
+      onUndone: () => {
+        setItems(before.items);
+        setSent(before.sent);
+      },
+    });
+    setDeleting(false);
+    if (held) {
       setItems(0);
       setSent({});
-      showSuccess(t("test.itemsDeleted"));
-    } catch (error) {
-      showError(error);
     }
   };
 
@@ -225,7 +238,7 @@ const useTestRun = (automationId: string | null, definition: AutomationDefinitio
     sending,
     sendToMe,
     items: items ?? run.data?.testItems ?? 0,
-    deleting: remove.isPending,
+    deleting,
     deleteItems,
   };
 };

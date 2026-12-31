@@ -1,5 +1,6 @@
 "use client";
 
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -79,7 +80,7 @@ export const HubReadError: React.FC<{ error: unknown; back: { href: string; labe
     </Button>
   );
   if (error instanceof ForbiddenError) {
-    return <ErrorPage scene="policies" title={t("errors.privateTitle")} line={t("errors.privateLine")} actions={action} />;
+    return <AccessDenied />;
   }
   if (error instanceof NotFoundError) {
     return <ErrorPage scene="no-results" title={t("errors.goneTitle")} line={t("errors.goneLine")} actions={action} />;

@@ -21,7 +21,6 @@ import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Label } from "@/components/desact/label";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { DatePicker, dateToISO } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { inviteUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import type { InviteStateDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
@@ -29,7 +28,6 @@ import { FieldError } from "@/components/desact/field-error";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { pronounSelect } from "@/models/user/pronouns";
 import { isEmail } from "@/lib/email";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 
 type Props = {
@@ -93,12 +91,11 @@ export function InviteUserModal({
     }),
     onSubmit: async (values, helpers) => {
       const typed = values.email.trim();
-      // A new address on a protected account asks "confirm it is you" first.
-      const res = await withStepUpAction(() => inviteUserAction({
+      const res = await inviteUserAction({
         userId,
         email: !hasEmail && typed ? typed : null,
         sendOn: values.when === "later" && !isResend ? values.sendOn : null,
-      }));
+      });
       if (res.status !== ActionStatus.SUCCESS) {
         // The dialog stays open with what was typed: sending again is the retry.
         if (res.fieldErrors?.email) helpers.setFieldError("email", res.fieldErrors.email);
@@ -123,13 +120,13 @@ export function InviteUserModal({
   const later = formik.values.when === "later" && !isResend;
   const emailError = formik.touched.email ? formik.errors.email : undefined;
 
-  // Inviting is an act, not a save: leaving with something typed only offers to discard it.
-  const discard = useConfirmDiscard({ dirty: formik.dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open={open} onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
-      <DialogContent className="sm:max-w-lg" hideClose>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={formik.dirty} className="sm:max-w-lg" hideClose>
         <DialogHeader>
           <DialogTitle>{isResend ? t("profile.header.resendInvitation") : t("profile.invite.title", { name })}</DialogTitle>
           <DialogDescription>
@@ -208,7 +205,7 @@ export function InviteUserModal({
         </div>
 
         <DialogFooter>
-          <DialogCancel onClick={discard.requestClose} disabled={busy}>
+          <DialogCancel onClick={close} disabled={busy}>
             {tCommon("actions.cancel")}
           </DialogCancel>
           <Button type="button"
@@ -224,7 +221,5 @@ export function InviteUserModal({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

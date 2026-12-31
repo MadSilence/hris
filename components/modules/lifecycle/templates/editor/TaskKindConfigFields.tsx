@@ -288,7 +288,7 @@ export function HandbookPageField({ idPrefix, materials, disabled, onChange }: {
     section.pages.filter((p) => !p.draft && !chosen.has(p.id)).map((p) => ({ value: p.id, label: p.title, hint: section.name })));
   return (
     <div className="space-y-1.5">
-      <RequiredLabel htmlFor={`${idPrefix}-page`}>{t("templateEditor.handbookPage")}</RequiredLabel>
+      <RequiredLabel htmlFor={`${idPrefix}-page`} required={false}>{t("templateEditor.handbookPage")}</RequiredLabel>
       <Combobox
         id={`${idPrefix}-page`}
         options={pages}

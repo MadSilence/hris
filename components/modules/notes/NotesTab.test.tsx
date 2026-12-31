@@ -17,7 +17,7 @@ jest.mock("./hooks/useNotesQueries", () => ({
   useInvalidateNotes: () => jest.fn(),
 }));
 const setDirty = jest.fn();
-jest.mock("@/components/modules/organization/modules/profile/context/ProfileEditGuard", () => ({
+jest.mock("@/components/hooks/ProfileEditGuard", () => ({
   useProfileEditGuard: () => ({ isDirty: false, setDirty: (...args: unknown[]) => setDirty(...args), leaveTo: jest.fn() }),
 }));
 let typeNew: (draft: NoteDraft | null) => void = () => {};
@@ -60,7 +60,7 @@ const read = (over: object) =>
     isFetchingNextPage: false, isFetchNextPageError: false, fetchNextPage, refetch: jest.fn(), ...over,
   });
 
-it("gives a System Owner the field on their own tab, and nobody else", () => {
+it("gives a System owner the field on their own tab, and nobody else", () => {
   read({});
   const { unmount } = render(<NotesTab userId="olga" />);
   expect(screen.getByText("the field")).toBeInTheDocument();

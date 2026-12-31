@@ -28,7 +28,7 @@ import {
   rolesColumn,
   type PeopleColumn,
 } from "@/components/audience/PeoplePicker";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useApplyAssignment, useAssignmentPreview } from "@/components/audience/assignment/hooks/useAssignment";
 import { useInvalidateAssignments } from "@/components/audience/assignment/hooks/useInvalidateAssignments";
 import { messageForError } from "@/lib/errors/errorMessages";

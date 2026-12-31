@@ -9,7 +9,7 @@ import {
   type TimeOffBusyTimeDTO,
 } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import { Icon } from "@/components/desact/icon";
-import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
 import { useBusyTimeWords } from "./useBusyTimeWords";
 

@@ -10,6 +10,7 @@ const wordingIn = (locale: AppLocale): Wording => {
     t: (key, values) => (t as unknown as (k: string, v: Record<string, string | number>) => string)(key, values),
     date: (iso) => `<${iso}>`,
     range: (start, end) => `<${start}..${end}>`,
+    role: (key) => `[${key}]`,
   };
 };
 

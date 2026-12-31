@@ -6,7 +6,6 @@ import { ConnectOffer } from "./ConnectOffer";
 const post = jest.fn();
 const decline = jest.fn();
 jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: { post } }) }));
-jest.mock("@/components/modules/mfa/stepUp", () => ({ withStepUp: <T,>(run: () => Promise<T>) => run() }));
 jest.mock("../actions/personalSignInActions", () => ({ declineConnectOfferAction: () => decline() }));
 
 const brand = { kind: "company" as const, name: "Acme", logoUrl: null, background: "COLOR" as const, logoColors: [] };

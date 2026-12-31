@@ -11,7 +11,6 @@ import type {
   AssignmentRequest,
 } from "@/api/modules/assignments/dto/AssignmentDTO";
 
-/** The common envelope: its `code` is what tells "confirm it is you" (AUTH00009) from a refusal. */
 export type AssignmentActionResult<T> = ActionResult<T>;
 
 export async function assignmentPreviewAction(

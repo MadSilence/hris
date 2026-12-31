@@ -8,16 +8,13 @@ type TableQuery = {
   samples?: SampleVisibility | null;
 };
 
-/**
- * Whether to offer "Select all N": anybody is held and the table holds more than that — or the whole set is already
- * chosen, so the bar says so and offers to clear it.
- */
+/** Whether to offer "Select all N": anybody is held, and the table holds more than that. */
 export function offersAllMatching(
   selectedIds: ReadonlySet<string>,
   matchingCount: number | null,
   allMatching: boolean,
 ): boolean {
-  return selectedIds.size > 0 && matchingCount != null && (allMatching || matchingCount > selectedIds.size);
+  return selectedIds.size > 0 && matchingCount != null && !allMatching && matchingCount > selectedIds.size;
 }
 
 /**

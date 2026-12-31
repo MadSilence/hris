@@ -12,7 +12,7 @@ import { ForbiddenError } from "@/components/clients/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+import { triggerExportPostDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { useAttendanceExportPreview } from "@/components/modules/attendance/hooks";
 import { formatMinutes, type AttendanceExportRequest, type AttendanceExportRow, type AttendancePeriod } from "@/models/attendance";
 import type { FilterDTO } from "@/models/user/fields";

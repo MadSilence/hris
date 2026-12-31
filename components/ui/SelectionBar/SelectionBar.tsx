@@ -7,7 +7,6 @@ import type { IconSvgElement } from "@hugeicons/react";
 import { AiMagicIcon, Cancel01Icon, MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
-import { Checkbox } from "@/components/desact/checkbox";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
 import { useHint } from "@/components/modules/hints";
@@ -45,15 +44,15 @@ export const SelectionBar: React.FC<{
   /** Beside the count — "Select all 214 matching" in People. */
   extra?: React.ReactNode;
   actions: SelectionAction[];
-  /** `checkbox`: People's bar — a partial checkbox first (it clears), × last. `close`, the default: × first. */
-  lead?: "close" | "checkbox";
+  /** People's bar: × after everything else, Ask noddo first among the actions. Otherwise × leads and Ask noddo ends. */
+  clearLast?: boolean;
   /** "Ask noddo" after the actions: the panel opens about exactly these rows. */
   onAskNoddo?: () => void;
   /** The rows are people: the first time some are picked, Ask noddo is pointed out. */
   offerAsk?: boolean;
   /** Laid over a table's header row where the list has no row of its own to give it: it takes the header's height. */
   overHeader?: boolean;
-}> = ({ count, onClear, label, extra, actions, lead = "close", onAskNoddo, offerAsk = false, overHeader = false }) => {
+}> = ({ count, onClear, label, extra, actions, clearLast = false, onAskNoddo, offerAsk = false, overHeader = false }) => {
   const t = useTranslations("common");
   const askHint = useHint("ask-noddo-picked", offerAsk && Boolean(onAskNoddo), { values: { count } });
   const bar = useRef<HTMLDivElement>(null);
@@ -107,6 +106,20 @@ export const SelectionBar: React.FC<{
     );
   };
 
+  const hairline = <span aria-hidden className="mx-1 h-5 w-px bg-divider" />;
+  const clear = (
+    <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear} className="hover:bg-mist">
+      <Icon icon={Cancel01Icon} size="sm" />
+    </Button>
+  );
+  const ask = onAskNoddo && (
+    <Button type="button" {...askHint} variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle"
+            title={t("selection.askNoddo")} onClick={onAskNoddo}>
+      <Icon icon={AiMagicIcon} size="sm" className="text-accent" />
+      <span className={NARROW_LABEL}>{t("selection.askNoddo")}</span>
+    </Button>
+  );
+
   return (
     <>
       <div
@@ -117,28 +130,22 @@ export const SelectionBar: React.FC<{
           "@container sticky top-0 z-20 flex items-center gap-1 rounded-popover border bg-card transition-shadow",
           overHeader ? "h-9" : "h-12",
           "border-accent-ring shadow-selection",
-          lead === "checkbox" ? "pr-2 pl-4" : "px-2",
+          clearLast ? "pr-2 pl-4" : "px-2",
           stuck && "shadow-popover",
         )}
       >
-        {lead === "checkbox" ? (
-          <Checkbox checked="indeterminate" onCheckedChange={onClear} aria-label={t("selection.clear")} />
-        ) : (
-          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear}
-                  className="hover:bg-mist">
-            <Icon icon={Cancel01Icon} size="sm" />
-          </Button>
-        )}
-        <span className={cn("whitespace-nowrap text-primary tabular-nums", lead === "checkbox" ? "ml-2.5 text-body font-medium" : "text-label")}>
+        {!clearLast && clear}
+        <span className={cn("whitespace-nowrap text-primary tabular-nums", clearLast ? "text-body font-medium" : "text-label")}>
           {label ?? t("selection.selected", { count })}
         </span>
-        {extra && lead === "checkbox" ? <span aria-hidden className="mx-2 h-5 w-px bg-divider" /> : null}
-        {extra ? <span className={cn("flex items-center gap-2 whitespace-nowrap", lead === "close" && "ml-2")}>{extra}</span> : null}
+        {extra && clearLast ? <span aria-hidden className="mx-2 h-5 w-px bg-divider" /> : null}
+        {extra ? <span className={cn("flex items-center gap-2 whitespace-nowrap", !clearLast && "ml-2")}>{extra}</span> : null}
         <span className="flex-1" />
         <div className="flex items-center gap-1">
+          {clearLast && ask && <>{ask}{hairline}</>}
           {shown.map((action) => (
             <React.Fragment key={action.key}>
-              {action.danger && <span aria-hidden className="mx-1 h-5 w-px bg-divider" />}
+              {action.danger && hairline}
               {renderAction(action)}
             </React.Fragment>
           ))}
@@ -166,22 +173,8 @@ export const SelectionBar: React.FC<{
               </DropdownMenuContent>
             </DropdownMenu>
           )}
-          {onAskNoddo && (
-            <>
-              <span aria-hidden className="mx-1 h-5 w-px bg-divider" />
-              <Button type="button" {...askHint} variant="ghost" size="sm" className="gap-1.5 px-2.5 text-label text-accent-text hover:bg-accent-subtle"
-                      title={t("selection.askNoddo")} onClick={onAskNoddo}>
-                <Icon icon={AiMagicIcon} size="sm" className="text-accent" />
-                <span className={NARROW_LABEL}>{t("selection.askNoddo")}</span>
-              </Button>
-            </>
-          )}
-          {lead === "checkbox" ? (
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={t("selection.clear")} onClick={onClear}
-                    className="hover:bg-mist">
-              <Icon icon={Cancel01Icon} size="sm" />
-            </Button>
-          ) : null}
+          {!clearLast && ask && <>{hairline}{ask}</>}
+          {clearLast && clear}
         </div>
       </div>
     </>

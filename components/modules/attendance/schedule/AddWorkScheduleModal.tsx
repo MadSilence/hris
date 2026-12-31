@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState, useRef } from "react";
+import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useFormik } from "formik";
 import * as yup from "yup";
@@ -18,14 +18,12 @@ import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { FormError } from "@/components/feedback/FormError";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
 import { parseDuration } from "@/components/modules/attendance/lib";
 import { FieldError } from "@/components/desact/field-error";
 import type { CompanyWeek } from "./ChangeScheduleDialog";
 import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
-import { changedFields } from "@/lib/changedFields";
 
 /** The schedule is stored in hours; a day may be typed as `7:30` or `7.5`. */
 const hoursOf = (value: string): number | null => {
@@ -81,8 +79,6 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing
   const tCommon = useTranslations("common");
   const schema = useMemo(() => buildSchema(t), [t]);
   const [serverError, setServerError] = useState<string | null>(null);
-  const leaveFormRef = useRef<HTMLDivElement>(null);
-  const [confirmCancel, setConfirmCancel] = useState(false);
 
   const formik = useFormik<FormValues>({
     initialValues: initialValues(editing ?? current, editing?.effectiveFrom ?? "", company),
@@ -103,99 +99,81 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing
     },
   });
 
-  const requestClose = () => {
+  const close = () => {
     if (formik.isSubmitting) return;
-    if (formik.dirty) {
-      setConfirmCancel(true);
-      return;
-    }
     setServerError(null);
+    formik.resetForm();
     onCloseAction();
   };
 
   const weeklyTotal = WEEKDAY_FIELDS.reduce((sum, field) => sum + (parseDuration(formik.values[field.key]) ?? 0), 0);
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={(open) => { if (!open) requestClose(); }}>
-        <DialogContent ref={leaveFormRef} hideClose className="sm:max-w-xl">
-          <DialogHeader>
-            <DialogTitle>{t(editing ? "schedule.modal.changeTitle" : "schedule.add")}</DialogTitle>
-            <DialogDescription>{t("schedule.modal.description")}</DialogDescription>
-          </DialogHeader>
+    <Dialog open={isOpen} onOpenChange={(open) => { if (!open) close(); }}>
+      <DialogContent unsaved={formik.dirty} hideClose className="sm:max-w-xl">
+        <DialogHeader>
+          <DialogTitle>{t(editing ? "schedule.modal.changeTitle" : "schedule.add")}</DialogTitle>
+          <DialogDescription>{t("schedule.modal.description")}</DialogDescription>
+        </DialogHeader>
 
-          <form
-            noValidate
-            onSubmit={(event) => {
-              event.preventDefault();
-              void formik.submitForm();
-            }}
-            className="space-y-4"
+        <form
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void formik.submitForm();
+          }}
+          className="space-y-4"
  >
-            <FormError message={serverError}/>
+          <FormError message={serverError}/>
 
-            <div className="space-y-2">
-              <RequiredLabel htmlFor="work-schedule-from" required>{t("schedule.effectiveFrom")}</RequiredLabel>
-              <DatePicker
-                id="work-schedule-from"
-                value={formik.values.effectiveFrom}
-                onChange={(value) => void formik.setFieldValue("effectiveFrom", value)}
-                clearable={false}
-                invalid={Boolean(formik.errors.effectiveFrom)}
-              />
-              <ClosedPeriodWarning from={formik.values.effectiveFrom} closedUntil={company?.closedUntil} />
-              {formik.errors.effectiveFrom && (
-                <FieldError>{formik.errors.effectiveFrom}</FieldError>
-              )}
-            </div>
-
-            <div className="grid grid-cols-7 gap-2">
-              {WEEKDAY_FIELDS.map((field) => (
-                <div key={field.key} className="space-y-1">
-                  <Label htmlFor={`work-schedule-${field.key}`} className="text-hint">{tCommon(field.labelKey)}</Label>
-                  <Input
-                    id={`work-schedule-${field.key}`}
-                    inputMode="decimal"
-                    value={formik.values[field.key]}
-                    onChange={(event) => void formik.setFieldValue(field.key, event.target.value)}
-                    aria-invalid={Boolean(formik.errors[field.key]) || undefined}
-                    className="h-9 px-2 text-center"
-                  />
-                </div>
-              ))}
-            </div>
-            {WEEKDAY_FIELDS.some((field) => formik.errors[field.key]) && (
-              <FieldError>{WEEKDAY_FIELDS.map((field) => formik.errors[field.key]).find(Boolean)}</FieldError>
+          <div className="space-y-2">
+            <RequiredLabel htmlFor="work-schedule-from" required>{t("schedule.effectiveFrom")}</RequiredLabel>
+            <DatePicker
+              id="work-schedule-from"
+              value={formik.values.effectiveFrom}
+              onChange={(value) => void formik.setFieldValue("effectiveFrom", value)}
+              clearable={false}
+              invalid={Boolean(formik.errors.effectiveFrom)}
+            />
+            <ClosedPeriodWarning from={formik.values.effectiveFrom} closedUntil={company?.closedUntil} />
+            {formik.errors.effectiveFrom && (
+              <FieldError>{formik.errors.effectiveFrom}</FieldError>
             )}
-            <p className="text-body text-tertiary">
-              {t("schedule.modal.perWeek", { hours: formatMinutes(weeklyTotal) })}
-            </p>
+          </div>
 
-            <DialogFooter>
-              <DialogCancel onClick={requestClose} disabled={formik.isSubmitting}>
-                {tCommon("actions.cancel")}
-              </DialogCancel>
-              <Button type="submit" disabled={formik.isSubmitting}
+          <div className="grid grid-cols-7 gap-2">
+            {WEEKDAY_FIELDS.map((field) => (
+              <div key={field.key} className="space-y-1">
+                <Label htmlFor={`work-schedule-${field.key}`} className="text-hint">{tCommon(field.labelKey)}</Label>
+                <Input
+                  id={`work-schedule-${field.key}`}
+                  inputMode="decimal"
+                  value={formik.values[field.key]}
+                  onChange={(event) => void formik.setFieldValue(field.key, event.target.value)}
+                  aria-invalid={Boolean(formik.errors[field.key]) || undefined}
+                  className="h-9 px-2 text-center"
+                />
+              </div>
+            ))}
+          </div>
+          {WEEKDAY_FIELDS.some((field) => formik.errors[field.key]) && (
+            <FieldError>{WEEKDAY_FIELDS.map((field) => formik.errors[field.key]).find(Boolean)}</FieldError>
+          )}
+          <p className="text-body text-tertiary">
+            {t("schedule.modal.perWeek", { hours: formatMinutes(weeklyTotal) })}
+          </p>
+
+          <DialogFooter>
+            <DialogCancel onClick={close} disabled={formik.isSubmitting}>
+              {tCommon("actions.cancel")}
+            </DialogCancel>
+            <Button type="submit" disabled={formik.isSubmitting}
  >
-                {tCommon(editing ? "actions.save" : "actions.add")}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmCancelModal
-        onSaveAction={() => submitFormIn(leaveFormRef)}
-        isOpen={confirmCancel}
-        changes={changedFields(formik.initialValues, formik.values).length}
-        onCancelAction={() => setConfirmCancel(false)}
-        onConfirmAction={() => {
-          setConfirmCancel(false);
-          setServerError(null);
-          formik.resetForm();
-          onCloseAction();
-        }}
-      />
-    </>
+              {tCommon(editing ? "actions.save" : "actions.add")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };

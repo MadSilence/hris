@@ -34,7 +34,7 @@ jest.mock("@/components/modules/settings/modules/peopleImport/hooks", () => ({
 let demo = false;
 jest.mock("@/components/modules/demo", () => ({ useIsDemo: () => demo }));
 
-jest.mock("@/components/modules/settings/shared/ExportDataModal/triggerExportDownload", () => ({
+jest.mock("@/components/ui/ExportDataModal/triggerExportDownload", () => ({
   triggerExportDownload: jest.fn(),
 }));
 

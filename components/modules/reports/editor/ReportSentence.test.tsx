@@ -23,7 +23,7 @@ const FIELDS: FieldDTO[] = [
   own("attr:score", "Score", "NUMBER"),
 ];
 let fields: { data?: FieldDTO[] } = { data: FIELDS };
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: () => fields }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => fields }));
 
 const names: Record<string, { id: string; label: string }[]> = {
   departments: ["Engineering", "Sales", "Design", "Legal", "People"].map((label) => ({ id: label.toLowerCase(), label })),

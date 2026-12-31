@@ -10,7 +10,6 @@ import { Icon } from "@/components/desact/icon";
 import { FormError } from "@/components/feedback/FormError";
 import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { nextPolicyColor, toPolicyColor, type TagColor } from "@/lib/theme/tags";
 import { CheckStep } from "./CheckStep";
 import { StepBar } from "./parts";
@@ -115,7 +114,7 @@ export const PolicyWizardModal: FC<Props> = ({
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [asking, setAsking] = useState<"leave" | "save" | null>(null);
+  const [asking, setAsking] = useState(false);
   const body = useRef<HTMLDivElement>(null);
 
   const usedBy = useMemo(() => {
@@ -176,7 +175,7 @@ export const PolicyWizardModal: FC<Props> = ({
     } catch (failure) {
       const forName = failure instanceof ActionError ? failure.fieldErrors?.name : undefined;
       if (forName) {
-        setAsking(null);
+        setAsking(false);
         open("name");
         setNameError(forName);
       } else {
@@ -198,14 +197,12 @@ export const PolicyWizardModal: FC<Props> = ({
   const turnOn = () => { if (ready(steps)) void run(true, NO_CHOICES, null); };
   const saveEdit = () => {
     if (!ready(steps)) return;
-    if (inUse) setAsking("save");
+    if (inUse) setAsking(true);
     else void run(false, NO_CHOICES, null);
   };
 
   const close = () => {
-    if (busy) return;
-    if (touched.length > 0) setAsking("leave");
-    else onCancelAction();
+    if (!busy) onCancelAction();
   };
 
   const stepProps = { values, patch };
@@ -232,11 +229,11 @@ export const PolicyWizardModal: FC<Props> = ({
     <>
       <Dialog open onOpenChange={(next) => { if (!next) close(); }}>
         <DialogContent
+          unsaved={touched.length > 0}
           frame="simple"
           aria-describedby={undefined}
           hideClose
           className="flex flex-col overflow-hidden p-0 sm:max-w-[980px]"
-          onInteractOutside={(event) => event.preventDefault()}
         >
           <div className="relative shrink-0 px-7 pt-6">
             <StepBar
@@ -256,7 +253,7 @@ export const PolicyWizardModal: FC<Props> = ({
           </div>
           <div ref={body} className="min-h-0 flex-1 overflow-y-auto px-7 pt-4 pb-2">{content[step]()}</div>
           <div className="shrink-0 px-7 pt-4 pb-6">
-            {error && asking !== "save" ? <FormError className="mb-3" message={error} /> : null}
+            {error && !asking ? <FormError className="mb-3" message={error} /> : null}
             <div className="flex items-center justify-between gap-2">
               {editing || index === 0 ? <span /> : (
                 <Button type="button" variant="ghost" disabled={busy} onClick={() => open(steps[index - 1])}>
@@ -272,7 +269,7 @@ export const PolicyWizardModal: FC<Props> = ({
                       <Button type="button" variant="secondary" disabled={busy} onClick={() => void send(() => onKeepBackAction(values))}>{t("saveDraft")}</Button>
                     ) : null}
                     {cancel}
-                    <Button type="button" loading={busy && asking !== "save"} onClick={saveEdit}>{tCommon("actions.save")}</Button>
+                    <Button type="button" loading={busy && !asking} onClick={saveEdit}>{tCommon("actions.save")}</Button>
                   </div>
                 </div>
               ) : (
@@ -311,7 +308,7 @@ export const PolicyWizardModal: FC<Props> = ({
         </DialogContent>
       </Dialog>
 
-      {asking === "save" && policyId && editedRequest ? (
+      {asking && policyId && editedRequest ? (
         <SavePolicyDialog
           policyId={policyId}
           name={opened.name}
@@ -322,17 +319,9 @@ export const PolicyWizardModal: FC<Props> = ({
           saving={busy}
           error={error}
           onSave={(choices, startsOn) => void run(false, choices, startsOn)}
-          onClose={() => { setAsking(null); setError(null); }}
+          onClose={() => { setAsking(false); setError(null); }}
         />
       ) : null}
-      <ConfirmCancelModal
-        isOpen={asking === "leave"}
-        onSaveAction={editing ? saveEdit : saveDraft}
-        changes={touched.length}
-        // Saving may have gone on to its own question.
-        onCancelAction={() => setAsking((now) => (now === "leave" ? null : now))}
-        onConfirmAction={onCancelAction}
-      />
     </>
   );
 };

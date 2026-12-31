@@ -8,5 +8,5 @@ export const RoleKindBadge: React.FC<{ role: Role }> = ({ role }) => {
   const t = useTranslations("roles.list");
   const kind = mandatoryKind(role);
   if (!kind) return null;
-  return <Badge variant="neutral">{t(`kind.${kind}`)}</Badge>;
+  return <Badge variant="neutral" className="h-[22px] rounded-pill">{t(`kind.${kind}`)}</Badge>;
 };

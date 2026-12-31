@@ -37,12 +37,11 @@ import ImpersonationProvider, {
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation";
 import CompanyDataProvider, { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { useWaitingCount } from "@/components/modules/notifications/hooks/useWaitingCount";
+import { useWaitingCount } from "@/components/modules/waiting/hooks/useWaitingCount";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
-import { StepUpDialog } from "@/components/modules/mfa/stepUp";
 import { LeaveRequestHost } from "@/components/modules/timeOff/LeaveRequestHost";
 import { FirstTimeOffToast } from "@/components/modules/home";
 import { noteHintUsed } from "@/components/modules/hints";
@@ -273,9 +272,6 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
       </div>
 
       <QuickSearchDialog open={isSearchOpen} onOpenChange={setIsSearchOpen} appPages={appPages}/>
-
-      {/* "Confirm it is you" — one dialog for every sensitive operation. */}
-      <StepUpDialog/>
 
       {/* A time off request opened over whatever page carries `?leaveRequest=` */}
       <LeaveRequestHost/>

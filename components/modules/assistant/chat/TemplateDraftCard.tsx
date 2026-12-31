@@ -4,16 +4,15 @@ import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AiMagicIcon, Alert02Icon, ArrowRight02Icon, CheckListIcon, FlashIcon } from "@hugeicons/core-free-icons";
+import { CheckListIcon, FlashIcon } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/desact/badge";
-import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
 import { cn } from "@/lib/cn";
 import type { AnswerBlock, TemplateDraft } from "../model/types";
+import { DismissedDraft, DraftCard } from "./DraftCard";
 import { DraftMap } from "./DraftMap";
 import { stagesOf, templateWriteOf } from "./templateDraft";
 
@@ -63,9 +62,7 @@ export const TemplateDraftCard: React.FC<{
   const { template } = block;
   const people = usePeople(template);
 
-  if (block.state === "dismissed") {
-    return <p className="text-hint text-tertiary">{t("dismissed", { name: template.name })}</p>;
-  }
+  if (block.state === "dismissed") return <DismissedDraft name={template.name} />;
 
   const go = (templateId: string) => {
     onNavigate?.();
@@ -89,18 +86,10 @@ export const TemplateDraftCard: React.FC<{
   const stages = stagesOf(template);
   const opened = block.state === "opened" && block.templateId ? block.templateId : null;
   return (
-    <div
-      data-slot="template-draft-card"
-      className="flex w-full max-w-[480px] flex-col gap-3 rounded-card bg-card px-[18px] pt-4 pb-3.5 shadow-card"
-    >
-      {!opened && (
-        <span className="flex items-center gap-1.5 text-hint text-tertiary">
-          <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
-          {t("drafted")}
-        </span>
-      )}
-      <span className="flex min-w-0 items-center gap-2">
-        <span className="truncate text-card-title text-primary">{template.name}</span>
+    <DraftCard
+      slot="template-draft-card"
+      title={template.name}
+      kind={
         <Badge
           data-slot="template-type"
           className={cn(
@@ -112,8 +101,13 @@ export const TemplateDraftCard: React.FC<{
         >
           {t(`type.${template.type}`)}
         </Badge>
-        {!opened && <StatusBadge status="draft" label={t("draft")} />}
-      </span>
+      }
+      opening={busy}
+      failure={block.state === "failed" ? block.failure : undefined}
+      onDismiss={() => onChange({ ...block, state: "dismissed" })}
+      onOpen={() => void open()}
+      opened={!opened ? null : { status: <StatusBadge status="approved" label={t("saved")} />, onOpen: () => go(opened) }}
+    >
       <DraftMap
         label={t("map")}
         start={{ key: "start", icon: FlashIcon, label: t(`start.${template.type}`) }}
@@ -133,32 +127,6 @@ export const TemplateDraftCard: React.FC<{
           people,
         })}
       </p>
-      {block.state === "failed" && block.failure && (
-        <p className="flex items-start gap-2 text-label font-normal text-secondary">
-          <Icon icon={Alert02Icon} size="sm" className="mt-px shrink-0 text-tertiary" />
-          {block.failure}
-        </p>
-      )}
-      <div className="mt-1 flex items-center gap-3">
-        {opened ? (
-          <>
-            <StatusBadge status="approved" label={t("saved")} />
-            <Button type="button" variant="secondary" size="sm" className="ml-auto" onClick={() => go(opened)}>
-              {t("open")}
-            </Button>
-          </>
-        ) : (
-          <>
-            <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => onChange({ ...block, state: "dismissed" })}>
-              {t("dismiss")}
-            </Button>
-            <Button type="button" size="sm" className="ml-auto" loading={busy} loadingLabel={t("opening")} onClick={() => void open()}>
-              {t("openInEditor")}
-              <Icon icon={ArrowRight02Icon} size="sm" />
-            </Button>
-          </>
-        )}
-      </div>
-    </div>
+    </DraftCard>
   );
 };

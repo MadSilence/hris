@@ -3,11 +3,15 @@ import { mandatoryKind, type MandatoryKind } from "@/models/role/roleTraits";
 
 const FIRST: readonly MandatoryKind[] = ["systemOwner", "admin", "manager", "teamLead", "default"];
 
+/** A person's roles: what they have without being given it, then what somebody gives them. */
+const OF_A_PERSON: readonly MandatoryKind[] = ["default", "manager", "teamLead", "admin", "systemOwner"];
+
 /** The five roles every company has, then its own by name. */
-export const rolesInOrder = (roles: readonly Role[]): Role[] => {
+export const rolesInOrder = (roles: readonly Role[], ofPerson = false): Role[] => {
+  const first = ofPerson ? OF_A_PERSON : FIRST;
   const place = (role: Role) => {
     const kind = mandatoryKind(role);
-    return kind ? FIRST.indexOf(kind) : FIRST.length;
+    return kind ? first.indexOf(kind) : first.length;
   };
   return [...roles].sort((a, b) => place(a) - place(b) || a.name.localeCompare(b.name));
 };

@@ -6,7 +6,7 @@ import type { TimeOffBusyTimeDTO } from "@/api/modules/timeOff/timeOffBusyTimes/
 import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { SettingsPage } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsPage } from "@/components/ui/SettingsSheet";
 import { useTimeOffBusyTimes } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes";
 import { canAccess } from "@/models/access";
 import { BusyTimeDialog } from "../BusyTimeDialog";

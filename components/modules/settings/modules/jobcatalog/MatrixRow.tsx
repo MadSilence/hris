@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { useSettingsTracks } from "@/components/modules/settings/shared/SettingsSheet";
+import { useSettingsTracks } from "@/components/ui/SettingsSheet";
 import { HighlightedLabel } from "@/components/ui/Combobox";
 import { cn } from "@/lib/cn";
 import type { JobLevel } from "@/models/job";
@@ -53,6 +53,7 @@ export const MatrixRow: React.FC<{
   return (
     <div
       role="row"
+      data-row={role.id}
       style={{ gridTemplateColumns: useSettingsTracks() }}
       className={cn(MATRIX_ROW, fresh && "bg-accent-subtle", linked && "hover:bg-accent-subtle")}
     >

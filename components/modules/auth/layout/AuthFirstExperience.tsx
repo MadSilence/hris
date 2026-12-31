@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 
 import { NoddoWordmark } from "@/components/brand";
 import { RingGrid } from "./RingGrid";
+import { FormMarks } from "@/components/ui/RequiredLabel";
 
 /*
  * The first-experience base: registration and the owner's setup. The form on the left, a Wine card with the slogan
@@ -56,7 +57,7 @@ export function AuthFirstExperience({ back, long = true, flow, children }: {
           <span className="auth-first-wordmark"><NoddoWordmark tone="ink" height={28} /></span>
         </div>
         <div className="auth-main-mid">
-          <div className="auth-step">{children}</div>
+          <div className="auth-step"><FormMarks>{children}</FormMarks></div>
         </div>
       </main>
       <aside className="auth-first-card">

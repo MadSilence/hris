@@ -14,10 +14,6 @@ jest.mock("@/components/providers/AppDataProvider", () => ({
 }));
 let impersonating = false;
 jest.mock("@/components/providers/ImpersonationProvider", () => ({ useImpersonationContext: () => ({ isImpersonating: impersonating }) }));
-jest.mock("@/components/modules/mfa/stepUp", () => ({
-  withStepUp: <T,>(run: () => Promise<T>) => run(),
-  withStepUpAction: <T,>(run: () => Promise<T>) => run(),
-}));
 jest.mock("@/components/modules/auth/hooks/useLogoutAction", () => ({ useLogoutAction: () => ({ mutateAsync: jest.fn() }) }));
 jest.mock("../actions/personalSignInActions", () => ({
   setFirstPasswordAction: jest.fn(),
@@ -100,23 +96,18 @@ describe("SignInMethodsSection (My Preferences → Ways to log in)", () => {
     impersonating = false;
   });
 
-  it("removing the password asks for the current one, names the way in that stays, and shows a wrong one under the field", async () => {
+  it("removing the password names the way in that stays, and shows a refusal inside the window", async () => {
     const remove = removePasswordAction as jest.MockedFunction<typeof removePasswordAction>;
-    remove.mockResolvedValue({
-      status: ActionStatus.ERROR,
-      code: "AUTH00004",
-      errorMessage: "The current password is not correct.",
-      fieldErrors: { currentPassword: "The current password is not correct." },
-    });
+    remove.mockResolvedValue({ status: ActionStatus.ERROR, code: "AUTH00029", errorMessage: "A System owner keeps a password." });
     show({ hasPassword: true, accounts: [google], offered: ["GOOGLE"], shown: ["GOOGLE"], passwordRemovable: true });
 
     await userEvent.click(await screen.findByRole("button", { name: "Remove password" }));
-    expect(await screen.findByText("From now on you’ll log in with Google. You can set a password again anytime.")).toBeInTheDocument();
-    await userEvent.type(screen.getByLabelText(/^current password/i), "wrong one");
-    await userEvent.click(screen.getAllByRole("button", { name: "Remove password" }).at(-1)!);
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByText("From now on you’ll log in with Google. You can set a password again anytime.")).toBeInTheDocument();
+    await userEvent.click(dialog.getByRole("button", { name: "Remove password" }));
 
-    expect(remove).toHaveBeenCalledWith("wrong one");
-    expect(await screen.findByText("The current password is not correct.")).toBeInTheDocument();
+    expect(remove).toHaveBeenCalledTimes(1);
+    expect(await dialog.findByText("A System owner keeps a password.")).toBeInTheDocument();
   });
 
   it("a first password of eleven characters is not sent; twelve are", async () => {

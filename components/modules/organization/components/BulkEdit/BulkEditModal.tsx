@@ -27,7 +27,6 @@ import { canAccess, type ResourceCode } from "@/models/access";
 import type { BulkEditRequest, BulkEditResult, BulkOperation } from "@/models/bulkEdit";
 import { useAccess } from "@/components/auth/useAccess";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { FieldError } from "@/components/desact/field-error";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useAudienceFieldOptions } from "@/components/audience/hooks/useAudienceFieldOptions";
@@ -205,163 +204,162 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
 
   const targetLabel = count == null ? t("bulkEdit.targetAll") : tCommon("people.count", { count });
   const busy = bulkEdit.isPending || (!!jobId && !jobFailed && !jobLost);
-  const discard = useConfirmDiscard({ dirty: fieldKey !== "", busy, onClose });
+  const dirty = fieldKey !== "";
+  const close = () => {
+    if (!busy) onClose();
+  };
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={(o) => !o && discard.requestClose()}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("bulkEdit.title")}</DialogTitle>
-            <DialogDescription>{t("bulkEdit.description", { target: targetLabel })}</DialogDescription>
-          </DialogHeader>
+    <Dialog open={isOpen} onOpenChange={(o) => !o && close()}>
+      <DialogContent unsaved={dirty} className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{t("bulkEdit.title")}</DialogTitle>
+          <DialogDescription>{t("bulkEdit.description", { target: targetLabel })}</DialogDescription>
+        </DialogHeader>
 
-          {outOfScope ? (
-            <div className="flex flex-col gap-3 py-1">
-              <p className="text-body">
-                {t("bulkEdit.outOfScope", { count: outOfScope.blocked?.length ?? 0 })}
-              </p>
+        {outOfScope ? (
+          <div className="flex flex-col gap-3 py-1">
+            <p className="text-body">
+              {t("bulkEdit.outOfScope", { count: outOfScope.blocked?.length ?? 0 })}
+            </p>
 
-              <div className="max-h-56 overflow-y-auto rounded-control border border-divider">
-                <table className="w-full text-body">
-                  <tbody>
-                    {outOfScope.blocked?.map((b) => (
-                      <tr key={b.userId} className="border-b border-divider last:border-0">
-                        <td className="px-3 py-2">
-                          <div className="font-medium">{fullName(b)}</div>
-                          <div className="text-hint text-tertiary">{b.email}</div>
-                        </td>
-                        <td className="px-3 py-2 text-right text-hint text-tertiary">
-                          {t("bulkEdit.outsideAccess")}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              {bulkEdit.isError ? <FormError message={messageForError(bulkEdit.error)}/> : null}
+            <div className="max-h-56 overflow-y-auto rounded-control border border-divider">
+              <table className="w-full text-body">
+                <tbody>
+                  {outOfScope.blocked?.map((b) => (
+                    <tr key={b.userId} className="border-b border-divider last:border-0">
+                      <td className="px-3 py-2">
+                        <div className="font-medium">{fullName(b)}</div>
+                        <div className="text-hint text-tertiary">{b.email}</div>
+                      </td>
+                      <td className="px-3 py-2 text-right text-hint text-tertiary">
+                        {t("bulkEdit.outsideAccess")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          ) : jobLost ? (
-            <FormError message={t("bulkEdit.jobLost")} />
-          ) : jobFailed ? (
-            <FormError message={t("bulkEdit.jobFailed")} />
-          ) : jobId ? (
-            <div className="flex items-center gap-3 py-6 text-body text-tertiary">
-              <NodRing size="sm" label="" />
-              {job.data
-                ? t("bulkEdit.applyingProgress", {
-                    done: job.data.summary?.created ?? 0,
-                    total: job.data.summary?.total ?? "?",
-                  })
-                : t("bulkEdit.applying")}
+            {bulkEdit.isError ? <FormError message={messageForError(bulkEdit.error)}/> : null}
+          </div>
+        ) : jobLost ? (
+          <FormError message={t("bulkEdit.jobLost")} />
+        ) : jobFailed ? (
+          <FormError message={t("bulkEdit.jobFailed")} />
+        ) : jobId ? (
+          <div className="flex items-center gap-3 py-6 text-body text-tertiary">
+            <NodRing size="sm" label="" />
+            {job.data
+              ? t("bulkEdit.applyingProgress", {
+                  done: job.data.summary?.created ?? 0,
+                  total: job.data.summary?.total ?? "?",
+                })
+              : t("bulkEdit.applying")}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-3 py-1">
+            <div className="flex flex-col gap-1.5">
+              <span className="text-hint font-medium text-tertiary">{t("bulkEdit.field")}</span>
+              <SearchableSelect
+                className="h-9"
+                aria-label={t("bulkEdit.field")}
+                options={editableFields.map((f) => ({ value: f.key, label: f.label }))}
+                value={fieldKey || null}
+                onChange={(v) => setFieldKey(v ?? "")}
+                placeholder={t("bulkEdit.selectField")}
+                findLabel={t("bulkEdit.findField")}
+                clearable={false}
+              />
+              <FieldError>{tried && !field ? tCommon("validation.required") : null}</FieldError>
             </div>
-          ) : (
-            <div className="flex flex-col gap-3 py-1">
+
+            {field && field.operations.length > 1 ? (
               <div className="flex flex-col gap-1.5">
-                <span className="text-hint font-medium text-tertiary">{t("bulkEdit.field")}</span>
+                <span className="text-hint font-medium text-tertiary">{t("bulkEdit.action")}</span>
                 <SearchableSelect
-                  className="h-9"
-                  aria-label={t("bulkEdit.field")}
-                  options={editableFields.map((f) => ({ value: f.key, label: f.label }))}
-                  value={fieldKey || null}
-                  onChange={(v) => setFieldKey(v ?? "")}
-                  placeholder={t("bulkEdit.selectField")}
-                  findLabel={t("bulkEdit.findField")}
+                  aria-label={t("bulkEdit.action")}
+                  options={field.operations.map((op) => ({ value: op, label: t(`bulkEdit.operation.${op}`) }))}
+                  value={operation}
+                  onChange={(v) => v && setOperation(v as BulkOperation)}
+                  findLabel={t("bulkEdit.findAction")}
                   clearable={false}
+                  className="h-9"
                 />
-                <FieldError>{tried && !field ? tCommon("validation.required") : null}</FieldError>
               </div>
+            ) : null}
 
-              {field && field.operations.length > 1 ? (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-hint font-medium text-tertiary">{t("bulkEdit.action")}</span>
-                  <SearchableSelect
-                    aria-label={t("bulkEdit.action")}
-                    options={field.operations.map((op) => ({ value: op, label: t(`bulkEdit.operation.${op}`) }))}
-                    value={operation}
-                    onChange={(v) => v && setOperation(v as BulkOperation)}
-                    findLabel={t("bulkEdit.findAction")}
-                    clearable={false}
-                    className="h-9"
-                  />
-                </div>
-              ) : null}
+            {field && !isClear ? (
+              <div className="flex flex-col gap-1.5">
+                <span className="text-hint font-medium text-tertiary">{t("bulkEdit.value")}</span>
+                <ValueEditor
+                  field={field}
+                  single={single}
+                  setSingle={setSingle}
+                  multi={multi}
+                  setMulti={setMulti}
+                />
+                <FieldError>{tried && !valueReady ? tCommon("validation.required") : null}</FieldError>
+              </div>
+            ) : null}
 
-              {field && !isClear ? (
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-hint font-medium text-tertiary">{t("bulkEdit.value")}</span>
-                  <ValueEditor
-                    field={field}
-                    single={single}
-                    setSingle={setSingle}
-                    multi={multi}
-                    setMulti={setMulti}
-                  />
-                  <FieldError>{tried && !valueReady ? tCommon("validation.required") : null}</FieldError>
-                </div>
-              ) : null}
+            {isStatus && confirming ? (
+              <InlineAlert tone="pending" icon={Alert02Icon}>
+                {t.rich("bulkEdit.confirmStatus", {
+                  target: targetLabel,
+                  status: formatUserStatus(tCommon, single),
+                  b: (chunks) => <b>{chunks}</b>,
+                })}
+                {single === "ARCHIVED" ? ` ${t("bulkEdit.confirmInactive")}` : null}
+              </InlineAlert>
+            ) : null}
 
-              {isStatus && confirming ? (
-                <InlineAlert tone="pending" icon={Alert02Icon}>
-                  {t.rich("bulkEdit.confirmStatus", {
-                    target: targetLabel,
-                    status: formatUserStatus(tCommon, single),
-                    b: (chunks) => <b>{chunks}</b>,
-                  })}
-                  {single === "ARCHIVED" ? ` ${t("bulkEdit.confirmInactive")}` : null}
-                </InlineAlert>
-              ) : null}
+            {bulkEdit.isError ? <FormError message={messageForError(bulkEdit.error)}/> : null}
+          </div>
+        )}
 
-              {bulkEdit.isError ? <FormError message={messageForError(bulkEdit.error)}/> : null}
-            </div>
-          )}
-
-          <DialogFooter>
-            {outOfScope ? (
-              <>
-                {/* Back to the selection, rather than a dead end. */}
-                <Button type="button" variant="ghost" onClick={() => { setOutOfScope(null); resetRequest(); }} disabled={bulkEdit.isPending}>
-                  {t("bulkEdit.backToSelection")}
-                </Button>
-                {/* Nobody left to apply it to: no "Apply to 0" — the alert above says why. */}
-                {(outOfScope.allowedCount ?? 0) > 0 && (
-                  <Button type="button" onClick={() => doSubmit(true)} disabled={bulkEdit.isPending}>
-                    {bulkEdit.isPending
-                      ? t("bulkEdit.applying")
-                      : t("bulkEdit.applyAllowed", { count: outOfScope.allowedCount ?? 0 })}
-                  </Button>
-                )}
-              </>
-            ) : jobFailed || jobLost ? (
-              <Button
-                type="button"
-                onClick={() => {
-                  onApplied();
-                  onClose();
-                }}
-              >
-                {tCommon("actions.close")}
+        <DialogFooter>
+          {outOfScope ? (
+            <>
+              {/* Back to the selection, rather than a dead end. */}
+              <Button type="button" variant="ghost" onClick={() => { setOutOfScope(null); resetRequest(); }} disabled={bulkEdit.isPending}>
+                {t("bulkEdit.backToSelection")}
               </Button>
-            ) : (
-              <>
-                <DialogCancel variant="ghost" onClick={discard.requestClose} disabled={busy}>
-                  {tCommon("actions.cancel")}
-                </DialogCancel>
-                <Button type="button" onClick={onApply} disabled={busy}>
+              {/* Nobody left to apply it to: no "Apply to 0" — the alert above says why. */}
+              {(outOfScope.allowedCount ?? 0) > 0 && (
+                <Button type="button" onClick={() => doSubmit(true)} disabled={bulkEdit.isPending}>
                   {bulkEdit.isPending
                     ? t("bulkEdit.applying")
-                    : isStatus && confirming
-                      ? tCommon("actions.confirm")
-                      : tCommon("actions.apply")}
+                    : t("bulkEdit.applyAllowed", { count: outOfScope.allowedCount ?? 0 })}
                 </Button>
-              </>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmCancelModal {...discard.confirmProps} />
-    </>
+              )}
+            </>
+          ) : jobFailed || jobLost ? (
+            <Button
+              type="button"
+              onClick={() => {
+                onApplied();
+                onClose();
+              }}
+            >
+              {tCommon("actions.close")}
+            </Button>
+          ) : (
+            <>
+              <DialogCancel variant="ghost" onClick={close} disabled={busy}>
+                {tCommon("actions.cancel")}
+              </DialogCancel>
+              <Button type="button" onClick={onApply} disabled={busy}>
+                {bulkEdit.isPending
+                  ? t("bulkEdit.applying")
+                  : isStatus && confirming
+                    ? tCommon("actions.confirm")
+                    : tCommon("actions.apply")}
+              </Button>
+            </>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

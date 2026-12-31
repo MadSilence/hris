@@ -100,13 +100,24 @@ const FillInWindow: React.FC<{
   names: Record<string, string>;
   fields: TemplateField[];
   onChange: (attrs: Record<string, unknown>) => void;
+  onFirstSigner: (choice: SignerChoice) => void;
   onRemove: () => void;
-}> = ({ attrs, signers, names, fields, onChange, onRemove }) => {
+}> = ({ attrs, signers, names, fields, onChange, onFirstSigner, onRemove }) => {
   const t = useTranslations("documentTemplates.fillIn");
   const who = useSignerWho();
   const label = useFieldLabel();
   const id = React.useId();
   const own = fields.filter((f) => isOwnField(f.key));
+  // Nobody signs yet: who fills it in is asked first, and their signature goes to the end of the text.
+  if (signers.length === 0) {
+    return (
+      <div className="flex w-[342px] flex-col gap-2">
+        <Label>{t("who")}</Label>
+        <SignerPicker signers={signers} onPick={onFirstSigner} />
+        <Bin label={t("delete")} onPress={onRemove} />
+      </div>
+    );
+  }
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -136,22 +147,18 @@ const FillInWindow: React.FC<{
       </div>
       <div className="flex flex-col gap-2">
         <Label htmlFor={`${id}-who`}>{t("who")}</Label>
-        {signers.length === 0 ? (
-          <p className="text-label font-normal text-secondary">{t("nobodySigns")}</p>
-        ) : (
-          <Select value={signers.some((s) => s.key === attrs.signer) ? (attrs.signer ?? "") : ""} onValueChange={(signer) => onChange({ signer })}>
-            <SelectTrigger id={`${id}-who`}>
-              <SelectValue placeholder={t("choose")} />
-            </SelectTrigger>
-            <SelectContent>
-              {signers.map((s) => (
-                <SelectItem key={s.key} value={s.key}>
-                  {s.label || who(s, names)}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        )}
+        <Select value={signers.some((s) => s.key === attrs.signer) ? (attrs.signer ?? "") : ""} onValueChange={(signer) => onChange({ signer })}>
+          <SelectTrigger id={`${id}-who`}>
+            <SelectValue placeholder={t("choose")} />
+          </SelectTrigger>
+          <SelectContent>
+            {signers.map((s) => (
+              <SelectItem key={s.key} value={s.key}>
+                {s.label || who(s, names)}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
       {own.length > 0 && (
         <div className="flex flex-col gap-2">
@@ -256,8 +263,9 @@ export const TextWindow: React.FC<{
   refused: boolean;
   onSigners: (next: TemplateSigner[]) => void;
   onName: (id: string, name: string) => void;
+  onFirstSigner: (choice: SignerChoice) => void;
   onClose: () => void;
-}> = ({ editor, at, signers, names, fields, refused, onSigners, onName, onClose }) => {
+}> = ({ editor, at, signers, names, fields, refused, onSigners, onName, onFirstSigner, onClose }) => {
   const t = useTranslations("documentTemplates");
   const label = useFieldLabel();
   const node = editor.state.doc.nodeAt(at);
@@ -287,6 +295,7 @@ export const TextWindow: React.FC<{
           names={names}
           fields={fields}
           onChange={(attrs) => setAttrs(editor, at, attrs)}
+          onFirstSigner={onFirstSigner}
           onRemove={remove}
         />
       </PointerWindow>

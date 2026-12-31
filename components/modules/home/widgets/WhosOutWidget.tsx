@@ -1,5 +1,6 @@
 "use client";
 
+import { NamedFace } from "@/components/ui/NamedFace";
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -15,7 +16,6 @@ import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOf
 import type { WhosOutAudience, WhosOutPerson } from "@/models/home";
 import { useWhosOut } from "@/components/modules/home/hooks";
 import {
-  PersonFace,
   SmallFooter,
   TWO_LINE_ROW,
   WidgetCard,
@@ -226,7 +226,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
               <span className="flex -space-x-2">
                 {outToday.slice(0, 3).map((p) => {
                   const name = fullName(p) || t("card.unnamed");
-                  return <PersonFace key={leaveKey(p)} name={name} avatarUrl={p.avatarUrl} detail={typeOf(p, away)} size={28} />;
+                  return <NamedFace key={leaveKey(p)} name={name} avatarUrl={p.avatarUrl} detail={typeOf(p, away)} size={28} />;
                 })}
               </span>
             )
@@ -254,7 +254,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                       tabIndex={preview ? -1 : undefined}
                       className={TWO_LINE_ROW.row}
                     >
-                      <PersonFace name={name} avatarUrl={p.avatarUrl} size={28} />
+                      <NamedFace name={name} avatarUrl={p.avatarUrl} size={28} />
                       <span className="min-w-0 flex-1">
                         <span className={TWO_LINE_ROW.name}>{name}</span>
                         <span className={TWO_LINE_ROW.line}>{typeLine(p)}</span>
@@ -367,7 +367,7 @@ export const WhosOutWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
                         tabIndex={preview ? -1 : undefined}
                         className="flex min-w-0 items-center gap-2 rounded-control text-label font-normal hover:bg-row-hover"
                       >
-                        <PersonFace name={name} avatarUrl={p.avatarUrl} size={24} />
+                        <NamedFace name={name} avatarUrl={p.avatarUrl} size={24} />
                         <span className="shrink-0 font-medium text-primary">{givenName(p) || name}</span>
                         <span className="min-w-0 truncate text-tertiary">{typeOf(p, away).toLocaleLowerCase()}</span>
                         <span className="ml-auto shrink-0 text-secondary">{spanText(rowSpan(p), { weekday: true, hideYear: true })}</span>

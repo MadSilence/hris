@@ -14,7 +14,6 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useCalendarChoices, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { Combobox } from "@/components/ui/Combobox";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
 import type { CalendarChoices, CountryOption } from "@/models/publicHolidays/holidayCalendars";
@@ -55,13 +54,9 @@ const Window: FC<{ onClose: () => void; onMakeOwn: () => void }> = ({ onClose, o
       // Shown in the window from the mutation's error.
     }
   };
-  const { requestClose, confirmProps } = useConfirmDiscard({
-    dirty: places.length > 0,
-    changes: places.length,
-    busy: add.isPending,
-    onClose,
-    onSave: () => void submit(),
-  });
+  const close = () => {
+    if (!add.isPending) onClose();
+  };
 
   const picked = Object.keys(picks);
   // The server does not say which of several countries failed, so one is named only when it was the only one.
@@ -71,68 +66,65 @@ const Window: FC<{ onClose: () => void; onMakeOwn: () => void }> = ({ onClose, o
     : undefined;
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && requestClose()}>
-        <DialogContent frame="simple" aria-describedby={undefined} className="flex flex-col overflow-hidden p-0 sm:max-w-[560px]">
-          <div className="flex flex-col gap-4 px-8 pt-8 pb-3">
-            <DialogTitle>{t("title")}</DialogTitle>
-            <div className="relative">
-              <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tertiary" />
-              <Input
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                placeholder={t("find")}
-                aria-label={t("find")}
-                className="pl-9"
-                autoFocus
-              />
-            </div>
-            {refused && (
-              <InlineAlert tone="declined">
-                {failed ? t("sourceDown", { country: failed.name }) : refused.message}
-              </InlineAlert>
-            )}
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={places.length > 0} frame="simple" aria-describedby={undefined} className="flex flex-col overflow-hidden p-0 sm:max-w-[560px]">
+        <div className="flex flex-col gap-4 px-8 pt-8 pb-3">
+          <DialogTitle>{t("title")}</DialogTitle>
+          <div className="relative">
+            <Icon icon={Search01Icon} size="sm" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-tertiary" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder={t("find")}
+              aria-label={t("find")}
+              className="pl-9"
+              autoFocus
+            />
           </div>
-          <ScrollFade className="h-[420px] min-h-0 px-5 pb-4">
-            {choices.isError ? (
-              <ErrorState compact error={choices.error} onRetry={() => void choices.refetch()} />
-            ) : choices.data ? (
-              <Countries choices={choices.data} query={query} picks={picks} onChange={change} disabled={add.isPending} />
-            ) : (
-              <div role="status" aria-label={tCommon("states.loadingShort")} className="flex flex-col gap-1 pt-2">
-                {[0, 1, 2, 3, 4, 5].map((row) => (
-                  <div key={row} className="flex h-[52px] items-center gap-3 px-3">
-                    <span className="shimmer size-6 rounded-pill bg-mist" />
-                    <span className="shimmer h-[18px] w-2/5 rounded-control bg-mist" />
-                  </div>
-                ))}
-              </div>
-            )}
-          </ScrollFade>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divider px-8 py-5">
-            <Button
-              type="button"
-              variant="secondary"
-              disabled={add.isPending}
-              onClick={() => {
-                onClose();
-                onMakeOwn();
-              }}
-            >
-              <Icon icon={PencilEdit02Icon} size="sm" />
-              {t("makeOwn")}
+          {refused && (
+            <InlineAlert tone="declined">
+              {failed ? t("sourceDown", { country: failed.name }) : refused.message}
+            </InlineAlert>
+          )}
+        </div>
+        <ScrollFade className="h-[420px] min-h-0 px-5 pb-4">
+          {choices.isError ? (
+            <ErrorState compact error={choices.error} onRetry={() => void choices.refetch()} />
+          ) : choices.data ? (
+            <Countries choices={choices.data} query={query} picks={picks} onChange={change} disabled={add.isPending} />
+          ) : (
+            <div role="status" aria-label={tCommon("states.loadingShort")} className="flex flex-col gap-1 pt-2">
+              {[0, 1, 2, 3, 4, 5].map((row) => (
+                <div key={row} className="flex h-[52px] items-center gap-3 px-3">
+                  <span className="shimmer size-6 rounded-pill bg-mist" />
+                  <span className="shimmer h-[18px] w-2/5 rounded-control bg-mist" />
+                </div>
+              ))}
+            </div>
+          )}
+        </ScrollFade>
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-divider px-8 py-5">
+          <Button
+            type="button"
+            variant="secondary"
+            disabled={add.isPending}
+            onClick={() => {
+              onClose();
+              onMakeOwn();
+            }}
+          >
+            <Icon icon={PencilEdit02Icon} size="sm" />
+            {t("makeOwn")}
+          </Button>
+          <div className="flex items-center gap-2">
+            <DialogCancel onClick={close} disabled={add.isPending} />
+            <Button type="button" onClick={() => void submit()} loading={add.isPending} disabled={places.length === 0}>
+              {refused ? tCommon("actions.retry") : t("submit", { count: places.length })}
             </Button>
-            <div className="flex items-center gap-2">
-              <DialogCancel onClick={requestClose} disabled={add.isPending} />
-              <Button type="button" onClick={() => void submit()} loading={add.isPending} disabled={places.length === 0}>
-                {refused ? tCommon("actions.retry") : t("submit", { count: places.length })}
-              </Button>
-            </div>
           </div>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal {...confirmProps} />
-    </>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 

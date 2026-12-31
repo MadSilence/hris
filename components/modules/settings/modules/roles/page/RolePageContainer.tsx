@@ -6,20 +6,19 @@ import { useTranslations } from "next-intl";
 import {
   Archive02Icon, Copy01Icon, Delete02Icon, PencilEdit02Icon, Shield02Icon, UserAccountIcon, UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
-import { AssignPeopleModal } from "@/components/audience/assignment/AssignPeopleModal";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ArchivedPill, UnarchiveButton } from "@/components/modules/settings/shared/ArchivedItems";
-import { SavedElsewhere, SettingsLoadError, SettingsNotFound, SettingsPage, SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere, SettingsLoadError, SettingsNotFound, SettingsPage, SettingsTabs } from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
-import { showSuccess } from "@/lib/errors/errorToast";
+import { showError, showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { mandatoryKind } from "@/models/role/roleTraits";
 import { FieldsGrid } from "../fields/FieldsGrid";
@@ -27,8 +26,8 @@ import { AccessGrid } from "../grid/AccessGrid";
 import { LedTeams } from "../grid/useGridWords";
 import { GridSkeleton } from "../grid/GridSkeleton";
 import { ReviewDialog } from "../grid/ReviewDialog";
+import { useRenameRoleAction } from "../hooks/Role/useRenameRoleAction/useRenameRoleAction";
 import { useRoles } from "../hooks/useRoles";
-import { rolesQueryKeys } from "../utils/rolesQueryKeys";
 import { AddRolePeopleDialog } from "./AddRolePeopleDialog";
 import { RoleActionDialog, type RoleDialog } from "./RoleActionDialog";
 import { RolePeople } from "./RolePeople";
@@ -59,6 +58,7 @@ export default function RolePageContainer({ roleId }: { roleId: string }) {
 
 const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; href: string }[] }> = ({ role, roles, steps }) => {
   const t = useTranslations("roles");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const asked = useSearchParams()?.get("tab");
   const tab: Tab = TABS.find((one) => one === asked) ?? "permissions";
@@ -69,7 +69,8 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
   const guard = useUnsavedChangesGuard(access.dirty || fields.dirty);
   const [reviewing, setReviewing] = React.useState<"access" | "fields" | null>(null);
   const [dialog, setDialog] = React.useState<{ kind: RoleDialog; role: Role } | null>(null);
-  const [adding, setAdding] = React.useState<"people" | "rule" | null>(null);
+  const renaming = useRenameRoleAction();
+  const [adding, setAdding] = React.useState(false);
 
   const canChange = rights.mayChange(role);
   const canManage = useCanAccess("ROLES.ROLE", "MANAGE");
@@ -79,12 +80,22 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
   const review = reviewing === "access" ? access : reviewing === "fields" ? fields : null;
   const lines = review?.lines() ?? [];
 
+  const rename = async (name: string) => {
+    try {
+      await renaming.mutateAsync({ id: role.id, name, description: role.description ?? "", version: role.version });
+      return true;
+    } catch (refusal) {
+      showError(refusal);
+      return false;
+    }
+  };
+
   const save = async () => {
     if (!review) return;
     try {
       await review.save();
       setReviewing(null);
-      showSuccess(t("review.saved"));
+      showSuccess(tCommon("states.changesSaved"));
     } catch (refusal) {
       // Said inside the review, which stays open with the draft; a colleague's save is said above the grid, where the
       // review can be read again.
@@ -96,6 +107,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
     <>
       <SettingsPage
         title={role.name}
+        onRename={mandatoryKind(role) === null && canChange && !role.archived ? rename : undefined}
         steps={steps}
         under={(about || role.archived) && (
           <>
@@ -108,7 +120,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
             <MoreActions role={role} onPick={(kind) => setDialog({ kind, role })} />
             {role.archived && canManage && canChange && <UnarchiveButton onClick={() => setDialog({ kind: "restore", role })} />}
             {rights.mayGive(role) && (
-              <Button type="button" onClick={() => setAdding("people")}>{t("add.button")}</Button>
+              <Button type="button" onClick={() => setAdding(true)}>{t("add.button")}</Button>
             )}
           </>
         }
@@ -134,8 +146,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
         ) : tab === "permissions" ? (
           <LedTeams.Provider value={role.isTeamLead}>
             <AccessGrid
-              role={role.name}
-              admin={role.isAdmin}
+              role={role}
               draft={access.draft}
               saved={access.saved}
               base={access.base}
@@ -145,7 +156,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
             />
           </LedTeams.Provider>
         ) : (
-          <FieldsGrid role={role.name} grid={fields} sections={sections} readOnly={!canChange} note={note} />
+          <FieldsGrid role={role} grid={fields} sections={sections} readOnly={!canChange} note={note} />
         )}
         {current?.dirty && (
           <FloatingSaveBar
@@ -177,19 +188,7 @@ const RolePage: React.FC<{ role: Role; roles: Role[]; steps: { label: string; hr
           onDeleted={() => router.push(ROLES_HREF)}
         />
       )}
-      {adding === "people" && <AddRolePeopleDialog role={role} onClose={() => setAdding(null)} onByRule={() => setAdding("rule")} />}
-      {/* A rule that keeps giving the role, or a whole filter of people at once. */}
-      <AssignPeopleModal
-        isOpen={adding === "rule"}
-        onCloseAction={() => setAdding(null)}
-        basePath="/roles"
-        assignableId={role.id}
-        assignableName={role.name}
-        kind="role"
-        semantics="add"
-        temporal
-        invalidateKeys={[rolesQueryKeys.roles()]}
-      />
+      {adding && <AddRolePeopleDialog role={role} onClose={() => setAdding(false)} />}
       <ConfirmCancelModal
         isOpen={guard.pendingHref !== null}
         onCancelAction={guard.stay}

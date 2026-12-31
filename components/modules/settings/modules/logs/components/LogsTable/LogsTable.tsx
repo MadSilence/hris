@@ -2,10 +2,10 @@
 
 import { parseMoment, useShortDates, useTimeFormatter } from "@/lib/date";
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
+import UserChip from "@/components/ui/UserChip/UserChip";
 import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
 import { SALARY_KEYS, salaryFacts, SalaryLine } from "@/components/modules/settings/modules/logs/components/ChangesDiff/SalaryLine";
 import { Button } from "@/components/desact/button";
@@ -21,7 +21,7 @@ import {
 import { Skeleton } from "@/components/desact/skeleton";
 import { Badge } from "@/components/desact/badge";
 import type { ActivityCatalog } from "@/models/activityLog";
-import type { ActivityLogEntry } from "@/models/activityLog";
+import type { ActivityLogEntry, ActivityLogPerson } from "@/models/activityLog";
 import { ERASED, useKeptValue } from "@/components/modules/settings/modules/logs/utils/erasedValue";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { NodRing } from "@/components/desact/nod";
@@ -149,6 +149,8 @@ export const LogsTable: React.FC<{
                     <TableCell>
                       {row.targetUserId || row.targetUserName ? (
                         <UserChip id={row.targetUserId} name={row.targetUserName ?? t("unknownPerson")} avatarUrl={row.targetAvatarUrl}/>
+                      ) : row.targetPeople && row.targetPeople.length > 0 ? (
+                        <SeveralPeople people={row.targetPeople}/>
                       ) : (
                         <span className="text-body text-tertiary">—</span>
                       )}
@@ -275,11 +277,28 @@ const Actor: React.FC<{ row: ActivityLogEntry }> = ({ row }) => {
   );
 };
 
+const FIRST_PEOPLE = 3;
+
+/** The first few by name; the rest are named in the open row. */
+const SeveralPeople: React.FC<{ people: ActivityLogPerson[] }> = ({ people }) => {
+  const t = useTranslations("settings.logs.table");
+  const more = people.length - FIRST_PEOPLE;
+  return (
+    <div className="flex min-w-0 flex-col items-start">
+      {people.slice(0, FIRST_PEOPLE).map((person, at) => (
+        <UserChip key={person.id ?? at} id={person.id} name={person.name ?? t("unknownPerson")} avatarUrl={person.avatarUrl}/>
+      ))}
+      {more > 0 && <span className="pl-8 text-hint text-tertiary">{t("morePeople", { count: more })}</span>}
+    </div>
+  );
+};
+
 const RowDetail: React.FC<{ row: ActivityLogEntry; when: string }> = ({ row, when }) => {
   const t = useTranslations("settings.logs.detail");
   const tTable = useTranslations("settings.logs.table");
   const who = useWho();
   const tCommon = useTranslations("common");
+  const locale = useLocale();
   const metadata = (row.metadata ?? {}) as Record<string, unknown>;
   const kept = useKeptValue();
   const changes = row.changes ?? [];
@@ -305,6 +324,11 @@ const RowDetail: React.FC<{ row: ActivityLogEntry; when: string }> = ({ row, whe
         <Fact label={tTable("who")} value={who(row).name}/>
         <Fact label={tTable("when")} value={when}/>
       </dl>
+      {row.targetPeople && row.targetPeople.length > FIRST_PEOPLE && (
+        <dl>
+          <Fact label={tTable("aboutWhom")} value={new Intl.ListFormat(locale, { type: "conjunction" }).format(row.targetPeople.map((person) => person.name ?? tTable("unknownPerson")))}/>
+        </dl>
+      )}
 
       {salary ? <SalaryLine facts={salary}/> : changes.length > 0 && <ChangesDiff changes={changes}/>}
 

@@ -13,7 +13,7 @@ import type { PeoplePickerProps } from "@/components/audience/PeoplePicker";
 
 jest.mock("@/components/audience/assignment/actions/assignmentActions");
 jest.mock("@/components/modules/automations/actions/automationActions");
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields", () => ({
+jest.mock("@/components/hooks/useUserFields", () => ({
   useUserFields: () => ({ data: [], isLoading: false }),
 }));
 jest.mock("@/components/auth/PermissionGate", () => ({

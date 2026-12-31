@@ -17,7 +17,7 @@ jest.mock("@/components/modules/organization/hooks/usePeopleSearch", () => {
 
 const show = () => {
   const onClose = jest.fn();
-  render(<AddRolePeopleDialog role={{ id: "r", name: "Recruiter" } as Role} onClose={onClose} onByRule={jest.fn()} />);
+  render(<AddRolePeopleDialog role={{ id: "r", name: "Recruiter" } as Role} onClose={onClose} />);
   return onClose;
 };
 const addAnna = () => {
@@ -33,6 +33,32 @@ describe("adding people to a role", () => {
     expect(screen.queryByText("Gone Person")).not.toBeInTheDocument();
     expect(screen.getByText("Bob Lind")).toBeInTheDocument();
     expect(screen.getAllByRole("checkbox")).toHaveLength(1);
+  });
+
+  it("asks for somebody when nobody is ticked", () => {
+    show();
+    fireEvent.click(screen.getByRole("button", { name: "Add people" }));
+    expect(screen.getByText("Pick at least one person")).toBeInTheDocument();
+    expect(mockApply).not.toHaveBeenCalled();
+  });
+
+  it("goes back to no dates", async () => {
+    mockApply.mockResolvedValue({ created: [{}], skipped: [], failed: [] });
+    show();
+    fireEvent.click(screen.getByRole("button", { name: /Only for a while/ }));
+    expect(screen.getByRole("textbox", { name: "From" })).toHaveValue("Today");
+    fireEvent.click(screen.getByRole("button", { name: "Give it with no dates" }));
+    addAnna();
+    await waitFor(() => expect(mockApply).toHaveBeenCalledWith(expect.objectContaining({ effectiveFrom: null, effectiveTo: null })));
+  });
+
+  it("closes at once on Cancel, and not on Esc while somebody is ticked", () => {
+    const onClose = show();
+    fireEvent.click(screen.getByRole("checkbox", { name: /Anna Berg/ }));
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalled();
   });
 
   it("closes when everybody picked got the role", async () => {

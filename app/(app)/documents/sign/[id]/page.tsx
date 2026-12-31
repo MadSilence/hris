@@ -1,3 +1,4 @@
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
@@ -38,12 +39,10 @@ export default async function SignDocumentPage({ params }: Props) {
     );
   } catch (error) {
     if (error instanceof NotFoundError) notFound();
+    if (error instanceof ForbiddenError) return <AccessDenied />;
     if (!(error instanceof ApiError) || !isRefusal(error)) return <LinkLoadFailed />;
     // An error does not cross to the browser as an object — its class and code are lost — so its words are chosen here.
     const message = messageForCode(error.code, error.message, error.params, await getLocale());
-    const tCommon = await getTranslations("common");
-    return (
-      <ErrorState error={null} title={error instanceof ForbiddenError ? tCommon("access.private") : undefined} message={message} />
-    );
+    return <ErrorState error={null} message={message} />;
   }
 }

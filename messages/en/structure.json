@@ -61,11 +61,11 @@
       "inactiveLose": "{count, plural, one {# inactive person loses} other {# inactive people lose}} it from their profile."
     },
     "archived": {
-      "text": "{restorable, select, true {They keep their people’s history. Bring one back to use it again.} other {They keep their people’s history.}}",
       "on": "{place, select, after {{about} · archived {date}} other {Archived {date}}}",
       "by": "{place, select, after {{about} · archived {date} by {name}} other {Archived {date} by {name}}}",
       "undated": "Archived",
-      "unarchiveNamed": "Unarchive {name}"
+      "unarchiveNamed": "Unarchive {name}",
+      "byColumn": "Archived by"
     }
   },
   "teams": {
@@ -117,8 +117,7 @@
     "menu": {
       "archive": "Archive team",
       "delete": "Delete team"
-    },
-    "archivedTitle": "Archived teams"
+    }
   },
   "departments": {
     "page": {
@@ -169,13 +168,13 @@
       "moved": "{name} is now inside {parent}",
       "emptyTitle": "No departments yet",
       "allArchivedTitle": "No active departments",
-      "emptyDescription": "Add the first one, then put others inside it."
+      "emptyDescription": "Add the first one, then put others inside it.",
+      "wasIn": "Was in"
     },
     "menu": {
       "archive": "Archive department",
       "delete": "Delete department"
-    },
-    "archivedTitle": "Archived departments"
+    }
   },
   "places": {
     "general": "General",
@@ -240,8 +239,7 @@
     "menu": {
       "archive": "Archive office",
       "delete": "Delete office"
-    },
-    "archivedTitle": "Archived offices"
+    }
   },
   "legalEntities": {
     "page": {
@@ -284,8 +282,7 @@
     "menu": {
       "archive": "Archive legal entity",
       "delete": "Delete legal entity"
-    },
-    "archivedTitle": "Archived legal entities"
+    }
   },
   "jobCatalog": {
     "page": {
@@ -337,14 +334,14 @@
       "pickLevel": "Open {level} for the new job",
       "emptyTitle": "No families yet",
       "allArchivedTitle": "No active families",
-      "emptyText": "A family holds jobs that belong together, such as Engineering."
+      "emptyText": "A family holds jobs that belong together, such as Engineering.",
+      "family": "Family"
     },
     "family": {
       "actions": "Actions for {name}",
       "rename": "Rename",
       "renameTitle": "Rename family",
-      "renamed": "Family renamed",
-      "unarchiveTitle": "Unarchive job family"
+      "renamed": "Family renamed"
     },
     "levels": {
       "title": "Levels",
@@ -387,10 +384,6 @@
       "deleteJob": "Delete job",
       "archiveFamily": "Archive family",
       "deleteFamily": "Delete family"
-    },
-    "archived": {
-      "title": "Archived jobs",
-      "family": "Job family, {count, plural, one {# job} other {# jobs}}"
     }
   }
 }

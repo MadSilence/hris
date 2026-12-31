@@ -11,16 +11,16 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import PageTitle from "@/components/layout/PageTitle";
 import type { InboxView } from "@/api/modules/firstRun/dto";
+import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { useSaveHomeSettings } from "@/components/modules/home/hooks/useHomeQueries";
-import { useDeck } from "@/components/modules/home/widgets/WaitingOnYouWidget";
+import { useDeck } from "@/components/modules/waiting/hooks/useDeck";
 import {
   useClearInboxDay,
   useClearNotifications,
   useMoveNotificationsBack,
 } from "@/components/modules/notifications/hooks/useNotificationMutations";
 import { useNotificationPages } from "@/components/modules/notifications/hooks/useNotifications";
-import { useAnswersHeld } from "@/components/modules/notifications/utils/answersHeld";
+import { useAnswersHeld } from "@/components/modules/waiting/lib/answersHeld";
 import { showError } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { InboxDay, Notification } from "@/models/notifications";
@@ -34,7 +34,7 @@ export const InboxContainer: React.FC = () => {
   const t = useTranslations("notifications");
   const phone = useIsMobile();
   const settings = useUserSettings();
-  const save = useSaveHomeSettings();
+  const save = useSaveUserSettings();
   const [picked, setPicked] = React.useState<InboxView | null>(null);
   const view = picked ?? settings.data?.inboxView ?? "LIST";
   const waiting = useDeck(!useAnswersHeld());

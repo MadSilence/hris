@@ -197,7 +197,7 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
           <div data-slot="report-window-header" className="group/header flex items-start justify-between gap-4 pt-7 pr-7 pl-10">
             <span className="flex min-w-0 flex-col gap-1">
               <span className="flex min-w-0 items-center gap-3">
-                <DialogTitle className="line-clamp-2 text-dialog-title text-primary">{title}</DialogTitle>
+                <DialogTitle className="line-clamp-2">{title}</DialogTitle>
                 <span className="shrink-0">{asOf ? <DateTag date={asOf} /> : <LiveMark />}</span>
               </span>
               <DialogDescription className="text-body text-secondary">{line}</DialogDescription>

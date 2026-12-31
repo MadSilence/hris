@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/cn";
 import { FormError } from "@/components/feedback/FormError";
 import {
   AlertDialog,
@@ -113,7 +112,7 @@ export const ConfirmActionModal: React.FC<Props> = ({
       <AlertDialogContent className={frame === "simple" ? "gap-0 rounded-simple-dialog p-8 sm:max-w-[460px]" : undefined}>
         <AlertDialogHeader className={frame === "simple" ? "gap-2" : undefined}>
           {/* Neutral, destructive or not: red belongs to the confirming button alone. */}
-          <AlertDialogTitle className={cn("break-words", frame === "simple" && "text-dialog-title")}>{title}</AlertDialogTitle>
+          <AlertDialogTitle className="break-words">{title}</AlertDialogTitle>
           {/* A div, so a question of several paragraphs is valid markup. */}
           <AlertDialogDescription asChild>
             <div className="space-y-2">{description}</div>

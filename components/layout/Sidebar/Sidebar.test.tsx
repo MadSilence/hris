@@ -15,6 +15,9 @@ import { PhoneBar } from "@/components/layout/PhoneBar";
 import AppSidebar, { type NavItem } from "./Sidebar";
 
 let mockPathname = "/chat";
+jest.mock("@/components/hooks/useUser/useUser", () => ({
+  useUser: (id: string) => ({ data: id === "anna" ? { firstName: "Anna", lastName: "Miller" } : undefined }),
+}));
 jest.mock("next/navigation", () => ({ usePathname: () => mockPathname, useRouter: () => ({ push: jest.fn() }) }));
 
 const labels = { personal: "Personal", company: "Company" };
@@ -212,6 +215,10 @@ describe("the lists of the sidebar", () => {
       const own = render(<Phone />);
       expect(screen.getByRole("banner")).toHaveTextContent("My profile");
       own.unmount();
+      mockPathname = "/organization/people/anna";
+      const colleague = render(<Phone />);
+      expect(screen.getByRole("banner")).toHaveTextContent("Anna Miller");
+      colleague.unmount();
       mockPathname = "/proposals/1";
       render(<Phone />);
       expect(screen.getByRole("banner")).toHaveTextContent("Acme");

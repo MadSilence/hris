@@ -10,11 +10,11 @@ import { fromTree, toTree, isFlatAnd, comparisons, eventFromTree, treeFromEvent,
 import { emptyTree } from "./conditionTree";
 
 jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
+jest.mock("@/components/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
 jest.mock("@/components/auth/useAccess", () => jest.requireActual("@/test/automationSettingsMocks").access);
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => jest.requireActual("@/test/automationSettingsMocks").audienceFieldOptions);
 jest.mock("@/components/hooks/useUser/useUser", () => jest.requireActual("@/test/automationSettingsMocks").user);
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => jest.requireActual("@/test/automationSettingsMocks").userPicker);
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => jest.requireActual("@/test/automationSettingsMocks").userPicker);
 
 const row = (patch: Partial<ConditionRow>): ConditionRow => ({ ...blankRow(), ...patch });
 

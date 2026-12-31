@@ -17,7 +17,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { StickyPageBar } from "@/components/layout/StickyPageBar";
-import { RequiredLabel } from "@/components/ui/RequiredLabel";
+import { FormMarks, RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -30,13 +30,13 @@ import { useMayChange } from "@/components/auth/useMayChange";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { deleteCycleAction, saveCycleAction } from "@/components/modules/reviews/actions/reviewCycleActions";
 import { useInvalidateReviews, useReviewForms } from "@/components/modules/reviews/hooks";
 import { CycleStatusBadge } from "@/components/modules/reviews/shared/ReviewBadges";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import {
   REVIEW_APPROVAL_MODE_KEYS,
   REVIEW_KIND_DESCRIPTION_KEYS,
@@ -210,6 +210,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
       )}
       <FormError message={error} />
 
+      <FormMarks>
       <Card title={t("builder.basics")}>
         <div className="space-y-1.5">
           <RequiredLabel htmlFor="cycle-name" required>{tCommon("fields.name")}</RequiredLabel>
@@ -218,7 +219,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           {nameError && <FieldError>{nameError}</FieldError>}
         </div>
         <div className="space-y-1.5">
-          <RequiredLabel htmlFor="cycle-description">{tCommon("fields.description")}</RequiredLabel>
+          <RequiredLabel htmlFor="cycle-description" required={false}>{tCommon("fields.description")}</RequiredLabel>
           <Textarea id="cycle-description" rows={2} value={draft.description} disabled={readOnly}
             onChange={(e) => patch({ description: e.target.value })} />
         </div>
@@ -228,7 +229,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         <AudienceBuilder fields={fields} isLoadingFields={fieldsLoading} value={draft.filters}
           onChange={(filters) => !readOnly && patch({ filters })} />
         <div className="max-w-xs space-y-1.5">
-          <RequiredLabel htmlFor="cycle-eligible">{t("copies.date.hiredBefore")}</RequiredLabel>
+          <RequiredLabel htmlFor="cycle-eligible" required={false}>{t("copies.date.hiredBefore")}</RequiredLabel>
           <DatePicker id="cycle-eligible" value={draft.eligibleHiredBefore} disabled={readOnly} clearable
             onChange={(v) => patch({ eligibleHiredBefore: v })} />
           <p className="text-hint text-tertiary">{t("builder.who.hiredHint")}</p>
@@ -297,7 +298,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         </RadioGroup>
         {draft.sharingMode === "RELEASED_ON_DATE" && (
           <div className="max-w-xs space-y-1.5">
-            <RequiredLabel htmlFor="cycle-release" required>{t("builder.results.releaseDate")}</RequiredLabel>
+            <RequiredLabel htmlFor="cycle-release" required sometimes>{t("builder.results.releaseDate")}</RequiredLabel>
             <DatePicker clearable={false} id="cycle-release" value={draft.releaseDate} disabled={readOnly}
               onChange={(v) => patch({ releaseDate: v })} />
           </div>
@@ -317,7 +318,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           </div>
           {draft.approvalMode === "PERSON" && (
             <div className="space-y-1.5">
-              <RequiredLabel htmlFor="cycle-approver" required>{t("builder.results.approver")}</RequiredLabel>
+              <RequiredLabel htmlFor="cycle-approver" required sometimes>{t("builder.results.approver")}</RequiredLabel>
               <UserPickerField id="cycle-approver" disabled={readOnly} placeholder={t("builder.results.selectPerson")}
                 value={draft.approverUserId ? { id: draft.approverUserId, firstName: draft.approverName } : null}
                 onChange={(u) => patch({
@@ -333,6 +334,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           </p>
         )}
       </Card>
+      </FormMarks>
 
       {cycle && <RepeatCycleDialog cycle={cycle} open={repeating} onCloseAction={() => setRepeating(false)} />}
 
@@ -425,7 +427,7 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
       {value.enabled && (
         <div className="grid gap-3 pl-12 sm:grid-cols-3">
           <div className="space-y-1.5">
-            <RequiredLabel htmlFor={`${id}-form`} required>{t("builder.kind.form")}</RequiredLabel>
+            <RequiredLabel htmlFor={`${id}-form`} required sometimes>{t("builder.kind.form")}</RequiredLabel>
             <SearchableSelect
               id={`${id}-form`}
               options={forms.map((f) => ({ value: f.id, label: f.name }))}
@@ -438,11 +440,11 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
             />
           </div>
           <div className="space-y-1.5">
-            <RequiredLabel htmlFor={`${id}-opens`}>{t("builder.kind.opensOn")}</RequiredLabel>
+            <RequiredLabel htmlFor={`${id}-opens`} required={false} sometimes>{t("builder.kind.opensOn")}</RequiredLabel>
             <DatePicker id={`${id}-opens`} value={value.opensOn} disabled={readOnly} clearable onChange={(v) => onChange({ opensOn: v })} />
           </div>
           <div className="space-y-1.5">
-            <RequiredLabel htmlFor={`${id}-due`} required>{t("builder.kind.dueOn")}</RequiredLabel>
+            <RequiredLabel htmlFor={`${id}-due`} required sometimes>{t("builder.kind.dueOn")}</RequiredLabel>
             <DatePicker clearable={false} id={`${id}-due`} value={value.dueOn} disabled={readOnly} onChange={(v) => onChange({ dueOn: v })} />
           </div>
           {kind === "UPWARD" && (
@@ -458,7 +460,7 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
           {kind === "PEER" && (
             <>
               <div className="space-y-1.5 sm:col-span-3">
-                <RequiredLabel htmlFor={`${id}-mode`} required>{t("builder.kind.peerMode")}</RequiredLabel>
+                <RequiredLabel htmlFor={`${id}-mode`} required sometimes>{t("builder.kind.peerMode")}</RequiredLabel>
                 <SearchableSelect
                   id={`${id}-mode`}
                   options={(Object.keys(REVIEW_PEER_MODE_KEYS) as ReviewPeerMode[]).map((m) => ({ value: m, label: t(REVIEW_PEER_MODE_KEYS[m]) }))}
@@ -473,12 +475,12 @@ function KindRow({ kind, value, forms, readOnly, onChange }: {
               {value.peerMode === "SUBJECT_NOMINATES" && (
                 <>
                   <div className="space-y-1.5">
-                    <RequiredLabel htmlFor={`${id}-nominate`} required>{t("builder.kind.nominatedBy")}</RequiredLabel>
+                    <RequiredLabel htmlFor={`${id}-nominate`} required sometimes>{t("builder.kind.nominatedBy")}</RequiredLabel>
                     <DatePicker clearable={false} id={`${id}-nominate`} value={value.nominationDueOn} disabled={readOnly}
                       onChange={(v) => onChange({ nominationDueOn: v })} />
                   </div>
                   <div className="space-y-1.5">
-                    <RequiredLabel htmlFor={`${id}-approve`} required>{t("builder.kind.approvedBy")}</RequiredLabel>
+                    <RequiredLabel htmlFor={`${id}-approve`} required sometimes>{t("builder.kind.approvedBy")}</RequiredLabel>
                     <DatePicker clearable={false} id={`${id}-approve`} value={value.approvalDueOn} disabled={readOnly}
                       onChange={(v) => onChange({ approvalDueOn: v })} />
                   </div>
@@ -524,7 +526,7 @@ function NumberField({ id, label, value, disabled, onChange, min = 1, max = 20 }
 }) {
   return (
     <div className="space-y-1.5">
-      <RequiredLabel htmlFor={id} required>{label}</RequiredLabel>
+      <RequiredLabel htmlFor={id} required sometimes>{label}</RequiredLabel>
       <Input id={id} type="number" min={min} max={max} value={value} disabled={disabled}
         onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))} />
     </div>

@@ -7,7 +7,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { AddLegalEntityDialog } from "@/components/modules/settings/modules/legalEntity/components/modals/AddLegalEntityDialog";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
 import { addressLine, PLACES, PlacesList } from "@/components/modules/settings/modules/places";
-import { SettingsCell } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsCell } from "@/components/ui/SettingsSheet";
 import { useDisplayLanguage } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";
 

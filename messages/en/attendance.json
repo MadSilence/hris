@@ -92,9 +92,7 @@
     "settings": {
       "person": "Person",
       "chooseTitle": "Choose a person",
-      "chooseDescription": "Pick someone to see their weekly hours.",
-      "unavailableTitle": "Not available to you",
-      "unavailableDescription": "Your access does not include this person's employment details."
+      "chooseDescription": "Pick someone to see their weekly hours."
     }
   },
   "workday": {

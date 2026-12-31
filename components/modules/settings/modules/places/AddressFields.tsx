@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDisplayLanguage } from "@/lib/date";
 import { countryOptions } from "@/models/attribute/managedCatalogs";
@@ -22,7 +22,7 @@ export const AddressFields: React.FC<{
   const countries = React.useMemo(() => countryOptions(language), [language]);
 
   const text = (part: Exclude<keyof AddressValues, "country">, max: number) => (
-    <SettingsField label={t(part)} htmlFor={`${id}-${part}`} error={errors[part]}>
+    <SettingsField label={t(part)} required={false} htmlFor={`${id}-${part}`} error={errors[part]}>
       <Input
         id={`${id}-${part}`}
         value={value[part]}
@@ -36,7 +36,7 @@ export const AddressFields: React.FC<{
 
   return (
     <>
-      <SettingsField label={t("country")} htmlFor={`${id}-country`} error={errors.country}>
+      <SettingsField label={t("country")} required={false} htmlFor={`${id}-country`} error={errors.country}>
         <SearchableSelect
           id={`${id}-country`}
           options={countries}

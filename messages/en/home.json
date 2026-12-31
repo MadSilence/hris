@@ -329,7 +329,6 @@
     "overdue": "Overdue",
     "footer": "{open} open · {overdue} overdue · {done} done this week",
     "markDone": "Mark {title} done",
-    "done": "Task done",
     "from": "{when} · {from}",
     "emptyTitle": "All caught up",
     "emptyLine": "Nothing is assigned to you.",

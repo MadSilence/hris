@@ -23,7 +23,7 @@ describe("Organization › People page", () => {
     accessState = { loading: false, unavailable: true };
     canView = false;
     render(<OrganizationPeoplePage />);
-    expect(screen.queryByText("Not available to you")).not.toBeInTheDocument();
+    expect(screen.queryByText("This page is private")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: /try again/i })).toBeInTheDocument();
   });
 
@@ -31,6 +31,6 @@ describe("Organization › People page", () => {
     accessState = { loading: false, unavailable: false };
     canView = false;
     render(<OrganizationPeoplePage />);
-    expect(screen.getByText("Not available to you")).toBeInTheDocument();
+    expect(screen.getByText("This page is private")).toBeInTheDocument();
   });
 });

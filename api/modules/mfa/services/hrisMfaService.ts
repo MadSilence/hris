@@ -1,13 +1,13 @@
 import { hrisApiMfaClient } from "@/api/modules/mfa/clients";
-import type { SecuritySettingsUpdate, StepUpRequest } from "@/api/modules/mfa/dto";
+import type { SecuritySettingsUpdate } from "@/api/modules/mfa/dto";
 
 export class HrisMfaService {
   public status() {
     return hrisApiMfaClient.status();
   }
 
-  public startEnrolment(password: string) {
-    return hrisApiMfaClient.startEnrolment(password);
+  public startEnrolment() {
+    return hrisApiMfaClient.startEnrolment();
   }
 
   public confirmEnrolment(code: string, signOutOthers: boolean) {
@@ -38,24 +38,8 @@ export class HrisMfaService {
     return hrisApiMfaClient.forgetAllDevices();
   }
 
-  public stepUp(body: StepUpRequest) {
-    return hrisApiMfaClient.stepUp(body);
-  }
-
-  public stepUpEmailCode(browserToken: string) {
-    return hrisApiMfaClient.stepUpEmailCode(browserToken);
-  }
-
-  public stepUpEmailCodeVerify(code: string, browserToken: string) {
-    return hrisApiMfaClient.stepUpEmailCodeVerify(code, browserToken);
-  }
-
-  public resetUser(
-    userId: string,
-    verifiedOutOfBand: boolean,
-    proof?: { password?: string; code?: string; backupCode?: string; emailCode?: string; browserToken?: string },
-  ) {
-    return hrisApiMfaClient.resetUser(userId, verifiedOutOfBand, proof);
+  public resetUser(userId: string, verifiedOutOfBand: boolean) {
+    return hrisApiMfaClient.resetUser(userId, verifiedOutOfBand);
   }
 
   public securitySettings() {

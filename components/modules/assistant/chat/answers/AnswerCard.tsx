@@ -20,6 +20,7 @@ import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
 import type { DataBlock, PeopleRow } from "../../model/blocks";
+import { CARD_FRAME } from "../cardFrame";
 import { BarChart, DonutChart, LineChart } from "./AnswerCharts";
 import { PEOPLE_SHOWN, useAnswerWords, type AnswerWords } from "./useAnswerWords";
 import { initialsOf } from "@/models/user/personName";
@@ -39,7 +40,7 @@ export const AnswerCard: React.FC<{ className?: string; children: React.ReactNod
   <div
     role="group"
     aria-label={label}
-    className={cn("w-full rounded-card bg-card px-4 py-3 shadow-card @min-[600px]/thread:max-w-[440px]", className)}
+    className={cn("w-full px-4 py-3 @min-[600px]/thread:max-w-[440px]", CARD_FRAME, className)}
   >
     {children}
   </div>
@@ -118,7 +119,7 @@ const PersonListRow: React.FC<{ row: PeopleRow; w: AnswerWords; onNavigate?: () 
 const PeopleView: React.FC<{ block: Extract<DataBlock, { kind: "people" }>; w: AnswerWords; onNavigate?: () => void }> = ({ block, w, onNavigate }) => (
   <AnswerCard
     label={w.plainOf(block)}
-    className="@min-[600px]/thread:max-w-none @min-[600px]/thread:rounded-none @min-[600px]/thread:bg-transparent @min-[600px]/thread:px-0 @min-[600px]/thread:py-0 @min-[600px]/thread:shadow-none"
+    className="@min-[600px]/thread:max-w-none @min-[600px]/thread:rounded-none @min-[600px]/thread:border-0 @min-[600px]/thread:bg-transparent @min-[600px]/thread:px-0 @min-[600px]/thread:py-0 @min-[600px]/thread:shadow-none"
   >
     <ul className="flex flex-col">
       {block.rows.slice(0, PEOPLE_SHOWN).map((row, i) => (

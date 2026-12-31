@@ -8,11 +8,10 @@ import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import { addDays, useShortDates, momentDay } from "@/lib/date";
-import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { isOneTick, type Task } from "@/models/lifecycle";
-import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { useTickTask } from "@/components/modules/tasks/hooks/useTickTask";
 import { useMyTasks } from "@/components/modules/lifecycle/hooks";
-import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useReaderToday } from "@/components/hooks/useReaderToday";
 import {
   BigNumber,
   TWO_LINE_ROW,
@@ -24,7 +23,7 @@ import {
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
 import type { HomeWidgetProps } from "./catalogue";
-import { homePlaceOf } from "./waitingOnYouDeck";
+import { homePlaceOf } from "@/components/modules/waiting/lib/deck";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 
 /** Overdue: past the due date and still open. `dueReached` alone is also true on the due day itself. */
@@ -40,24 +39,8 @@ const byDue = (a: Task, b: Task) => {
   return a.title.localeCompare(b.title);
 };
 
-/** Ticks a task done, held on the server with Undo; the server already reads it as done, so re-reading the lists is enough. */
-export const useTickTask = () => {
-  const t = useTranslations("home");
-  const invalidate = useInvalidateTasks();
-  return (task: Task, back?: { onTakenBack: () => void; onSettled: () => void }): Promise<boolean> =>
-    holdWithUndo({
-      ...back,
-      kind: "TASK_COMPLETE",
-      targetId: task.id,
-      // A task ticked on Home has nothing attached.
-      payload: { documentId: null },
-      message: t("myTasks.done"),
-      invalidate,
-    });
-};
-
 /** The round checkbox of a task. A task that cannot be closed in one tick opens its page instead. */
-const TaskCheck: React.FC<{ done: boolean; label: string; onTick: () => void; tabIndex?: number }> = ({ done, label, onTick, tabIndex }) => (
+const TaskCheck: React.FC<{ done: boolean; now: boolean; label: string; onTick: () => void; tabIndex?: number }> = ({ done, now, label, onTick, tabIndex }) => (
   <button
     type="button"
     tabIndex={tabIndex}
@@ -67,11 +50,11 @@ const TaskCheck: React.FC<{ done: boolean; label: string; onTick: () => void; ta
     disabled={done}
     onClick={onTick}
     className={cn(
-      "flex size-[18px] shrink-0 items-center justify-center rounded-pill border transition-colors",
-      done ? "border-accent bg-accent text-on-accent" : "border-strong bg-card hover:border-accent",
+      "flex size-[18px] shrink-0 items-center justify-center rounded-pill border transition-colors duration-(--duration-hover)",
+      done ? "border-status-approved-fill bg-status-approved-fill text-on-accent" : "border-strong bg-card hover:border-accent",
     )}
   >
-    {done && <Icon icon={Tick02Icon} size="sm" className="size-3" />}
+    {done && <Icon icon={Tick02Icon} size="sm" className={cn("size-3", now && "tick-drawn")} />}
   </button>
 );
 
@@ -83,7 +66,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
   const router = useRouter();
-  const today = useCompanyToday();
+  const today = useReaderToday();
   const query = useMyTasks(true);
   const tickTask = useTickTask();
   // Ticked and on its way to the server; done once the hold answers and the list is read again.
@@ -145,11 +128,6 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
 
-  const href = (task: Task) =>
-    task.kind === "REVIEW" ? `/reviews/write/by-task/${task.id}`
-      : task.kind === "NOMINATE_PEERS" || task.kind === "APPROVE_PEERS" || task.kind === "APPROVE_REVIEW" ? `/reviews/steps/by-task/${task.id}`
-      : "/tasks";
-
   const row = (task: Task, large: boolean) => {
     const done = isDone(task);
     const overdueRow = !done && isOverdueTask(task, today);
@@ -172,13 +150,16 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       <li key={task.id} className="flex items-center gap-2.5 py-[9px]">
         <TaskCheck
           done={done}
+          now={ticking.has(task.id)}
           tabIndex={preview ? -1 : undefined}
           label={t("myTasks.markDone", { title: task.title })}
-          onTick={() => (tickable ? tick(task) : router.push(href(task)))}
+          onTick={() => (tickable ? tick(task) : router.push("/tasks"))}
         />
-        <Link href={href(task)} tabIndex={preview ? -1 : undefined} className="flex min-w-0 flex-1 items-center justify-between gap-2">
+        <Link href="/tasks" tabIndex={preview ? -1 : undefined} className="flex min-w-0 flex-1 items-center justify-between gap-2">
           <span className="min-w-0">
-            <span className={cn(TWO_LINE_ROW.name, done && "font-normal text-tertiary line-through")}>{task.title}</span>
+            <span className={cn(TWO_LINE_ROW.name, done && "font-normal text-tertiary")}>
+              {done ? <span className="struck" data-now={ticking.has(task.id)}>{task.title}</span> : task.title}
+            </span>
             {line && <span className={TWO_LINE_ROW.line}>{line}</span>}
           </span>
           {overdueRow ? (

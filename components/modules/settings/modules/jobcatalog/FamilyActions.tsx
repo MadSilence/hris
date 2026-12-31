@@ -10,52 +10,17 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
 import { EndPlace } from "@/components/modules/settings/shared/EndPlace";
-import {
-  RestoreWithChildrenModal,
-  useRestoreWithChildren,
-  type RestoreChild,
-} from "@/components/modules/settings/shared/RestoreWithChildrenModal";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { useArchiveUnit, useDeleteUnit } from "@/components/modules/settings/shared/unitLifecycle";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
-import type { JobFamily, JobFamilyRestoreImpact } from "@/models/job";
-import {
-  useActivateJobFamily,
-  useJobFamilyRestoreImpact,
-  useRenameJobFamily,
-} from "./hooks/useJobCatalog";
+import type { JobFamily } from "@/models/job";
+import { useRenameJobFamily } from "./hooks/useJobCatalog";
 import { useJobMoveTargets } from "./useJobMoveTargets";
 
 const roleCount = (jobs: { name: string }[]) => new Set(jobs.map((job) => job.name.toLowerCase())).size;
-
-/** A role comes back whole, so its positions are offered as one row, named by the first of them. */
-const rolesToRestore = (jobs: JobFamilyRestoreImpact["archivedJobs"]) => {
-  const roles = new Map<string, { row: RestoreChild; ids: string[] }>();
-  for (const job of jobs) {
-    const key = job.name.toLowerCase();
-    const role = roles.get(key);
-    if (role) {
-      role.ids.push(job.id);
-      role.row.archivedWithParent ||= job.archivedWithFamily;
-    } else {
-      roles.set(key, {
-        ids: [job.id],
-        row: {
-          id: job.id,
-          name: job.name,
-          parentId: null,
-          depth: 1,
-          archivedAt: job.archivedAt,
-          archivedWithParent: job.archivedWithFamily,
-        },
-      });
-    }
-  }
-  return [...roles.values()];
-};
 
 /** What can be done with a family as a whole. Bringing an archived one back is its row's own button. */
 export const FamilyActions: React.FC<{ family: JobFamily }> = ({ family }) => {
@@ -169,41 +134,3 @@ const EndFamily: React.FC<{ family: JobFamily; ending: "archive" | "delete"; can
   );
 };
 
-/** Mounted when Unarchive is pressed: restores at once, or asks which of its jobs come back too. */
-export const RestoreFamily: React.FC<{ family: JobFamily; onFinished: () => void }> = ({ family, onFinished }) => {
-  const t = useTranslations("structure.jobCatalog.family");
-  const impact = useJobFamilyRestoreImpact(family.id);
-  const activate = useActivateJobFamily();
-  const roles = React.useMemo(() => impact.data && rolesToRestore(impact.data.archivedJobs), [impact.data]);
-  const flow = useRestoreWithChildren({
-    targetId: family.id,
-    impact: {
-      items: roles?.map((role) => role.row),
-      pausedRules: impact.data?.pausedRules,
-      isFetching: impact.isFetching,
-      isError: impact.isError,
-      error: impact.error,
-    },
-    restore: (id, chosen) =>
-      activate.mutateAsync({
-        id,
-        restoreJobIds: (roles ?? []).filter((role) => chosen?.includes(role.row.id)).flatMap((role) => role.ids),
-      }),
-    onFinished,
-  });
-  if (!flow.isDialogOpen) return null;
-  return (
-    <RestoreWithChildrenModal
-      isOpen
-      title={t("unarchiveTitle")}
-      name={family.name}
-      childKind="positions"
-      items={flow.items}
-      pausedRules={flow.pausedRules}
-      isLoading={flow.isPending}
-      errorMessage={flow.errorMessage}
-      onConfirmAction={(ids) => void flow.confirm(ids)}
-      onCancelAction={flow.cancel}
-    />
-  );
-};

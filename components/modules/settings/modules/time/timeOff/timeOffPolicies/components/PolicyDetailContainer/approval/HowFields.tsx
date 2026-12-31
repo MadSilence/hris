@@ -11,7 +11,7 @@ import { Input } from "@/components/desact/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { DragHandle, SortableList } from "@/components/modules/settings/modules/profileFields/SortableList";
-import { PersonFace } from "@/components/modules/settings/shared/PersonLine";
+import { PersonFace } from "@/components/ui/PersonLine";
 import { cn } from "@/lib/cn";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";

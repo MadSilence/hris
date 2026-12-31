@@ -194,7 +194,6 @@
     "kind": "Kind",
     "who": "Who fills it in",
     "choose": "Choose a signer",
-    "nobodySigns": "Nobody signs yet. Add a signature first.",
     "field": "Fill it in from the profile",
     "noField": "Don’t fill it in",
     "delete": "Remove it from the text",
@@ -261,8 +260,9 @@
   "archive": {
     "title": "Archive {name}?",
     "hint": "It leaves lists and pickers. Documents already made stay as they are. You can bring it back from Archived.",
-    "flows": "{count, plural, one {# flow that sends it will be paused} other {# flows that send it will be paused}}",
-    "confirm": "Archive"
+    "flows": "{count, plural, one {# flow that sends it will be paused} other {# flows that send it will be paused}}{names, select, none {} other {: {names}}}",
+    "confirm": "Archive",
+    "moreFlows": "{count} more"
   },
   "delete": {
     "title": "Delete {name}?",
@@ -315,18 +315,19 @@
   "import": {
     "title": "Import a document",
     "link": "Google Docs link",
-    "linkPlaceholder": "Paste a link",
     "linkEmpty": "Paste a link first",
-    "linkClosed": "noddo can’t open this document. In Google Docs, press Share and choose “Anyone with the link”",
+    "linkClosed": "noddo can’t open this document. In Google Docs, press Share and choose “Anyone with the link”.",
     "import": "Import",
     "or": "or",
     "drop": "Drop files here",
     "choose": "or choose them · .docx, up to 20 MB each",
     "files": "Files to import",
-    "wrongFile": "{file} can’t be imported. Use a .docx file or a Google Docs link",
+    "wrongFile": "Use a Word file (.docx)",
     "tooBig": "{file} is over 20 MB",
     "importing": "Importing {name}…",
-    "importingMany": "{count, plural, one {Importing # document…} other {Importing # documents…}}"
+    "importingMany": "{count, plural, one {Importing # document…} other {Importing # documents…}}",
+    "emptyFile": "This file is empty",
+    "notImported": "{file} can’t be imported. Use a .docx file or a Google Docs link"
   },
   "writing": {
     "status": "noddo AI is writing…",

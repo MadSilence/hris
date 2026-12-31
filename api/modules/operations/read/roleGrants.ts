@@ -1,7 +1,11 @@
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
+import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
+import { GRID_ROWS } from "@/components/modules/settings/modules/roles/grid/rows";
+import { catalogueFor } from "@/i18n/catalogue";
 import { RESOURCE_DEFINITIONS } from "@/models/access/resourceRegistry";
 import { ACCESS_ACTIONS } from "@/models/access/AccessAction";
 import type { AccessScope } from "@/models/access/AccessScope";
+import type { ResourceCode } from "@/models/access/ResourceCode";
 import type { Role } from "@/models/role/Role";
 
 /** What a question about access names: an area of the product, or one people field. */
@@ -42,16 +46,48 @@ export const grantsOf = async (role: Role, subject: AccessSubject): Promise<Gran
 export const subjectProblem = (subject: AccessSubject): string | null =>
   !subject.area === !subject.field ? "Name either an area or a field, not both and not neither." : null;
 
-/** Roles that grant the subject, the System Owner apart: it may do everything and is said so once. */
+/** Roles that grant the subject, the System owner apart: it may do everything and is said so once. */
 export const rolesGranting = async (roles: Role[], subject: AccessSubject) => {
   const live = roles.filter((r) => !r.archived && !r.systemOwner);
   const graded = await Promise.all(live.map(async (role) => ({ role, grants: await grantsOf(role, subject) })));
   return graded.filter((g) => g.grants.length > 0);
 };
 
-/** Added to every operation that answers with rights: the page shows levels in words, never the codes. */
+/** Added to every operation that answers with rights. */
 export const LEVEL_WORDS =
-  " Say a level the way Roles and access shows it: VIEW is Sees; ASK, of a people field only, is Asks to change: the person's change of their own is written once an admin approves it; EDIT is Changes (Writes for notes, news and the handbook, Requests for time off, Logs time for attendance, Starts for processes, Runs for reviews, Sends for forms, Creates for reports); MANAGE is Manages. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, EDIT changes only what the person made themselves and MANAGE anybody's.";
+  " Things and levels come in the words of the Roles and access page: say them as they are, and never a code of an area or an action. A level holds the ones under it. Asks to change, of a profile field only, is the person's change of their own, written once an admin approves it. Of documents, notes, forms, reviews, processes, reports, news and handbook pages, the level under Manages changes only what the person made themselves.";
+
+const ACTION_WORDS: Record<string, string> = {
+  VIEW: "Sees", ASK: "Asks to change", EDIT: "Changes", MANAGE: "Manages", BLOCK: "Blocks and resets passwords",
+};
+
+const rowOf = (area: string, action?: string) =>
+  GRID_ROWS.find((row) => [...row.levels, ...(row.own ?? [])].some((level) =>
+    level.grants.some(([code, does]) => code === area && (!action || does === action))));
+
+/** What the page calls one right on an area, or on a profile field. */
+const levelWord = (action: string, area?: string): string => {
+  const level = area && rowOf(area, action)?.levels.find((one) => one.grants.some(([code, does]) => code === area && does === action));
+  return level ? catalogueFor("en").roles.levels[level.id] : ACTION_WORDS[action] ?? action;
+};
+
+/** The name of what was asked about, as the page shows it. */
+export const subjectName = async ({ area, field }: AccessSubject): Promise<string> => {
+  if (area) {
+    const row = rowOf(area);
+    return row ? catalogueFor("en").roles.rows[row.id].label : catalogueFor("en").access.resources[RESOURCE_DEFINITIONS[area as ResourceCode].messageKey].label;
+  }
+  const fields = await hrisApiUsersService.getFields().catch(() => []);
+  return fields.find((one) => one.id === field)?.label ?? "that field";
+};
+
+/** What everyone has of the subject whatever their roles say, so an answer never tells a person they have nothing. */
+export const ownToo = ({ area, field }: AccessSubject): { everyone?: string } => {
+  if (area === "PEOPLE.SALARY" || field === "sys:salary") {
+    return { everyone: "Everyone sees their own pay on their own profile, without any role. What is asked here is other people's pay and the company Salary page: keep the two apart." };
+  }
+  return area && rowOf(area)?.ownForEveryone ? { everyone: "Everyone sees their own, without any role." } : {};
+};
 
 /** Scopes, read aloud: the model says "everybody below them", not ALL_REPORTS. */
 const SCOPE_WORDS: Record<AccessScope, string> = {
@@ -68,7 +104,7 @@ const SCOPE_WORDS: Record<AccessScope, string> = {
   CUSTOM: "the people its conditions name",
 };
 
-export const spoken = (grant: Grant) => ({
-  action: grant.action,
+export const spoken = (grant: Grant, area?: string) => ({
+  level: levelWord(grant.action, area),
   over: grant.over.map((scope) => SCOPE_WORDS[scope as AccessScope] ?? scope),
 });

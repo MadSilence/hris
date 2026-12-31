@@ -63,6 +63,14 @@ describe("search_activity", () => {
       `/settings/admin/logs?from=2026-12-01T00%3A00%3A00&to=2026-12-07T23%3A59%3A59&module=PEOPLE&action=USER_MANAGER_CHANGED&targetUserId=${ANN}`);
   });
 
+  it("names everybody a line about several people is about", async () => {
+    const out = await ask([entry({
+      targetUserId: null, targetUserName: null,
+      targetPeople: [{ id: ANN, name: "Ann Lee", avatarUrl: null }, { id: null, name: null, avatarUrl: null }],
+    })]);
+    expect(out.items[0]).toMatchObject({ about: "Ann Lee, somebody who left" });
+  });
+
   it("answers an unknown module or action with those there are, and never searches with it", async () => {
     expect(await ask([], { module: "Payroll" })).toMatchObject({ error: { message: expect.stringContaining("PEOPLE, TIME_OFF") } });
     expect(await ask([], { action: "approve the time off" })).toMatchObject({ error: { message: expect.stringContaining("TIME_OFF_REQUEST_APPROVED") } });

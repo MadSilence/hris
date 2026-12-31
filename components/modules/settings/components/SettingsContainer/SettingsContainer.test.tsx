@@ -36,7 +36,7 @@ describe("the Settings home", () => {
   });
 
   it("names what is not built yet without linking to it", () => {
-    as({ "SETTINGS.GENERAL": VIEW, "ROLES.ROLE": VIEW });
+    as({ "SETTINGS.GENERAL": VIEW, "ORG.TEAM": { EDIT: ["COMPANY"] } });
     render(<SettingsContainer />);
     expect(screen.getByText("API")).toHaveTextContent("Soon");
     expect(screen.queryByRole("link", { name: /API/ })).not.toBeInTheDocument();

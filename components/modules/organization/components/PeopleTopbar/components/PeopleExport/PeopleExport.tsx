@@ -16,8 +16,8 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import {
   ExportDataForm,
   type ExportDataFormValues,
-} from "@/components/modules/settings/shared/ExportDataModal/ExportDataForm";
-import { triggerExportPostDownload } from "@/components/modules/settings/shared/ExportDataModal/triggerExportDownload";
+} from "@/components/ui/ExportDataModal/ExportDataForm";
+import { triggerExportPostDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import type { ColumnItem } from "@/models/userTable";
 import type { FilterDTO } from "@/models/user/fields";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";

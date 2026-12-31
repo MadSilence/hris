@@ -4,6 +4,8 @@
  * every word around them is the catalogue's, so a block reads in the reader's language whatever the model wrote.
  */
 
+import type { Messages } from "@/i18n/messages";
+
 /** Where a block's link button goes, and which words it carries. */
 export type PlaceKind =
   | "calendar"
@@ -16,7 +18,8 @@ export type PlaceKind =
   | "inbox"
   | "tasks"
   | "orgChart"
-  | "people";
+  | "people"
+  | "rolePeople";
 
 export type Place = { kind: PlaceKind; href: string; name?: string | null };
 
@@ -73,8 +76,11 @@ export type ChangeRow = {
 export type HelpRow = { slug: string; title: string; summary: string };
 
 /** A page "take me there" opens, with the view it is set to. */
-export type PageKey = "people" | "orgChart" | "calendar" | "myTimeOff" | "tasks" | "inbox" | "reports" | "documents" | "agents" | "hub";
-export type PageView = "byTeam" | "byDepartment" | "joinedThisYear" | "leftThisYear";
+export type PageKey = "people" | "orgChart" | "calendar" | "myTimeOff" | "tasks" | "inbox" | "reports" | "documents" | "agents" | "hub"
+  | "attendance" | "salary" | "processes" | "reviews" | "forms" | "person" | "roles" | "role" | "settings" | "setting";
+export type PageView = "byTeam" | "byDepartment" | "joinedThisYear" | "leftThisYear" | "compare" | "profileFields" | "people";
+/** A page of Settings, by its key in the settings menu. */
+export type SettingKey = keyof Messages["navigation"]["settingsMenu"]["items"];
 
 export type DataBlock =
   /** `of`: the whole result, when the model showed only some of it. */
@@ -110,5 +116,6 @@ export type DataBlock =
   | { kind: "waiting"; rows: WaitingRow[]; total: number; place?: Place | null }
   | { kind: "tasks"; rows: TaskRow[]; total: number; place?: Place | null }
   | { kind: "teams"; rows: TeamRow[]; place?: Place | null }
-  | { kind: "page"; page: PageKey; view?: PageView | null; href: string }
+  /** `name`: whose page it is, when it is one role's or one person's; `setting`: which page of Settings. */
+  | { kind: "page"; page: PageKey; view?: PageView | null; href: string; name?: string; setting?: SettingKey }
   | { kind: "choices"; choices: { label: string; person: boolean }[] };

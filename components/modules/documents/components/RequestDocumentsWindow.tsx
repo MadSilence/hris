@@ -11,11 +11,10 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, Dialog
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { RequiredLabel, RequiredMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDocumentsContent } from "@/components/modules/personalDocuments/hooks/document/useDocumentsContent";
@@ -136,7 +135,6 @@ export function RequestDocumentsWindow({
     onSentAction();
   };
 
-  // Sending is an act, not a save: leaving with something filled in only offers to discard it.
   const dirty =
     ids.join(",") !== (person ? person.id : "") ||
     tickedFor !== null ||
@@ -145,12 +143,13 @@ export function RequestDocumentsWindow({
     manyTitle.trim() !== "" ||
     due !== "" ||
     noteEdited;
-  const discard = useConfirmDiscard({ dirty, busy, onClose: onCloseAction });
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   return (
-    <>
-    <Dialog open onOpenChange={(next) => !next && discard.requestClose()}>
-      <DialogContent size="md" className="sm:max-w-[600px]">
+    <Dialog open onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} size="md" className="sm:max-w-[600px]">
         <DialogHeader>
           <DialogTitle>{t("requests.documents")}</DialogTitle>
         </DialogHeader>
@@ -256,13 +255,13 @@ export function RequestDocumentsWindow({
           )}
 
           <div className="flex w-[270px] max-w-full flex-col gap-1.5">
-            <Label htmlFor="request-due">
+            <RequiredLabel htmlFor="request-due" required={false}>
               {t("requests.dueBy")}
-            </Label>
+            </RequiredLabel>
             <DatePicker id="request-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label id="request-note">{t("requests.note")}</Label>
+            <RequiredLabel id="request-note" required={false}>{t("requests.note")}</RequiredLabel>
             <MessageField
               aria-labelledby="request-note"
               readers={one ? "one" : "people"}
@@ -289,7 +288,7 @@ export function RequestDocumentsWindow({
               )}
             </p>
             <div className="flex flex-none gap-2">
-              <DialogCancel onClick={discard.requestClose}>
+              <DialogCancel onClick={close}>
                 {t("requests.cancel")}
               </DialogCancel>
               <Button type="submit" loading={busy}>
@@ -301,7 +300,5 @@ export function RequestDocumentsWindow({
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

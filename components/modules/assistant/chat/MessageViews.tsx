@@ -27,14 +27,18 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/date";
 import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel } from "../model/types";
 import type { DataBlock, Place } from "../model/blocks";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
+import { ANSWER_TEXT, CARD_FRAME } from "./cardFrame";
+import { DraftedLabel } from "./DraftCard";
 import { FormDraftCard } from "./FormDraftCard";
 import { HubDraftCard } from "./HubDraftCard";
 import { PolicyDraftCard } from "./PolicyDraftCard";
+import { RoleDraftCard } from "./RoleDraftCard";
 import { TemplateDraftCard } from "./TemplateDraftCard";
 import { Markdown, plainOfMarkdown } from "./Markdown";
 import {
@@ -60,7 +64,7 @@ export const MeBubble: React.FC<{ text: string; files?: AttachedFile[] }> = ({ t
   <div className="flex flex-col items-end gap-1.5">
     {files?.map((file, i) => <FileChip key={`${file.name}-${i}`} file={file} />)}
     {text && (
-      <p className="max-w-[85%] rounded-card rounded-br-glyph bg-mist px-3.5 py-2.5 text-body whitespace-pre-wrap text-primary">{text}</p>
+      <p className="max-w-[85%] rounded-card rounded-br-glyph bg-mist px-3.5 py-2.5 text-asked-panel whitespace-pre-wrap text-primary @min-[600px]/thread:text-asked">{text}</p>
     )}
   </div>
 );
@@ -151,16 +155,8 @@ export const PlaceLink: React.FC<{ label: string; href: string; onNavigate?: () 
   </Link>
 );
 
-/** "Drafted by AI — review before …" over every draft. */
-const DraftedLabel: React.FC<{ text: string }> = ({ text }) => (
-  <span className="flex items-center gap-1.5 text-hint text-tertiary">
-    <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
-    {text}
-  </span>
-);
-
 /** A drafted message: To, In, the text; Edit makes the text a field; nothing happens until Send. */
-const DraftCard: React.FC<{
+const MessageDraftCard: React.FC<{
   block: Extract<AnswerBlock, { kind: "draft" }>;
   onChange: (block: AnswerBlock) => void;
 }> = ({ block, onChange }) => {
@@ -183,7 +179,7 @@ const DraftCard: React.FC<{
 
   const setChannel = (channel: DraftChannel) => onChange({ ...block, channel });
   return (
-    <div className="flex flex-col gap-2.5 rounded-card border border-divider bg-card px-4 py-3.5 shadow-card">
+    <div className={cn("flex flex-col gap-2.5 px-4 py-3.5", CARD_FRAME)}>
       <DraftedLabel text={t("label")} />
       <span className="flex items-center gap-2 text-label font-normal">
         <span className="w-5 text-tertiary">{t("to")}</span>
@@ -264,7 +260,7 @@ export const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> =
 
 /** A calm line in the answer's place: an icon and grey words. */
 const QuietLine: React.FC<{ icon: Parameters<typeof Icon>[0]["icon"]; text: string }> = ({ icon, text }) => (
-  <p className="flex items-start gap-2 text-body text-secondary">
+  <p className={cn("flex items-start gap-2 text-secondary", ANSWER_TEXT)}>
     <Icon icon={icon} size="sm" className="mt-0.5 shrink-0 text-tertiary" />
     {text}
   </p>
@@ -286,6 +282,9 @@ const firstPlace = (blocks: AnswerBlock[]): Place | null => {
   }
   return null;
 };
+
+/** A list in the words: steps or bullets. */
+const STEPS = /^\s*(?:\d+\.|[-*])\s/m;
 
 const pathOf = (href: string) => href.split("?")[0];
 
@@ -328,9 +327,16 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
   const listPlace = firstPlace(message.blocks);
   const lastData = data.length ? message.blocks.findLastIndex((b) => b.kind === "data" && !isEchoOf(b.block, listPlace)) : -1;
 
+  // "Take me there" is the card with Go; an answer that says how, or shows something, ends with a button to the page.
+  const alone = !message.blocks.some((b) => (b.kind === "text" ? STEPS.test(b.text) : b.kind === "data" ? b.block.kind !== "page" && b.block.kind !== "choices" : b.kind !== "partial"));
+
   const dataView = (block: DataBlock, i: number) => {
     if (isEchoOf(block, listPlace)) return null;
-    if (block.kind === "page") return <PageCard key={i} block={block} onNavigate={onNavigate} />;
+    if (block.kind === "page") {
+      return alone
+        ? <PageCard key={i} block={block} onNavigate={onNavigate} />
+        : <PlaceLink key={i} label={words.openPage(block)} href={block.href} onNavigate={onNavigate} />;
+    }
     if (block.kind === "choices") return <ChoiceButtons key={i} block={block} onChoose={onSay} />;
     return <DataBlockView key={i} block={block} onHelp={setHelp} onNavigate={onNavigate} />;
   };
@@ -363,7 +369,7 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
             case "link":
               return <PlaceLink key={i} label={block.label} href={block.href} onNavigate={onNavigate} />;
             case "draft":
-              return <DraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} />;
+              return <MessageDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} />;
             case "change":
               return (
                 <ActionCard
@@ -405,12 +411,14 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
               return <HubDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "policyDraft":
               return <PolicyDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
+            case "roleDraft":
+              return <RoleDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "noAccess":
               return <QuietLine key={i} icon={SquareLock02Icon} text={block.text} />;
             case "cannotDo":
               return (
                 <React.Fragment key={i}>
-                  <p className="text-body text-primary">{block.text}</p>
+                  <p className={cn("text-primary", ANSWER_TEXT)}>{block.text}</p>
                   {block.link && <PlaceLink label={block.link.label} href={block.link.href} onNavigate={onNavigate} />}
                 </React.Fragment>
               );

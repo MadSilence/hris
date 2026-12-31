@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   buildUpdatePolicyRequest,
   defaultPolicyWizardValues,
@@ -202,20 +202,18 @@ describe("PolicyWizardModal — the days for holidays", () => {
 });
 
 describe("PolicyWizardModal — closing", () => {
-  it("asks before it drops what was changed, and goes at once when nothing was", () => {
-    const first = open();
-    press("Cancel");
-    expect(first.onCancel).toHaveBeenCalled();
+  it("goes on Esc when nothing was changed", () => {
+    const { onCancel } = open();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    expect(onCancel).toHaveBeenCalled();
   });
 
-  it("counts the changed steps", () => {
+  it("keeps what was changed on Esc, and drops it at once on Cancel", () => {
     const { onCancel } = open();
     rename("Yearly leave");
-    press("Cancel");
-    const question = screen.getByRole("alertdialog");
-    expect(question).toHaveTextContent("You have 1 unsaved change");
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(onCancel).not.toHaveBeenCalled();
-    fireEvent.click(within(question).getByRole("button", { name: "Don’t save" }));
+    press("Cancel");
     expect(onCancel).toHaveBeenCalled();
   });
 });

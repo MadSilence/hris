@@ -20,7 +20,7 @@ import { TaskBoardSkeleton } from "./TaskBoard";
 import type { TaskWho } from "./TaskCard";
 import { firstNameOf } from "./TaskPieces";
 import { TASK_PARAM } from "../lib/taskLink";
-import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
+import { TasksWorkspace } from "./TasksWorkspace";
 import { displayName, givenName } from "@/models/user/personName";
 
 /**
@@ -38,7 +38,6 @@ export const TasksPageContainer: React.FC = () => {
   const [assignee, setAssignee] = React.useState<string | null>(null);
   const [showCompleted, setShowCompleted] = React.useState(false);
   const [adding, setAdding] = React.useState(false);
-  const [justAdded, setJustAdded] = useJustAdded();
   const query = useTasksPage(view, person, view === "ALL" ? assignee : null);
   const completed = useTasksPageCompleted(view, person, view === "ALL" ? assignee : null, showCompleted);
   const invalidate = useInvalidateTasks();
@@ -134,7 +133,7 @@ export const TasksPageContainer: React.FC = () => {
                 // Another link while the page is open is another window.
                 key={linked}
                 openFirst={linked}
-                justAdded={justAdded}
+                view={`${view} ${person} ${assignee}`}
                 endLine={t("comingUp.endPage")}
                 emptyComingUp={nobody ? t("comingUp.filterNothing", { name: firstNameOf(nobody) }) : null}
               />
@@ -147,10 +146,7 @@ export const TasksPageContainer: React.FC = () => {
         <AddTaskDialog
           open={adding}
           onClose={() => setAdding(false)}
-          onAdded={(id) => {
-            setJustAdded(id);
-            void invalidate();
-          }}
+          onAdded={() => void invalidate()}
           viewer={viewerPerson}
           own={!canSeeAll}
         />

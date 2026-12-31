@@ -10,7 +10,7 @@ import { Combobox } from "@/components/ui/Combobox";
 import { DateRangePicker } from "@/components/ui/DatePicker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
 import type { ChartKind } from "../charts";
 import { ChartPicker } from "./ChartPicker";

@@ -21,7 +21,7 @@ jest.mock("./useSalaryPageView", () => ({
     view: { tab: "SALARIES", period: null, query: "", filters: [], currency: null, grouping: null, unit: "YEAR" },
   }),
 }));
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 jest.mock("@/components/audience/FilterPopover", () => ({ FilterPopover: () => null }));
 jest.mock("../payPeriods/PayPeriodsDialog", () => ({ AmountText: () => null, PayPeriodsDialog: () => null }));
 

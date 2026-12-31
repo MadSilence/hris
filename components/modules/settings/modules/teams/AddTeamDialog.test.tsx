@@ -9,7 +9,7 @@ const mockPeople = jest.fn();
 jest.mock("@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople", () => ({
   useTeamPeople: (enabled: boolean) => mockPeople(enabled),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));
 
 const show = () => render(<QueryClientProvider client={new QueryClient()}><AddTeamDialog onClose={jest.fn()} /></QueryClientProvider>);
 

@@ -85,14 +85,17 @@ export const ConditionJoiner: React.FC<{ value?: Joiner }> = () => {
   );
 };
 
-/** "Add a condition": a text link in the accent, no box. */
-export const AddConditionButton: React.FC<{ onClick: () => void; children: React.ReactNode }> = ({ onClick, children }) => (
+/** "Add a condition": a text link in the accent, no box. `roomy`: as tall as a button, in a window with room for it. */
+export const AddConditionButton: React.FC<{ onClick: () => void; roomy?: boolean; children: React.ReactNode }> = ({ onClick, roomy, children }) => (
   <button
     type="button"
     onClick={onClick}
-    className="inline-flex h-[18px] w-fit items-center gap-1.5 rounded-tag text-label text-accent-text outline-none hover:underline focus-visible:underline"
+    className={cn(
+      "inline-flex w-fit items-center gap-1.5 rounded-tag text-accent-text outline-none hover:underline focus-visible:underline",
+      roomy ? "h-9 text-body font-medium" : "h-[18px] text-label",
+    )}
   >
-    <Icon icon={Add01Icon} size="sm" className="size-3.5" />
+    <Icon icon={Add01Icon} size="sm" className={roomy ? undefined : "size-3.5"} />
     {children}
   </button>
 );

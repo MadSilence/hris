@@ -24,7 +24,7 @@ const OnlyWhen: React.FC<TriggerPartProps & { event: AutomationEvent }> = ({ tri
   const fields = catalog.events.find((e) => e.value === event)?.fields ?? [];
   const [shown, setShown] = React.useState(Boolean(trigger.eventConditions));
   return (
-    <Field label={t("event.onlyWhen")} error={errorFor(t, problems, "trigger.eventConditions")}>
+    <Field label={t("event.onlyWhen")} required={false} error={errorFor(t, problems, "trigger.eventConditions")}>
       {shown || trigger.eventConditions ? (
         <EventConditionBuilder value={trigger.eventConditions} fields={fields} autoOpen={!trigger.eventConditions}
           onEmpty={() => setShown(false)} onChange={(eventConditions) => onTrigger({ eventConditions })} />

@@ -13,7 +13,7 @@ import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useInvalidateTimeOffPolicyApprovalSettingsQuery, useTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useTimeOffPolicyApprovalSettings";
 import { useUpdateTimeOffPolicyApprovalSettings } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useUpdateTimeOffPolicyApprovalSettings";
-import { SavedElsewhere, SettingsSaveRow, SettingsSheet, SettingsSheetSkeleton } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere, SettingsSaveRow, SettingsSheet, SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";
 import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";

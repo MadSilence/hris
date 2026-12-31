@@ -12,7 +12,7 @@ import { Illustration } from "@/components/illustrations";
 import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { useAssistant, useAssistantShown, type AttachedFile } from "@/components/modules/assistant";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
-import { SettingsCell, SettingsList, SettingsPage, SettingsRow, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsCell, SettingsList, SettingsPage, SettingsRow, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";

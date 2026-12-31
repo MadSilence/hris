@@ -102,7 +102,7 @@ export function AllDocumentsView({
           }]}
         />
       )}
-      <DataTable checkbox {...frameOf(fit, 1)}>
+      <DataTable checkbox view={JSON.stringify([filters, sort, documents.data?.pages.length])} {...frameOf(fit, 1)}>
         <TableHeader>
           <TableRow>
             <TableHead className="w-10" style={fit.head(0)} {...stickyColumn("check")}>
@@ -125,6 +125,7 @@ export function AllDocumentsView({
           {documents.isLoading ? <SkeletonRows /> : rows.map((r) => (
             <TableRow
               key={r.document.id}
+              data-row={r.document.id}
               tabIndex={0}
               data-state={selected.has(r.document.id) ? "selected" : undefined}
               className="group/row h-12 cursor-pointer"

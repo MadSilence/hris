@@ -30,7 +30,7 @@ type Enrolment = { otpauthUri: string; secret: string };
 /** A confirm's outcome, whichever way it went: the codes, or the code of the refusal and its sentence. */
 type Confirmed = { codes: string[] } | { errorCode?: string; message: string | null };
 
-/** Null when the start was refused — the step-up has run out, or the server failed: one answer either way. */
+/** Null when the start was refused or the server failed: one answer either way. */
 async function startReplacement(): Promise<Enrolment | null> {
   const res = await startMfaReplacementAction();
   return res.status === ActionStatus.SUCCESS && res.data ? res.data : null;

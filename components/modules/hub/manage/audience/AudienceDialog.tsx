@@ -6,16 +6,14 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { AudienceBuilder } from "@/components/audience/AudienceBuilder";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import type { AudienceResolved, HubAudience, HubAudienceMode } from "@/models/hub";
 import { useAudienceResolve } from "../../hooks";
 import { HubSegmented, PersonAvatar, useCompanyName } from "../../shared";
 import { canApplyAudience, normalizeAudience, sameAudience } from "./audienceDraft";
 import { HubPeopleField } from "./HubPeopleField";
-import { changedFields } from "@/lib/changedFields";
 
 /** "See who": the people the audience reaches, with search. */
 const SeeWho: React.FC<{ audience: HubAudience }> = ({ audience }) => {
@@ -96,8 +94,7 @@ export const AudienceSummary: React.FC<{ audience: HubAudience; resolved: Audien
 
 /**
  * Who sees it: Everyone, Filter people (the People filter builder, plus "Also add" people and roles), or Choose people.
- * The live count comes from `/hub/audience/resolve`; Apply is hidden while it reaches nobody. Closing with changes
- * asks first.
+ * The live count comes from `/hub/audience/resolve`; Apply is hidden while it reaches nobody.
  */
 export const AudienceDialog: React.FC<{
   open: boolean;
@@ -109,7 +106,6 @@ export const AudienceDialog: React.FC<{
   const t = useTranslations("hub");
   const fields = useUserFields();
   const [draft, setDraft] = React.useState<HubAudience>(value);
-  const [confirmClose, setConfirmClose] = React.useState(false);
   React.useEffect(() => {
     if (open) setDraft(value);
   }, [open, value]);
@@ -123,90 +119,77 @@ export const AudienceDialog: React.FC<{
     onApply(audience, resolved.data);
     onOpenChange(false);
   };
-  const close = () => (dirty ? setConfirmClose(true) : onOpenChange(false));
+  const close = () => onOpenChange(false);
 
   const title = subject === "post" ? t("audience.titlePost") : subject === "section" ? t("audience.titleSection") : t("audience.titlePage");
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
-        <DialogContent hideClose className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-[640px]">
-          <DialogHeader className="flex-row items-center justify-between gap-4 py-3 pr-6 pl-6">
-            <DialogTitle>{title}</DialogTitle>
-            <DialogDescription className="sr-only">{title}</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-1 flex-col gap-5.5 overflow-y-auto px-6 pt-4 pb-5.5">
-            <HubSegmented<HubAudienceMode>
-              aria-label={title}
-              value={draft.mode}
-              onChange={(mode) => setDraft((d) => ({ ...d, mode }))}
-              options={[
-                { value: "EVERYONE", label: t("audience.everyone") },
-                { value: "FILTER", label: t("audience.filterPeople") },
-                { value: "PEOPLE", label: t("audience.choosePeople") },
-              ]}
-            />
-            {draft.mode === "FILTER" && (
-              <div className="flex flex-col gap-2.5">
-                <p className="text-label text-primary">{t("audience.matchAll")}</p>
-                <AudienceBuilder
-                  fields={fields.data}
-                  isLoadingFields={fields.isLoading}
-                  value={draft.filters}
-                  onChange={(filters) => setDraft((d) => ({ ...d, filters }))}
-                />
-                <label className="mt-3 text-label text-primary" htmlFor="hub-also-add">
-                  {t("audience.alsoAdd")}
-                </label>
-                <div className="[&>div]:min-h-[42px] [&>div]:px-2 [&>div]:py-1.5">
-                  <HubPeopleField
-                    id="hub-also-add"
-                    ariaLabel={t("audience.searchPeopleRoles")}
-                    placeholder={t("audience.searchPeopleRoles")}
-                    value={draft}
-                    onChange={(people) => setDraft((d) => ({ ...d, ...people }))}
-                  />
-                </div>
-              </div>
-            )}
-            {draft.mode === "PEOPLE" && (
-              <HubPeopleField
-                ariaLabel={t("audience.searchPeopleRoles")}
-                placeholder={t("audience.searchPeopleRoles")}
-                value={draft}
-                onChange={(people) => setDraft((d) => ({ ...d, ...people }))}
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent unsaved={dirty} hideClose className="flex max-h-[85vh] flex-col gap-0 p-0 sm:max-w-[640px]">
+        <DialogHeader className="flex-row items-center justify-between gap-4 py-3 pr-6 pl-6">
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription className="sr-only">{title}</DialogDescription>
+        </DialogHeader>
+        <div className="flex flex-1 flex-col gap-5.5 overflow-y-auto px-6 pt-4 pb-5.5">
+          <HubSegmented<HubAudienceMode>
+            aria-label={title}
+            value={draft.mode}
+            onChange={(mode) => setDraft((d) => ({ ...d, mode }))}
+            options={[
+              { value: "EVERYONE", label: t("audience.everyone") },
+              { value: "FILTER", label: t("audience.filterPeople") },
+              { value: "PEOPLE", label: t("audience.choosePeople") },
+            ]}
+          />
+          {draft.mode === "FILTER" && (
+            <div className="flex flex-col gap-2.5">
+              <p className="text-label text-primary">{t("audience.matchAll")}</p>
+              <AudienceBuilder
+                fields={fields.data}
+                isLoadingFields={fields.isLoading}
+                value={draft.filters}
+                onChange={(filters) => setDraft((d) => ({ ...d, filters }))}
               />
-            )}
-            <AudienceSummary audience={audience} resolved={resolved.data} loading={resolved.isFetching} />
-          </div>
-          <DialogFooter className="border-t border-divider px-6 py-4">
-            <DialogCancel onClick={close}>
-              {t("actions.cancel")}
-            </DialogCancel>
-            {/* Nothing is shown disabled: while the audience reaches nobody (the summary says so), there is no Apply. */}
-            {applicable && (
-              <Button
-                type="button"
-                onClick={apply}
-              >
-                {t("actions.apply")}
-              </Button>
-            )}
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        isOpen={confirmClose}
-        // An audience that reaches nobody cannot be applied: it is only thrown away.
-        onSaveAction={applicable ? apply : undefined}
-        changes={changedFields(value, audience).length}
-        onCancelAction={() => setConfirmClose(false)}
-        onConfirmAction={() => {
-          setConfirmClose(false);
-          onOpenChange(false);
-        }}
-      />
-    </>
+              <label className="mt-3 text-label text-primary" htmlFor="hub-also-add">
+                {t("audience.alsoAdd")}
+              </label>
+              <div className="[&>div]:min-h-[42px] [&>div]:px-2 [&>div]:py-1.5">
+                <HubPeopleField
+                  id="hub-also-add"
+                  ariaLabel={t("audience.searchPeopleRoles")}
+                  placeholder={t("audience.searchPeopleRoles")}
+                  value={draft}
+                  onChange={(people) => setDraft((d) => ({ ...d, ...people }))}
+                />
+              </div>
+            </div>
+          )}
+          {draft.mode === "PEOPLE" && (
+            <HubPeopleField
+              ariaLabel={t("audience.searchPeopleRoles")}
+              placeholder={t("audience.searchPeopleRoles")}
+              value={draft}
+              onChange={(people) => setDraft((d) => ({ ...d, ...people }))}
+            />
+          )}
+          <AudienceSummary audience={audience} resolved={resolved.data} loading={resolved.isFetching} />
+        </div>
+        <DialogFooter className="border-t border-divider px-6 py-4">
+          <DialogCancel onClick={close}>
+            {t("actions.cancel")}
+          </DialogCancel>
+          {/* Nothing is shown disabled: while the audience reaches nobody (the summary says so), there is no Apply. */}
+          {applicable && (
+            <Button
+              type="button"
+              onClick={apply}
+            >
+              {t("actions.apply")}
+            </Button>
+          )}
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 };
 

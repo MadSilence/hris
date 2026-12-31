@@ -1,4 +1,3 @@
-import { errorCodes } from "@/lib/errors/codes";
 import { noteLoggedOut } from "@/lib/loggedOut";
 import {
   BackendUnavailableError,
@@ -257,10 +256,9 @@ export class InternalApiClient {
       }
     }
 
-    // "Confirm it is you" is a question, not a refusal: the step-up dialog answers it and the call is replayed.
     // Dispatched as a refusal it would paint "Access denied". The error travels with the event, code included, so a
     // refusal with its own sentence keeps it.
-    if (failure instanceof ForbiddenError && typeof window !== "undefined" && !isRead && init.code !== errorCodes.auth.STEP_UP_REQUIRED) {
+    if (failure instanceof ForbiddenError && typeof window !== "undefined" && !isRead) {
       window.dispatchEvent(new CustomEvent("hris:forbidden", { detail: failure }));
     }
 

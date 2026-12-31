@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState, type FC, type ReactNode } from "react";
+import { useMemo, useState, type FC, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TimeOffPolicyStatus, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
@@ -18,7 +18,6 @@ import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment";
 import { useAskTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchBox } from "@/components/ui/SearchBox";
@@ -137,98 +136,90 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policie
     setRefusals(refused);
   };
 
-  const form = useRef<HTMLDivElement>(null);
-  const changes = ticked.length + (effectiveFrom !== today ? 1 : 0);
-  const discard = useConfirmDiscard({
-    dirty: changes > 0,
-    changes,
-    busy,
-    onClose: onCloseAction,
-    onSave: () => submitFormIn(form),
-  });
+  const dirty = ticked.length > 0 || effectiveFrom !== today;
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
   const from = t("from", { own: firstName === null ? "yes" : "no", name: firstName ?? "" });
   const title = t("title", { own: firstName === null ? "yes" : "no", name: firstName ?? "" });
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => { if (!open) discard.requestClose(); }}>
-        <DialogContent ref={form} frame="simple" hideClose aria-describedby={undefined} className="flex flex-col overflow-hidden p-7 sm:max-w-[640px]">
-          <DialogTitle>{title}</DialogTitle>
-          {on.length === 0 ? (
-            <>
-              <div className="flex flex-col items-center py-8 text-center">
-                <Illustration scene="time-off-m" size="m" />
-                <p className="mt-3.5 text-section-title text-primary">{t("noneTitle")}</p>
-                <p className="mt-1.5 text-body text-secondary">{t("noneText")}</p>
-                {maySeeSettings ? (
-                  <Button asChild className="mt-4"><Link href="/settings/time/leave-type">{t("openSettings")}</Link></Button>
-                ) : null}
-              </div>
-              <div className="flex justify-end">
-                <DialogCancel onClick={onCloseAction}>{tCommon("actions.close")}</DialogCancel>
-              </div>
-            </>
-          ) : (
-            <form noValidate className="mt-4 flex min-h-0 flex-col" onSubmit={(event) => { event.preventDefault(); void assign(); }}>
-              {many ? (
-                <SearchBox value={words} onChange={setWords} searchIn={{ name: t("policies") }} aria-label={t("find")} size="md" fullWidth className="mb-3" />
+    <Dialog open onOpenChange={(open) => { if (!open) close(); }}>
+      <DialogContent unsaved={dirty} frame="simple" hideClose aria-describedby={undefined} className="flex flex-col overflow-hidden p-7 sm:max-w-[640px]">
+        <DialogTitle>{title}</DialogTitle>
+        {on.length === 0 ? (
+          <>
+            <div className="flex flex-col items-center py-8 text-center">
+              <Illustration scene="time-off-m" size="m" />
+              <p className="mt-3.5 text-section-title text-primary">{t("noneTitle")}</p>
+              <p className="mt-1.5 text-body text-secondary">{t("noneText")}</p>
+              {maySeeSettings ? (
+                <Button asChild className="mt-4"><Link href="/settings/time/leave-type">{t("openSettings")}</Link></Button>
               ) : null}
-              <div role="group" aria-label={t("policies")} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-                {groups.map((group) => (
-                  <section key={group.id} aria-label={group.name || undefined} className="mb-3 last:mb-0">
-                    {many && group.name ? <h3 className="px-1 pt-2 pb-1 text-hint font-medium text-tertiary">{group.name}</h3> : null}
-                    {group.policies.map((policy) => (
-                      <PolicyChoice
-                        key={policy.id}
+            </div>
+            <div className="flex justify-end">
+              <DialogCancel onClick={onCloseAction}>{tCommon("actions.close")}</DialogCancel>
+            </div>
+          </>
+        ) : (
+          <form noValidate className="mt-4 flex min-h-0 flex-col" onSubmit={(event) => { event.preventDefault(); void assign(); }}>
+            {many ? (
+              <SearchBox value={words} onChange={setWords} searchIn={{ name: t("policies") }} aria-label={t("find")} size="md" fullWidth className="mb-3" />
+            ) : null}
+            <div role="group" aria-label={t("policies")} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+              {groups.map((group) => (
+                <section key={group.id} aria-label={group.name || undefined} className="mb-3 last:mb-0">
+                  {many && group.name ? <h3 className="px-1 pt-2 pb-1 text-hint font-medium text-tertiary">{group.name}</h3> : null}
+                  {group.policies.map((policy) => (
+                    <PolicyChoice
+                      key={policy.id}
+                      policy={policy}
+                      already={has.has(policy.id)}
+                      category={many ? "" : categoryOf(policy)}
+                      ticked={policy.id in picks}
+                      disabled={busy}
+                      onTick={(on) => tick(policy.id, on)}
+                    >
+                      <PolicyQuestions
                         policy={policy}
-                        already={has.has(policy.id)}
-                        category={many ? "" : categoryOf(policy)}
-                        ticked={policy.id in picks}
+                        userIds={userIds}
+                        firstName={firstName}
+                        effectiveFrom={effectiveFrom}
+                        answers={picks[policy.id] ?? UNANSWERED}
+                        onAnswer={(next) => answer(policy.id, next)}
+                        tried={tried}
                         disabled={busy}
-                        onTick={(on) => tick(policy.id, on)}
-                      >
-                        <PolicyQuestions
-                          policy={policy}
-                          userIds={userIds}
-                          firstName={firstName}
-                          effectiveFrom={effectiveFrom}
-                          answers={picks[policy.id] ?? UNANSWERED}
-                          onAnswer={(next) => answer(policy.id, next)}
-                          tried={tried}
-                          disabled={busy}
-                        />
-                        <FormError className="mt-2" message={refusals[policy.id] ?? null} />
-                      </PolicyChoice>
-                    ))}
-                  </section>
-                ))}
-                {found.length === 0 && many ? (
-                  <NoResults variant="panel" title={tCommon("emptyState.nothingCalled", { query: words.trim() })} />
-                ) : null}
+                      />
+                      <FormError className="mt-2" message={refusals[policy.id] ?? null} />
+                    </PolicyChoice>
+                  ))}
+                </section>
+              ))}
+              {found.length === 0 && many ? (
+                <NoResults variant="panel" title={tCommon("emptyState.nothingCalled", { query: words.trim() })} />
+              ) : null}
+            </div>
+            <FieldError>{tried && ticked.length === 0 ? t("pickPolicy") : null}</FieldError>
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+              <Label className="min-w-36">{from}</Label>
+              <div className="w-60">
+                <DatePicker
+                  value={effectiveFrom}
+                  onChange={(iso) => iso && setEffectiveFrom(iso)}
+                  clearable={false}
+                  disabled={busy}
+                  ariaLabel={from}
+                />
               </div>
-              <FieldError>{tried && ticked.length === 0 ? t("pickPolicy") : null}</FieldError>
-              <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <Label className="min-w-36">{from}</Label>
-                <div className="w-60">
-                  <DatePicker
-                    value={effectiveFrom}
-                    onChange={(iso) => iso && setEffectiveFrom(iso)}
-                    clearable={false}
-                    disabled={busy}
-                    ariaLabel={from}
-                  />
-                </div>
-              </div>
-              <div className="mt-5 flex justify-end gap-2">
-                <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
-                <Button type="submit" loading={busy}>{t("submit", { count: ticked.length })}</Button>
-              </div>
-            </form>
-          )}
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal {...discard.confirmProps} />
-    </>
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+              <Button type="submit" loading={busy}>{t("submit", { count: ticked.length })}</Button>
+            </div>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 };
 

@@ -10,7 +10,7 @@ import { DayActions, HolidayList } from "@/components/modules/publicHolidays/Cal
 import { useDaysOffWeek } from "@/components/modules/publicHolidays/CalendarPage/yearOfHolidays";
 import { useCompanyDaysOff } from "@/components/modules/publicHolidays/data";
 import { HolidayYear, YearStepper, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
-import { SettingsLoadError, SettingsPage, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsLoadError, SettingsPage, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";

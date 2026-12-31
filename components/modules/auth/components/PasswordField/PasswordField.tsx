@@ -28,7 +28,7 @@ export function PasswordField({
   compact = false,
   invalid = false,
   describedBy,
-  required = false,
+  required,
 }: {
   id: string;
   label: string;

@@ -34,10 +34,6 @@ export class HrisNotificationsService {
     return hrisApiNotificationsClient.waitingCount();
   }
 
-  public async deleteTestItems(automationId: string | null): Promise<void> {
-    return hrisApiNotificationsClient.deleteTestItems(automationId);
-  }
-
   public async waitingOnMe(): Promise<WaitingOnMe> {
     return hrisApiNotificationsClient.waitingOnMe();
   }

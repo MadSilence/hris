@@ -387,6 +387,7 @@ describe("approvals for somebody else", () => {
 
     it.each([
       ["OWNER_LEFT", "Berlin calendar is paused: its owner left the company."],
+      ["OWNER_BLOCKED", "Berlin calendar is paused: its owner's account is blocked."],
       ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage agents and flows any more."],
       ["TARGET_GONE", "Berlin calendar is paused: it points to something that's gone."],
       ["SOMETHING_NEW", "Berlin calendar is paused: it can't run."],

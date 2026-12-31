@@ -60,11 +60,6 @@ export class HrisApiNotificationsClient {
   public async waitingCount(): Promise<number> {
     return (await hrisApiClient.get<{ count: number }>("/me/actions/count")).count;
   }
-
-  /** The caller's own test items of one flow; null for a flow not saved yet. */
-  public async deleteTestItems(automationId: string | null): Promise<void> {
-    await hrisApiClient.delete<void>(automationId ? `/me/test-items?${new URLSearchParams({ automationId })}` : "/me/test-items");
-  }
 }
 
 export const hrisApiNotificationsClient = new HrisApiNotificationsClient();

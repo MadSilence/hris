@@ -15,7 +15,8 @@ import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { useProfileEditGuard } from "@/components/modules/organization/modules/profile/context/ProfileEditGuard";
+import { MovingBlock } from "@/components/ui/ListMotion";
+import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
@@ -105,7 +106,6 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   const [showAllPinned, setShowAllPinned] = React.useState(false);
   const [editingId, setEditingId] = React.useState<string | null>(null);
   const [taskFor, setTaskFor] = React.useState<Note | null>(null);
-  const [justAdded, setJustAdded] = React.useState<string | null>(null);
 
   // ── what is typed and not saved: the field's draft, and the note edited in place ──
   const { setDirty, leaveTo } = useProfileEditGuard();
@@ -168,11 +168,9 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   // ── writing ──
   const add = async (value: ComposerSubmit): Promise<boolean> => {
     try {
-      const created = unwrapAction(await createNoteAction({ userId, write: value }));
+      unwrapAction(await createNoteAction({ userId, write: value }));
       // Another reading of the list would take the note being edited off the page, its text with it.
       if (!editDraft) setSearch("");
-      setJustAdded(created.id);
-      window.setTimeout(() => setJustAdded((id) => (id === created.id ? null : id)), 1400);
       await invalidate();
       return true;
     } catch (error) {
@@ -258,7 +256,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
       subjectView={subjectView}
       query={query}
       actions={actions}
-      highlight={justAdded === note.id ? "added" : linkShown === note.id ? "link" : null}
+      highlight={linkShown === note.id ? "link" : null}
       editor={
         editingId === note.id ? (
           <NoteEditor
@@ -343,7 +341,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
               <NoResults title={t("noResults.title", { query })} hint={t("noResults.hint")} />
             </div>
           ) : (
-            <div className="mt-6 flex flex-col gap-6">
+            <MovingBlock view={`${query} ${showAllPinned} ${notes.data?.pages.length}`} className="mt-6 flex flex-col gap-6">
               {shownPinned.length > 0 && !query && (
                 <section className="flex flex-col gap-1">
                   <GroupLabel>{t("list.pinned")}</GroupLabel>
@@ -380,7 +378,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
                   </div>
                 )
               )}
-            </div>
+            </MovingBlock>
           )}
         </div>
       )}

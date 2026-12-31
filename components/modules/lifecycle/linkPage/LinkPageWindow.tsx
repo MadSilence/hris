@@ -10,7 +10,6 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Switch } from "@/components/desact/switch";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { CharCount } from "@/components/ui/CharCount";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TimePicker } from "@/components/ui/TimePicker";
@@ -20,7 +19,6 @@ import { MessageField } from "@/components/modules/textfields";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { twelveHourClock, useDateStyle, useDisplayLanguage } from "@/lib/date";
 import type { LinkPage, LinkPagePerson, LinkPageRole, ProcessLinkPage, TemplateLinkPage } from "@/models/lifecycle";
-import { changedFields } from "@/lib/changedFields";
 import { cn } from "@/lib/cn";
 import {
   addRow, anyProblem, chipOf, draftOfProcess, draftOfTemplate, MESSAGE_MAX, namedPeople, pageOf, problemsOf, sameLinkPageDraft, withDay, withMeet,
@@ -70,27 +68,22 @@ export function LinkPageWindow({ of, onDone, onClose }: Props) {
   const problems = problemsOf(draft, length);
   const shown = tried ? problems : null;
 
-  const done = async (): Promise<boolean> => {
+  const done = async () => {
     setTried(true);
-    if (anyProblem(problems)) return false;
+    if (anyProblem(problems)) return;
     setBusy(true);
     setRefusal(null);
     const page = pageOf(draft, first, of.value.page);
     const refused = await onDone(page, namedPeople(page, looks));
     setBusy(false);
     setRefusal(refused);
-    if (refused) return false;
-    onClose();
-    return true;
+    if (!refused) onClose();
   };
 
-  const discard = useConfirmDiscard({
-    dirty: !sameLinkPageDraft(draft, first),
-    changes: changedFields(first, draft).length,
-    busy,
-    onClose,
-    onSave: done,
-  });
+  const dirty = !sameLinkPageDraft(draft, first);
+  const close = () => {
+    if (!busy) onClose();
+  };
 
   const signer = ((): React.ReactNode => {
     if (draft.signedBy.role === "COMPANY" || (!template && draft.signedBy === first.signedBy && !draft.signer)) {
@@ -105,136 +98,133 @@ export function LinkPageWindow({ of, onDone, onClose }: Props) {
   const freeRoles = MEETABLE.filter((role) => !draft.chips.some((c) => c.who.role === role));
 
   return (
-    <>
-      <Dialog open onOpenChange={(next) => !next && discard.requestClose()}>
-        <DialogContent frame="simple" className="flex flex-col overflow-hidden p-0 sm:max-w-[720px]">
-          <DialogHeader className="gap-1 px-8 pb-5 pr-16 pt-8">
-            <DialogTitle>{t("title")}</DialogTitle>
-            <DialogDescription>{of.kind === "template" ? t("subtitle") : t("subtitleNamed", { name: of.firstName })}</DialogDescription>
-          </DialogHeader>
+    <Dialog open onOpenChange={(next) => !next && close()}>
+      <DialogContent unsaved={dirty} frame="simple" className="flex flex-col overflow-hidden p-0 sm:max-w-[720px]">
+        <DialogHeader className="gap-1 px-8 pb-5 pr-16 pt-8">
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{of.kind === "template" ? t("subtitle") : t("subtitleNamed", { name: of.firstName })}</DialogDescription>
+        </DialogHeader>
 
-          <ScrollFade className="min-h-0 flex-1 px-8">
-            <Section title={t("welcome.title")} hint={t("welcome.hint")} on={draft.welcomeOn} onSwitch={(welcomeOn) => change({ welcomeOn })}>
-              <MessageField
-                aria-label={t("welcome.title")}
-                aria-describedby={countId}
-                readers={template ? "template" : "one"}
-                value={draft.text}
-                onChange={(text) => change({ text })}
-                maxLength={MESSAGE_MAX}
-                placeholder={t("welcome.placeholder")}
-                error={shown?.message ? t(`welcome.${shown.message}`, { max: MESSAGE_MAX }) : null}
-                aside={<CharCount id={countId} count={length} max={MESSAGE_MAX} />}
-              />
-              <div className="mt-2.5 flex items-center gap-3">
-                <span id={signedById} className="text-label text-secondary">{t("welcome.signedBy")}</span>
-                {picking === "signer" ? (
+        <ScrollFade className="min-h-0 flex-1 px-8">
+          <Section title={t("welcome.title")} hint={t("welcome.hint")} on={draft.welcomeOn} onSwitch={(welcomeOn) => change({ welcomeOn })}>
+            <MessageField
+              aria-label={t("welcome.title")}
+              aria-describedby={countId}
+              readers={template ? "template" : "one"}
+              value={draft.text}
+              onChange={(text) => change({ text })}
+              maxLength={MESSAGE_MAX}
+              placeholder={t("welcome.placeholder")}
+              error={shown?.message ? t(`welcome.${shown.message}`, { max: MESSAGE_MAX }) : null}
+              aside={<CharCount id={countId} count={length} max={MESSAGE_MAX} />}
+            />
+            <div className="mt-2.5 flex items-center gap-3">
+              <span id={signedById} className="text-label text-secondary">{t("welcome.signedBy")}</span>
+              {picking === "signer" ? (
+                <WhoPicker
+                  aria-label={t("welcome.signedBy")}
+                  roles={SIGNERS}
+                  companyName={companyName}
+                  selected={draft.signedBy}
+                  onPick={(who, look) => {
+                    know(who.userId, look);
+                    change({ signedBy: who, signer: null });
+                  }}
+                  onClose={() => setPicking(null)}
+                />
+              ) : (
+                <button
+                  type="button"
+                  aria-labelledby={`${signedById} ${signedById}-value`}
+                  aria-haspopup="listbox"
+                  onClick={() => setPicking("signer")}
+                  className="flex h-9 w-60 max-w-full items-center gap-2 rounded-control border border-strong bg-card pl-3 pr-2.5 text-body text-primary outline-none hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus"
+                >
+                  <span id={`${signedById}-value`} className="flex min-w-0 flex-1 items-center gap-2 text-left">{signer}</span>
+                  <Icon icon={ArrowDown01Icon} size="sm" />
+                </button>
+              )}
+            </div>
+          </Section>
+
+          <Section title={t("day.title")} hint={t("day.hint")} on={draft.dayOn} onSwitch={(on) => setDraft((d) => withDay(d, on))} line>
+            <div className="flex flex-col gap-2">
+              {draft.rows.map((row) => {
+                const problem = shown?.rows[row.key];
+                const set = (patch: Partial<typeof row>) => change({ rows: draft.rows.map((r) => (r.key === row.key ? { ...r, ...patch } : r)) });
+                return (
+                  <div key={row.key} className="flex flex-col gap-1.5">
+                    <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
+                      <TimePicker
+                        ariaLabel={t("day.time")}
+                        value={row.time}
+                        onChange={(time) => set({ time })}
+                        className={cn("flex-none", twelve ? "w-[136px]" : "w-[84px]", problem === "time" && "border-danger")}
+                      />
+                      <Input
+                        aria-label={t("day.what")}
+                        aria-invalid={problem === "what" || undefined}
+                        placeholder={t("day.what")}
+                        value={row.what}
+                        maxLength={200}
+                        onChange={(e) => set({ what: e.target.value })}
+                        className="min-w-0 flex-[279]"
+                      />
+                      <Input
+                        aria-label={t("day.where")}
+                        placeholder={t("day.where")}
+                        value={row.where}
+                        maxLength={200}
+                        onChange={(e) => set({ where: e.target.value })}
+                        className="min-w-0 flex-[237]"
+                      />
+                      <Button type="button" variant="ghost" size="icon-sm" aria-label={t("day.remove")}
+                        onClick={() => change({ rows: draft.rows.filter((r) => r.key !== row.key) })}>
+                        <Icon icon={Cancel01Icon} size="sm" />
+                      </Button>
+                    </div>
+                    {problem && <FieldError className={cn("mt-0", problem === "what" && (twelve ? "sm:pl-36" : "sm:pl-23"))}>{t(`day.problem.${problem}`)}</FieldError>}
+                  </div>
+                );
+              })}
+              <AddLink onClick={() => change({ rows: addRow(draft.rows) })}>{t("day.add")}</AddLink>
+              {shown?.plan && <FieldError className="mt-0">{t("day.empty")}</FieldError>}
+            </div>
+          </Section>
+
+          <Section title={t("meet.title")} hint={t("meet.hint")} on={draft.meetOn} onSwitch={(on) => setDraft((d) => withMeet(d, on))} line>
+            <div className="flex flex-wrap items-center gap-2">
+              {draft.chips.map((chip) => (
+                <Chip key={chip.key} chip={chip} look={chip.who.userId ? looks[chip.who.userId] : undefined}
+                  onRemove={() => change({ chips: draft.chips.filter((c) => c.key !== chip.key) })} />
+              ))}
+              {picking === "people" ? (
+                <div className="w-full">
                   <WhoPicker
-                    aria-label={t("welcome.signedBy")}
-                    roles={SIGNERS}
-                    companyName={companyName}
-                    selected={draft.signedBy}
+                    aria-label={t("meet.add")}
+                    roles={freeRoles}
+                    without={taken}
                     onPick={(who, look) => {
                       know(who.userId, look);
-                      change({ signedBy: who, signer: null });
+                      change({ chips: [...draft.chips, chipOf(who)] });
                     }}
                     onClose={() => setPicking(null)}
                   />
-                ) : (
-                  <button
-                    type="button"
-                    aria-labelledby={`${signedById} ${signedById}-value`}
-                    aria-haspopup="listbox"
-                    onClick={() => setPicking("signer")}
-                    className="flex h-9 w-60 max-w-full items-center gap-2 rounded-control border border-strong bg-card pl-3 pr-2.5 text-body text-primary outline-none hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus"
-                  >
-                    <span id={`${signedById}-value`} className="flex min-w-0 flex-1 items-center gap-2 text-left">{signer}</span>
-                    <Icon icon={ArrowDown01Icon} size="sm" />
-                  </button>
-                )}
-              </div>
-            </Section>
+                </div>
+              ) : (
+                <AddLink onClick={() => setPicking("people")}>{t("meet.add")}</AddLink>
+              )}
+            </div>
+            {shown?.people && <FieldError>{t("meet.empty")}</FieldError>}
+          </Section>
+        </ScrollFade>
 
-            <Section title={t("day.title")} hint={t("day.hint")} on={draft.dayOn} onSwitch={(on) => setDraft((d) => withDay(d, on))} line>
-              <div className="flex flex-col gap-2">
-                {draft.rows.map((row) => {
-                  const problem = shown?.rows[row.key];
-                  const set = (patch: Partial<typeof row>) => change({ rows: draft.rows.map((r) => (r.key === row.key ? { ...r, ...patch } : r)) });
-                  return (
-                    <div key={row.key} className="flex flex-col gap-1.5">
-                      <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
-                        <TimePicker
-                          ariaLabel={t("day.time")}
-                          value={row.time}
-                          onChange={(time) => set({ time })}
-                          className={cn("flex-none", twelve ? "w-[136px]" : "w-[84px]", problem === "time" && "border-danger")}
-                        />
-                        <Input
-                          aria-label={t("day.what")}
-                          aria-invalid={problem === "what" || undefined}
-                          placeholder={t("day.what")}
-                          value={row.what}
-                          maxLength={200}
-                          onChange={(e) => set({ what: e.target.value })}
-                          className="min-w-0 flex-[279]"
-                        />
-                        <Input
-                          aria-label={t("day.where")}
-                          placeholder={t("day.where")}
-                          value={row.where}
-                          maxLength={200}
-                          onChange={(e) => set({ where: e.target.value })}
-                          className="min-w-0 flex-[237]"
-                        />
-                        <Button type="button" variant="ghost" size="icon-sm" aria-label={t("day.remove")}
-                          onClick={() => change({ rows: draft.rows.filter((r) => r.key !== row.key) })}>
-                          <Icon icon={Cancel01Icon} size="sm" />
-                        </Button>
-                      </div>
-                      {problem && <FieldError className={cn("mt-0", problem === "what" && (twelve ? "sm:pl-36" : "sm:pl-23"))}>{t(`day.problem.${problem}`)}</FieldError>}
-                    </div>
-                  );
-                })}
-                <AddLink onClick={() => change({ rows: addRow(draft.rows) })}>{t("day.add")}</AddLink>
-                {shown?.plan && <FieldError className="mt-0">{t("day.empty")}</FieldError>}
-              </div>
-            </Section>
-
-            <Section title={t("meet.title")} hint={t("meet.hint")} on={draft.meetOn} onSwitch={(on) => setDraft((d) => withMeet(d, on))} line>
-              <div className="flex flex-wrap items-center gap-2">
-                {draft.chips.map((chip) => (
-                  <Chip key={chip.key} chip={chip} look={chip.who.userId ? looks[chip.who.userId] : undefined}
-                    onRemove={() => change({ chips: draft.chips.filter((c) => c.key !== chip.key) })} />
-                ))}
-                {picking === "people" ? (
-                  <div className="w-full">
-                    <WhoPicker
-                      aria-label={t("meet.add")}
-                      roles={freeRoles}
-                      without={taken}
-                      onPick={(who, look) => {
-                        know(who.userId, look);
-                        change({ chips: [...draft.chips, chipOf(who)] });
-                      }}
-                      onClose={() => setPicking(null)}
-                    />
-                  </div>
-                ) : (
-                  <AddLink onClick={() => setPicking("people")}>{t("meet.add")}</AddLink>
-                )}
-              </div>
-              {shown?.people && <FieldError>{t("meet.empty")}</FieldError>}
-            </Section>
-          </ScrollFade>
-
-          <div className="flex flex-col gap-3 px-8 pb-8 pt-4">
-            <FormError message={refusal} />
-            <Button type="button" className="self-end" loading={busy} onClick={() => void done()}>{tCommon("actions.done")}</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal {...discard.confirmProps} />
-    </>
+        <div className="flex flex-col gap-3 px-8 pb-8 pt-4">
+          <FormError message={refusal} />
+          <Button type="button" className="self-end" loading={busy} onClick={() => void done()}>{tCommon("actions.done")}</Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 

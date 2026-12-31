@@ -15,7 +15,7 @@ type Props = { searchParams: Promise<{ sso?: string; provider?: string; inUse?: 
 export default async function PreferencesPage({ searchParams }: Props) {
   const { sso: ssoResult, provider, inUse } = await searchParams;
   // Back from Google or Microsoft (`/api/auth/provider/finish`): connected, or the one sentence saying why not.
-  const returned: ProviderReturn = provider === "connected" ? "connected" : provider === "confirmed" ? "confirmed"
+  const returned: ProviderReturn = provider === "connected" ? "connected"
     : inUse === "1" ? "inUse" : provider === "GOOGLE" || provider === "MICROSOFT" ? "failed" : null;
   const subdomain = await currentCompanySubdomain();
   const sso = subdomain ? await ssoService.publicSso(subdomain) : null;

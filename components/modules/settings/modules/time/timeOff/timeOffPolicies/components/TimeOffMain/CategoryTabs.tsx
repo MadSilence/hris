@@ -7,7 +7,7 @@ import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import type { LeaveType } from "@/models/timeOff";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { Icon } from "@/components/desact/icon";
-import { SettingsTabs } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsTabs } from "@/components/ui/SettingsSheet";
 import { LEAVE_TYPE_ICONS } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/lib/leaveTypeIcons";
 import { useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";

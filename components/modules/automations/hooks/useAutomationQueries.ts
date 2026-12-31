@@ -4,7 +4,6 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { ActionResult } from "@/lib/errors/withActionError";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import type {
   AssignableType,
   AssignmentHistoryItem,
@@ -150,8 +149,7 @@ export const useLiveRulePreview = () =>
 export const useCreateLiveRule = () => {
   const queryClient = useQueryClient();
   return useMutation<LiveAssignmentCreated, Error, LiveAssignmentRequest>({
-    // A rule giving an administrator's role asks "confirm it is you" first, then replays.
-    mutationFn: async (request) => unwrapAction(await withStepUpAction(() => createLiveRuleAction(request))),
+    mutationFn: async (request) => unwrapAction(await createLiveRuleAction(request)),
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: automationQueryKeys.root }),
       queryClient.invalidateQueries({ queryKey: assignmentProvenanceQueryKeys.historyRoot }),
@@ -176,13 +174,12 @@ export const useInvalidateAutomations = () => {
 };
 
 /**
- * One automation mutation: unwraps the envelope and refreshes every automation read. Errors go to the caller. Answers
- * "Confirm it is you" on the way (a step that gives an administrator's role asks it).
+ * One automation mutation: unwraps the envelope and refreshes every automation read. Errors go to the caller.
  */
 export const useAutomationMutation = <TInput, TOutput>(action: (input: TInput) => Promise<ActionResult<TOutput>>) => {
   const invalidate = useInvalidateAutomations();
   return useMutation<TOutput, Error, TInput>({
-    mutationFn: async (input) => unwrapAction(await withStepUpAction(() => action(input))),
+    mutationFn: async (input) => unwrapAction(await action(input)),
     onSuccess: () => invalidate(),
   });
 };

@@ -10,7 +10,7 @@ import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { CALENDAR_ICONS } from "@/components/modules/publicHolidays/CalendarMark";
 import { useCalendarRemoval } from "@/components/modules/publicHolidays/data";
-import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
 import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";

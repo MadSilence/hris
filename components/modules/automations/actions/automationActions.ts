@@ -76,9 +76,6 @@ export async function automationTestRunAction(input: TestRunRequest): Promise<Ac
 export async function automationTestSendAction(input: TestSendRequest): Promise<ActionResult<TestSent>> {
   return runAction("automationTestSendAction", () => hrisApiAutomationsService.testSend(input));
 }
-export async function deleteAutomationTestItemsAction(automationId: string | null): Promise<ActionResult<{ deleted: number }>> {
-  return runAction("deleteAutomationTestItemsAction", () => hrisApiAutomationsService.deleteTestItems(automationId));
-}
 
 // ── runs ────────────────────────────────────────────────────────────────────────────────────
 

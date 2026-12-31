@@ -8,7 +8,7 @@ import { Label } from "@/components/desact/label";
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { usePlaceholderLabel } from "@/components/modules/automations/settings/tokens";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { PersonMenu } from "@/components/modules/tasks/components/PersonMenu";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { StartProcessRequest } from "@/models/lifecycle";

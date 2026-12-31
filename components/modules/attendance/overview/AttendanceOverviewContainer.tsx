@@ -23,7 +23,7 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useShortDates, dateToISO } from "@/lib/date";
 import { profileTab } from "@/models/user/profileTab";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import {
   useAttendanceReport,
   useAttendanceViewMutations,

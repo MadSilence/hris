@@ -4,7 +4,6 @@ import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/util
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
-import { withStepUp } from "@/components/modules/mfa/stepUp";
 
 /** One of a role's two grids: loaded, and saved as a full replace. */
 export function useRoleGrants<Grants, Save extends object>(roleId: string, path: string, queryKey: QueryKey) {
@@ -19,9 +18,8 @@ export function useRoleGrants<Grants, Save extends object>(roleId: string, path:
   });
 
   const mutation = useMutation<void, Error, Save>({
-    // Changing who administers, or a sensitive field, asks "confirm it is you" first.
     mutationFn: async (payload) =>
-      withStepUp(() => internalApiClient.put<void, Save>(`/roles/${roleId}/${path}`, payload)),
+      internalApiClient.put<void, Save>(`/roles/${roleId}/${path}`, payload),
     onSuccess: async () => {
       // The save bumped the role's version, which both grids and the roles list carry — refetch all
       // three, or the next save from any of them would send the old number and be refused.

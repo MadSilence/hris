@@ -27,7 +27,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { PersonDeleteImpactDTO } from "@/api/modules/users/clients/hrisApiUsersClient";
@@ -96,7 +96,7 @@ export const DeleteProfileModal: FC<Props> = ({
     <AlertDialog open={isOpen} onOpenChange={(open) => { if (!open && !isBusy) onClose(); }}>
       <AlertDialogContent className="max-h-[calc(100vh-2rem)] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]">
         <AlertDialogHeader className="gap-2">
-          <AlertDialogTitle className="text-dialog-title break-words">{t("profile.delete.title", { name: fullName })}</AlertDialogTitle>
+          <AlertDialogTitle className="break-words">{t("profile.delete.title", { name: fullName })}</AlertDialogTitle>
           <AlertDialogDescription>
             {t(!refusal && goes.length > 0 ? "profile.delete.lead" : "profile.delete.leadAlone")}
           </AlertDialogDescription>

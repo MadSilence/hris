@@ -10,7 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
-import { SettingsSection } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSection } from "@/components/ui/SettingsSheet";
 import { Combobox } from "@/components/ui/Combobox";
 import type { HolidayPerson } from "@/models/publicHolidays/holidayCalendars";
 import { emptySegment } from "@/models/segment/Segment";

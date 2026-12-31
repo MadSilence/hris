@@ -18,6 +18,14 @@ export const liveTree = (nodes: DepartmentTreeNode[], leftOut?: string): Departm
     .filter((node) => node.status !== "ARCHIVED" && node.id !== leftOut)
     .map((node) => ({ ...node, children: liveTree(node.children, leftOut) }));
 
+/** Each of these as if already back from the archive, with every department above it. */
+export const withBack = (nodes: DepartmentTreeNode[], back: { has: (id: string) => boolean }): DepartmentTreeNode[] =>
+  nodes.map((node) => {
+    const children = withBack(node.children, back);
+    const returns = flatten([node]).some((one) => back.has(one.id));
+    return { ...node, children, status: returns ? "ACTIVE" : node.status };
+  });
+
 /** From the top department down to this one; empty when it is not in the tree. */
 export const wayTo = (nodes: DepartmentTreeNode[], id: string): DepartmentTreeNode[] => {
   for (const node of nodes) {

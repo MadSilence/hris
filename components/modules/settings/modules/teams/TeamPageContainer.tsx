@@ -24,9 +24,9 @@ import {
   SettingsSheet,
   SettingsSheetSkeleton,
   SettingsValue,
-} from "@/components/modules/settings/shared/SettingsSheet";
+} from "@/components/ui/SettingsSheet";
 import { UnitActions } from "@/components/modules/settings/shared/UnitActions";
-import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { canAccess } from "@/models/access";
 import type { Team } from "@/models/teams";
@@ -126,7 +126,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
           <SettingsSection icon={UserGroupIcon} title={tPlaces("general")}>
             {canEdit ? (
               <>
-                <SettingsField label={tCommon("fields.name")} htmlFor={`${id}-name`} error={nameError}>
+                <SettingsField label={tCommon("fields.name")} required htmlFor={`${id}-name`} error={nameError}>
                   <Input
                     id={`${id}-name`}
                     value={values.name}
@@ -136,7 +136,7 @@ const TeamPage: React.FC<{ team: Team; all: Team[]; steps: { label: string; href
                     disabled={saving}
                   />
                 </SettingsField>
-                <SettingsField label={t("lead")} htmlFor={`${id}-lead`}>
+                <SettingsField label={t("lead")} required={false} htmlFor={`${id}-lead`}>
                   <UserPickerField
                     id={`${id}-lead`}
                     value={values.lead}

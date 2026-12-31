@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
+import { useWaitingOnMe } from "@/components/hooks/useWaitingOnMe";
 import { useShortDates, isoToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import {

@@ -8,6 +8,7 @@ import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
 import { DIALOG_PLACE, useDialogBeside } from "./beside-dialogs";
 import { Button, type ButtonProps } from "./button";
+import { FormMarks } from "@/components/desact/field-mark";
 import { Icon } from "./icon";
 import { useDialogScale } from "./useDialogScale";
 
@@ -17,7 +18,6 @@ import { useDialogScale } from "./useDialogScale";
  * The corner ✕ shows only while no `DialogCancel` is mounted inside: two ways out that do the same thing are one too
  * many, and a window that gains or loses its Cancel gets or loses the ✕ by itself.
  */
-const DialogFrameContext = React.createContext<"default" | "simple">("default");
 const DialogCancelContext = React.createContext<((delta: number) => void) | null>(null);
 // The count must land before the first paint, or the ✕ flashes; on the server there is no paint and no portal.
 const useBeforePaint = typeof window === "undefined" ? React.useEffect : React.useLayoutEffect;
@@ -61,12 +61,14 @@ type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.
   hideClose?: boolean;
   size?: keyof typeof dialogWidths;
   frame?: "default" | "simple";
+  /** Something is typed: only Cancel, the ✕ and the window's own buttons close it, never a click outside or Esc. */
+  unsaved?: boolean;
 };
 
 const SIMPLE_FRAME = "max-h-[calc((100vh-2rem)/var(--dialog-scale,1))] gap-0 overflow-y-auto rounded-simple-dialog p-8 sm:max-w-[520px]";
 
 const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.Content>, DialogContentProps>(
-  ({ className, children, hideClose, size = "md", frame = "default", onOpenAutoFocus, onCloseAutoFocus, onInteractOutside, onEscapeKeyDown, style, ...props }, ref) => {
+  ({ className, children, hideClose, size = "md", frame = "default", unsaved = false, onOpenAutoFocus, onCloseAutoFocus, onInteractOutside, onEscapeKeyDown, style, ...props }, ref) => {
     // Radix gives focus back only to a Dialog.Trigger; a window opened from a card or a menu has none, so focus fell
     // to the page and a keyboard user lost their place. What had focus when it opened gets it back.
     const opener = React.useRef<HTMLElement | null>(null);
@@ -83,7 +85,6 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
       [besideRef, measured],
     );
     return (
-    <DialogFrameContext.Provider value={frame}>
     <DialogCancelContext.Provider value={countCancel}>
     <DialogPortal>
       <DialogOverlay />
@@ -104,10 +105,12 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
         )}
         onInteractOutside={(event) => {
           beside.keepOpen(event);
+          if (unsaved) event.preventDefault();
           if (!event.defaultPrevented) onInteractOutside?.(event);
         }}
         onEscapeKeyDown={(event) => {
           beside.keepOpenOnEscape(event);
+          if (unsaved) event.preventDefault();
           if (!event.defaultPrevented) onEscapeKeyDown?.(event);
         }}
         onOpenAutoFocus={(event) => {
@@ -124,7 +127,7 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
         }}
         {...props}
       >
-        {children}
+        <FormMarks>{children}</FormMarks>
         {!hideClose && cancels === 0 && (
           <DialogPrimitive.Close
             className="absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-control text-tertiary transition-colors duration-(--duration-hover) hover:bg-mist hover:text-primary disabled:pointer-events-none"
@@ -136,7 +139,6 @@ const DialogContent = React.forwardRef<React.ElementRef<typeof DialogPrimitive.C
       </DialogPrimitive.Content>
     </DialogPortal>
     </DialogCancelContext.Provider>
-    </DialogFrameContext.Provider>
     );
   },
 );
@@ -149,8 +151,7 @@ function CloseLabel() {
 
 /**
  * A window's Cancel. Mounted inside `DialogContent` it takes the corner ✕ away; outside a dialog it is a plain button.
- * It reads "Cancel" unless given its own words, and does what `onClick` says — pass the window's guarded close so it
- * asks the same question as Esc and a click outside.
+ * It reads "Cancel" unless given its own words, and closes at once, whatever was typed.
  */
 const DialogCancel = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ variant = "secondary", type = "button", children, ...props }, ref) => {
@@ -189,11 +190,10 @@ function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
 }
 
 function DialogTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {
-  const frame = React.useContext(DialogFrameContext);
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn(frame === "simple" ? "text-dialog-title" : "text-section-title", "text-primary", className)}
+      className={cn("text-dialog-title text-primary", className)}
       {...props}
     />
   );

@@ -18,7 +18,6 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { Skeleton } from "@/components/desact/skeleton";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
@@ -293,7 +292,6 @@ export function AskWindow({
   const [current, setCurrent] = useState<AskView>(initial === "call" && !canCall ? "note" : initial);
   const [sentNote, setSentNote] = useState("");
   const [dirty, setDirty] = useState(false);
-  const [confirming, setConfirming] = useState(false);
   const callAtOpen = useRef(view.ask?.call?.startsAt ?? null);
 
   useEffect(() => {
@@ -312,54 +310,31 @@ export function AskWindow({
     refresh();
   }, [refresh]);
 
-  const close = () => {
-    if (current === "note" && dirty) {
-      setConfirming(true);
-      return;
-    }
-    onClose();
-  };
-
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent
-          hideClose
-          frame="simple"
-          className={cn(current === "call" && "sm:max-w-[800px]")}
-          onEscapeKeyDown={(event) => {
-            if (current === "note" && dirty) {
-              event.preventDefault();
-              setConfirming(true);
-            }
-          }}
-        >
-          {current === "call" && <CallView view={view} onNote={() => setCurrent("note")} onBooked={onBooked} />}
-          {current === "booked" && <BookedView view={view} email={view.ask?.requestedByEmail ?? email} onDone={onClose} />}
-          {current === "note" && (
-            <NoteView
-              view={view}
-              onCall={canCall ? () => setCurrent("call") : null}
-              onDirtyChange={setDirty}
-              onSent={(note) => {
-                setSentNote(note);
-                setDirty(false);
-                setCurrent("sent");
-                refresh();
-              }}
-            />
-          )}
-          {current === "sent" && <SentView view={view} note={sentNote} email={email} onDone={onClose} />}
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        isOpen={confirming}
-        onCancelAction={() => setConfirming(false)}
-        onConfirmAction={() => {
-          setConfirming(false);
-          onClose();
-        }}
-      />
-    </>
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent
+        hideClose
+        frame="simple"
+        className={cn(current === "call" && "sm:max-w-[800px]")}
+        unsaved={current === "note" && dirty}
+      >
+        {current === "call" && <CallView view={view} onNote={() => setCurrent("note")} onBooked={onBooked} />}
+        {current === "booked" && <BookedView view={view} email={view.ask?.requestedByEmail ?? email} onDone={onClose} />}
+        {current === "note" && (
+          <NoteView
+            view={view}
+            onCall={canCall ? () => setCurrent("call") : null}
+            onDirtyChange={setDirty}
+            onSent={(note) => {
+              setSentNote(note);
+              setDirty(false);
+              setCurrent("sent");
+              refresh();
+            }}
+          />
+        )}
+        {current === "sent" && <SentView view={view} note={sentNote} email={email} onDone={onClose} />}
+      </DialogContent>
+    </Dialog>
   );
 }

@@ -24,7 +24,10 @@ export function ImpersonationBanner() {
     <div className="flex items-center justify-between gap-4 bg-accent-subtle px-6 py-3 text-body font-medium text-accent-text">
       <div className="flex min-w-0 items-center gap-2">
         <Icon icon={ViewIcon} size="sm" className="shrink-0" />
-        <span className="truncate">{t("impersonation.viewingAs", { name: displayName })}</span>
+        <span className="truncate">
+          {t("impersonation.viewingAs", { name: displayName })}
+          <span className="ml-3 font-normal text-secondary">{t("impersonation.aiOff", { name: displayName })}</span>
+        </span>
       </div>
 
       <Button type="button"

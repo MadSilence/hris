@@ -103,7 +103,7 @@ describe("UpsertRoleNameModal", () => {
 
     expect(mockForm).toHaveBeenCalledWith(
       expect.objectContaining({
-        submitText: "Create duplicate",
+        submitText: "Duplicate",
       }),
     );
   });

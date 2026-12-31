@@ -342,23 +342,6 @@
       "needFile": "Choose a file.",
       "forRequest": "For {name}’s request: {what}"
     },
-    "many": {
-      "title": "Request sent",
-      "asked": "{count, plural, one {Asked # person.} other {Asked # people.}}",
-      "skipped": "{count, plural, one {# wasn’t asked} other {# weren’t asked}}",
-      "DRAFT": "Hasn’t logged in yet",
-      "NO_ACCESS": "You can’t manage their documents",
-      "NOT_FOUND": "Not found",
-      "done": "Done",
-      "from": "{count, plural, one {From # person} other {From # people}}",
-      "fromSelected": "From the people picked",
-      "category": "Category",
-      "noCategory": "No category",
-      "uploadLine": "Upload: {what}",
-      "uploadLineDue": "Upload: {what} · due {date}",
-      "reasonCount": "{reason} · {count}",
-      "hint": "Each person gets a task and a notification; it closes when they upload."
-    },
     "fileExpires": "{name} · expires {date}",
     "noteExpires": "Your {what} expires on {date}. Please upload the new one.",
     "noteExpired": "Your {what} expired on {date}. Please upload the new one.",

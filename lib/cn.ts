@@ -10,7 +10,7 @@ const twMerge = extendTailwindMerge({
     theme: {
       // Every size `styles/globals.css` declares (`--text-*`); one missing here is dropped beside a colour.
       text: [
-        "greeting", "moment-greeting", "moment-title", "hint-title", "settings-home", "settings-title", "settings-find", "settings-search", "window-question", "page-title", "page-title-lg", "dialog-title", "section-title", "card-title", "body", "label", "hint", "micro", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
+        "greeting", "moment-greeting", "moment-title", "hint-title", "settings-home", "settings-title", "settings-find", "settings-search", "window-question", "page-title", "page-title-lg", "dialog-title", "panel-title", "section-title", "card-title", "body", "label", "hint", "micro", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
         "auth-display", "auth-lead", "auth-title", "deck-line", "widget-title",
         "hero-s", "hero-m", "hero-l", "hero-xl", "hero-xxl",
         "home-badge-day", "home-day", "home-greeting", "home-input", "home-micro", "home-pill",
@@ -18,7 +18,7 @@ const twMerge = extendTailwindMerge({
         "hub-celebration", "hub-cover", "hub-doc-title", "hub-sheet-title", "hub-heading", "hub-hero", "hub-reading", "hub-stat", "hub-title",
         "hub-pinned", "hub-card", "hub-tile", "hub-small", "hub-lead",
         "leave-balance", "leave-dates", "profile-name", "profile-job", "account-section", "task-title", "task-body",
-        "status-tile", "status-line", "record", "record-title",
+        "status-tile", "status-line", "answer", "answer-panel", "asked", "asked-panel", "record", "record-title",
         "profile-card-name", "profile-card-name-long", "profile-about", "profile-heading", "profile-time",
         "report-title", "report-section", "report-hero", "report-hero-m", "report-plaque", "report-state", "chart-total", "chart-small",
         "joiner-welcome", "joiner-welcome-phone", "joiner-days", "joiner-days-phone", "joiner-days-label", "joiner-lead", "joiner-message-phone",

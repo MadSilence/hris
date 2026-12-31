@@ -1,5 +1,6 @@
 "use client";
 
+import { NamedFace } from "@/components/ui/NamedFace";
 import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -7,13 +8,12 @@ import { cn } from "@/lib/cn";
 import { addDays, useShortDates } from "@/lib/date";
 import { isOpenProcess, type ProcessSummary } from "@/models/lifecycle";
 import { useLifecycleProcesses } from "@/components/modules/lifecycle/hooks";
-import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useReaderToday } from "@/components/hooks/useReaderToday";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Calendar03Icon, Login03Icon } from "@hugeicons/core-free-icons";
 import { PROCESS_VISUALS } from "@/components/modules/tasks/components/processVisuals";
 import {
   CounterPill,
-  PersonFace,
   SmallFooter,
   TWO_LINE_ROW,
   WidgetCard,
@@ -44,7 +44,7 @@ export const startsAhead = (p: Pick<ProcessSummary, "type" | "anchorDate">, toda
 export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
-  const today = useCompanyToday();
+  const today = useReaderToday();
   const query = useLifecycleProcesses(false);
   const open = (query.data ?? [])
     .filter(isOpenProcess)
@@ -119,7 +119,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
               <span className="relative h-1.5 min-w-0 flex-1 rounded-pill bg-mist" aria-hidden>
                 <span className={cn("absolute inset-y-0 left-0 rounded-pill", BAR[p.type])} style={{ width: `${share}%` }} />
                 <span className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${share}%` }}>
-                  <PersonFace name={name} avatarUrl={p.target.avatarUrl} size={28} />
+                  <NamedFace name={name} avatarUrl={p.target.avatarUrl} size={28} />
                 </span>
               </span>
               <span className="shrink-0 text-body tabular-nums text-secondary">{t("processes.progress", { done, total: p.taskCount })}</span>
@@ -143,7 +143,7 @@ export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) =>
               tabIndex={preview ? -1 : undefined}
               className={TWO_LINE_ROW.row}
             >
-              <PersonFace name={name} avatarUrl={p.target.avatarUrl} size={28} />
+              <NamedFace name={name} avatarUrl={p.target.avatarUrl} size={28} />
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className={TWO_LINE_ROW.name}>{name}</span>
                 <span className={lineClass(p)}>{typeLine(p)}</span>

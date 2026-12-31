@@ -18,11 +18,12 @@ describe("the ⋯ menu per status", () => {
 });
 
 describe("the paused card's one button", () => {
-  const paused = (reason: "MANUAL" | "OWNER_LEFT" | "OWNER_LACKS_RIGHT" | "TARGET_GONE") =>
+  const paused = (reason: "MANUAL" | "OWNER_LEFT" | "OWNER_BLOCKED" | "OWNER_LACKS_RIGHT" | "TARGET_GONE") =>
     summary({ status: "PAUSED", pause: { reason, by: null, at: null, detail: null, stepId: "s2" } });
 
   it.each([
     ["OWNER_LEFT", "makeMeOwner"],
+    ["OWNER_BLOCKED", "makeMeOwner"],
     ["OWNER_LACKS_RIGHT", "makeMeOwner"],
     ["TARGET_GONE", "fixStep"],
     ["MANUAL", "turnOn"],

@@ -51,7 +51,7 @@ export const NoteCard: React.FC<{
   subjectView: boolean;
   query?: string;
   actions: NoteActions;
-  highlight?: "added" | "link" | null;
+  highlight?: "link" | null;
   /** Drawn in place of the text while the note is edited. */
   editor?: React.ReactNode;
 }> = ({ note, userId, personName, companyName, canWrite, subjectView, query, actions, highlight, editor }) => {
@@ -78,12 +78,12 @@ export const NoteCard: React.FC<{
 
   return (
     <article
+      data-row={note.id}
       id={`note-${note.id}`}
       aria-label={authorName}
       className={cn(
         "note-r12 -mx-3 flex scroll-mt-24 gap-3 p-3",
         note.pinned && !query && "note-faint",
-        highlight === "added" && "note-just-added",
         highlight === "link" && "note-from-link",
       )}
     >

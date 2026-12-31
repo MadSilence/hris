@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, FormEvent, useEffect, useRef, useState } from "react";
+import { FC, FormEvent, useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import SettingsTrail from "@/components/layout/SettingsTrail";
 import { useQuery } from "@tanstack/react-query";
@@ -36,7 +36,6 @@ import {
   useSaveDocumentCategory,
 } from "@/components/modules/settings/modules/documentCategories/hooks/useDocumentCategoryMutations";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { ListEmptyState } from "@/components/feedback/ListEmptyState";
@@ -344,25 +343,19 @@ const CategoryFormModal: FC<{
     });
   };
 
-  const changes = [
+  const dirty = [
     name !== (category?.name ?? ""),
     requiresExpiry !== (category?.requiresExpiry ?? false),
     remind !== (category ? category.remindDaysBefore != null : true) || remindDays !== String(category?.remindDaysBefore ?? 30),
     defaultVisibility !== (category?.defaultVisibility ?? ""),
-  ].filter(Boolean).length;
-  const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({
-    dirty: changes > 0,
-    busy: isLoading,
-    onClose: onCancelAction,
-    onSave: () => submitFormIn(leaveFormRef),
-    changes,
-  });
+  ].some(Boolean);
+  const close = () => {
+    if (!isLoading) onCancelAction();
+  };
 
   return (
-    <>
-    <Dialog open={isOpen} onOpenChange={(open) => !open && discard.requestClose()}>
-      <DialogContent ref={leaveFormRef} size="md">
+    <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={dirty} size="md">
         <DialogHeader>
           <DialogTitle>{category ? t("editTitle") : t("newTitle")}</DialogTitle>
           {/* An edited category is named under the title; a new one still says what categories are for. */}
@@ -446,7 +439,7 @@ const CategoryFormModal: FC<{
           </div>
 
           <DialogFooter>
-            <DialogCancel disabled={isLoading} onClick={discard.requestClose}>
+            <DialogCancel disabled={isLoading} onClick={close}>
               {tCommon("actions.cancel")}
             </DialogCancel>
             <Button
@@ -461,7 +454,5 @@ const CategoryFormModal: FC<{
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 };

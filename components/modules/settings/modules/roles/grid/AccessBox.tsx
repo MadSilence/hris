@@ -17,6 +17,10 @@ type Props = {
   readOnly: boolean;
   /** Whether the role is Admin, which alone can be given some of the rows. */
   admin?: boolean;
+  /** Nobody gives this role less or more than it says, so nothing in it is "what everyone has". */
+  whole?: boolean;
+  /** Words with no boxes. */
+  plain?: boolean;
   onChange: (draft: AccessDraft) => void;
   /** Over the menu's levels — whose they are, where the page has no columns for it. */
   heading?: string;
@@ -36,12 +40,12 @@ const NotGiven: React.FC<{ words: "grid.ownerOnly" | "grid.adminOnly" }> = ({ wo
   <span className="flex min-h-8 items-center text-hint text-tertiary">{useTranslations("roles")(words)}</span>
 );
 
-const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, onChange, heading, name, text }) => {
+const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, whole, plain, onChange, heading, name, text }) => {
   const t = useTranslations("roles");
   const words = useGridWords();
   const box = effectiveIn(draft, base, row, column);
   const says = words.box(row, column, box);
-  const tone = !says ? "none" : addsIn(draft, base, row, column) ? "given" : "everyone";
+  const tone = !says ? "none" : whole || addsIn(draft, base, row, column) ? "given" : "everyone";
   const floor = floorIn(draft, base, row, column);
   const levels = levelsIn(row, column);
   const pick = (next: Partial<typeof box>) => onChange(pickBox(draft, saved, base, row, column, { ...box, ...next }));
@@ -79,6 +83,7 @@ const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, 
       text={text ?? says}
       changed={changedIn(saved, draft, row, column)}
       fixed={fixed}
+      plain={plain}
     />
   );
   if (fixed) return drawn;
@@ -95,20 +100,20 @@ const LevelBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, 
   );
 };
 
-const MuteBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, onChange, name }) => {
+const MuteBox: React.FC<Props> = ({ row, column, draft, saved, base, readOnly, whole, plain, onChange, name }) => {
   const t = useTranslations("roles");
   const words = useGridWords();
   const everyone = mutedIn(base);
   const muted = mutedIn(draft);
-  const all = MUTE_KINDS.filter(({ id }) => muted.includes(id) || everyone.includes(id)).length;
-  const text = all > 0 ? t("mute.count", { count: all, total: MUTE_KINDS.length }) : undefined;
+  const text = words.muted(draft, base);
   const drawn = (
     <GridBox
       name={name ?? t("grid.box", { row: words.label(row.id), whose: words.whose(column), level: text ?? t("levels.none") })}
-      tone={!text ? "none" : addsIn(draft, base, row, column) ? "given" : "everyone"}
+      tone={!text ? "none" : whole || addsIn(draft, base, row, column) ? "given" : "everyone"}
       text={text}
       changed={changedIn(saved, draft, row, column)}
       fixed={readOnly}
+      plain={plain}
     />
   );
   if (readOnly) return drawn;

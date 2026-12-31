@@ -9,7 +9,6 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useReferenceOptions } from "@/components/hooks/useReferenceOptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { parseTokens, usePlaceholderLabel } from "@/components/modules/automations/settings/tokens";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp/stepUp";
 import {
   updateUserAction,
   type UpdateUserActionInput,
@@ -79,7 +78,7 @@ const FillField: React.FC<{ name: Fillable; userId: string; onFilled: () => Prom
   const save = async (patch: Omit<UpdateUserActionInput, "userId">) => {
     setSaving(true);
     try {
-      const res = await withStepUpAction(() => updateUserAction({ userId, ...patch }));
+      const res = await updateUserAction({ userId, ...patch });
       if (res.status !== ActionStatus.SUCCESS) showActionError(res);
       else await onFilled();
     } finally {

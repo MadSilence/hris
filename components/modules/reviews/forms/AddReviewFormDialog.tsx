@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useRef } from "react";
-import Link from "next/link";
+import React, { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FileAddIcon, FileTextIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -20,7 +19,6 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { cn } from "@/lib/cn";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveReviewFormAction } from "@/components/modules/reviews/actions/reviewFormActions";
 import {
@@ -31,7 +29,6 @@ import {
 } from "@/components/modules/settings/modules/templates/hooks";
 import { FieldError } from "@/components/desact/field-error";
 
-const LIBRARY_HREF = "/settings/general/templates?kind=REVIEW_FORM";
 const BLANK = "blank";
 
 type Props = {
@@ -52,12 +49,10 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
   const t = useTranslations("reviews");
   const tCommon = useTranslations("common");
   const [choice, setChoice] = useState<string>(BLANK);
-  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const [applicationId, setApplicationId] = useState<string | null>(null);
 
   const templates = useTemplates("REVIEW_FORM", open);
@@ -73,7 +68,6 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
     setNameError(null);
     setError(null);
     setBusy(false);
-    setConfirmingCancel(false);
     setApplicationId(null);
   }, [open]);
 
@@ -101,13 +95,8 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
   ));
 
   const dirty = name.trim() !== "";
-  const requestClose = () => {
-    if (busy) return;
-    if (dirty) {
-      setConfirmingCancel(true);
-      return;
-    }
-    onCloseAction();
+  const close = () => {
+    if (!busy) onCloseAction();
   };
 
   const createBlank = async () => {
@@ -155,91 +144,73 @@ export function AddReviewFormDialog({ open, onCloseAction, onAddedAction, existi
   const library = templates.data ?? [];
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(v) => { if (!v) requestClose(); }}>
-        <DialogContent ref={leaveFormRef} className="sm:max-w-2xl">
-          <form onSubmit={submit} className="space-y-5">
-            <DialogHeader>
-              <DialogTitle>{t("forms.addForm")}</DialogTitle>
-              <DialogDescription>{t("addForm.description")}</DialogDescription>
-            </DialogHeader>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) close(); }}>
+      <DialogContent unsaved={dirty} className="sm:max-w-2xl">
+        <form onSubmit={submit} className="space-y-5">
+          <DialogHeader>
+            <DialogTitle>{t("forms.addForm")}</DialogTitle>
+            <DialogDescription>{t("addForm.description")}</DialogDescription>
+          </DialogHeader>
 
-            <div role="radiogroup" aria-label={t("addForm.startFrom")} className="grid gap-2 sm:grid-cols-2">
+          <div role="radiogroup" aria-label={t("addForm.startFrom")} className="grid gap-2 sm:grid-cols-2">
+            <ChoiceCard
+              selected={choice === BLANK}
+              disabled={busy}
+              icon={<Icon icon={FileAddIcon} size="sm" />}
+              title={t("addForm.blank.title")}
+              summary={t("addForm.blank.summary")}
+              onSelect={() => { setChoice(BLANK); setError(null); }}
+            />
+            {templates.isLoading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-[76px] rounded-popover" />)}
+            {library.map((tpl) => (
               <ChoiceCard
-                selected={choice === BLANK}
+                key={tpl.key}
+                selected={choice === tpl.key}
                 disabled={busy}
-                icon={<Icon icon={FileAddIcon} size="sm" />}
-                title={t("addForm.blank.title")}
-                summary={t("addForm.blank.summary")}
-                onSelect={() => { setChoice(BLANK); setError(null); }}
+                icon={<Icon icon={FileTextIcon} size="sm" />}
+                title={tpl.title}
+                summary={tpl.summary}
+                meta={tpl.appliedVersion != null ? t("addForm.addedBefore") : undefined}
+                onSelect={() => { setChoice(tpl.key); setError(null); }}
               />
-              {templates.isLoading && [0, 1, 2].map((i) => <Skeleton key={i} className="h-[76px] rounded-popover" />)}
-              {library.map((tpl) => (
-                <ChoiceCard
-                  key={tpl.key}
-                  selected={choice === tpl.key}
-                  disabled={busy}
-                  icon={<Icon icon={FileTextIcon} size="sm" />}
-                  title={tpl.title}
-                  summary={tpl.summary}
-                  meta={tpl.appliedVersion != null ? t("addForm.addedBefore") : undefined}
-                  onSelect={() => { setChoice(tpl.key); setError(null); }}
-                />
-              ))}
+            ))}
+          </div>
+
+          {template ? (
+            <TemplateNote
+              loading={preview.isLoading}
+              finalName={previewItem?.finalName ?? null}
+              renamed={Boolean(previewItem && previewItem.finalName !== previewItem.name)}
+              blocked={templateBlocked}
+              addedBefore={Boolean(addedBefore)}
+              reason={previewItem?.reason ?? null}
+            />
+          ) : (
+            <div className="space-y-1.5">
+              <RequiredLabel htmlFor="new-review-form-name" required>{tCommon("fields.name")}</RequiredLabel>
+              <Input
+                id="new-review-form-name"
+                value={name}
+                disabled={busy}
+                placeholder={t("addForm.namePlaceholder")}
+                aria-invalid={nameError ? true : undefined}
+                onChange={(e) => { setName(e.target.value); setNameError(null); }}
+              />
+              {nameError && <FieldError>{nameError}</FieldError>}
             </div>
+          )}
 
-            {template ? (
-              <TemplateNote
-                loading={preview.isLoading}
-                finalName={previewItem?.finalName ?? null}
-                renamed={Boolean(previewItem && previewItem.finalName !== previewItem.name)}
-                blocked={templateBlocked}
-                addedBefore={Boolean(addedBefore)}
-                reason={previewItem?.reason ?? null}
-              />
-            ) : (
-              <div className="space-y-1.5">
-                <RequiredLabel htmlFor="new-review-form-name" required>{tCommon("fields.name")}</RequiredLabel>
-                <Input
-                  id="new-review-form-name"
-                  value={name}
-                  disabled={busy}
-                  placeholder={t("addForm.namePlaceholder")}
-                  aria-invalid={nameError ? true : undefined}
-                  onChange={(e) => { setName(e.target.value); setNameError(null); }}
-                />
-                {nameError && <FieldError>{nameError}</FieldError>}
-              </div>
-            )}
+          <FormError message={error} />
 
-            <FormError message={error} />
-
-            <DialogFooter className="items-center sm:justify-between">
-              <Link href={LIBRARY_HREF} className="text-body text-accent-text underline-offset-4 hover:underline">
-                {t("addForm.browseLibrary")}
-              </Link>
-              <div className="flex gap-2">
-                <DialogCancel onClick={requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
-                <Button type="submit" disabled={busy || (template !== null && !preview.data)}>
-                  {busy ? t("addForm.adding") : addedBefore ? t("addForm.openIt") : tCommon("actions.add")}
-                </Button>
-              </div>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmCancelModal
-        onSaveAction={() => submitFormIn(leaveFormRef)}
-        isOpen={confirmingCancel}
-        changes={1}
-        onCancelAction={() => setConfirmingCancel(false)}
-        onConfirmAction={() => {
-          setConfirmingCancel(false);
-          onCloseAction();
-        }}
-      />
-    </>
+          <DialogFooter>
+            <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+            <Button type="submit" disabled={busy || (template !== null && !preview.data)}>
+              {busy ? t("addForm.adding") : addedBefore ? t("addForm.openIt") : tCommon("actions.add")}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

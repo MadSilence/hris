@@ -43,7 +43,7 @@ jest.mock("@/components/modules/publicHolidays/CalendarMark", () => ({ CalendarM
 jest.mock("@/components/modules/settings/modules/places/PlacePage", () => ({
   PlacePage: ({ mark, children }: { mark: React.ReactNode; children: React.ReactNode }) => <>{mark}{children}</>,
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ id, value, onChange }: { id: string; value: { id: string } | null; onChange: (v: null) => void }) => (
     <button id={id} type="button" onClick={() => onChange(null)}>{value?.id ?? "nobody"}</button>
   ),

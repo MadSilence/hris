@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: motion (product-wide)
 owner: Ulia
 updated: 2026-12-31
@@ -32,3 +32,11 @@ updated: 2026-12-31
 
 ## Changes to SPEC
 SPEC § 11 says the nod is the one motion and everything else stands still. Ulia approved 1 (the next card and the counter), 2, 3, 4, 5, 7 and 9 as drawn: each is an exception to § 11.
+
+## Built
+- **Where to see it:** Home › Waiting on you and My tasks; Tasks; onboarding; any list (archive a department, delete a note, add a task); any Settings page with the save bar; a first-time hint.
+- **Differs from the design:**
+  - Home › My tasks: a ticked task keeps its place, crossed out, until the day ends, so its row does not close there.
+  - The last row of a list goes at once: the empty state takes its place.
+  - More than ten rows coming or going at once, a new filter, search or sorting: nothing moves.
+- **Seen running** in a Settings list, with less motion too; the other places not yet.

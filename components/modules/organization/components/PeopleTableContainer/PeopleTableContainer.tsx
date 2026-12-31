@@ -1,13 +1,12 @@
 "use client";
 
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import Link from "next/link";
 import { useIsDemo } from "@/components/modules/demo";
 import { SelectionBar } from "@/components/ui/SelectionBar";
-import { UserQuestion01Icon, Download04Icon, File01Icon, Idea01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Download04Icon, Idea01Icon, MoreHorizontalIcon, PencilEdit02Icon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { PermissionGate } from "@/components/auth/PermissionGate";
-import { RequestManyDialog } from "@/components/modules/documents/components/RequestManyDialog";
-import { RequestDetailsWindow } from "@/components/modules/profileChanges";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -35,7 +34,6 @@ import { PeopleExport } from "@/components/modules/organization/components/Peopl
 import BulkEditModal, { type BulkEditTarget } from "@/components/modules/organization/components/BulkEdit/BulkEditModal";
 import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
 import { OrganizationFrame } from "@/components/modules/organization/components/OrganizationFrame";
-import { OrganizationNoAccess } from "@/components/modules/organization/components/OrganizationFrame/OrganizationNoAccess";
 
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -49,7 +47,7 @@ import { peopleHeld } from "@/components/modules/organization/hooks/usePeopleSea
 import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import { useLastHeight } from "./useLastHeight";
 import { arrangeColumns, usePeopleColumnsPreference } from "./peopleColumnsPreference";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useDraftCount } from "@/components/modules/organization/hooks/useDraftCount";
 import {
   usePeopleViewCounts,
@@ -127,9 +125,6 @@ const defaultColumns = (visible: FieldDTO[], nameLabel: string): ColumnItem[] =>
 const PeopleTableContainer: React.FC = () => {
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
-  const tSigning = useTranslations("signing");
-  const tChanges = useTranslations("profileChanges");
-  const canRequestDocuments = useCanAccess("PEOPLE.DOCUMENTS", "EDIT");
   // Picking people, saving a view and choosing columns are for whoever works on the list; a reader gets the plain one.
   const worksOnPeople = useCanAccess("PEOPLE.PROFILE", "EDIT");
   const addsPeople = useCanAccess("PEOPLE.PROFILE", "MANAGE", "COMPANY");
@@ -473,7 +468,7 @@ const PeopleTableContainer: React.FC = () => {
           filters,
           sort,
           q: debouncedQ,
-          drafts: showDrafts,
+          drafts: showDrafts,
           view: activeView === EVERYONE ? null : activeView,
           grouping,
         },
@@ -490,7 +485,7 @@ const PeopleTableContainer: React.FC = () => {
         filters,
         sort,
         q: debouncedQ,
-        drafts: showDrafts,
+        drafts: showDrafts,
         view: activeView === EVERYONE ? null : activeView,
         grouping,
       },
@@ -505,8 +500,6 @@ const PeopleTableContainer: React.FC = () => {
 
   // ── Bulk actions ──
   const [bulkOpen, setBulkOpen] = useState(false);
-  const [requestManyOpen, setRequestManyOpen] = useState(false);
-  const [requestDetailsFrom, setRequestDetailsFrom] = useState<string[] | null>(null);
   const bulkTarget: BulkEditTarget = bulkTargetFor(allMatching, selectedIds, {
     filters,
     q: params.q,
@@ -581,7 +574,7 @@ const PeopleTableContainer: React.FC = () => {
   // A next page or a re-read that failed leaves the rows already here on screen.
   const keepsRows = grouping === null && items.length > 0 && !(error instanceof ForbiddenError);
   const failure = (keepsRows ? null : listError) ?? (fieldsData ? null : fieldsError);
-  if (failure instanceof ForbiddenError) return <OrganizationNoAccess />;
+  if (failure instanceof ForbiddenError) return <AccessDenied />;
 
   // An empty list kept on screen while the next answer is fetched says nothing about that answer.
   const flatLoading = isLoading || (isPlaceholderData && items.length === 0);
@@ -663,14 +656,14 @@ const PeopleTableContainer: React.FC = () => {
         {heldCount > 0 ? (
           <div style={toolbarHeight ? { minHeight: toolbarHeight } : undefined}>
             <SelectionBar
-              lead="checkbox"
+              clearLast
               count={heldCount}
               onClear={clearSelection}
               onAskNoddo={askAboutSelected}
               offerAsk
               label={allMatching ? t("table.selection.allSelected", { count: matchingCount ?? heldCount }) : undefined}
               extra={
-                offerAllMatching && !allMatching ? (
+                offerAllMatching ? (
                   <button
                     type="button"
                     onClick={() => setAllMatching(true)}
@@ -678,26 +671,10 @@ const PeopleTableContainer: React.FC = () => {
                   >
                     {t("table.selection.selectAllMatching", { count: matchingCount ?? 0 })}
                   </button>
-                ) : allMatching ? (
-                  <button
-                    type="button"
-                    onClick={clearSelection}
-                    className="text-body font-medium text-accent-text underline-offset-2 hover:underline"
-                  >
-                    {t("table.selection.clearSelection")}
-                  </button>
                 ) : null
               }
               actions={[
                 { key: "edit", label: tCommon("actions.edit"), icon: PencilEdit02Icon, onClick: () => setBulkOpen(true) },
-                // Ask everyone picked to upload a document — offered to those who may edit others' documents.
-                ...(canRequestDocuments
-                  ? [{ key: "request", label: tSigning("requests.documents"), icon: File01Icon, onClick: () => setRequestManyOpen(true) }]
-                  : []),
-                // Named people only: who has what empty is counted for each of them.
-                ...(allMatching || !worksOnPeople
-                  ? []
-                  : [{ key: "details", label: tChanges("request.title"), icon: UserQuestion01Icon, onClick: () => setRequestDetailsFrom([...selectedIds]) }]),
               ]}
             />
           </div>
@@ -730,6 +707,7 @@ const PeopleTableContainer: React.FC = () => {
         {grouping === null ? (
           <PeopleTable
             data={items}
+            view={JSON.stringify([qForApi, filters, sort, showDrafts, hideSamples])}
             isLoading={loading}
             hasMore={Boolean(hasNextPage)}
             isLoadingMore={isFetchingNextPage}
@@ -791,23 +769,6 @@ const PeopleTableContainer: React.FC = () => {
         onApplied={clearSelection}
       />
 
-      {requestDetailsFrom && <RequestDetailsWindow userIds={requestDetailsFrom} onCloseAction={() => setRequestDetailsFrom(null)} />}
-
-      {requestManyOpen && (
-        <RequestManyDialog
-          target={bulkTarget.kind === "ids"
-            ? bulkTarget
-            : {
-                kind: "segment",
-                filters: bulkTarget.filters,
-                q: bulkTarget.q ?? null,
-                drafts: bulkTarget.drafts ?? null,
-                samples: bulkTarget.samples ?? null,
-              }}
-          count={heldCount}
-          onCloseAction={() => setRequestManyOpen(false)}
-        />
-      )}
 
       <PeopleExport
         open={exportOpen}

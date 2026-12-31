@@ -17,7 +17,7 @@ import {
   SettingsSection,
   SettingsSheet,
   SettingsValue,
-} from "@/components/modules/settings/shared/SettingsSheet";
+} from "@/components/ui/SettingsSheet";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
@@ -160,6 +160,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
               <SettingsField
                 label={t("identity.name")}
                 htmlFor="company-name"
+                required
                 error={nameMissing && tried ? t("identity.nameRequired") : null}
               >
                 <Input
@@ -171,7 +172,7 @@ export const CompanyProfileSettingsComponent: React.FC<Props> = ({
                   disabled={saving}
                 />
               </SettingsField>
-              <SettingsField label={t("identity.website")} htmlFor="company-website">
+              <SettingsField label={t("identity.website")} required={false} htmlFor="company-website">
                 <Input
                   id="company-website"
                   value={website}

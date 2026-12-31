@@ -16,12 +16,6 @@ export async function renameJobFamilyAction(input: { id: string; name: string; v
   });
 }
 
-export async function activateJobFamilyAction(input: { id: string; restoreJobIds: string[] }): Promise<ActionResult<void>> {
-  return runAction("activateJobFamilyAction", async () => {
-    await jobFamilyService.activateJobFamily(input);
-  });
-}
-
 export async function saveJobLevelsAction(input: JobLevelLadderInput): Promise<ActionResult<JobLevelLadder>> {
   return runAction("saveJobLevelsAction", () => jobLevelsService.saveLadder(input));
 }

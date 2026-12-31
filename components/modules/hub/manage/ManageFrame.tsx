@@ -4,10 +4,9 @@ import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/desact/button";
 import { PermissionGate, useCanAccess } from "@/components/auth";
 import { Skeleton } from "@/components/desact/skeleton";
-import { ErrorPage } from "@/components/feedback/ErrorPage";
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import type { AccessCheck } from "@/models/access";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { HubPage, HubTitle } from "../shared";
@@ -34,7 +33,7 @@ const RIGHT_CHECKS: Record<HubManageRight, AccessCheck[]> = {
  * words.
  */
 export const HubManageGate: React.FC<{ children: React.ReactNode; right?: HubManageRight }> = ({ children, right = "author" }) => (
-  <PermissionGate anyOf={RIGHT_CHECKS[right]} fallback={<HubPrivatePage />} loadingFallback={<ManageFrameSkeleton />}>
+  <PermissionGate anyOf={RIGHT_CHECKS[right]} fallback={<AccessDenied />} loadingFallback={<ManageFrameSkeleton />}>
     {children}
   </PermissionGate>
 );
@@ -50,24 +49,6 @@ const ManageFrameSkeleton: React.FC = () => (
     </div>
   </HubPage>
 );
-
-const HubPrivatePage: React.FC = () => {
-  const t = useTranslations("hub");
-  return (
-    <ErrorPage
-      scene="policies"
-      title={t("errors.privateTitle")}
-      line={t("errors.privateLine")}
-      actions={
-        <Button asChild>
-          <Link href="/hub" className="no-underline">
-            {t("errors.goToHub")}
-          </Link>
-        </Button>
-      }
-    />
-  );
-};
 
 const TABS = [
   { id: "overview", href: "/hub/manage" },

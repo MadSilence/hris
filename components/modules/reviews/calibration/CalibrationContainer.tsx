@@ -2,7 +2,7 @@
 
 import { firstWordOf } from "@/models/user/personName";
 import { PersonName } from "@/components/ui/PersonName";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PencilEdit02Icon, SquareLock02Icon, ViewOffSlashIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -26,7 +26,6 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -269,14 +268,12 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
       setTried(false);
     }
   }, [row]);
-  const changes = row === null ? 0 : [
-    rating !== (row.finalRating != null ? String(row.finalRating) : ""),
-    reason.trim() !== "",
-  ].filter(Boolean).length;
-  const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty: changes > 0, changes, busy, onClose: onCloseAction, onSave: () => submitFormIn(leaveFormRef) });
   if (!row) return null;
   const changed = rating !== "" && Number(rating) !== row.finalRating;
+  const dirty = rating !== (row.finalRating != null ? String(row.finalRating) : "") || reason.trim() !== "";
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   const save = async () => {
     setTried(true);
@@ -297,10 +294,9 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
   };
 
   return (
-    <>
-    <Dialog open onOpenChange={(v) => { if (!v) discard.requestClose(); }}>
+    <Dialog open onOpenChange={(v) => { if (!v) close(); }}>
       <DialogContent
-        ref={leaveFormRef}
+        unsaved={dirty}
         className="sm:max-w-md"
         // The first field is a dropdown: focused by the window itself, it would open over the form.
         onOpenAutoFocus={(event) => {
@@ -349,7 +345,7 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
           </div>
           <FormError message={error} />
           <DialogFooter className="mt-4">
-            <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
+            <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
             <Button type="submit" disabled={busy} loading={busy} loadingLabel={tCommon("actions.saving")}>
               {tCommon("actions.save")}
             </Button>
@@ -357,7 +353,5 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
         </form>
       </DialogContent>
     </Dialog>
-    <ConfirmCancelModal {...discard.confirmProps} />
-    </>
   );
 }

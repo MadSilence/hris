@@ -7,7 +7,8 @@ import { CancelCircleIcon, CheckmarkCircle02Icon } from "@hugeicons/core-free-ic
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import { finishFields, hrefOf, useChangeLine } from "@/components/modules/home/widgets/WaitingOnYouWidget";
+import { useChangeLine } from "@/components/modules/waiting/hooks/useChangeLine";
+import { finishFields, hrefOf } from "@/components/modules/waiting/lib/cards";
 import { DeclineChangeDialog } from "@/components/modules/profileChanges";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 import { FinishProfileWindow } from "@/components/modules/organization/modules/profile/components/DetailsRequest";
@@ -87,7 +88,7 @@ export const WaitingRow: React.FC<{
   const detail = answer?.how === "gone" ? answer.text : words.detail;
 
   return (
-    <li className="relative flex items-center gap-4 rounded-waiting-row bg-card px-4.5 py-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-3 max-md:p-3.5">
+    <li data-row={card.key} className="relative flex items-center gap-4 rounded-waiting-row bg-card px-4.5 py-4 max-md:flex-wrap max-md:gap-x-3 max-md:gap-y-3 max-md:p-3.5">
       {face ? (
         <PersonAvatar name={face.name} avatarUrl={face.avatarUrl} size={44} className="max-md:size-10" />
       ) : (

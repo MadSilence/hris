@@ -12,7 +12,7 @@ export type MfaStatusDTO = {
   /** The company requires it of this person: it cannot be switched off. */
   required: boolean;
   backupCodesLeft: number;
-  /** "Remember this device" is offered: the company allows it and the person is not a System Owner. */
+  /** "Remember this device" is offered: the company allows it and the person is not a System owner. */
   rememberAllowed: boolean;
   trustedDevices: TrustedDeviceDTO[];
 };
@@ -36,8 +36,6 @@ export type SecuritySettingsDTO = {
 };
 
 export type SecuritySettingsUpdate = Partial<Pick<SecuritySettingsDTO, "mfaRequired" | "mfaRememberDays" | "sessionIdleMinutes" | "version">>;
-
-export type StepUpRequest = { code?: string; backupCode?: string; password?: string };
 
 /**
  * `sys:two_step` — a person's two-step login: a factor in use or not, and whether the company's

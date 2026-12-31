@@ -19,7 +19,7 @@ Added 30 Dec 2026 — approved by Ulia. Built exactly like the approved emails (
 ## 2 · The daily email (frames 27, 28)
 - Subject "{n} updates from {company}". Heading the same. Text "Here’s what happened since yesterday." (+ " Things of one kind come together." when lines were merged).
 - Picture (no words): three notification strips stacked on the band (white, radius 16, a tile and two grey lines each; the front one with an accent tile).
-- Groups by area: **Time off**, **Your team**, **Reviews**, **Documents**, **Company news**, **Approvals**… header 13/18 600 tertiary. Each line: icon tile 32 Mist, or a stack of up to 3 avatars 28 (+N) when it merges several people; title 15/22 with the subject in 600; detail 14/20 tertiary; hairline between lines.
+- Groups by area: **Needs action** first — everything that waits for the reader, whatever it is about (31 Dec) — then **Time off**, **Your team**, **Reviews**, **Documents**, **Company news**, **Approvals**… header 13/18 600 tertiary. Each line: icon tile 32 Mist, or a stack of up to 3 avatars 28 (+N) when it merges several people; title 15/22 with the subject in 600; detail 14/20 tertiary; hairline between lines.
 - **Lines of one kind are merged** into one line (frame 28): "7 time off requests were canceled" / "Olivia Reed, Ben Taylor, Lily Walker and 4 more"; "3 people join your team"; "14 people finished their self-reviews"; "7 documents were added for you" / "Payslip December and 6 more"; "9 posts in Company news". So 42 updates read as 7 lines; there is no "…and N more".
 - Button **Open your inbox**. Footer adds "You get this email once a day, at 8:00. **Change the time** · **Unsubscribe**".
 - A daily email with one update is that update's own email (NOTIFICATIONS_BRIEF § 7).
@@ -51,6 +51,6 @@ None.
 - **Where to see it:** an email about something waiting for you, and the daily email.
 - **Differs from the design:**
   - The footer has no postal address: the product does not hold one for the company.
-  - Areas in the daily email are ours where the frames have none: *Tasks*, *Roles and access*, *Agents & flows*, *Reports*, *Other*.
+  - Areas in the daily email are ours where the frames have none: *Roles and access*, *Agents & flows*, *Reports*, *Other*.
   - An email is not sent when its question was answered before it went out.
 - **Images of the real screen:** none yet.

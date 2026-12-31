@@ -11,6 +11,7 @@ import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
 import { partialMock } from "@/test/types";
 
 // Saving a pin is a server action; these views never save one.
+jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings: () => ({ mutate: jest.fn(), isPending: false }) }));
 jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: jest.fn(), useCanAccess: jest.fn() }));
@@ -28,7 +29,6 @@ jest.mock("../hooks/useHomeMoments", () => ({
   useMomentSeen: () => ({ welcomedBack: jest.fn(), toldFirstTimeOff: jest.fn() }),
 }));
 jest.mock("@/components/modules/home/hooks", () => ({
-  useSaveHomeSettings: () => ({ mutate: jest.fn(), isPending: false }),
   homeQueryKeys: { root: ["HOME"] },
 }));
 // The person's own process block reads its own query; its tests are beside it.
@@ -69,7 +69,7 @@ jest.mock("@/components/modules/assistant", () => ({
   ...jest.requireActual("@/components/modules/assistant"),
   useAssistantShown: () => assistantShown,
 }));
-jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({ useWaitingOnMe: () => ({ data: undefined }) }));
+jest.mock("@/components/hooks/useWaitingOnMe", () => ({ useWaitingOnMe: () => ({ data: undefined }) }));
 
 const accessWith = (permissions: Partial<Record<ResourceCode, ResourceAccess>>): EffectiveAccess => ({
   systemOwner: false, admin: false, permissions, fields: {}, moduleSummary: {}, accessHash: "h",

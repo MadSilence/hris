@@ -18,13 +18,15 @@ type Props = Omit<React.ComponentProps<"button">, "children"> & {
   changed?: boolean;
   /** Nothing opens: drawn as it is, no button. */
   fixed?: boolean;
+  /** The word alone, no box round it: a page where nothing can ever be changed. */
+  plain?: boolean;
   /** One line, the rest in a tooltip; otherwise two. */
   oneLine?: boolean;
 };
 
 /** One box of an access grid: a word, or nothing. */
 export const GridBox = React.forwardRef<HTMLButtonElement, Props>(function GridBox(
-  { name, tone, text, icon, dashed, changed, fixed, oneLine, className, ...props },
+  { name, tone, text, icon, dashed, changed, fixed, plain, oneLine, className, ...props },
   ref,
 ) {
   const words = React.useRef<HTMLSpanElement>(null);
@@ -49,6 +51,7 @@ export const GridBox = React.forwardRef<HTMLButtonElement, Props>(function GridB
       )}
     </>
   );
+  if (plain) return <span role="img" aria-label={name} className="flex min-h-9.5 items-center justify-center gap-1.5 text-center text-label font-normal text-primary">{icon}{text}</span>;
   if (fixed) return <span role="img" aria-label={name} className={look}>{inside}</span>;
   const box = (
     <button

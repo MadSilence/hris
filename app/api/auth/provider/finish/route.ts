@@ -12,7 +12,7 @@ import { APP_HOME, companyOfRequest, safeReturnPath, requestOrigin } from "@/lib
 /**
  * Back on the origin. With a handoff, Java spends it only here and only with
  * this browser's `__Host-provider-origin`, then does what the round trip was for: a session and the page the person
- * was going to (an invitation's `/welcome`), the second step, or — Connect, re-authentication — back to the page it
+ * was going to (an invitation's `/welcome`), the second step, or — Connect — back to the page it
  * started from. Without one, the provider refused on the way: back to the page the button was on.
  */
 export const GET = async (req: NextRequest) => {
@@ -47,8 +47,7 @@ export const GET = async (req: NextRequest) => {
       const page = safeReturnPath(result.returnTo ?? "/preferences");
       // Home has nothing to say about it, and the query would stay in the address bar.
       if (page === APP_HOME) return to(page);
-      const mark = result.purpose === "REAUTH" ? "confirmed" : "connected";
-      return to(`${page}${page.includes("?") ? "&" : "?"}provider=${mark}`);
+      return to(`${page}${page.includes("?") ? "&" : "?"}provider=connected`);
     }
     return endSignIn(result, { company, returnTo: result.returnTo, answer: to });
   } catch (error) {

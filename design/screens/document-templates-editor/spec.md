@@ -123,6 +123,7 @@ None.
 - **Where to see it:** Settings › Documents › Templates, a template.
 - **Differs from the design:**
   - Our words: the menu of a table’s rows and columns, “New page”.
+  - The page is drawn by the same stylesheet as the PDF: columns by their content, the logo 24 high (no logo: the company’s first letter on an accent square and its name), a highlight in the accent’s tint.
   - Archiving goes back to the list.
   - Two versions published on one day show their time.
   - A *To fill in* put in before any signature has no signer until one is chosen.

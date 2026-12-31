@@ -15,13 +15,11 @@ import {
   unblockUserAction,
   unlockUserAction,
 } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { resetUserMfaAction } from "@/components/modules/mfa/actions";
 
 /**
  * The small windows Manage account opens over itself: Block and Unblock with an optional reason, Reset two-step login
- * with an out-of-band tick, and Unlock. None asks "confirm it is you" except over a protected account, where the server
- * asks and `withStepUpAction` answers.
+ * with an out-of-band tick, and Unlock.
  */
 export type AccountAccessKind = "BLOCK" | "UNBLOCK" | "UNLOCK" | "RESET_MFA";
 
@@ -84,7 +82,7 @@ function SimpleAccessWindow({
     setError(null);
     try {
       if (kind === "UNLOCK") {
-        const res = await withStepUpAction(() => unlockUserAction({ userId }));
+        const res = await unlockUserAction({ userId });
         onCloseAction();
         if (res.status === ActionStatus.SUCCESS) {
           showSuccess(t("profile.access.unlocked", { name: fullName }));
@@ -95,8 +93,7 @@ function SimpleAccessWindow({
         return;
       }
       const submission = { userId, reason: reason.trim() || null };
-      const res = await withStepUpAction(() =>
-        kind === "BLOCK" ? blockUserAction(submission) : unblockUserAction(submission));
+      const res = await (kind === "BLOCK" ? blockUserAction(submission) : unblockUserAction(submission));
       if (res.status === ActionStatus.SUCCESS) {
         onCloseAction();
         // Unblocking ends with a toast; a block shows itself in the dialog's red line.
@@ -160,10 +157,7 @@ function SimpleAccessWindow({
   );
 }
 
-/**
- * The tick only: the admin confirms the person was checked another way than email; the journal records who. No
- * password — only a protected account makes the server ask "confirm it is you", answered by `withStepUpAction`.
- */
+/** The tick only: the admin confirms the person was checked another way than email; the journal records who. */
 function ResetTwoStepWindow({
   open, userId, firstName, onCloseAction, onChangedAction,
 }: { open: boolean } & Pick<Props, "userId" | "firstName" | "onCloseAction" | "onChangedAction">) {
@@ -178,7 +172,7 @@ function ResetTwoStepWindow({
     setTickError(null);
     setBusy(true);
     try {
-      const res = await withStepUpAction(() => resetUserMfaAction(userId, verified));
+      const res = await resetUserMfaAction(userId, verified);
       if (res.status === ActionStatus.SUCCESS) {
         onCloseAction();
         showSuccess(t("profile.access.mfaReset"));

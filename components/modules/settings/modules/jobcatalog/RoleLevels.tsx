@@ -7,8 +7,8 @@ import { Add01Icon, Delete02Icon, Layers01Icon, UserGroupIcon } from "@hugeicons
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { Icon } from "@/components/desact/icon";
-import { PeopleFaces } from "@/components/modules/settings/shared/PersonLine";
-import { SettingsTableSection } from "@/components/modules/settings/shared/SettingsSheet";
+import { PeopleFaces } from "@/components/ui/PersonLine";
+import { SettingsTableSection } from "@/components/ui/SettingsSheet";
 import type { JobLevel, JobRole, JobRolePosition } from "@/models/job";
 import { RemoveLevelDialog } from "./RemoveLevelDialog";
 

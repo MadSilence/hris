@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { TickDouble02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { MovingBlock } from "@/components/ui/ListMotion";
 import type { useNotificationPages } from "@/components/modules/notifications/hooks/useNotifications";
 import type { InboxDay, Notification } from "@/models/notifications";
 import { UpdateRow, UpdateRowSkeleton } from "./UpdateRow";
@@ -44,7 +45,7 @@ export const UpdateDays: React.FC<{
 
   const groups = groupByDay(data?.pages.flatMap((page) => page.items) ?? [], data?.pages[0]?.days ?? []);
   return (
-    <div className="flex min-w-0 flex-col gap-7">
+    <MovingBlock view={String(data?.pages.length)} className="flex min-w-0 flex-col gap-7">
       {groups.map(({ day, items }, index) => {
         const name = t(`inbox.day.${day.key}`);
         // History counts what is loaded, and only a day that ended above what is not.
@@ -80,7 +81,7 @@ export const UpdateDays: React.FC<{
           <UpdateRowSkeleton />
         </div>
       )}
-    </div>
+    </MovingBlock>
   );
 };
 

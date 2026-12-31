@@ -4,8 +4,6 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
-  AiMagicIcon,
-  ArrowRight02Icon,
   Attachment01Icon,
   Calendar03Icon,
   CheckmarkCircle02Icon,
@@ -18,13 +16,12 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/desact/badge";
-import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
-import { StatusBadge } from "@/components/ui/StatusBadge";
 import { FormIconTile, saveFormDraft } from "@/components/modules/forms/shared";
 import type { FormWrite, QuestionType } from "@/models/forms";
 import { isRequired } from "@/models/forms/questions";
 import type { AnswerBlock } from "../model/types";
+import { DismissedDraft, DraftCard } from "./DraftCard";
 
 type FormBlock = Extract<AnswerBlock, { kind: "formDraft" }>;
 
@@ -66,9 +63,7 @@ export const FormDraftCard: React.FC<{
   const router = useRouter();
   const { form } = block;
 
-  if (block.state === "dismissed") {
-    return <p className="text-hint text-tertiary">{t("dismissed", { name: form.name })}</p>;
-  }
+  if (block.state === "dismissed") return <DismissedDraft name={form.name} />;
 
   const open = () => {
     const draftId = saveFormDraft(formWriteOf(form));
@@ -77,22 +72,18 @@ export const FormDraftCard: React.FC<{
   };
 
   return (
-    <div
-      data-slot="form-draft-card"
-      className="flex w-full max-w-[480px] flex-col gap-3 rounded-card bg-card px-[18px] pt-4 pb-3.5 shadow-card"
-    >
-      <span className="flex items-center gap-1.5 text-hint text-tertiary">
-        <Icon icon={AiMagicIcon} size="sm" className="size-3.5 text-accent" />
-        {t("drafted")}
-      </span>
-      <span className="flex min-w-0 items-center gap-2">
-        <FormIconTile colour="ACCENT" icon="TASK" />
-        <span className="truncate text-card-title text-primary">{form.name}</span>
+    <DraftCard
+      slot="form-draft-card"
+      title={form.name}
+      tile={<FormIconTile colour="ACCENT" icon="TASK" />}
+      kind={
         <Badge data-slot="form-category" className="rounded-pill bg-status-approved-bg text-status-approved-text">
           {t(`category.${form.category}`)}
         </Badge>
-        <StatusBadge status="draft" label={t("draft")} />
-      </span>
+      }
+      onDismiss={() => onChange({ ...block, state: "dismissed" })}
+      onOpen={open}
+    >
       <ol aria-label={t("questions")} className="flex flex-col rounded-tint border border-divider px-4 py-1">
         {form.questions.map((q, i) => (
           <li key={q.id} className="flex items-start gap-3 border-t border-mist py-3 first:border-t-0">
@@ -108,15 +99,6 @@ export const FormDraftCard: React.FC<{
       <p className="text-hint text-tertiary">
         {t("summary", { count: form.questions.length, required: form.questions.filter(isRequired).length })}
       </p>
-      <div className="mt-1 flex items-center gap-3">
-        <Button type="button" variant="secondary" size="sm" onClick={() => onChange({ ...block, state: "dismissed" })}>
-          {t("dismiss")}
-        </Button>
-        <Button type="button" size="sm" className="ml-auto" onClick={open}>
-          {t("openInEditor")}
-          <Icon icon={ArrowRight02Icon} size="sm" />
-        </Button>
-      </div>
-    </div>
+    </DraftCard>
   );
 };

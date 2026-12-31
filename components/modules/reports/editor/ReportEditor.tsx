@@ -347,7 +347,7 @@ const EditorBody: React.FC<{
                 aria-label={t("header.rename", { name: shownName })}
                 className="group flex min-w-0 items-center gap-2 rounded-control text-left"
               >
-                <DialogTitle className="truncate text-section-title text-primary">
+                <DialogTitle className="truncate">
                   {shownName}
                 </DialogTitle>
                 <Icon

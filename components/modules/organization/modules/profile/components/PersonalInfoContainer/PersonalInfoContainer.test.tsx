@@ -9,7 +9,7 @@ import type { FieldDTO } from "@/models/user/fields";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { partialMock } from "@/test/types";
 import type { DetailsChoice, DetailsRequest, ProfileChange } from "@/models/profileChanges";
 import { terminateUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
@@ -21,10 +21,10 @@ import type { PersonOvertime } from "@/models/salary";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 
 jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups");
-jest.mock("@/components/modules/organization/hooks/useUserFields/useUserFields");
+jest.mock("@/components/hooks/useUserFields");
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction");
 const mockSetDirty = jest.fn();
-jest.mock("@/components/modules/organization/modules/profile/context/ProfileEditGuard", () => ({
+jest.mock("@/components/hooks/ProfileEditGuard", () => ({
   useProfileEditGuard: () => ({ setDirty: mockSetDirty, isDirty: false }),
 }));
 // Scheduled changes have their own tests (ScheduledChanges/); here nothing is scheduled.

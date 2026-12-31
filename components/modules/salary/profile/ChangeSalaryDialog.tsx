@@ -1,7 +1,7 @@
 "use client";
 
 import { errorCodes } from "@/lib/errors/codes";
-import { useEffect, useId, useMemo, useState, useRef } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -15,7 +15,6 @@ import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
@@ -30,7 +29,6 @@ import { useCreateSalaryChange, useDeleteSalaryExtra, useUpdateSalaryChange, use
 import { salaryBefore } from "../lib/scheduled";
 import { dayBefore, endBefore, extrasInOtherCurrencyOn, percentagesOn } from "./oldCurrencyExtras";
 import { ActionError } from "@/lib/errors/ActionError";
-import { changedFields } from "@/lib/changedFields";
 
 /** The seven reasons for a change, in that order. */
 export const SALARY_REASONS: SalaryReason[] = [
@@ -98,7 +96,6 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   }, [mode, current, defaultCurrency, today]);
 
   const [amount, setAmount] = useState(initial.amount);
-  const leaveFormRef = useRef<HTMLDivElement>(null);
   const [currency, setCurrency] = useState<string | null>(initial.currency);
   const [basis, setBasis] = useState<SalaryBasis>(initial.basis);
   const [from, setFrom] = useState(initial.from);
@@ -107,7 +104,6 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
   const [tried, setTried] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [confirmClose, setConfirmClose] = useState(false);
   // The server refused the new currency, or pay by the hour, over extras still paid the old way; they are listed to end.
   const [refusedOver, setRefusedOver] = useState<"currency" | "basis" | null>(null);
   const [ending, setEnding] = useState<string | null>(null);
@@ -144,10 +140,8 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     basis: fieldErrors.basis,
   };
 
-  const requestClose = () => {
-    if (busy) return;
-    if (dirty) setConfirmClose(true);
-    else onOpenChange(false);
+  const close = () => {
+    if (!busy) onOpenChange(false);
   };
 
   const submit = async () => {
@@ -237,172 +231,160 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
     : basis === "HOUR" ? t("change.newHourly") : t("change.newMonthly");
 
   return (
-    <>
-      <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <DialogContent ref={leaveFormRef} frame="simple">
-          <form
-            noValidate
-            className="flex flex-col gap-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void submit();
-            }}
-          >
-            <SalaryDialogHeader title={title} />
-            <DialogDescription className="sr-only">{title}</DialogDescription>
-            <FormError message={serverError} />
+    <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
+      <DialogContent unsaved={dirty} frame="simple">
+        <form
+          noValidate
+          className="flex flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void submit();
+          }}
+        >
+          <SalaryDialogHeader title={title} />
+          <DialogDescription className="sr-only">{title}</DialogDescription>
+          <FormError message={serverError} />
 
-            <div className="flex flex-col gap-1.5">
-              <RequiredLabel required>{t("change.paidBy")}</RequiredLabel>
-              <SegmentedControl<SalaryBasis>
-                aria-label={t("change.paidBy")}
-                value={basis}
-                onChange={setBasis}
-                options={[
-                  { value: "MONTH", label: t("change.basis.MONTH") },
-                  { value: "HOUR", label: t("change.basis.HOUR") },
-                ]}
+          <div className="flex flex-col gap-1.5">
+            <RequiredLabel required>{t("change.paidBy")}</RequiredLabel>
+            <SegmentedControl<SalaryBasis>
+              aria-label={t("change.paidBy")}
+              value={basis}
+              onChange={setBasis}
+              options={[
+                { value: "MONTH", label: t("change.basis.MONTH") },
+                { value: "HOUR", label: t("change.basis.HOUR") },
+              ]}
+            />
+            <FieldError>{errors.basis}</FieldError>
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <RequiredLabel htmlFor={ids.amount} required>{amountLabel}</RequiredLabel>
+              <MoneyInput
+                id={ids.amount}
+                amount={amount}
+                onAmountChange={setAmount}
+                currency={currency}
+                onCurrencyChange={setCurrency}
+                invalid={Boolean(errors.amount || errors.currency)}
+                currencyLabel={t("currency.label")}
               />
-              <FieldError>{errors.basis}</FieldError>
+              <FieldError>{errors.amount ?? errors.currency}</FieldError>
             </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <RequiredLabel htmlFor={ids.amount} required>{amountLabel}</RequiredLabel>
-                <MoneyInput
-                  id={ids.amount}
-                  amount={amount}
-                  onAmountChange={setAmount}
-                  currency={currency}
-                  onCurrencyChange={setCurrency}
-                  invalid={Boolean(errors.amount || errors.currency)}
-                  currencyLabel={t("currency.label")}
-                />
-                <FieldError>{errors.amount ?? errors.currency}</FieldError>
-              </div>
-              <div className="flex min-w-0 flex-col gap-1.5">
-                <RequiredLabel htmlFor={ids.from} required>{t("change.from")}</RequiredLabel>
-                <DatePicker id={ids.from} value={from} onChange={setFrom} clearable={false} invalid={Boolean(errors.from)} />
-                <FieldError>{errors.from}</FieldError>
-              </div>
-              {/* Across both columns: an extra's name and its amount need the room the date column leaves. */}
-              {inTheWay.length > 0 && from ? (
-                <ul className="col-span-2 flex flex-col gap-1">
-                  {inTheWay.map((extra) => {
-                    const how = endBefore(extra, from);
-                    return (
-                      <li key={extra.id} className="flex items-center gap-2 text-label">
-                        <span className="min-w-0 flex-1 truncate text-primary">
-                          {extra.name}
-                          {extra.amount !== null && extra.currency ? (
-                            <span className="text-tertiary"> · {money({ amount: extra.amount, currency: extra.currency }, { cents: true })}</span>
-                          ) : null}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="sm"
-                          loading={ending === extra.id}
-                          disabled={ending !== null && ending !== extra.id}
-                          onClick={() => void takeOutOfTheWay(extra)}
-                        >
-                          {how.kind === "end"
-                            ? t("change.oldCurrencyExtras.endOn", { date: formatDate(dayBefore(from)) })
-                            : t("change.oldCurrencyExtras.remove")}
-                        </Button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : null}
+            <div className="flex min-w-0 flex-col gap-1.5">
+              <RequiredLabel htmlFor={ids.from} required>{t("change.from")}</RequiredLabel>
+              <DatePicker id={ids.from} value={from} onChange={setFrom} clearable={false} invalid={Boolean(errors.from)} />
+              <FieldError>{errors.from}</FieldError>
             </div>
-
-            {!first && before && after ? (
-              <div className="flex items-center gap-3 rounded-task-column bg-accent-subtle px-4 py-3.5">
-                <span className="text-body text-tertiary line-through">{agreed(before)}</span>
-                <Icon icon={ArrowRight01Icon} size="sm" className="text-primary" />
-                <span className="font-heading text-section-title text-primary tabular-nums">{agreed(after)}</span>
-                {pct !== null && pct !== 0 ? (
-                  <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
-                    <TrendArrow up={pct > 0} />
-                    {percent(pct)}
-                  </span>
-                ) : before.currency !== after.currency ? (
-                  <span className="inline-flex h-6 items-center rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
-                    {t("panel.newCurrency")}
-                  </span>
-                ) : null}
-                <span className="flex-1" />
-                {yearly ? <span className="text-label font-normal text-secondary">{t("change.perYear", { amount: yearly })}</span> : null}
-              </div>
-            ) : null}
-
-            {first ? null : (
-              <div className="flex flex-col gap-1.5">
-                <RequiredLabel htmlFor={ids.why} required>{t("change.why")}</RequiredLabel>
-                <ChoiceMenu<SalaryReason | null>
-                  label={t("change.why")}
-                  className="w-(--radix-dropdown-menu-trigger-width)"
-                  options={SALARY_REASONS.map((r) => ({ value: r, label: t(`change.reason.${r}`) }))}
-                  value={reason}
-                  onChange={setReason}
-                  trigger={
-                    <button
-                      id={ids.why}
-                      type="button"
-                      className={cn(
-                        "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-left text-body outline-none",
-                        "hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus",
-                        errors.reason && "border-danger",
-                      )}
-                    >
-                      <span className={cn("min-w-0 flex-1 truncate", reason ? "text-primary" : "text-tertiary")}>
-                        {reason ? t(`change.reason.${reason}`) : t("change.pickReason")}
+            {/* Across both columns: an extra's name and its amount need the room the date column leaves. */}
+            {inTheWay.length > 0 && from ? (
+              <ul className="col-span-2 flex flex-col gap-1">
+                {inTheWay.map((extra) => {
+                  const how = endBefore(extra, from);
+                  return (
+                    <li key={extra.id} className="flex items-center gap-2 text-label">
+                      <span className="min-w-0 flex-1 truncate text-primary">
+                        {extra.name}
+                        {extra.amount !== null && extra.currency ? (
+                          <span className="text-tertiary"> · {money({ amount: extra.amount, currency: extra.currency }, { cents: true })}</span>
+                        ) : null}
                       </span>
-                      <Icon icon={ArrowDown01Icon} size="sm" className="text-primary" />
-                    </button>
-                  }
-                />
-                <FieldError>{errors.reason}</FieldError>
-              </div>
-            )}
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        loading={ending === extra.id}
+                        disabled={ending !== null && ending !== extra.id}
+                        onClick={() => void takeOutOfTheWay(extra)}
+                      >
+                        {how.kind === "end"
+                          ? t("change.oldCurrencyExtras.endOn", { date: formatDate(dayBefore(from)) })
+                          : t("change.oldCurrencyExtras.remove")}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+          </div>
 
+          {!first && before && after ? (
+            <div className="flex items-center gap-3 rounded-task-column bg-accent-subtle px-4 py-3.5">
+              <span className="text-body text-tertiary line-through">{agreed(before)}</span>
+              <Icon icon={ArrowRight01Icon} size="sm" className="text-primary" />
+              <span className="font-heading text-section-title text-primary tabular-nums">{agreed(after)}</span>
+              {pct !== null && pct !== 0 ? (
+                <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
+                  <TrendArrow up={pct > 0} />
+                  {percent(pct)}
+                </span>
+              ) : before.currency !== after.currency ? (
+                <span className="inline-flex h-6 items-center rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
+                  {t("panel.newCurrency")}
+                </span>
+              ) : null}
+              <span className="flex-1" />
+              {yearly ? <span className="text-label font-normal text-secondary">{t("change.perYear", { amount: yearly })}</span> : null}
+            </div>
+          ) : null}
+
+          {first ? null : (
             <div className="flex flex-col gap-1.5">
-              <RequiredLabel htmlFor={ids.note}>{t("change.note")}</RequiredLabel>
-              <Textarea
-                id={ids.note}
-                value={note}
-                onChange={(e) => setNote(e.currentTarget.value)}
-                placeholder={t("change.notePlaceholder")}
-                rows={3}
-                aria-invalid={Boolean(errors.note) || undefined}
+              <RequiredLabel htmlFor={ids.why} required>{t("change.why")}</RequiredLabel>
+              <ChoiceMenu<SalaryReason | null>
+                label={t("change.why")}
+                className="w-(--radix-dropdown-menu-trigger-width)"
+                options={SALARY_REASONS.map((r) => ({ value: r, label: t(`change.reason.${r}`) }))}
+                value={reason}
+                onChange={setReason}
+                trigger={
+                  <button
+                    id={ids.why}
+                    type="button"
+                    className={cn(
+                      "flex h-9 w-full items-center gap-2 rounded-control border border-strong bg-card px-3 text-left text-body outline-none",
+                      "hover:bg-subtle focus-visible:border-accent focus-visible:shadow-focus",
+                      errors.reason && "border-danger",
+                    )}
+                  >
+                    <span className={cn("min-w-0 flex-1 truncate", reason ? "text-primary" : "text-tertiary")}>
+                      {reason ? t(`change.reason.${reason}`) : t("change.pickReason")}
+                    </span>
+                    <Icon icon={ArrowDown01Icon} size="sm" className="text-primary" />
+                  </button>
+                }
               />
-              <FieldError>{errors.note}</FieldError>
+              <FieldError>{errors.reason}</FieldError>
             </div>
+          )}
 
-            {info ? <Banner className="text-label">{info}</Banner> : null}
+          <div className="flex flex-col gap-1.5">
+            <RequiredLabel htmlFor={ids.note} required={false}>{t("change.note")}</RequiredLabel>
+            <Textarea
+              id={ids.note}
+              value={note}
+              onChange={(e) => setNote(e.currentTarget.value)}
+              placeholder={t("change.notePlaceholder")}
+              rows={3}
+              aria-invalid={Boolean(errors.note) || undefined}
+            />
+            <FieldError>{errors.note}</FieldError>
+          </div>
 
-            <div className="flex justify-end gap-2">
-              <DialogCancel variant="ghost" onClick={requestClose}>
-                {t("change.cancel")}
-              </DialogCancel>
-              <Button type="submit" loading={busy}>
-                {ahead ? t("change.schedule") : t("change.save")}
-              </Button>
-            </div>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal
-        onSaveAction={() => submitFormIn(leaveFormRef)}
-        isOpen={confirmClose}
-        changes={changedFields<object>(initial, { amount, currency, basis, from, reason, note }).length}
-        onCancelAction={() => setConfirmClose(false)}
-        onConfirmAction={() => {
-          setConfirmClose(false);
-          onOpenChange(false);
-        }}
-      />
-    </>
+          {info ? <Banner className="text-label">{info}</Banner> : null}
+
+          <div className="flex justify-end gap-2">
+            <DialogCancel variant="ghost" onClick={close}>
+              {t("change.cancel")}
+            </DialogCancel>
+            <Button type="submit" loading={busy}>
+              {ahead ? t("change.schedule") : t("change.save")}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

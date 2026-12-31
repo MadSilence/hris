@@ -7,7 +7,7 @@ import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
-import { SettingsSheet } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useSaveJobLevels } from "./hooks/useJobCatalog";

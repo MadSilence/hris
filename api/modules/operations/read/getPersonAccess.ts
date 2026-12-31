@@ -1,7 +1,7 @@
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
 import type { Operation } from "../operation";
-import { LEVEL_WORDS } from "./roleGrants";
+import { LEVEL_WORDS, spoken } from "./roleGrants";
 
 type Args = { personId: string };
 
@@ -9,7 +9,7 @@ type Args = { personId: string };
 export const getPersonAccess: Operation<Args> = {
   name: "get_person_access",
   description:
-    "Reads what a person may see and do: the roles they hold and what those roles grant together — each area and action with over whom, and each field they may view or edit. For whoever may manage people's roles." + LEVEL_WORDS,
+    "Reads what a person may see and do: the roles they have and what those roles give together — each thing and level with over whom, and each field they may view or edit. For whoever may manage people's roles." + LEVEL_WORDS,
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: {
@@ -25,8 +25,8 @@ export const getPersonAccess: Operation<Args> = {
     return {
       roles: roles.map((r) => ({ id: r.id, name: r.name })),
       systemOwner: preview.systemOwner,
-      may: preview.permissions.map((p) => ({ area: p.label, action: p.action, over: p.scopes })),
-      fields: preview.fields.map((f) => ({ field: f.label, action: f.action, over: f.scopes })),
+      may: preview.permissions.map((p) => ({ what: p.label, ...spoken({ action: p.action, over: p.scopes }, p.resourceCode) })),
+      fields: preview.fields.map((f) => ({ field: f.label, ...spoken({ action: f.action, over: f.scopes }) })),
     };
   },
 };

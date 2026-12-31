@@ -9,6 +9,8 @@ jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {}
 jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: (asked: unknown) => mockMay(asked) }));
 const mockGet = jest.fn();
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockGet(path) } }));
+const mockHold = jest.fn();
+jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (input: unknown) => mockHold(input) }));
 const mockCreateRole = jest.fn();
 const mockOpenLevel = jest.fn();
 const mockCreateFamily = jest.fn();
@@ -125,16 +127,34 @@ describe("the job catalog", () => {
     expect(screen.getByRole("textbox", { name: "Job name" })).toHaveValue("Backend Engineer");
   });
 
-  it("keeps what is archived in a window: a job by its family, a family with what it holds", async () => {
+  it("turns into what is archived: a job by its family, a family with what it holds", async () => {
     const clerk = { ...engineering.jobs[0], id: "c1", name: "Clerk", archived: true, archivedAt: "2025-11-03T10:00:00", archivedByName: null };
     const closed: JobFamily = { ...engineering, id: "f2", name: "Closed", archived: true, archivedAt: "2025-11-04T10:00:00", archivedByName: "Lena Novak" };
     show([{ ...engineering, jobs: [...engineering.jobs, clerk] }, closed], { levels: [MID], unused: false, version: "v1" });
     fireEvent.click(await screen.findByRole("button", { name: /Archived\s*2/ }));
-    const window = screen.getByRole("dialog", { name: "Archived jobs" });
-    expect(within(window).getByText("Engineering · archived 3 Nov 2025")).toBeInTheDocument();
-    expect(within(window).getByText("Job family, 1 job · archived 4 Nov 2025 by Lena Novak")).toBeInTheDocument();
-    fireEvent.keyDown(within(window).getByRole("button", { name: "Actions for Closed" }), { key: "Enter" });
-    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual(["Delete family"]);
+    expect(screen.queryByRole("button", { name: "Edit levels" })).toBeNull();
+    const cells = (row: HTMLElement) => within(row).getAllByRole("cell").map((cell) => cell.textContent);
+    const [job, family] = screen.getAllByRole("row").slice(1);
+    expect(cells(job).slice(0, 4)).toEqual(["Clerk", "Engineering", "", "3 Nov 2025"]);
+    expect(cells(family).slice(0, 2)).toEqual(["Closed1 job", "—"]);
+
+    mockGet.mockResolvedValue({ pausedRules: [], archivedJobs: [{ id: "b2", archivedWithFamily: true }, { id: "b9", archivedWithFamily: false }] });
+    mockHold.mockResolvedValue(true);
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unarchive Closed" })));
+    expect(mockHold).toHaveBeenCalledWith(expect.objectContaining({ kind: "JOB_FAMILY_UNARCHIVE", targetId: "f2", payload: { restoreJobIds: ["b2"] } }));
+
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unarchive Clerk" })));
+    // Both in their places while Undo is still offered, before the server has applied it.
+    expect(screen.queryByRole("button", { name: /Archived/ })).toBeNull();
+    for (const name of ["Clerk", "Closed"]) expect(screen.getByText(name)).toBeInTheDocument();
+  });
+
+  it("brings no family back while what comes with it is not known", async () => {
+    show([engineering, { ...engineering, id: "f2", name: "Closed", archived: true }], { levels: [MID], unused: false, version: "v1" });
+    fireEvent.click(await screen.findByRole("button", { name: /Archived\s*1/ }));
+    mockGet.mockRejectedValue(new Error("down"));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unarchive Closed" })));
+    expect(mockHold).not.toHaveBeenCalled();
   });
 
   it("starts with the levels, and goes on to the first family", async () => {

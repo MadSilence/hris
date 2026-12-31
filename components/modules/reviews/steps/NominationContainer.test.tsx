@@ -13,7 +13,7 @@ jest.mock("@/components/modules/reviews/actions/reviewCycleActions", () => ({
   approvePeersAction: jest.fn(),
   nominatePeersAction: jest.fn(),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: () => null,
 }));
 

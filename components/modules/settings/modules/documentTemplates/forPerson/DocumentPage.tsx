@@ -9,6 +9,8 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { FieldValueInput } from "@/components/ui/FieldValueInput";
 import { useDateStyle, useDisplayLanguage, useDisplayLocale } from "@/lib/date";
 import type { TemplateField, TemplateReadiness, TemplateSigner, TypedValues } from "@/models/documentTemplates";
+import { SIDE } from "../editor/fitPage";
+import { PAGE } from "../editor/paginate";
 import { Paper } from "../editor/Paper";
 import { PointerWindow } from "../editor/PointerWindow";
 import { TextFactsContext, type PersonValue, type TextFacts } from "../editor/TextContext";
@@ -16,8 +18,8 @@ import { useTemplateText } from "../editor/useTemplateText";
 import { useFieldLabel } from "../hooks";
 import { isBlank, typedText, type TypedValue } from "./typedValues";
 
-const WIDTH = 700;
-const SIDE = 76;
+/** The width the window has for the page; the page is scaled to it whole, so its lines break where the printed ones do. */
+export const DOCUMENT_WIDTH = 700;
 
 /** Where a field first stands in the text. */
 export const placeOfField = (editor: Editor, key: string): number | null => {
@@ -154,7 +156,9 @@ export const DocumentPage: React.FC<{
 
   return (
     <TextFactsContext.Provider value={facts}>
-      <Paper editor={editor} width={WIDTH} side={SIDE} />
+      <div style={{ zoom: DOCUMENT_WIDTH / PAGE.width }}>
+        <Paper editor={editor} width={PAGE.width} side={SIDE} />
+      </div>
       {editor && askable && at !== null && (
         <PointerWindow key={askable.key} editor={editor} at={at} label={label(askable.key)} onClose={close}>
           <FillInWindow

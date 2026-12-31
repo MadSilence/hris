@@ -190,7 +190,7 @@ const Group: React.FC<{ group: (typeof settingsGroups)[number] }> = ({ group }) 
     group.feature ? "h-8 text-body leading-[22px] text-secondary" : "h-[42px] text-record text-primary",
   );
   return (
-    <section aria-labelledby={id} className={cn("bg-card px-5", group.feature ? "pt-4 pb-2.5" : "pt-[34px] pb-[30px]")}>
+    <section aria-labelledby={id} className={cn("bg-card px-5", group.feature ? "pt-7 pb-3.5" : "pt-[34px] pb-[26px]")}>
       <div className={cn("flex items-center px-3.5", group.feature ? "gap-2.5" : "mb-3 gap-3")}>
         <Icon icon={group.icon} className={cn("shrink-0 text-accent-text", group.feature ? "size-5" : "size-[22px]")} />
         <h2 id={id} className={cn("text-primary", group.feature ? "font-heading text-card-title" : "text-section-title")}>

@@ -1,6 +1,6 @@
 import * as React from "react";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
+import { FieldMark, FormMarks } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
 import { FieldErrorProvider } from "@/components/desact/field-error";
 
@@ -25,14 +25,14 @@ export const SectionCard = React.forwardRef<
     aria-label={title}
     className="overflow-hidden rounded-record border border-divider bg-card shadow-raised"
   >
-    <header className="record-band flex min-h-[68px] items-center gap-3 px-7 py-4">
+    <header className="record-band flex min-h-[68px] items-center gap-3 px-7 py-4 max-sm:flex-wrap">
       <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-record-tile bg-card text-accent-text shadow-card">
         <Icon icon={icon} className="size-[18px]" />
       </span>
-      <h2 className="min-w-0 flex-1 font-heading text-record-title text-primary [overflow-wrap:anywhere]">{title}</h2>
+      <h2 className="min-w-min max-w-full flex-1 break-words font-heading text-record-title text-primary">{title}</h2>
       {action}
     </header>
-    <div className="px-7 pb-3.5 pt-3">{children}</div>
+    <div className="px-7 pb-3.5 pt-3"><FormMarks>{children}</FormMarks></div>
     {footer}
   </section>
 ));
@@ -84,7 +84,7 @@ export const RecordRow: React.FC<{
     >
       <span className={cn("text-secondary [overflow-wrap:anywhere]", editing ? "pt-[9px]" : "py-[11px]")}>
         {label}
-        {editing && required && <RequiredMark className="ml-2" />}
+        {editing && <FieldMark required={required} className="ml-2" />}
       </span>
       {editing ? (
         <div className="record-fields min-w-0 font-normal text-primary [overflow-wrap:anywhere]">

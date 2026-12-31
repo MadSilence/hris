@@ -23,11 +23,9 @@ import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOf
 import { useDeleteTimeOffBusyTime } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useDeleteTimeOffBusyTime";
 import { useSaveTimeOffBusyTime } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useSaveTimeOffBusyTime";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DateRangePicker } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { changedFields } from "@/lib/changedFields";
 import { useBusyTimeWords } from "../BusyTimesList";
 import { behaviorOf, emptyBusyTime, missingIn, requestOf, valuesOf, type BusyTimeKind, type BusyTimeValues } from "./busyTimeForm";
 import { UnitsField } from "./UnitsField";
@@ -53,7 +51,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
   const [start] = useState<BusyTimeValues>(() => (busyTime ? valuesOf(busyTime) : initial ?? emptyBusyTime("NOBODY")));
   const [values, setValues] = useState(start);
   const [tried, setTried] = useState(false);
-  const [asking, setAsking] = useState<"leave" | "delete" | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   // An archived category stays on a busy time that already holds it.
   const types = (leaveTypes.data ?? []).filter(
@@ -70,22 +68,19 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
     change({ leaveTypeIds: on ? [...now, type] : now.filter((one) => one !== type) });
   };
   const close = () => {
-    if (save.isPending) return;
-    if (dirty) setAsking("leave");
-    else onClose();
+    if (!save.isPending) onClose();
   };
-  const send = async (): Promise<boolean> => {
-    if (save.isPending || !leaveTypes.data) return false;
+  const send = async () => {
+    if (save.isPending || !leaveTypes.data) return;
     setTried(true);
-    if (missingIn(values, covered).size > 0) return false;
+    if (missingIn(values, covered).size > 0) return;
     try {
       await save.mutateAsync({ ...requestOf(values, covered), id: busyTime?.id });
     } catch {
       // The refusal is the mutation's error, shown over the buttons.
-      return false;
+      return;
     }
     onClose();
-    return true;
   };
 
   const units =
@@ -95,6 +90,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
     <>
       <Dialog open onOpenChange={(open) => !open && close()}>
         <DialogContent
+          unsaved={dirty}
           frame="simple"
           hideClose
           className="p-7 pt-6 sm:max-w-[680px]"
@@ -117,7 +113,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
               {busyTime && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <Button type="button" variant="ghost" size="icon-sm" aria-label={tCommon("actions.delete")} onClick={() => setAsking("delete")}>
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label={tCommon("actions.delete")} onClick={() => setDeleting(true)}>
                       <Icon icon={Delete02Icon} className="text-tertiary" />
                     </Button>
                   </TooltipTrigger>
@@ -330,19 +326,9 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
           </form>
         </DialogContent>
       </Dialog>
-      <ConfirmCancelModal
-        isOpen={asking === "leave"}
-        changes={changedFields(start, values).length}
-        onCancelAction={() => setAsking(null)}
-        onConfirmAction={onClose}
-        onSaveAction={() => {
-          setAsking(null);
-          void send();
-        }}
-      />
       {busyTime && (
         <ConfirmActionModal
-          isOpen={asking === "delete"}
+          isOpen={deleting}
           destructive
           title={t("deleteTitle", { name: busyTime.name })}
           description={busyTime.startDate ? t("deleteDays", { days: words(busyTime).days }) : t("deleteAlways")}
@@ -350,7 +336,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
           isLoading={remove.isPending}
           errorMessage={remove.error?.message}
           onCancelAction={() => {
-            setAsking(null);
+            setDeleting(false);
             remove.reset();
           }}
           onConfirmAction={() => remove.mutateAsync({ id: busyTime.id }).then(onClose, () => undefined)}

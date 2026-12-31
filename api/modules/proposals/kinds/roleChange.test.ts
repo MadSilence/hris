@@ -15,6 +15,12 @@ jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
   hrisApiUsersService: { getUser: (...a: unknown[]) => getUser(...a) },
 }));
 
+const previewAssign = jest.fn();
+const applyAssign = jest.fn();
+jest.mock("@/api/modules/assignments/services/hrisAssignmentsService", () => ({
+  hrisApiAssignmentsService: { preview: (...a: unknown[]) => previewAssign(...a), apply: (...a: unknown[]) => applyAssign(...a) },
+}));
+
 import { ApiError } from "@/components/clients/exceptions";
 import { roleChangeKind } from "./roleChange";
 import { summaryInEnglish } from "../english";
@@ -44,12 +50,11 @@ describe("propose_role_change", () => {
     expect(preview.blocked).toBeUndefined();
   });
 
-  it("never gives Manager by hand, and says that Admin asks to confirm", async () => {
+  it("never gives Manager by hand", async () => {
     const preview = await roleChangeKind.preview({ personIds: ["bob"], give: ["manager", "admin"] });
     expect(preview.changes).toEqual([{ name: "Bob Lee", from: expect.anything(), to: "Admin" }]);
     const text = JSON.stringify(summaryInEnglish(preview));
-    expect(text).toContain("Manager is not given or taken by hand");
-    expect(text).toContain("confirm it is you");
+    expect(text).toContain("Manager isn’t given or taken by hand");
   });
 
   it("names a person whose roles the reader may not see as skipped", async () => {
@@ -76,18 +81,33 @@ describe("propose_role_change", () => {
     expect(result).toEqual({ refused: [{ code: "R00020", names: ["Ann Lee"] }] });
   });
 
-  it("fails whole when nobody was changed, and when it must first be confirmed", async () => {
+  it("fails whole when nobody was changed", async () => {
     changeRoles.mockRejectedValue(new ApiError("No", { status: 403, code: "R00020" }));
     await expect(roleChangeKind.apply({ personIds: ["ann", "bob"], give: ["payroll"] })).rejects.toThrow("No");
-    changeRoles.mockReset();
-    changeRoles.mockRejectedValue(new ApiError("Confirm it is you", { status: 403, code: "AUTH00009" }));
-    await expect(roleChangeKind.apply({ personIds: ["ann", "bob"], give: ["admin"] })).rejects.toThrow("Confirm");
-    expect(changeRoles).toHaveBeenCalledTimes(1);
     changeRoles.mockReset();
   });
 
   it("gives no archived role on Apply, as the card said", async () => {
     await roleChangeKind.apply({ personIds: ["bob"], give: ["retired", "payroll"] });
     expect(changeRoles.mock.calls).toEqual([["bob", ["payroll"], []]]);
+  });
+
+  it("gives a role on a later day through the role's own assignment, and says the day on the card", async () => {
+    previewAssign.mockResolvedValue({ toSkip: [] });
+    applyAssign.mockResolvedValue({ summary: { total: 1, created: 1, skipped: 0, failed: 0 } });
+    const args = { personIds: ["bob"], give: ["payroll", "manager"], from: "2999-02-01" };
+    const preview = await roleChangeKind.preview(args);
+    expect(JSON.stringify(preview.from)).toContain("2999-02-01");
+    await roleChangeKind.apply(args);
+    expect(applyAssign.mock.calls).toEqual([
+      ["/roles", "payroll", { targetType: "USER", targetPayload: { userIds: ["bob"] }, effectiveFrom: "2999-02-01", effectiveTo: null }],
+    ]);
+    expect(changeRoles).not.toHaveBeenCalled();
+  });
+
+  it("lets only giving wait for a day, and is refused when nobody was given it", async () => {
+    expect((await roleChangeKind.preview({ personIds: ["ann"], take: ["contractor"], from: "2999-02-01" })).blocked).toContain("Only giving");
+    applyAssign.mockResolvedValue({ summary: { total: 1, created: 0, skipped: 1, failed: 0 } });
+    await expect(roleChangeKind.apply({ personIds: ["bob"], give: ["payroll"], from: "2999-02-01" })).rejects.toThrow();
   });
 });

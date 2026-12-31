@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { cn } from "@/lib/cn";
+import { ANSWER_TEXT } from "./cardFrame";
 
 /**
  * The few shapes an answer may take — paragraphs, **bold**, bullets, numbered steps and links — read from the model's
@@ -123,25 +124,25 @@ type MarkdownProps = InlineProps & { className?: string };
 
 /** An answer's words, in the shapes the answer may take. */
 export const Markdown: React.FC<MarkdownProps> = ({ text, onHelp, onNavigate, className }) => (
-  <div className={cn("flex flex-col gap-2 text-body text-primary", className)}>
+  <div className={cn("flex flex-col text-primary", ANSWER_TEXT, className)}>
     {parseBlocks(text).map((block, i) => {
       const inline = (t: string) => <Inline text={t} onHelp={onHelp} onNavigate={onNavigate} />;
       switch (block.kind) {
         case "paragraph":
           return (
-            <p key={i} className="whitespace-pre-wrap">
+            <p key={i} className="mb-2.5 whitespace-pre-wrap last:mb-0">
               {inline(block.text)}
             </p>
           );
         case "heading":
           return (
-            <p key={i} className="pt-1 font-semibold">
+            <p key={i} className="mb-2.5 pt-1 font-semibold last:mb-0">
               {inline(block.text)}
             </p>
           );
         case "bullets":
           return (
-            <ul key={i} className="flex list-disc flex-col gap-1 pl-5 marker:text-tertiary">
+            <ul key={i} className="mb-3 flex list-disc flex-col gap-1 pl-5.5 marker:text-tertiary last:mb-0">
               {block.items.map((item, n) => (
                 <li key={n}>{inline(item)}</li>
               ))}
@@ -149,7 +150,7 @@ export const Markdown: React.FC<MarkdownProps> = ({ text, onHelp, onNavigate, cl
           );
         case "steps":
           return (
-            <ol key={i} start={block.start} className="flex list-decimal flex-col gap-1 pl-5 marker:text-tertiary">
+            <ol key={i} start={block.start} className="mb-3 flex list-decimal flex-col gap-1 pl-5.5 marker:text-tertiary last:mb-0">
               {block.items.map((item, n) => (
                 <li key={n}>{inline(item)}</li>
               ))}

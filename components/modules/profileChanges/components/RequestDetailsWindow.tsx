@@ -15,7 +15,6 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -59,11 +58,10 @@ export function RequestDetailsWindow({ userIds, person, onCloseAction }: {
   const noteId = React.useId();
 
   const isTicked = (choice: DetailsChoice) => picked[keyOf(choice)] ?? choice.emptyFor * 2 >= userIds.length;
-  const discard = useConfirmDiscard({
-    dirty: Object.keys(picked).length > 0 || due !== "" || note !== suggestedNote,
-    busy,
-    onClose: onCloseAction,
-  });
+  const dirty = Object.keys(picked).length > 0 || due !== "" || note !== suggestedNote;
+  const close = () => {
+    if (!busy) onCloseAction();
+  };
 
   const send = async () => {
     const fields = choices.filter(isTicked).flatMap((choice) => choice.fields);
@@ -105,105 +103,102 @@ export function RequestDetailsWindow({ userIds, person, onCloseAction }: {
   if (result) return <SentResult result={result} onClose={onCloseAction} />;
 
   return (
-    <>
-      <Dialog open onOpenChange={(open) => !open && discard.requestClose()}>
-        <DialogContent size="md" className="sm:max-w-[600px]">
-          <DialogHeader>
-            <DialogTitle>{t("request.title")}</DialogTitle>
-            <DialogDescription>
-              {person ? t("request.fromPerson", { name: person.name }) : t("request.from", { count: userIds.length })}
-            </DialogDescription>
-          </DialogHeader>
-          <form
-            className="flex min-w-0 flex-col gap-5"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void send();
-            }}
-          >
-            {tooMany ? (
-              <p className="text-body text-secondary">{t("request.tooMany", { max: DETAILS_REQUEST_MAX_PEOPLE })}</p>
-            ) : fetched.error ? (
-              <ErrorState error={fetched.error} onRetry={() => void fetched.refetch()} />
-            ) : fetched.data && choices.length === 0 ? (
-              <p className="text-body text-secondary">{t("request.nothing")}</p>
-            ) : (
-              <>
-                <fieldset className="min-w-0">
-                  <legend className="mb-1.5 text-label font-medium text-primary">
-                    {person ? t("request.whatOne", { name: person.firstName }) : t("request.whatMany")}
-                  </legend>
-                  <div className="max-h-[300px] min-w-0 overflow-auto rounded-card border border-divider">
-                    <div className="flex h-[34px] items-center gap-3 px-3.5 text-hint font-medium text-tertiary">
-                      <span className="w-4" />
-                      <span className="min-w-0 flex-1">{person ? t("request.emptyNow") : t("request.detail")}</span>
-                      <span className="w-[170px] flex-none">{person ? t("request.section") : t("request.emptyFor")}</span>
-                    </div>
-                    {!fetched.data && [0, 1, 2, 3].map((row) => (
-                      <div key={row} className="flex h-10 items-center border-t border-divider px-3.5"><Skeleton className="h-4 w-2/3" /></div>
-                    ))}
-                    {choices.map((choice) => {
-                      const ticked = isTicked(choice);
-                      return (
-                        <label
-                          key={keyOf(choice)}
-                          className={cn("flex min-h-10 min-w-0 cursor-pointer items-center gap-3 border-t border-divider px-3.5 py-1.5", ticked && "bg-accent-subtle")}
-                        >
-                          <Checkbox
-                            checked={ticked}
-                            onCheckedChange={(on) => {
-                              setPicked((all) => ({ ...all, [keyOf(choice)]: on === true }));
-                              setWhatError(null);
-                            }}
-                          />
-                          <span className="min-w-0 flex-1 text-body font-medium text-primary [overflow-wrap:anywhere]">{choice.label}</span>
-                          <span className="w-[170px] flex-none text-body text-tertiary [overflow-wrap:anywhere]">
-                            {person
-                              ? choice.section
-                              : choice.emptyFor === userIds.length && userIds.length > 1
-                                ? t("request.all", { count: choice.emptyFor })
-                                : t("request.people", { count: choice.emptyFor })}
-                          </span>
-                        </label>
-                      );
-                    })}
+    <Dialog open onOpenChange={(open) => !open && close()}>
+      <DialogContent unsaved={dirty} size="md" className="sm:max-w-[600px]">
+        <DialogHeader>
+          <DialogTitle>{t("request.title")}</DialogTitle>
+          <DialogDescription>
+            {person ? t("request.fromPerson", { name: person.name }) : t("request.from", { count: userIds.length })}
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="flex min-w-0 flex-col gap-5"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void send();
+          }}
+        >
+          {tooMany ? (
+            <p className="text-body text-secondary">{t("request.tooMany", { max: DETAILS_REQUEST_MAX_PEOPLE })}</p>
+          ) : fetched.error ? (
+            <ErrorState error={fetched.error} onRetry={() => void fetched.refetch()} />
+          ) : fetched.data && choices.length === 0 ? (
+            <p className="text-body text-secondary">{t("request.nothing")}</p>
+          ) : (
+            <>
+              <fieldset className="min-w-0">
+                <legend className="mb-1.5 text-label font-medium text-primary">
+                  {person ? t("request.whatOne", { name: person.firstName }) : t("request.whatMany")}
+                </legend>
+                <div className="max-h-[300px] min-w-0 overflow-auto rounded-card border border-divider">
+                  <div className="flex h-[34px] items-center gap-3 px-3.5 text-hint font-medium text-tertiary">
+                    <span className="w-4" />
+                    <span className="min-w-0 flex-1">{person ? t("request.emptyNow") : t("request.detail")}</span>
+                    <span className="w-[170px] flex-none">{person ? t("request.section") : t("request.emptyFor")}</span>
                   </div>
-                  <FieldError>{whatError}</FieldError>
-                </fieldset>
+                  {!fetched.data && [0, 1, 2, 3].map((row) => (
+                    <div key={row} className="flex h-10 items-center border-t border-divider px-3.5"><Skeleton className="h-4 w-2/3" /></div>
+                  ))}
+                  {choices.map((choice) => {
+                    const ticked = isTicked(choice);
+                    return (
+                      <label
+                        key={keyOf(choice)}
+                        className={cn("flex min-h-10 min-w-0 cursor-pointer items-center gap-3 border-t border-divider px-3.5 py-1.5", ticked && "bg-accent-subtle")}
+                      >
+                        <Checkbox
+                          checked={ticked}
+                          onCheckedChange={(on) => {
+                            setPicked((all) => ({ ...all, [keyOf(choice)]: on === true }));
+                            setWhatError(null);
+                          }}
+                        />
+                        <span className="min-w-0 flex-1 text-body font-medium text-primary [overflow-wrap:anywhere]">{choice.label}</span>
+                        <span className="w-[170px] flex-none text-body text-tertiary [overflow-wrap:anywhere]">
+                          {person
+                            ? choice.section
+                            : choice.emptyFor === userIds.length && userIds.length > 1
+                              ? t("request.all", { count: choice.emptyFor })
+                              : t("request.people", { count: choice.emptyFor })}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <FieldError>{whatError}</FieldError>
+              </fieldset>
 
-                <div className="flex w-[270px] max-w-full flex-col gap-1.5">
-                  <Label htmlFor={dueId}>{t("request.due")}</Label>
-                  <DatePicker id={dueId} value={due} onChange={setDue} min={today} placeholder={t("request.noDue")} />
-                </div>
-                <div className="flex min-w-0 flex-col gap-1.5">
-                  <Label htmlFor={noteId}>{t("request.note")}</Label>
-                  <Textarea id={noteId} className="min-h-[72px]" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
-                </div>
-                <FormError message={formError} />
-              </>
-            )}
-            <DialogFooter className="items-center gap-4 sm:justify-between">
-              <p className="flex max-w-[280px] items-start gap-2 text-hint text-tertiary">
-                {choices.length > 0 && (
-                  <>
-                    <Icon icon={InformationCircleIcon} size="sm" className="mt-px" />
-                    {person ? t("request.hintOne", { name: person.firstName }) : t("request.hintMany")}
-                  </>
-                )}
-              </p>
-              <div className="flex flex-none gap-2">
-                <DialogCancel onClick={discard.requestClose}>{tCommon("actions.cancel")}</DialogCancel>
-                <Button type="submit" loading={busy} disabled={choices.length === 0}>
-                  <Icon icon={SentIcon} size="sm" />
-                  {t("request.send")}
-                </Button>
+              <div className="flex w-[270px] max-w-full flex-col gap-1.5">
+                <Label htmlFor={dueId}>{t("request.due")}</Label>
+                <DatePicker id={dueId} value={due} onChange={setDue} min={today} placeholder={t("request.noDue")} />
               </div>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
-      <ConfirmCancelModal {...discard.confirmProps} />
-    </>
+              <div className="flex min-w-0 flex-col gap-1.5">
+                <Label htmlFor={noteId}>{t("request.note")}</Label>
+                <Textarea id={noteId} className="min-h-[72px]" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
+              </div>
+              <FormError message={formError} />
+            </>
+          )}
+          <DialogFooter className="items-center gap-4 sm:justify-between">
+            <p className="flex max-w-[280px] items-start gap-2 text-hint text-tertiary">
+              {choices.length > 0 && (
+                <>
+                  <Icon icon={InformationCircleIcon} size="sm" className="mt-px" />
+                  {person ? t("request.hintOne", { name: person.firstName }) : t("request.hintMany")}
+                </>
+              )}
+            </p>
+            <div className="flex flex-none gap-2">
+              <DialogCancel onClick={close}>{tCommon("actions.cancel")}</DialogCancel>
+              <Button type="submit" loading={busy} disabled={choices.length === 0}>
+                <Icon icon={SentIcon} size="sm" />
+                {t("request.send")}
+              </Button>
+            </div>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 

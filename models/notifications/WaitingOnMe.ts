@@ -24,12 +24,12 @@ export type WaitingRequestRow = {
   decidesNext: string | null;
 };
 
-/** One flow's test: `refIds` are the test tasks and documents; `automationId` is null for a flow not saved yet. */
-export type TestRunItems = { automationId: string | null; flowName: string | null; count: number; refIds: string[] };
+/** One flow's test: `refIds` are the test tasks and documents; `automationId` is null for a flow not saved yet; `leaving` ones can still be undone. */
+export type TestRunItems = { automationId: string | null; flowName: string | null; count: number; refIds: string[]; leaving: boolean };
 
 /**
- * What waits on the signed-in person — one list, `GET /me/actions`. Home, the inbox and a profile's bar read it, so their
- * counts agree. `count` is everything in the lists, and the number beside Inbox in the sidebar.
+ * What waits on the signed-in person — one list, `GET /me/actions`, that Home, the inbox and a profile's bar read, so
+ * their counts agree. `count` is everything in the lists, and the number beside Inbox in the sidebar.
  */
 /** One sending somebody was left out of; `total` counts them too. */
 export type UndeliveredDocument = { sendingId: string; title: string; skipped: number; total: number; sentAt: string };
@@ -38,6 +38,7 @@ export type WaitingOnMe = {
   requests: TimeOffRequest[];
   /** What a row says beside each of `requests`. */
   requestRows?: WaitingRequestRow[];
+  /** What somebody waits on; a plain task stands in Tasks alone. */
   tasks: Task[];
   agreements: AgreementRow[];
   /** Documents to sign that no task stands for — sent from a profile, not from a process or an automation. */

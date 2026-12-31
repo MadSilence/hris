@@ -1,7 +1,6 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { CreateResponse, UpdateResponse } from "@/api/models/misc";
 import {
-  ActivateJobFamilyRequest,
   CreateJobFamilyRequest,
   JobFamilyDTO,
   JobFamilyRestoreImpactDTO,
@@ -22,14 +21,6 @@ class HrisJobFamilyClient {
 
   public async updateJobFamily({ id, ...body }: UpdateJobFamilyRequest) {
     return hrisApiClient.patch<UpdateResponse>(`${this.BASE_PATH}/${id}`, body);
-  }
-
-  public async activateJobFamily({ id, restoreJobIds }: ActivateJobFamilyRequest) {
-    // No body at all when nothing is chosen: the backend reads that as "the family alone".
-    return hrisApiClient.post<UpdateResponse>(
-      `${this.BASE_PATH}/${id}/unarchive`,
-      restoreJobIds?.length ? { restoreJobIds } : undefined,
-    );
   }
 
   /** The archived positions that could come back with this family. */

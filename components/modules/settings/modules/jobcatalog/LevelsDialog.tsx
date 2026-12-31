@@ -19,7 +19,6 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
 import { SortableRow } from "@/components/utils/SortableRow";
 import { messageForError } from "@/lib/errors/errorMessages";
@@ -43,7 +42,6 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
   const { access } = useAccess();
   const mayRemove = canAccess({ access, resource: "JOBS.LEVEL", action: "MANAGE" });
   const save = useSaveJobLevels();
-  const form = React.useRef<HTMLDivElement>(null);
   const added = React.useRef(0);
   const blank = (): Row => ({ key: `new-${added.current++}`, name: "", people: 0 });
   // As they were when the window opened: a refetch must not move the rows being edited.
@@ -51,7 +49,6 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
   const [openedVersion] = React.useState(version);
   const [rows, setRows] = React.useState<Row[]>(() => (opened.length > 0 ? opened : [{ key: "first", name: "", people: 0 }]));
   const [removing, setRemoving] = React.useState<Row | null>(null);
-  const [leaving, setLeaving] = React.useState(false);
   const [mistake, setMistake] = React.useState<string | null>(null);
   const sensors = useDragSensors();
   const dragWords = useDragWords((key) => rows.find((row) => row.key === key)?.name);
@@ -67,9 +64,7 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
   };
   const dirty = written(rows.filter((row) => row.id || row.name.trim())) !== written(opened);
   const close = () => {
-    if (save.isPending) return;
-    if (dirty) setLeaving(true);
-    else onClose();
+    if (!save.isPending) onClose();
   };
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -94,7 +89,7 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
   return (
     <>
       <Dialog open onOpenChange={(open) => !open && close()}>
-        <DialogContent ref={form} size="lg">
+        <DialogContent unsaved={dirty} size="lg">
           <form onSubmit={submit} noValidate className="flex min-h-0 flex-col gap-4">
             <DialogHeader>
               <DialogTitle>{t("title")}</DialogTitle>
@@ -174,14 +169,6 @@ export const LevelsDialog: React.FC<{ levels: JobLevel[]; version?: string; onCl
         </DialogContent>
       </Dialog>
       {removing && <RemoveLevelDialog level={removing} onRemove={() => remove(removing)} onClose={() => setRemoving(null)} />}
-      <ConfirmCancelModal
-        isOpen={leaving}
-        onSaveAction={() => submitFormIn(form)}
-        onCancelAction={() => setLeaving(false)}
-        changes={rows.filter((row) => JSON.stringify(row) !== JSON.stringify(opened.find((one) => one.key === row.key)) && (row.id || row.name.trim())).length
-          + opened.filter((one) => !rows.some((row) => row.key === one.key)).length || 1}
-        onConfirmAction={onClose}
-      />
     </>
   );
 };

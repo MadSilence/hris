@@ -1,4 +1,4 @@
-import type { DeckCard } from "@/components/modules/home/widgets/waitingOnYouDeck";
+import type { DeckCard } from "@/components/modules/waiting/lib/deck";
 import type { WaitingOnMe, WaitingRequestRow } from "@/models/notifications";
 
 /** One row of the panel: the deck's card with what the row alone says. */
@@ -22,7 +22,8 @@ const idOf = (card: DeckCard): string | null =>
 
 export const waitingItems = (deck: DeckCard[], waiting: WaitingOnMe | undefined): WaitingItem[] => {
   const tests = new Set((waiting?.testRuns ?? []).flatMap((run) => run.refIds));
-  return deck.map((card) => {
+  const leaving = new Set((waiting?.testRuns ?? []).filter((run) => run.leaving).flatMap((run) => run.refIds));
+  return deck.filter((card) => !leaving.has(idOf(card) ?? "")).map((card) => {
     const id = idOf(card);
     return {
       card,

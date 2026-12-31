@@ -15,7 +15,6 @@ const child: RestoreChild = {
   parentId: "sales",
   depth: 1,
   archivedAt: "2026-10-01T10:00:00",
-  archivedWithParent: true,
 };
 
 const answered = (items: RestoreChild[] | undefined, isError = false): HookProps["impact"] => ({

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { NONE_VALUE } from "@/models/select";
 import type { FieldDTO } from "@/models/user/fields";
 import type { User } from "@/models/user/User";
@@ -38,7 +38,7 @@ jest.mock("@/components/ui/Combobox", () => ({
     </select>
   ),
 }));
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ onChange, ...rest }: { onChange: (person: PickedUser) => void; "aria-label": string }) => (
     <button type="button" aria-label={rest["aria-label"]} onClick={() => onChange({ id: "m-2", firstName: "Grace" })} />
   ),

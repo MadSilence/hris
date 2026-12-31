@@ -6,7 +6,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 jest.mock("@/components/modules/lifecycle/actions/lifecycleActions");
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn(), showError: jest.fn() }));
 // The directory search behind the person field is not under test.
-jest.mock("@/components/modules/settings/shared/UserPickerField/UserPickerField", () => ({
+jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({
     id,
     value,

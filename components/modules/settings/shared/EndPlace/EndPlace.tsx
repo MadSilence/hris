@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ArchiveConsequencesNotice } from "@/components/modules/archive";
 import { AssignmentRulesNotice } from "@/components/modules/settings/shared/AssignmentRulesNotice";
-import { SettingsField } from "@/components/modules/settings/shared/SettingsSheet";
+import { SettingsField } from "@/components/ui/SettingsSheet";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { messageForError } from "@/lib/errors/errorMessages";

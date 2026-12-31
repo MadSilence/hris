@@ -18,6 +18,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import type { AgentChannel, AnswerBlock } from "../model/types";
+import { CARD_FRAME } from "./cardFrame";
 import { useAgents } from "../store/agentStore";
 
 type AgentBlock = Extract<AnswerBlock, { kind: "agent" }>;
@@ -151,7 +152,7 @@ export const AgentDraftCard: React.FC<{
   const draft = block.state === "draft";
 
   return (
-    <div className="flex flex-col rounded-card border border-divider bg-card shadow-card">
+    <div className={cn("flex flex-col", CARD_FRAME)}>
       <div className="flex items-center gap-3 px-4 py-3.5">
         <span className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-subtle">
           <Icon icon={UserMultipleIcon} size="md" className="text-accent" />

@@ -45,7 +45,8 @@ describe("importing documents", () => {
   });
 
   it.each([
-    ["Contract.pdf", 10, "Contract.pdf can’t be imported. Use a .docx file or a Google Docs link"],
+    ["Contract.pdf", 10, "Use a Word file (.docx)"],
+    ["Empty.docx", 0, "This file is empty"],
     ["Big.docx", 21 * 1024 * 1024, "Big.docx is over 20 MB"],
   ])("sends nothing when one is wrong: %s", (name, size, words) => {
     choose(file("A.docx"), file(name, size));

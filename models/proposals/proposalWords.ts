@@ -1,5 +1,8 @@
-/** A value in a card's sentence: data as it is, or a date or a span the reader's language writes. */
-export type WordValue = string | number | { date: string } | { dates: [string, string]; weekday?: true };
+/**
+ * A value in a card's sentence: data as it is, a date or a span the reader's language writes, or a word of the roles
+ * page by its key, so a card and the page call a thing the same.
+ */
+export type WordValue = string | number | { date: string } | { dates: [string, string]; weekday?: true } | { role: string };
 
 /** A sentence of a proposal card: its key under `assistant.proposal`, and the values it is worded with. */
 export type Phrase = { key: string; values?: Record<string, WordValue> };
@@ -14,6 +17,8 @@ export type Wording = {
   t: (key: string, values: Record<string, string | number>) => string;
   date: (iso: string, weekday?: boolean) => string;
   range: (start: string, end: string, weekday?: boolean) => string;
+  /** A key of the `roles` catalogue. */
+  role: (key: string) => string;
 };
 
 export const isPhrase = (value: unknown): value is Phrase =>
@@ -26,6 +31,7 @@ export const asWords = (value: unknown): Words | undefined =>
 const valueOf = (value: WordValue, wording: Wording): string | number => {
   if (typeof value !== "object") return value;
   if ("date" in value) return wording.date(value.date);
+  if ("role" in value) return wording.role(value.role);
   const [start, end] = value.dates;
   return start === end ? wording.date(start, value.weekday) : wording.range(start, end, value.weekday);
 };

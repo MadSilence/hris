@@ -35,7 +35,7 @@ that fifteen screens each answered the same question privately.
 | [`ACTIONS_AND_MENUS.md`](ACTIONS_AND_MENUS.md) | The kebab, what goes in a dropdown and how it looks, the page toolbar and its order, which actions confirm |
 | [`TABLES_AND_LISTS.md`](TABLES_AND_LISTS.md) | Which list gets sort, search, filter and an archived toggle; skeletons, empty states, no-results |
 | [`STATUS_AND_BADGES.md`](STATUS_AND_BADGES.md) | The status chip, the archived colour, semantic tokens, the archive vocabulary |
-| [`FORMS_AND_FIELDS.md`](FORMS_AND_FIELDS.md) | "Optional" on optional fields (required ones unmarked), placeholders, empty values, the None option, the one date picker |
+| [`FORMS_AND_FIELDS.md`](FORMS_AND_FIELDS.md) | the star or "Optional", whichever group is smaller, placeholders, empty values, the None option, the one date picker |
 | [`NAMING.md`](NAMING.md) | Sentence case, the add verb, navigation labels |
 
 ## The three rules behind the rules

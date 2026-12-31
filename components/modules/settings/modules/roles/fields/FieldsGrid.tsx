@@ -9,11 +9,13 @@ import { NoResults } from "@/components/feedback/EmptyState";
 import { ACTION_ORDER, isLegalName, type FieldAccessDraft } from "@/components/modules/settings/modules/roles/utils/fieldAccessDraft";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { sectionIcon } from "@/lib/sectionIcons";
+import type { Role } from "@/models/role/Role";
 import type { FieldDTO } from "@/models/user/fields";
 import { BoxMenu } from "../grid/BoxMenu";
 import { GridBox } from "../grid/GridBox";
 import { GridCell, GridGroup, GridHead, GridLine, GridSheet } from "../grid/GridParts";
 import { COLUMN_ICON } from "../grid/rows";
+import { useFrozen } from "../grid/useFrozen";
 import { useGridWords } from "../grid/useGridWords";
 import { FIELD_LEVEL, type RoleGrid } from "../page/useRoleGrid";
 import {
@@ -33,7 +35,7 @@ const LevelIcon: React.FC<{ level: number }> = ({ level }) => {
 
 /** Which profile fields a role sees and changes, and whose. */
 export const FieldsGrid: React.FC<{
-  role: string;
+  role: Role;
   grid: RoleGrid<FieldAccessDraft>;
   sections: FieldSection[];
   readOnly: boolean;
@@ -47,6 +49,7 @@ export const FieldsGrid: React.FC<{
   const [query, setQuery] = React.useState("");
   const [folded, setFolded] = React.useState<ReadonlySet<string>>(new Set());
 
+  const { listed: frozen, refilter } = useFrozen(saved, draft);
   const [picked, setPicked] = React.useState<Picked | null>(null);
   // Saved, dropped or changed elsewhere, the offer has nothing to stand on.
   const offer = picked?.draft === draft ? picked : null;
@@ -69,12 +72,13 @@ export const FieldsGrid: React.FC<{
   const word = query.trim().toLocaleLowerCase();
   const every = sections.flatMap((section) => section.fields);
   const adds = every.filter((field) => fieldAddsTo(draft, base, field.id));
-  const nothingYet = adds.length === 0 && !every.some((field) => fieldAddsTo(saved, base, field.id));
+  const own = new Set(every.filter((field) => fieldAddsTo(saved, base, field.id) || fieldAddsTo(frozen, base, field.id)));
+  const nothingYet = own.size === 0;
   const shown = (field: FieldDTO) =>
     word
       ? nameOf(field).toLocaleLowerCase().includes(word)
       : view === "every"
-        || (nothingYet ? field.configurable === false || everyoneHasField(base, field.id) : fieldAddsTo(draft, base, field.id) || fieldAddsTo(saved, base, field.id));
+        || (nothingYet ? field.configurable === false || everyoneHasField(base, field.id) : own.has(field));
   const listed = sections
     .map((section) => ({ ...section, fields: section.fields.filter(shown) }))
     .filter((section) => section.fields.length > 0);
@@ -84,19 +88,23 @@ export const FieldsGrid: React.FC<{
       find={t("fields.find")}
       query={query}
       onQuery={setQuery}
-      tracks="minmax(180px,1fr) repeat(3,96px)"
-      minWidth={620}
+      tracks="minmax(150px,1fr) repeat(3,96px)"
+      minWidth={500}
       className="max-w-[800px]"
       tools={
         <SegmentedControl<View>
           fill={false}
+          size="pill"
           aria-label={t("fields.find")}
           value={view}
-          onChange={setView}
-          options={[{ value: "can", label: t("fields.can", { role }) }, { value: "every", label: t("fields.every") }]}
+          onChange={(next) => {
+            setView(next);
+            refilter();
+          }}
+          options={[{ value: "can", label: t("fields.can", { role: role.name }) }, { value: "every", label: t("fields.every") }]}
         />
       }
-      note={note ?? (view === "can" && nothingYet && !word ? t("fields.none", { role }) : undefined)}
+      note={note ?? (view === "can" && nothingYet && !word ? t("fields.none", { role: role.name }) : undefined)}
       noteIsHint={!note}
       head={FIELD_COLUMNS.map((column) => <GridHead key={column} icon={COLUMN_ICON[column]} label={words.whose(column)} />)}
       instead={word && listed.length === 0 && (
@@ -156,7 +164,7 @@ export const FieldsGrid: React.FC<{
               >
                 {FIELD_COLUMNS.map((column) => (
                   <GridCell key={column}>
-                    <Box field={field} name={nameOf(field)} column={column} grid={grid} readOnly={readOnly} onPick={(next) => take(field, column, next)} />
+                    <Box field={field} name={nameOf(field)} column={column} grid={grid} readOnly={readOnly} plain={role.systemOwner} onPick={(next) => take(field, column, next)} />
                   </GridCell>
                 ))}
               </GridLine>
@@ -178,8 +186,10 @@ const Box: React.FC<{
   column: FieldColumn;
   grid: RoleGrid<FieldAccessDraft>;
   readOnly: boolean;
+  /** Words with no boxes. */
+  plain: boolean;
   onPick: (draft: FieldAccessDraft) => void;
-}> = ({ field, name, column, grid: { draft, saved, base }, readOnly, onPick }) => {
+}> = ({ field, name, column, grid: { draft, saved, base }, readOnly, plain, onPick }) => {
   const t = useTranslations("roles");
   const words = useGridWords();
   // Everyone sees it whatever their role: there is nothing to choose.
@@ -199,6 +209,7 @@ const Box: React.FC<{
       icon={<LevelIcon level={at} />}
       changed={fieldChanged(saved, draft, field.id, column)}
       fixed={readOnly || open}
+      plain={plain}
     />
   );
   if (readOnly || open) return drawn;

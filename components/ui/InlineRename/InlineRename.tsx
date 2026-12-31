@@ -26,15 +26,17 @@ export const InlineRename: React.FC<{
   name: string;
   onRename?: (next: string) => Promise<boolean> | boolean;
   className?: string;
-}> = ({ name, onRename, className }) => {
+  /** The name is not a file's: a dot in it starts no extension. */
+  whole?: boolean;
+}> = ({ name, onRename, className, whole = false }) => {
   const t = useTranslations("common");
   const [editing, setEditing] = React.useState(false);
-  const [base, ext] = splitExtension(name);
+  const [base, ext] = whole ? [name, ""] : splitExtension(name);
   const [value, setValue] = React.useState(base);
   const [busy, setBusy] = React.useState(false);
   const input = React.useRef<HTMLInputElement>(null);
 
-  React.useEffect(() => setValue(splitExtension(name)[0]), [name]);
+  React.useEffect(() => setValue(base), [base]);
   React.useEffect(() => {
     if (!editing) return;
     input.current?.focus();

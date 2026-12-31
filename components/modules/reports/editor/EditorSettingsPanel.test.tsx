@@ -5,7 +5,7 @@ import { EditorSettingsPanel } from "./EditorSettingsPanel";
 import { emptySettings } from "./editorModel";
 import { useEditorWords } from "./useEditorWords";
 
-jest.mock("@/components/modules/organization/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
 
 const TODAY = "2026-12-23";
 const Panel = ({ base }: { base: ReportDefinition | null }) => (

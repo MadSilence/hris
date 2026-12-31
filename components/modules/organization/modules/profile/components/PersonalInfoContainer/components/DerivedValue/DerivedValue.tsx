@@ -7,7 +7,7 @@ import { useDateFormatter, useDisplayLocale, useTimeFormatter, isoToday, momentD
 import { formatAccountStatus } from "@/models/user/status";
 import type { User } from "@/models/user/User";
 import { shortDayName, weeklyHours, workingDaysText } from "@/components/modules/organization/modules/profile/lib/workSchedule";
-import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
+import UserChip from "@/components/ui/UserChip/UserChip";
 import { RecordTags } from "../SystemField";
 import type { DerivedRowKey } from "../../sectionPlan";
 import { ProbationPill } from "../ProbationStatus";

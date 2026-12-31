@@ -19,7 +19,7 @@ export type IdentityConnectionDTO = {
   scimEnabled: boolean;
   /** The provider's own second factor stands in for ours. */
   trustIdpMfa: boolean;
-  /** Only a System Owner may change the provider, its address and the two trusts — an Admin too changes the rest. */
+  /** Only a System owner may change the provider, its address and the two trusts — an Admin too changes the rest. */
   mayChangeProvider: boolean;
   redirectUri: string;
   samlAcsUrl: string;

@@ -1,4 +1,4 @@
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import type { User } from "@/models/user/User";
 import type {
   EmploymentPayload,

@@ -55,6 +55,7 @@ const useLiveWords = (): LiveWords => {
       templateIntro: t("templateIntro"),
       hubIntro: t("hubIntro"),
       policyIntro: t("policyIntro"),
+      roleIntro: t("roleIntro"),
       documentIntro: t("documentIntro"),
       templateChanged: (count) => t("templateChanged", { count }),
     }),

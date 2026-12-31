@@ -11,13 +11,19 @@ import {
   Building03Icon,
   Calendar03Icon,
   Clock01Icon,
+  CheckListIcon,
   File01Icon,
   HierarchySquare02Icon,
   InboxIcon,
   InformationCircleIcon,
+  Money03Icon,
+  Settings01Icon,
+  StarIcon,
   Task01Icon,
   Tick02Icon,
   UserMultipleIcon,
+  UserShield01Icon,
+  WorkflowSquare03Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -28,6 +34,7 @@ import { cn } from "@/lib/cn";
 import type { DataBlock, PageKey } from "../../model/blocks";
 import { limitLiftsAt, type LimitReached } from "../../seam/noddoAssistant";
 import { AnswerCard, Face } from "./AnswerCard";
+import { useAnswerWords } from "./useAnswerWords";
 
 const PAGE_ICONS: Record<PageKey, Parameters<typeof Icon>[0]["icon"]> = {
   people: UserMultipleIcon,
@@ -40,11 +47,22 @@ const PAGE_ICONS: Record<PageKey, Parameters<typeof Icon>[0]["icon"]> = {
   documents: File01Icon,
   agents: AiMagicIcon,
   hub: Building03Icon,
+  attendance: Clock01Icon,
+  salary: Money03Icon,
+  processes: WorkflowSquare03Icon,
+  reviews: StarIcon,
+  forms: CheckListIcon,
+  person: UserMultipleIcon,
+  roles: UserShield01Icon,
+  role: UserShield01Icon,
+  settings: Settings01Icon,
+  setting: Settings01Icon,
 };
 
 /** "Take me there": the page, the view it opens with, and Go. */
 export const PageCard: React.FC<{ block: Extract<DataBlock, { kind: "page" }>; onNavigate?: () => void }> = ({ block, onNavigate }) => {
   const t = useTranslations("assistant.answers.page");
+  const { pageName } = useAnswerWords();
   const year = new Date().getFullYear();
   return (
     <AnswerCard>
@@ -53,7 +71,7 @@ export const PageCard: React.FC<{ block: Extract<DataBlock, { kind: "page" }>; o
           <Icon icon={PAGE_ICONS[block.page]} size="md" />
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate text-body font-semibold text-primary">{t(`name.${block.page}`)}</span>
+          <span className="truncate text-body font-semibold text-primary">{pageName(block)}</span>
           <span className="truncate text-label font-normal text-tertiary">{t(`section.${block.page}`)}</span>
         </span>
         <Button asChild size="sm" className="shrink-0 gap-1.5">

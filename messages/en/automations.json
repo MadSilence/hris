@@ -158,6 +158,7 @@
   },
   "pause": {
     "OWNER_LEFT": "{name} left the company, so it can’t run.",
+    "OWNER_BLOCKED": "{name}’s account is blocked, so it can’t run.",
     "OWNER_LACKS_RIGHT": "{name} can’t manage agents and flows any more, so it can’t run.",
     "OWNER_LACKS_RIGHT_YOU": "You can’t manage agents and flows any more, so it’s paused. Ask someone who manages them to take it over, or get the right back.",
     "TARGET_GONE": "It can’t run: {what}.",
@@ -240,7 +241,8 @@
     "SKIPPED_ON_FAILURE": "It didn’t work, so it was skipped. The run went on without it.",
     "DEPENDS_ON_SKIPPED": "It was skipped: the step it waits for was skipped.",
     "LAST_DAY_REMOVED": "It was skipped: the person’s last working day was removed, so they stay.",
-    "HOLIDAY_GONE": "It was canceled: the day is no longer a holiday in the person’s calendar."
+    "HOLIDAY_GONE": "It was canceled: the day is no longer a holiday in the person’s calendar.",
+    "AUTHOR_BLOCKED": "The owner’s account is blocked, so the flow is paused"
   },
   "unnamed": "Untitled flow",
   "pathDefault": "Path {n}"

@@ -1,5 +1,6 @@
 "use client";
 
+import { AccessDenied } from "@/components/auth/AccessDenied";
 import { FC, useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,7 +12,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import {
   COMPANY_CALENDAR_ABSENCES_QUERY_KEY,
@@ -301,26 +302,17 @@ export const CompanyCalendarBoardContainer: FC = () => {
     !waiting && (effectiveGrouping === null ? users.length === 0 : (groups?.length ?? 0) === 0);
 
   const overlay = lost ? (
-    lost.error instanceof ForbiddenError ? (
-      <EmptyState
-        fill
-        scene="policies"
-        title={t("states.noAccessTitle")}
-        description={t("states.noAccessHint")}
-      />
-    ) : (
-      <EmptyState
-        fill
-        scene="something-broke"
-        title={t("states.errorTitle")}
-        description={t("states.errorHint")}
-        action={
-          <Button type="button" variant="secondary" onClick={lost.again}>
-            {t("states.tryAgain")}
-          </Button>
-        }
-      />
-    )
+    <EmptyState
+      fill
+      scene="something-broke"
+      title={t("states.errorTitle")}
+      description={t("states.errorHint")}
+      action={
+        <Button type="button" variant="secondary" onClick={lost.again}>
+          {t("states.tryAgain")}
+        </Button>
+      }
+    />
   ) : empty ? (
     q ? (
       <EmptyState
@@ -356,6 +348,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
     const last = addDays(isoToDate(visible.first), EXPORT_MAX_DAYS - 1);
     return visible.last < toISO(last) ? visible.last : toISO(last);
   })();
+
+  if (lost?.error instanceof ForbiddenError) return <AccessDenied />;
 
   return (
     <div className="flex h-full min-h-0 flex-col">

@@ -112,9 +112,6 @@ export class HrisApiAutomationsClient {
   testSend(request: TestSendRequest) {
     return hrisApiClient.post<TestSent>("/automations/test-run/send", body(request));
   }
-  deleteTestItems(automationId: string | null) {
-    return hrisApiClient.delete<{ deleted: number }>(`/automations/test-items${query({ automationId })}`);
-  }
 
   runs(request: RunQuery) {
     return hrisApiClient.post<RunSlice>("/automations/runs/search", body(request));

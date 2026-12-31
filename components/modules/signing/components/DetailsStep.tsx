@@ -9,7 +9,6 @@ import { FieldError, FieldErrorProvider } from "@/components/desact/field-error"
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
-import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
@@ -69,7 +68,7 @@ export function DetailsFields({
         const value = known ? one.value ?? "" : values[one.id] ?? "";
         return (
           <div key={one.id} className="flex flex-col gap-1.5">
-            <Label htmlFor={id}>{one.name}<RequiredMark /></Label>
+            <Label htmlFor={id}>{one.name}</Label>
             <FieldErrorProvider shown={wrong}>
               {one.kind === "DATE" && !known ? (
                 <DatePicker id={id} value={value} onChange={(next) => onChangeAction(one.id, next)} invalid={wrong} placeholder={t("pickDate")} />

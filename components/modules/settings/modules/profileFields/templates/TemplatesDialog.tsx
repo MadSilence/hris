@@ -39,7 +39,7 @@ type TemplatesDialogProps = {
 export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onClose, onAddSection, onAddFields }) => {
   const t = useTranslations("settings.profileFields.templates");
   const tCommon = useTranslations("common");
-  const { typeName } = useFieldLook();
+  const { look, typeName } = useFieldLook();
   const { nameOf, fieldOf } = useTemplateFields();
   const [tab, setTab] = React.useState<"sections" | "fields">("sections");
   const [find, setFind] = React.useState("");
@@ -50,6 +50,8 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
 
   const open = sections.filter((one) => !isFixedSection(one) && !one.hidden);
   const homeOf = (field: SingleTemplate) => (open.find((one) => one.systemKey === field.home) ?? open[0])?.key ?? "";
+  // Hidden ones and those not saved yet included: the profile has them all the same.
+  const taken = new Set(sections.flatMap((one) => one.fields.map((field) => look(field).name.trim().toLowerCase())));
   const word = find.trim().toLowerCase();
   const has = (...texts: string[]) => texts.some((text) => text.toLowerCase().includes(word));
   const fits = (one: { category: TemplateCategory }) => !category || one.category === category;
@@ -96,7 +98,7 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
         onInteractOutside={(event) => (section || picked.size > 0) && event.preventDefault()}
       >
         <div className="flex flex-col gap-5 px-8 pt-7 pb-5">
-          <DialogTitle className="text-dialog-title">{t("title")}</DialogTitle>
+          <DialogTitle>{t("title")}</DialogTitle>
           <DialogDescription className="sr-only">{t("description")}</DialogDescription>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <SegmentedControl
@@ -154,16 +156,20 @@ export const TemplatesDialog: React.FC<TemplatesDialogProps> = ({ sections, onCl
               {shownFields.map((field) => {
                 const place = picked.get(field);
                 const name = nameOf(field);
+                const added = taken.has(name.trim().toLowerCase());
                 return (
                   <li key={field.name} className="flex min-h-12 items-center gap-3 border-b border-divider last:border-b-0 md:[&:nth-child(odd):nth-last-child(2)]:border-b-0">
-                    <label className="flex min-w-0 flex-1 cursor-pointer items-center gap-3">
-                      <Checkbox checked={place !== undefined} onCheckedChange={() => toggle(field)} />
-                      <span className="min-w-0 truncate text-body text-primary">{name}</span>
+                    <label className={cn("flex min-w-0 flex-1 items-center gap-3", !added && "cursor-pointer")}>
+                      {added
+                        ? <Icon icon={Tick02Icon} size="sm" className="shrink-0 text-tertiary" />
+                        : <Checkbox checked={place !== undefined} onCheckedChange={() => toggle(field)} />}
+                      <span className={cn("min-w-0 truncate text-body", added ? "text-tertiary" : "text-primary")}>{name}</span>
                       <span className="flex shrink-0 items-center gap-1.5 text-label font-normal text-tertiary">
                         <Icon icon={TYPE_ICONS[field.type]} size="sm" />
                         {typeName(field.type)}
                       </span>
                     </label>
+                    {added && <span className="shrink-0 text-label font-normal text-tertiary">{t("added")}</span>}
                     {place !== undefined && (
                       <SearchableSelect
                         className="w-40 shrink-0"

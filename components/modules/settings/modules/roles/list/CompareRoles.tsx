@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { closestCenter, DndContext } from "@dnd-kit/core";
 import { arrayMove, horizontalListSortingStrategy, SortableContext } from "@dnd-kit/sortable";
 import { Add01Icon, Cancel01Icon, DragDropVerticalIcon } from "@hugeicons/core-free-icons";
@@ -16,7 +17,7 @@ import { SortableRow } from "@/components/utils/SortableRow";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SavedElsewhere } from "@/components/modules/settings/shared/SettingsSheet";
+import { SavedElsewhere } from "@/components/ui/SettingsSheet";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -32,20 +33,36 @@ import { LedTeams, useGridWords } from "../grid/useGridWords";
 import { useRoleAccessGrid, type RoleGrid } from "../page/useRoleGrid";
 import { useRoleRights } from "../page/useRoleRights";
 import { rolesInOrder } from "../utils/roleOrder";
+import { mandatoryKind, type MandatoryKind } from "@/models/role/roleTraits";
 
 const MOST = 4;
 const tracksFor = (roles: number) => `minmax(200px,1fr) repeat(${roles},170px)`;
 /** From the most people to the fewest: a cell says the widest it reaches. */
 const WIDEST_FIRST: readonly PlainColumn[] = ["company", "department", "team", "reports", "own"];
 type Shown = Record<string, RoleGrid<AccessDraft>>;
+const OPENS_ON: readonly MandatoryKind[] = ["manager", "admin", "default", "systemOwner"];
+
+/** Kept in the address, so a reload or a sent link shows the same. */
+const remember = (name: string, value: string | null) => {
+  const url = new URL(window.location.href);
+  if (value === null) url.searchParams.delete(name);
+  else url.searchParams.set(name, value);
+  window.history.replaceState(window.history.state, "", url.pathname + url.search);
+};
 
 /** Up to four roles beside each other, a row a thing. A cell says the widest reach and changes it in place. */
 export const CompareRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
+  const address = useSearchParams();
   const offered = React.useMemo(() => rolesInOrder(roles.filter((role) => !role.archived)), [roles]);
   const [picked, setPicked] = React.useState<string[]>(() => {
-    const [owner, ...rest] = offered;
-    return [...rest.slice(0, MOST - 1), owner].filter(Boolean).map((role) => role.id);
+    const kept = (address?.get("roles") ?? "").split(",").filter((id) => offered.some((role) => role.id === id));
+    if (kept.length > 0) return kept.slice(0, MOST);
+    return OPENS_ON.flatMap((kind) => offered.find((role) => mandatoryKind(role) === kind)?.id ?? []);
   });
+  const pick = (ids: string[]) => {
+    setPicked(ids);
+    remember("roles", ids.join(","));
+  };
   const [grids, setGrids] = React.useState<Shown>({});
   const report = React.useCallback((id: string, grid: RoleGrid<AccessDraft>) => {
     setGrids((before) => (before[id] === grid ? before : { ...before, [id]: grid }));
@@ -58,7 +75,7 @@ export const CompareRoles: React.FC<{ roles: Role[] }> = ({ roles }) => {
       {offered.filter((role) => picked.includes(role.id) || grids[role.id]?.dirty).map((role) => (
         <Reader key={role.id} role={role} everyone={everyone} onGrid={report} />
       ))}
-      <Compared compared={compared} offered={offered} grids={grids} onPick={setPicked} />
+      <Compared compared={compared} offered={offered} grids={grids} onPick={pick} />
     </>
   );
 };
@@ -81,10 +98,11 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
   const rights = useRoleRights();
   const sensors = useDragSensors();
   const dragWords = useDragWords((id) => compared.find((role) => role.id === id)?.name);
-  const [view, setView] = React.useState<"all" | "differences">("all");
+  const [view, setView] = React.useState<"all" | "differences">(useSearchParams()?.get("only") === "differences" ? "differences" : "all");
   const [query, setQuery] = React.useState("");
   const [folded, setFolded] = React.useState<ReadonlySet<GroupId>>(new Set());
   const [reviewing, setReviewing] = React.useState(false);
+  const tCommon = useTranslations("common");
   const [saving, setSaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -127,7 +145,7 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
     }
     setSaving(false);
     setReviewing(false);
-    showSuccess(t(changed.length > 1 ? "review.savedMany" : "review.saved"));
+    showSuccess(tCommon("states.changesSaved"));
   };
 
   return (
@@ -151,15 +169,21 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
             tracks={tracksFor(compared.length)}
             minWidth={320 + compared.length * 188}
             className="max-w-[1160px]"
+            beside={
+              <SegmentedControl
+                fill={false}
+                size="pill"
+                aria-label={t("tabs.compare")}
+                value={view}
+                onChange={(next) => {
+                  setView(next);
+                  remember("only", next === "all" ? null : next);
+                }}
+                options={[{ value: "all", label: t("compare.all") }, { value: "differences", label: t("compare.differences") }]}
+              />
+            }
             tools={
               <>
-                <SegmentedControl
-                  fill={false}
-                  aria-label={t("tabs.compare")}
-                  value={view}
-                  onChange={setView}
-                  options={[{ value: "all", label: t("compare.all") }, { value: "differences", label: t("compare.differences") }]}
-                />
                 <span className="text-label font-normal text-secondary">{t("compare.upTo", { count: MOST })}</span>
                 {compared.length < MOST && left.length > 0 && (
                   <DropdownMenu>
@@ -181,25 +205,26 @@ const Compared: React.FC<{ compared: Role[]; offered: Role[]; grids: Shown; onPi
             head={compared.map((role) => (
               <SortableRow key={role.id} id={role.id}>
                 {(sortable) => (
-                  <span ref={sortable.setNodeRef} style={sortable.style} role="columnheader" className="flex min-w-0 items-center justify-center gap-2">
+                  <span ref={sortable.setNodeRef} style={sortable.style} role="columnheader" className="relative flex min-w-0 justify-center px-7">
                     <button
                       type="button"
                       {...sortable.attributes}
                       {...sortable.listeners}
                       aria-label={t("compare.move", { role: role.name })}
-                      className="flex size-4 shrink-0 cursor-grab touch-none items-center justify-center rounded-glyph text-tertiary outline-none focus-visible:shadow-focus"
+                      className="absolute top-1/2 left-0 flex size-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center rounded-glyph text-tertiary outline-none focus-visible:shadow-focus"
                     >
                       <Icon icon={DragDropVerticalIcon} size="sm" />
                     </button>
-                    <span className="flex min-w-0 flex-col text-center">
-                      <span className="truncate text-body font-semibold text-primary">{role.name}</span>
-                      <span className="text-hint text-secondary">{t("compare.people", { count: role.userCount ?? 0 })}</span>
+                    <span className="flex min-w-0 flex-col items-center text-center">
+                      <span className="max-w-full truncate text-body font-semibold text-primary">{role.name}</span>
+                      <span className="text-hint text-tertiary">{t("compare.people", { count: role.userCount ?? 0 })}</span>
                     </span>
                     {compared.length > 1 && (
                       <Button
                         type="button"
                         variant="ghost"
                         size="icon-sm"
+                        className="absolute top-1/2 right-0 -translate-y-1/2"
                         aria-label={t("compare.remove", { role: role.name })}
                         onClick={() => onPick(compared.filter((one) => one !== role).map((one) => one.id))}
                       >
@@ -296,13 +321,12 @@ const Cell: React.FC<{ row: GridRow; role: Role; grid: RoleGrid<AccessDraft>; re
   const has = columnsOf(row);
   const column = WIDEST_FIRST.find((one) => has.includes(one) && effectiveIn(draft, base, row, one).level > 0) ?? "company";
   const box = effectiveIn(draft, base, row, column);
-  const other = row.people ? words.otherLevels(row, otherOf(draft, row)) : "";
-  const level = words.box(row, column, box);
+  const other = row.people && box.level === 0 ? words.otherLevels(row, otherOf(draft, row)) : "";
   const text = row.mute
-    ? undefined
-    : level && box.level > 0
-      ? row.people ? t("compare.cell", { whose: words.shortWhose(column), level: level.toLocaleLowerCase() }) : level
-      : other ? t("compare.cell", { whose: t("short.other"), level: other.toLocaleLowerCase() }) : level;
+    ? words.muted(draft, base)
+    : other
+      ? t("compare.cell", { whose: words.whose("other"), level: other })
+      : row.people ? words.boxOfWhom(row, column, box) : words.box(row, column, box);
   return (
     <AccessBox
       row={row}
@@ -312,9 +336,10 @@ const Cell: React.FC<{ row: GridRow; role: Role; grid: RoleGrid<AccessDraft>; re
       base={base}
       readOnly={readOnly}
       admin={role.isAdmin}
+      whole={role.isDefault}
       onChange={grid.change}
       heading={row.people ? words.whose(column) : undefined}
-      name={label((row.mute ? words.muted(draft) : text) ?? t("levels.none"))}
+      name={label(text ?? t("levels.none"))}
       text={text}
     />
   );

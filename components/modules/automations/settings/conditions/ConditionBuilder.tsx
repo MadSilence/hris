@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess } from "@/models/access";
 import { buildAudienceFields, fieldsByUse, operatorWordKey, type AudienceField, type AudienceOperator } from "@/components/audience/fieldCatalog";
-import { useUserFields } from "@/components/modules/organization/hooks/useUserFields";
+import { useUserFields } from "@/components/hooks/useUserFields";
 import type { FieldDTO } from "@/models/user/fields";
 import type { ConditionBuilderProps } from "../../contracts";
 import { CompactPick, type PickOption } from "./chrome";

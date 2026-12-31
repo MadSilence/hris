@@ -1,9 +1,8 @@
 "use client";
 
-import { FC, useState, useRef } from "react";
+import { FC, useState } from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
-import { ConfirmCancelModal, useConfirmDiscard, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, } from "@/components/desact/dialog";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
 import {
@@ -53,47 +52,41 @@ export const UploadDocumentModal: FC<UploadDocumentModalProps> = ({
   const t = useTranslations("organization");
 
   const [isDirty, setIsDirty] = useState(false);
-  const leaveFormRef = useRef<HTMLDivElement>(null);
-  const discard = useConfirmDiscard({ dirty: isDirty, onClose: onCancelAction });
-  // What is in stays in, the rest is not sent: only a draft that was never sent asks before it goes.
+  // What is in stays in, the rest is not sent: only a draft that was never sent is held against a stray click.
   const sent = Object.keys(statuses ?? {}).length > 0;
-  const requestClose = isLoading || sent ? onCancelAction : discard.requestClose;
+  const unsaved = isDirty && !isLoading && !sent;
 
   return (
-    <>
-      <Dialog
-        open={isOpen}
-        onOpenChange={(open) => {
-          if (!open) requestClose();
-        }}
-      >
-        <DialogContent ref={leaveFormRef} className="sm:max-w-[800px]">
-          <DialogHeader>
-            <DialogTitle>{t("documents.upload.title")}</DialogTitle>
-            <DialogDescription>
-              {personName ? t("documents.upload.toPerson", { name: personName }) : t("documents.upload.toOwn")}
-            </DialogDescription>
-          </DialogHeader>
+    <Dialog
+      open={isOpen}
+      onOpenChange={(open) => {
+        if (!open) onCancelAction();
+      }}
+    >
+      <DialogContent unsaved={unsaved} className="sm:max-w-[800px]">
+        <DialogHeader>
+          <DialogTitle>{t("documents.upload.title")}</DialogTitle>
+          <DialogDescription>
+            {personName ? t("documents.upload.toPerson", { name: personName }) : t("documents.upload.toOwn")}
+          </DialogDescription>
+        </DialogHeader>
 
-          <FormError message={errorMessage} />
+        <FormError message={errorMessage} />
 
-          <UploadDocumentForm
-            isLoading={isLoading}
-            folders={folders}
-            categories={categories}
-            defaultFolderId={defaultFolderId}
-            defaultVisibility={defaultVisibility}
-            initialFiles={initialFiles}
-            statuses={statuses}
-            personFirstName={personFirstName}
-            onCancelAction={requestClose}
-            onDirtyChangeAction={setIsDirty}
-            onSubmitAction={onConfirmAction}
-          />
-        </DialogContent>
-      </Dialog>
-
-      <ConfirmCancelModal {...discard.confirmProps} onSaveAction={() => submitFormIn(leaveFormRef)} />
-    </>
+        <UploadDocumentForm
+          isLoading={isLoading}
+          folders={folders}
+          categories={categories}
+          defaultFolderId={defaultFolderId}
+          defaultVisibility={defaultVisibility}
+          initialFiles={initialFiles}
+          statuses={statuses}
+          personFirstName={personFirstName}
+          onCancelAction={onCancelAction}
+          onDirtyChangeAction={setIsDirty}
+          onSubmitAction={onConfirmAction}
+        />
+      </DialogContent>
+    </Dialog>
   );
 };

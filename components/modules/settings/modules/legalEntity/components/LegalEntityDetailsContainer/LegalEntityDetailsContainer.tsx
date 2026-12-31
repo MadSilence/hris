@@ -27,8 +27,8 @@ import {
   SettingsSheet,
   SettingsSheetSkeleton,
   SettingsValue,
-} from "@/components/modules/settings/shared/SettingsSheet";
-import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+} from "@/components/ui/SettingsSheet";
+import { UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import { useDocumentTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { isTemplateInUse } from "@/models/documentTemplates";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
@@ -116,7 +116,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
           <SettingsSection icon={BankIcon} title={tPlaces("general")}>
             {canEdit ? (
               <>
-                <SettingsField label={tCommon("fields.name")} htmlFor={`${id}-name`} error={nameError}>
+                <SettingsField label={tCommon("fields.name")} required htmlFor={`${id}-name`} error={nameError}>
                   <Input
                     id={`${id}-name`}
                     value={values.name}
@@ -154,6 +154,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
               <>
                 <SettingsField
                   label={t("contracts.signer")}
+                  required={false}
                   htmlFor={`${id}-signer`}
                   hint={t("contracts.signerHint", { name: entity.name })}
                   error={errors.defaultSignerUserId}
@@ -167,6 +168,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
                 </SettingsField>
                 <SettingsField
                   label={t("contracts.template")}
+                  required={false}
                   htmlFor={`${id}-template`}
                   hint={t("contracts.templateHint", { name: entity.name })}
                   error={errors.defaultTemplateId}

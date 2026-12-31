@@ -1,10 +1,8 @@
-import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 
 import { InviteUserModal } from "./InviteUserModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { registerStepUpDialog } from "@/components/modules/mfa/stepUp";
 import { inviteUserAction } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 
@@ -117,22 +115,6 @@ describe("InviteUserModal", () => {
     await waitFor(() =>
       expect(inviteUserAction).toHaveBeenCalledWith({ userId: "u1", email: null, sendOn: null }),
     );
-  });
-
-  it("asks to confirm it is you for a protected account, and then sends", async () => {
-    registerStepUpDialog((resolve) => resolve(true));
-    (inviteUserAction as jest.Mock)
-      .mockResolvedValueOnce({ status: ActionStatus.ERROR, code: errorCodes.auth.STEP_UP_REQUIRED, errorMessage: "Confirm it is you." })
-      .mockResolvedValue({ status: ActionStatus.SUCCESS });
-    const { onClose } = renderModal();
-
-    fireEvent.change(screen.getByLabelText("Work email"), { target: { value: "ada@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Send invite" }));
-
-    await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(inviteUserAction).toHaveBeenCalledTimes(2);
-    expect(showActionError).not.toHaveBeenCalled();
-    registerStepUpDialog(null);
   });
 
   it("needs a day before it schedules", async () => {

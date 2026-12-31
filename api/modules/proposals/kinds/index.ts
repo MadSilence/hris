@@ -8,6 +8,7 @@ import { jobsKind } from "./jobs";
 import { processStartKind } from "./processStart";
 import { profileUpdateKind } from "./profileUpdate";
 import { reportKind } from "./report";
+import { roleAccessKind } from "./roleAccess";
 import { roleChangeKind } from "./roleChange";
 import { taskKind } from "./task";
 import { taskChangeKind } from "./taskChange";
@@ -23,6 +24,7 @@ export { jobsKind } from "./jobs";
 export { processStartKind } from "./processStart";
 export { profileUpdateKind } from "./profileUpdate";
 export { reportKind } from "./report";
+export { roleAccessKind, type RoleAccessArgs } from "./roleAccess";
 export { roleChangeKind } from "./roleChange";
 export { taskKind } from "./task";
 export { taskChangeKind } from "./taskChange";
@@ -38,6 +40,7 @@ export const PROPOSAL_KINDS: readonly ProposalKind[] = [
   assignmentKind,
   holidayWayKind,
   roleChangeKind,
+  roleAccessKind,
   jobsKind,
   handOverKind,
   attendanceEntryKind,

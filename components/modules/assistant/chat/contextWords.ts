@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ChatContext, ChatOrigin } from "../model/types";
 
@@ -47,10 +48,14 @@ const IDEAS_BY_ORIGIN: Partial<Record<ChatOrigin, IdeaSet | null>> = {
   home: "home",
 };
 
-/** Three questions worth asking here; with a selection, about the selected rows. */
+const ROLES_PAGES = "/settings/people/roles";
+
+/** A few questions worth asking here; with a selection, about the selected rows. */
 export const useIdeas = () => {
+  const pathname = usePathname() ?? "";
   const t = useTranslations("assistant.ideas");
   return (context: ChatContext | null, origin: ChatOrigin): string[] => {
+    if (pathname.startsWith(ROLES_PAGES)) return [t("roles.one"), t("roles.two")];
     const set = context?.kind === "selection" ? "selection" : origin in IDEAS_BY_ORIGIN ? IDEAS_BY_ORIGIN[origin] : "other";
     if (!set) return [];
     return [t(`${set}.one`), t(`${set}.two`), t(`${set}.three`)];

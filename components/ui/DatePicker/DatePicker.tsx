@@ -33,6 +33,8 @@ type Props = {
   ariaLabel?: string;
   /** Shows the date with its weekday: "Mon, 30 Nov". */
   withWeekday?: boolean;
+  /** Today reads "Today". */
+  sayToday?: boolean;
   className?: string;
 };
 
@@ -68,6 +70,7 @@ export const DatePicker: FC<Props> = ({
   invalid = false,
   ariaLabel,
   withWeekday = false,
+  sayToday = false,
   className,
 }) => {
   const t = useTranslations("common");
@@ -84,7 +87,7 @@ export const DatePicker: FC<Props> = ({
   const isDisabled = outsideBounds(min, max);
   const typedDate = typed !== null ? parse(typed) : null;
   const shown = selected
-    ? withWeekday ? shortDates.date(selected, { weekday: true }) : formatDisplayDate(value, { style: "medium" })
+    ? sayToday && value === isoToday() ? t("values.today") : withWeekday ? shortDates.date(selected, { weekday: true }) : formatDisplayDate(value, { style: "medium" })
     : "";
 
   const commit = (next: string) => {

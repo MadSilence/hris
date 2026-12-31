@@ -17,11 +17,10 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { fillInDetailsHref } from "@/models/profileChanges";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { requiresFile, type Ref, type Task } from "@/models/lifecycle";
-import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
+import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { documentService } from "@/components/modules/personalDocuments/services/documentService";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
-import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { useFieldNames } from "@/components/modules/profileChanges/hooks";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
@@ -188,7 +187,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
               const leftBlank = fields.some((f) => isEmptyValue(values[f.id]));
               void run(async () => {
                 if (Object.keys(values).length > 0) {
-                  const res = await withStepUpAction(() => updateUserAction({ userId: task.subject.id, attributes: values }));
+                  const res = await updateUserAction({ userId: task.subject.id, attributes: values });
                   if (res.status !== ActionStatus.SUCCESS) {
                     setError(res.errorMessage ?? t("window.failed"));
                     return;

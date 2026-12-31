@@ -13,7 +13,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { setNotificationPreferenceAction } from "@/components/modules/notifications/actions/notificationActions";
 import { useNotificationPreferences } from "@/components/modules/notifications/hooks/useNotificationPreferences";
-import { getNotificationPreferencesQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
+import { getNotificationPreferencesQueryKey } from "@/lib/notificationsQueryKeys";
 import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
 import type { Messages } from "@/i18n/messages";
 import type { NotificationChannel, NotificationPreference } from "@/models/notifications";
