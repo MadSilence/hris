@@ -17,6 +17,7 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { FormPerson } from "@/models/forms";
 import { brokenFields, MessageField } from "@/components/modules/textfields";
 import { useInvalidateForms } from "../hooks";
+import { useFormTitle } from "../shared";
 import { FormPicker, type PickedForm } from "./FormPicker";
 import { SeeWhoList } from "./SeeWhoList";
 import { SendToField } from "./SendToField";
@@ -96,6 +97,7 @@ const SendWindow: React.FC<{
     }
   };
 
+  const title = t("send.title", { name: useFormTitle()(form.name) });
   const shownRefusal = refusal && !nobodyRefused ? refusal : null;
 
   const changed = !sameSendDraft(draft, emptyDraft(person));
@@ -106,8 +108,8 @@ const SendWindow: React.FC<{
   return (
     <>
       <DialogHeader className="pr-10">
-        <DialogTitle className="truncate">{t("send.title", { name: form.name })}</DialogTitle>
-        <DialogDescription className="sr-only">{t("send.title", { name: form.name })}</DialogDescription>
+        <DialogTitle className="truncate">{title}</DialogTitle>
+        <DialogDescription className="sr-only">{title}</DialogDescription>
       </DialogHeader>
 
       <SendToField
