@@ -71,8 +71,9 @@ describe("shares", () => {
     expect(shares([0, 0])).toEqual([0, 0]);
   });
 
-  it("formats an average to two places", () => {
-    expect(formatAverage(3.5)).toBe("3.50");
-    expect(formatAverage(null)).toBe("—");
+  it("writes an average to two places in the page's language", () => {
+    expect(formatAverage(3.5, "en-US")).toBe("3.50");
+    expect(formatAverage(3.5, "de")).toBe("3,50");
+    expect(formatAverage(null, "en-US")).toBe("—");
   });
 });
