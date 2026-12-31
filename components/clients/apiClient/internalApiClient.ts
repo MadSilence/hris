@@ -38,7 +38,7 @@ let refreshInFlight: Promise<boolean> | null = null;
  * concurrent refreshes would race with a token already rotated away. A failure is an answer, not an error: the
  * refresh token is gone, which is what the login redirect is for.
  */
-async function refreshSession(): Promise<boolean> {
+export async function refreshSession(): Promise<boolean> {
   if (!refreshInFlight) {
     refreshInFlight = fetch(REFRESH_PATH, {
       method: "POST",
