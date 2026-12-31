@@ -192,12 +192,7 @@ export class HrisApiTimeOffRequestsClient {
     );
   }
 
-  /** Approve Anyway: an administrator decides over the chain, whatever steps are still open. */
-  public async approveAnyway(id: string, notifyApprovers = false): Promise<UpdateResponse> {
-    return hrisApiClient.post<UpdateResponse>(`${this.REQUESTS_PATH}/${id}/approve-anyway`, { notifyApprovers });
-  }
-
-  /** Reject Anyway: the same override, the other answer — with a reason, as any rejection. */
+  /** Reject Anyway: an administrator decides over the chain, whatever steps are still open. */
   public async rejectAnyway(id: string, body: RejectTimeOffRequestRequest): Promise<UpdateResponse> {
     return hrisApiClient.post<UpdateResponse>(
       `${this.REQUESTS_PATH}/${id}/reject-anyway`,
