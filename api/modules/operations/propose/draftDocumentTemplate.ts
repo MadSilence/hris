@@ -5,7 +5,7 @@ import { currentTurn, type TurnScope } from "@/api/modules/assistant/turnScope";
 import { hrisApiDocumentTemplatesService } from "@/api/modules/documentTemplates/services";
 import { parseDoc, serializeDoc } from "@/components/modules/hub/document/doc";
 import type { TemplateSigner } from "@/models/documentTemplates";
-import type { Operation, OperationError } from "../operation";
+import { refused, type Operation, type OperationError } from "../operation";
 
 /** A document template drafted in the chat: the text as the editor stores it, and who signs. */
 export type DocumentDraftCard = { name: string; body: string; signers: TemplateSigner[]; category: { id: string; name: string } | null };
@@ -14,7 +14,6 @@ export type DocumentDraftCard = { name: string; body: string; signers: TemplateS
 export type TemplateEditEvent = { templateId: string; changes: TemplateChange[] };
 
 const UNAVAILABLE: OperationError = { error: { code: "UNAVAILABLE", message: "Drafting is only available in the assistant's chat." } };
-const refused = (code: string, message: string): OperationError => ({ error: { code, message } });
 const callOf = (turn: TurnScope) => ({ client: turn.client, turnId: turn.turnId, model: turn.draftModel, maxTokens: turn.maxTokens, today: turn.today });
 
 export const documentDraftOf = (value: unknown): DocumentDraftCard | null => {
@@ -46,7 +45,7 @@ export const draftDocumentTemplate: Operation<Record<string, never>> = {
     await hrisApiDocumentTemplatesService.list();
     const { fields, categories } = await templateVocabulary(turn.personId);
     const text = await writeTemplate(callOf(turn), turn.question, { fields, categories: categories.map((c) => c.name), files: turn.files });
-    if (!text) return refused("NO_DRAFT", "The document could not be drafted from this request.");
+    if (!text) return refused("The document could not be drafted from this request.", "NO_DRAFT");
     const documentDraft: DocumentDraftCard = {
       name: text.name,
       body: serializeDoc({ type: "doc", content: text.blocks }),
@@ -69,15 +68,15 @@ export const editDocumentTemplate: Operation<Record<string, never>> = {
     const turn = currentTurn();
     if (!turn) return UNAVAILABLE;
     if (!turn.openTemplateId) {
-      return refused("NOT_OPEN", "No document template is open in the editor. The person opens one in Settings, Document templates (/settings/people/document-templates) first.");
+      return refused("No document template is open in the editor. The person opens one in Settings, Document templates (/settings/people/document-templates) first.", "NOT_OPEN");
     }
     const template = await hrisApiDocumentTemplatesService.get(turn.openTemplateId);
-    if (template.archivedAt) return refused("ARCHIVED", "This template is archived. The person unarchives it first.");
-    if (template.writing) return refused("BEING_WRITTEN", "The draft is still being written. Ask again when it is done.");
+    if (template.archivedAt) return refused("This template is archived. The person unarchives it first.", "ARCHIVED");
+    if (template.writing) return refused("The draft is still being written. Ask again when it is done.", "BEING_WRITTEN");
     const { fields } = await templateVocabulary(turn.personId);
     const changes = await changeTemplate(callOf(turn), turn.question, parseDoc(template.draftBody), template.signers, fields);
-    if (!changes) return refused("NO_DRAFT", "The change could not be drafted from this request.");
-    if (changes.length === 0) return refused("NOTHING_CHANGED", "Nothing in the text could be changed for this request. Say what stands in the way.");
+    if (!changes) return refused("The change could not be drafted from this request.", "NO_DRAFT");
+    if (changes.length === 0) return refused("Nothing in the text could be changed for this request. Say what stands in the way.", "NOTHING_CHANGED");
     return { templateEdit: { templateId: template.id, changes } satisfies TemplateEditEvent };
   },
 };

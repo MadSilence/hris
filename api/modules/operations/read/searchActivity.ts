@@ -1,7 +1,7 @@
 import { hrisActivityLogService } from "@/api/modules/activityLog/services";
 import { logsHref, type ActivityCatalog, type ActivityLogEntry, type ActivityLogFilters } from "@/models/activityLog";
 import { healthDataAllowed, WITHHELD } from "../healthScope";
-import type { Operation, OperationError } from "../operation";
+import { refused, type Operation, type OperationError } from "../operation";
 import { entriesForModel, type SaidEntry } from "./activityHealth";
 
 type Args = {
@@ -22,7 +22,6 @@ const CHOICES = 40;
 const ERASED = "@erased";
 const REMOVED = "removed";
 
-const refused = (message: string): OperationError => ({ error: { code: "INVALID_ARGUMENTS", message } });
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 
 const valueOf = (value: string | null) =>

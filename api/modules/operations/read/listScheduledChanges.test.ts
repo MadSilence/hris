@@ -51,6 +51,13 @@ describe("list_scheduled_changes", () => {
       error?: { code: string };
     };
 
+    listCompany.mockResolvedValue([]);
+    expect(await runOperation("panel", "list_scheduled_changes", { from: "2027-06-01", to: "2028-06-01" })).not.toHaveProperty("error");
+    listCompany.mockClear();
+    expect(await runOperation("panel", "list_scheduled_changes", { from: "2027-06-01", to: "2028-06-02" })).toMatchObject({
+      error: { message: "The window is at most 366 days; ask for a shorter one." },
+    });
+
     expect(backwards.error?.code).toBe("INVALID_ARGUMENTS");
     expect(tooLong.error?.code).toBe("INVALID_ARGUMENTS");
     expect(listCompany).not.toHaveBeenCalled();

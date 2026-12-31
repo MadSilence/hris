@@ -732,7 +732,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
       "panel",
       "mcp",
     ],
-    "health": "unread",
+    "health": "switched",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -755,7 +755,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
       "panel",
       "mcp",
     ],
-    "health": "unread",
+    "health": "switched",
     "inputSchema": {
       "additionalProperties": false,
       "properties": {
@@ -1483,7 +1483,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "read_help_article",
   },
   {
-    "description": "Drafts a flow (a rule that reacts to an event and notifies people or creates tasks) from what the person asked in their latest message, and shows it as a card. Nothing is created until they press Apply, and it is created switched off. Takes no arguments: the drafting reads the person's own words.",
+    "description": "Drafts a flow (a rule that reacts to an event and notifies people or creates tasks) from what the person asked in their latest message, and shows it as a card. Nothing is created until they press Open in editor, and it is created switched off. Takes no arguments: the drafting reads the person's own words.",
     "doors": [
       "panel",
     ],

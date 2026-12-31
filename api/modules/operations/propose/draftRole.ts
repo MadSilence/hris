@@ -7,7 +7,7 @@ import { GRID_ROWS } from "@/components/modules/settings/modules/roles/grid/rows
 import { catalogueFor } from "@/i18n/catalogue";
 import { freeCopyName } from "@/lib/copyName";
 import { canAccess } from "@/models/access";
-import type { Operation, OperationError } from "../operation";
+import { refused, type Operation } from "../operation";
 import { GIVES_SCHEMA, GIVES_WORDS } from "./roleGives";
 
 const NAME_MAX = 100;
@@ -28,8 +28,6 @@ type DraftRoleArgs = { name?: string; description?: string; copyOf?: string; giv
 /** What only Admin holds stays with Admin: the server leaves it out of a copy too. */
 const ADMIN_ONLY = new Set(GRID_ROWS.filter((row) => row.adminOnly).flatMap((row) => row.levels.flatMap((level) => level.grants.map(([code]) => code))));
 const withoutAdmins = (permissions: readonly RolePermissionDTO[]) => permissions.filter((row) => !ADMIN_ONLY.has(row.resourceCode));
-
-const refused = (code: string, message: string): OperationError => ({ error: { code, message } });
 
 /** A role the draft tool returned: drawn as its card, stored nowhere until the person saves it on the new role's page. */
 export const roleDraftOf = (value: unknown): RoleDraft | null => {
@@ -57,17 +55,17 @@ export const draftRole: Operation<DraftRoleArgs> = {
   },
   handler: async ({ name, description, copyOf, gives = [] }) => {
     const problem = givesProblem(gives);
-    if (problem) return refused("INVALID_ARGUMENTS", problem);
+    if (problem) return refused(problem);
     const [roles, access] = await Promise.all([hrisApiRolesService.getRoles(true), hrisApiUsersService.getOwnAccess()]);
     if (!canAccess({ access, resource: "ROLES.ROLE", action: "EDIT" })) {
-      return refused("ACCESS_DENIED", "The person may not make roles. An admin can.");
+      return refused("The person may not make roles. An admin can.", "ACCESS_DENIED");
     }
     const source = copyOf ? roles.find((role) => role.id === copyOf) : undefined;
-    if (copyOf && !source) return refused("NOT_FOUND", "There is no such role: take its id from get_role.");
-    if (source?.systemOwner) return refused("CANNOT_APPLY", "The System owner role is not copied: the company has one of its kind.");
-    if (source?.locked === "BEYOND_YOURS") return refused("CANNOT_APPLY", "That role can do more than the person asking, so they can't copy it.");
+    if (copyOf && !source) return refused("There is no such role: take its id from get_role.", "NOT_FOUND");
+    if (source?.systemOwner) return refused("The System owner role is not copied: the company has one of its kind.", "CANNOT_APPLY");
+    if (source?.locked === "BEYOND_YOURS") return refused("That role can do more than the person asking, so they can't copy it.", "CANNOT_APPLY");
     const said = name?.replace(/\s+/g, " ").trim();
-    if (!said && !source) return refused("INVALID_ARGUMENTS", "The role needs a name: take it from what the person said.");
+    if (!said && !source) return refused("The role needs a name: take it from what the person said.");
 
     const everyone = roles.find((role) => role.isDefault);
     const [copied, all] = await Promise.all([

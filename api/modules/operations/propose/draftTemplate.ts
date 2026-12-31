@@ -1,4 +1,5 @@
-import type { Operation, OperationError } from "../operation";
+import { refused, type Operation, type OperationError } from "../operation";
+import { cleanText, orNull } from "./cleanText";
 import type { ProcessType } from "@/models/lifecycle";
 
 /** Who does a drafted task. `OTHER` is a person the draft cannot name — somebody in IT or HR, picked in the editor. */
@@ -35,17 +36,13 @@ export type TemplateDraftTask = {
 /** A Lifecycle template drafted in the chat, its tasks in the order of their days. */
 export type TemplateDraftCard = { type: ProcessType; name: string; description: string | null; tasks: TemplateDraftTask[] };
 
-const clean = (value: string | undefined, max: number): string => (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-const orNull = (value: string): string | null => (value === "" ? null : value);
-const refused = (message: string): OperationError => ({ error: { code: "INVALID_ARGUMENTS", message } });
-
 /** The draft as the handler builds it, or the sentence that says why there is none. */
 export const normaliseTemplateDraft = (args: DraftTemplateArgs): TemplateDraftCard | OperationError => {
-  const name = clean(args.name, NAME_MAX);
+  const name = cleanText(args.name, NAME_MAX);
   if (!name) return refused("The template needs a name.");
   const tasks: TemplateDraftTask[] = [];
   for (const task of args.tasks.slice(0, MAX_TASKS)) {
-    const title = clean(task.title, TITLE_MAX);
+    const title = cleanText(task.title, TITLE_MAX);
     if (!title) continue;
     if (task.who === "BUDDY" && args.type === "OFFBOARDING") {
       return refused(`"${title}" is for a buddy, and an offboarding has none. Give it to somebody else.`);
@@ -54,7 +51,7 @@ export const normaliseTemplateDraft = (args: DraftTemplateArgs): TemplateDraftCa
       title,
       day: task.day,
       who: task.who,
-      team: task.who === "OTHER" ? orNull(clean(task.team, TEAM_MAX)) : null,
+      team: task.who === "OTHER" ? orNull(cleanText(task.team, TEAM_MAX)) : null,
       kind: task.kind ?? "TODO",
       description: orNull((task.description ?? "").trim().slice(0, DESCRIPTION_MAX)),
     });

@@ -1,3 +1,5 @@
+import { ForbiddenError } from "@/components/clients/exceptions";
+
 /**
  * One operation, transport-neutral: the MCP door and the assistant's panel read the same registry, and a handler
  * calls a BFF service under the caller's Bearer (`withBearer`). Nothing is hidden by role — Java's refusal is the answer.
@@ -50,6 +52,9 @@ export type Operation<A = Record<string, unknown>> = {
 /** What an operation answers when something went wrong: the dictionary's sentence, never a stack. */
 export type OperationError = { error: { code?: string; message: string } };
 
+/** A call that cannot be answered as it was asked, in a sentence the model can mend it by. */
+export const refused = (message: string, code = "INVALID_ARGUMENTS"): OperationError => ({ error: { code, message } });
+
 /** A list cut for a reader that is a model: at most {@link LIST_LIMIT}, with the total beside it. */
 export const LIST_LIMIT = 25;
 
@@ -66,3 +71,13 @@ export const cut = <T>(items: readonly T[], total = items.length): CutList<T> =>
  * that is a false statement about a person.
  */
 export const NOT_VISIBLE = "notVisibleToYou" as const;
+
+/** A read the reader has no right to is {@link NOT_VISIBLE}; any other failure is the call's own, never a missing right. */
+export const ifAllowed = async <T>(read: () => Promise<T>): Promise<T | typeof NOT_VISIBLE> => {
+  try {
+    return await read();
+  } catch (error) {
+    if (error instanceof ForbiddenError) return NOT_VISIBLE;
+    throw error;
+  }
+};

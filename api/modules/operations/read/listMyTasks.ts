@@ -1,9 +1,6 @@
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
-import type { Ref } from "@/models/lifecycle";
-import { cut, NOT_VISIBLE, type Operation } from "../operation";
-import { taskTitle } from "./names";
-
-const named = (ref: Ref | null) => ref && { id: ref.id, name: ref.name ?? NOT_VISIBLE };
+import { cut, type Operation } from "../operation";
+import { named, taskTitle } from "./names";
 
 /** The caller's own open tasks, as the Tasks page lists them. */
 export const listMyTasks = {
@@ -21,7 +18,7 @@ export const listMyTasks = {
         title: taskTitle(t),
         kind: t.kind,
         status: t.status,
-        about: named(t.subject),
+        about: t.subject && { id: t.subject.id, name: named(t.subject) },
         dueDate: t.dueDate,
         dueReached: t.dueReached,
         processType: t.processType,

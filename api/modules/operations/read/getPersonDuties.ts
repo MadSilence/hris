@@ -1,9 +1,8 @@
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
+import { named } from "./names";
 
 type Args = { personId: string };
-
-const name = (ref: { name: string | null } | null) => ref?.name ?? NOT_VISIBLE;
 
 /** What hangs on one person: read from what ending their employment would hand on, which changes nothing. */
 export const getPersonDuties: Operation<Args> = {
@@ -23,10 +22,10 @@ export const getPersonDuties: Operation<Args> = {
     const impact = await hrisApiUsersService.getTerminationImpact(personId);
     const has = impact.decisions;
     return {
-      requests: cut((has?.requests ?? []).map((r) => ({ from: name(r.requester), startDate: r.startDate, endDate: r.endDate }))),
-      tasks: cut((has?.tasks ?? []).map((t) => ({ title: t.title, about: name(t.subject) }))),
+      requests: cut((has?.requests ?? []).map((r) => ({ from: named(r.requester) ?? NOT_VISIBLE, startDate: r.startDate, endDate: r.endDate }))),
+      tasks: cut((has?.tasks ?? []).map((t) => ({ title: t.title, about: named(t.subject) ?? NOT_VISIBLE }))),
       approverInPolicies: cut([...new Map((has?.policies ?? []).map((p) => [p.policyId, p.policyName ?? NOT_VISIBLE])).values()]),
-      processes: cut((has?.processes ?? []).map((p) => ({ type: p.type, about: name(p.subject) }))),
+      processes: cut((has?.processes ?? []).map((p) => ({ type: p.type, about: named(p.subject) ?? NOT_VISIBLE }))),
       directReports: impact.directReportsToReassign,
     };
   },

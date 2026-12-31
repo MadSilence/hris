@@ -7,6 +7,7 @@ import { ACCESS_ACTIONS } from "@/models/access/AccessAction";
 import type { AccessScope } from "@/models/access/AccessScope";
 import type { ResourceCode } from "@/models/access/ResourceCode";
 import type { Role } from "@/models/role/Role";
+import { ifAllowed, NOT_VISIBLE } from "../operation";
 
 /** What a question about access names: an area of the product, or one people field. */
 export type AccessSubject = { area?: string; field?: string; action?: string };
@@ -22,6 +23,17 @@ export const subjectSchema = {
 
 export type Grant = { action: string; over: string[] };
 
+type FieldAccessRow = Awaited<ReturnType<typeof hrisApiRolesService.getRoleFieldAccess>>["fields"][number];
+
+/** What a role gives on one profile field. */
+export const fieldGrants = (row: FieldAccessRow): Grant[] =>
+  [
+    { action: "VIEW", over: row.viewScopes },
+    { action: "ASK", over: row.askScopes ?? [] },
+    { action: "EDIT", over: row.editScopes },
+    { action: "MANAGE", over: row.manageScopes },
+  ].filter((grant) => grant.over.length > 0);
+
 /** One role's grants on the subject — its rights on an area, or its view, edit and manage of a field. */
 export const grantsOf = async (role: Role, subject: AccessSubject): Promise<Grant[]> => {
   if (subject.area) {
@@ -33,14 +45,7 @@ export const grantsOf = async (role: Role, subject: AccessSubject): Promise<Gran
   }
   const { fields } = await hrisApiRolesService.getRoleFieldAccess(role.id);
   const row = fields.find((field) => field.fieldId === subject.field);
-  if (!row) return [];
-  const all: Grant[] = [
-    { action: "VIEW", over: row.viewScopes },
-    { action: "ASK", over: row.askScopes ?? [] },
-    { action: "EDIT", over: row.editScopes },
-    { action: "MANAGE", over: row.manageScopes },
-  ];
-  return all.filter((grant) => grant.over.length > 0 && (!subject.action || grant.action === subject.action));
+  return row ? fieldGrants(row).filter((grant) => !subject.action || grant.action === subject.action) : [];
 };
 
 export const subjectProblem = (subject: AccessSubject): string | null =>
@@ -77,8 +82,8 @@ export const subjectName = async ({ area, field }: AccessSubject): Promise<strin
     const row = rowOf(area);
     return row ? catalogueFor("en").roles.rows[row.id].label : catalogueFor("en").access.resources[RESOURCE_DEFINITIONS[area as ResourceCode].messageKey].label;
   }
-  const fields = await hrisApiUsersService.getFields().catch(() => []);
-  return fields.find((one) => one.id === field)?.label ?? "that field";
+  const fields = await ifAllowed(() => hrisApiUsersService.getFields());
+  return (fields === NOT_VISIBLE ? [] : fields).find((one) => one.id === field)?.label ?? "that field";
 };
 
 /** What everyone has of the subject whatever their roles say, so an answer never tells a person they have nothing. */

@@ -2,10 +2,10 @@ import { mandatoryKind } from "@/models/role/roleTraits";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisUserRolesService } from "@/api/modules/roles/services/hrisUserRolesService/hrisUserRolesService";
 import { displayName } from "@/models/user/personName";
-import { cut, LIST_LIMIT, type Operation } from "../operation";
+import { cut, ifAllowed, LIST_LIMIT, NOT_VISIBLE, type Operation } from "../operation";
 import { spokenAccess } from "@/api/modules/roles/access/roleGrid";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { LEVEL_WORDS, spoken } from "./roleGrants";
+import { fieldGrants, LEVEL_WORDS, spoken } from "./roleGrants";
 
 type Args = { roleId?: string };
 
@@ -38,9 +38,9 @@ export const getRole = {
       hrisApiRolesService.getRolePermissions(roleId),
       hrisApiRolesService.getRoleFieldAccess(roleId),
       hrisUserRolesService.getRoleUsers(roleId, { limit: LIST_LIMIT }),
-      hrisApiUsersService.getFields().catch(() => []),
+      ifAllowed(() => hrisApiUsersService.getFields()),
     ]);
-    const names = new Map(fields.map((field) => [field.id, field.label]));
+    const names = fields === NOT_VISIBLE ? null : new Map(fields.map((field) => [field.id, field.label]));
     return {
       id: role.id,
       name: role.name,
@@ -49,11 +49,8 @@ export const getRole = {
       ...(role.systemOwner ? { gives: "Everything. That can't be changed." } : {
         gives: spokenAccess(role, permissions.permissions),
         fields: fieldAccess.fields.map((f) => ({
-          field: names.get(f.fieldId) ?? "a field that is gone",
-          may: [
-            { action: "VIEW", over: f.viewScopes }, { action: "ASK", over: f.askScopes ?? [] },
-            { action: "EDIT", over: f.editScopes }, { action: "MANAGE", over: f.manageScopes },
-          ].filter((grant) => grant.over.length > 0).map((grant) => spoken(grant)),
+          field: names ? (names.get(f.fieldId) ?? "a field that is gone") : NOT_VISIBLE,
+          may: fieldGrants(f).map((grant) => spoken(grant)),
         })).filter((f) => f.may.length > 0),
       }),
       people: cut(

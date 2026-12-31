@@ -1,10 +1,9 @@
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
-import type { ProcessSummary, Ref, Task } from "@/models/lifecycle";
+import type { ProcessSummary, Task } from "@/models/lifecycle";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
+import { named } from "./names";
 
 type Args = { personId?: string; type?: "ONBOARDING" | "OFFBOARDING"; finished?: boolean };
-
-const named = (ref: Ref | null | undefined) => (ref ? (ref.name ?? NOT_VISIBLE) : null);
 
 const summary = (p: ProcessSummary) => ({
   processId: p.id,
