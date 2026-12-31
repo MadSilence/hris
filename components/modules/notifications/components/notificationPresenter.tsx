@@ -190,6 +190,7 @@ const HELD_TARGET_HREF: Record<HeldActionKind, (targetId: string) => string | nu
   PROCESS_TEMPLATE_UNARCHIVE: (id) => `/processes/templates/${id}`,
   AUTOMATION_UNARCHIVE: (id) => `/automations/${id}`,
   DOCUMENT_TEMPLATE_UNARCHIVE: (id) => `/settings/people/document-templates/${id}`,
+  REVIEW_FORM_UNARCHIVE: (id) => `/reviews/forms/${id}`,
   TASK_DELETE: () => "/tasks",
   PEOPLE_VIEW_DELETE: () => "/organization/people",
   CALENDAR_VIEW_DELETE: () => "/calendar",
