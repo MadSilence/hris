@@ -63,13 +63,14 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it("shows a hint once its place is there, records it as seen, and goes on Got it", async () => {
+it("shows a hint once its place is there, and counts it as seen on Got it", async () => {
   show({}, <Place id="find-me" />);
   expect(screen.queryByRole("status")).toBeNull();
   await settle();
   expect(screen.getByRole("status")).toHaveTextContent("Lost in the chart?");
-  expect(seen).toHaveBeenCalledWith("find-me");
+  expect(seen).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Got it" }));
+  expect(seen).toHaveBeenCalledWith("find-me");
   await settle();
   expect(screen.queryByRole("status")).toBeNull();
   expect(seen).toHaveBeenCalledTimes(1);
@@ -83,6 +84,7 @@ it("closes on Escape alone, and the page does not hear it", async () => {
   fireEvent.keyDown(document.body, { key: "Escape" });
   document.removeEventListener("keydown", page);
   expect(screen.queryByRole("status")).toBeNull();
+  expect(seen).toHaveBeenCalledWith("find-me");
   expect(page).not.toHaveBeenCalled();
 });
 
@@ -95,17 +97,95 @@ it("keeps the hint any page may show until the page has loaded and shown its own
   again(<><Place id="search" /><Place id="hub-search" /></>);
   loaded("done");
   await settle();
-  expect(seen).toHaveBeenLastCalledWith("hub-search");
+  expect(screen.getByRole("status")).toHaveTextContent("Looking for a rule");
   fireEvent.click(screen.getByRole("button", { name: "Got it" }));
   await settle();
-  expect(seen).toHaveBeenLastCalledWith("search");
+  expect(screen.getByRole("status")).toHaveTextContent("Find anything in noddo");
 });
 
 it("shows one at a time", async () => {
   show({}, <><Place id="find-me" /><Place id="hub-search" /></>);
   await settle();
   expect(screen.getAllByRole("status")).toHaveLength(1);
-  expect(seen).toHaveBeenCalledTimes(1);
+});
+
+describe("a hint nobody has answered", () => {
+  const at = (left: number, top: number) =>
+    jest.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(left, top, 120, 36));
+  const card = () => screen.getByRole("status");
+
+  it("moves with the thing it is about when the page is scrolled", async () => {
+    show({}, <Place id="find-me" />);
+    await settle();
+    const before = Number.parseFloat(card().style.left);
+    at(460, 300);
+    act(() => void fireEvent.scroll(document.body));
+    expect(Number.parseFloat(card().style.left)).toBe(before - 40);
+    expect(seen).not.toHaveBeenCalled();
+  });
+
+  it("hides while the thing is out of view, keeps its turn, and comes back with it", async () => {
+    show({}, <><Place id="find-me" /><Place id="hub-search" /></>);
+    await settle();
+    expect(card()).toHaveTextContent("Lost in the chart?");
+    at(500, 1200);
+    act(() => void fireEvent.scroll(document.body));
+    await settle();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(seen).not.toHaveBeenCalled();
+    at(500, 300);
+    await settle();
+    expect(card()).toHaveTextContent("Lost in the chart?");
+  });
+
+  it("stays through a resize and a click elsewhere", async () => {
+    show({}, <><Place id="find-me" /><button type="button">Elsewhere</button></>);
+    await settle();
+    window.innerWidth = 1100;
+    act(() => void fireEvent(window, new Event("resize")));
+    fireEvent.click(screen.getByRole("button", { name: "Elsewhere" }));
+    await settle();
+    expect(card()).toHaveTextContent("Lost in the chart?");
+    expect(seen).not.toHaveBeenCalled();
+  });
+
+  it("stays when the thing is drawn anew", async () => {
+    const { again } = show({}, <Place key="a" id="find-me" />);
+    await settle();
+    again(<Place key="b" id="find-me" />);
+    await settle();
+    expect(card()).toHaveTextContent("Lost in the chart?");
+  });
+
+  it("shows again on the next visit", async () => {
+    const { again } = show({}, <Place id="find-me" />);
+    await settle();
+    again(null);
+    await settle();
+    expect(screen.queryByRole("status")).toBeNull();
+    again(<Place id="find-me" />);
+    await settle();
+    expect(card()).toHaveTextContent("Lost in the chart?");
+  });
+
+  it("goes and counts as seen when the thing is used", async () => {
+    show({}, <Place id="find-me" />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "use find-me" }));
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(seen).toHaveBeenCalledWith("find-me");
+  });
+});
+
+it("waits until what the page is made of has arrived", async () => {
+  const { client } = show({}, <Place id="find-me" />);
+  let loaded: (value: string) => void = () => undefined;
+  void client.fetchQuery({ queryKey: ["people"], queryFn: () => new Promise<string>((resolve) => { loaded = resolve; }) });
+  await settle();
+  expect(screen.queryByRole("status")).toBeNull();
+  loaded("done");
+  await settle();
+  expect(screen.getByRole("status")).toHaveTextContent("Lost in the chart?");
 });
 
 it("is never shown for a thing already used", async () => {

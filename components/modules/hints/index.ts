@@ -1,2 +1,2 @@
-export { hintMark, useHint } from "./useHint";
+export { hintMark, useHint, useStood } from "./useHint";
 export { noteHintUsed, noteReportOpened } from "./store";
