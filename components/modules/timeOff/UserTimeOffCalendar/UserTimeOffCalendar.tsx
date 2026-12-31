@@ -1,5 +1,6 @@
 "use client";
 
+import { daysOfSpan, nonWorkingDayTest } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { FC, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -18,11 +19,10 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
 import { useTimeOffRequestsAwaitingMe } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsAwaitingMe";
-import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
-import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
+import { useUserPublicHolidays } from "@/components/modules/publicHolidays/data";
 import { DeclineLeaveDialog, LeaveRequestDialog } from "@/components/modules/timeOff";
 import { currentPeriod } from "@/components/modules/timeOff/lib/balances";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
@@ -73,7 +73,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const holidays = useMemo(() => {
     const map = new Map<string, string[]>();
     for (const h of holidaysQuery.data ?? []) {
-      for (const iso of expandSpanToDays(h.holidayDate, h.endDate)) map.set(iso, [...(map.get(iso) ?? []), h.name]);
+      for (const iso of daysOfSpan(h.holidayDate, h.endDate)) map.set(iso, [...(map.get(iso) ?? []), h.name]);
     }
     return map;
   }, [holidaysQuery.data]);

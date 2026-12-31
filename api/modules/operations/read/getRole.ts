@@ -10,7 +10,7 @@ import { LEVEL_WORDS, spoken } from "./roleGrants";
 type Args = { roleId?: string };
 
 /** The company's roles, or one of them whole: what it gives, the profile fields it shows and who has it. */
-export const getRole: Operation<Args> = {
+export const getRole = {
   name: "get_role",
   description:
     "Without roleId, lists the company's roles with how many people have each. With roleId, reads that role: what it gives on each thing and over whom, which profile fields it shows or changes, and who has it." + LEVEL_WORDS,
@@ -62,4 +62,4 @@ export const getRole: Operation<Args> = {
       ),
     };
   },
-};
+} satisfies Operation<Args>;

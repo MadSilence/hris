@@ -1,13 +1,21 @@
 /**
  * @jest-environment node
  */
-import { blocksFor, partialOf, type ToolRun } from "./answerBlocks";
+import type { OperationAnswers } from "@/api/modules/operations/answers";
+import type { OperationError } from "@/api/modules/operations/operation";
+import type { FilterDTO } from "@/models/user/fields";
+import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
+import { blocksFor, partialOf } from "./answerBlocks";
+
+type Part<T> = T extends readonly (infer E)[] ? Part<E>[] : T extends object ? { [K in keyof T]?: Part<T[K]> } : T;
+/** A tool's answer, of which a test writes what it needs: a field the operation does not answer with does not compile. */
+type ToolRun = { [N in keyof OperationAnswers]: { name: N; input: unknown; value: Part<OperationAnswers[N]> | OperationError } }[keyof OperationAnswers];
 
 const ctx = { personId: "me", today: "2026-12-10" };
 
 describe("an answer's blocks", () => {
   it("opens People on the people the search found: a department there is its branch, as the search took it", () => {
-    const branch = [{ field: "sys:department", op: "in_subtree", values: ["eng"], value: null }];
+    const branch: FilterDTO[] = [{ field: "sys:department", op: "in_subtree", values: ["eng"], value: null }];
     const runs: ToolRun[] = [
       {
         name: "search_people",
@@ -109,7 +117,7 @@ describe("an answer's blocks", () => {
       {
         name: "list_public_holidays",
         input: { year: 2026 },
-        value: { items: [{ name: "Past", date: "2026-05-01" }, { name: "Christmas Day", date: "2026-12-25", dayPart: "FULL_DAY" }] },
+        value: { items: [{ name: "Past", date: "2026-05-01" }, { name: "Christmas Day", date: "2026-12-25", dayPart: PublicHolidayDayPart.FullDay }] },
       },
     ];
     expect(blocksFor({ blocks: [{ source: "list_public_holidays" }] }, runs, ctx)).toMatchObject([
@@ -137,6 +145,7 @@ describe("an answer's blocks", () => {
     ]);
     expect(blocksFor({ page: { page: "roles", view: "compare" } }, [], ctx)).toMatchObject([{ href: "/settings/people/roles?tab=compare" }]);
     expect(blocksFor({ page: { page: "handbook" } }, [], ctx)).toMatchObject([{ href: "/hub/handbook" }]);
+    expect(blocksFor({ page: { page: "documents", view: "trash" } }, [], ctx)).toMatchObject([{ view: "trash", href: "/documents?view=trash" }]);
     expect(blocksFor({ page: { page: "hubPosts" } }, [], ctx)).toMatchObject([{ href: "/hub/manage/posts" }]);
     expect(blocksFor({ page: { page: "setting", setting: "dataPrivacy" } }, [], ctx)).toMatchObject([{ href: "/settings/people/data-privacy" }]);
     const read = [{ name: "search_people", input: {}, value: { people: [{ id: "p9", name: "Jonas Frei" }], total: 1, truncated: false } }];
@@ -195,7 +204,7 @@ describe("an answer's blocks", () => {
 });
 
 describe("the blocks of the reads behind the suggested questions", () => {
-  const cutOf = (items: unknown[]) => ({ items, total: items.length, truncated: false });
+  const cutOf = <T,>(items: T[]) => ({ items, total: items.length, truncated: false });
 
   it("lists expiring and expired documents by whose they are, with the day each expires", () => {
     const runs: ToolRun[] = [
@@ -225,8 +234,8 @@ describe("the blocks of the reads behind the suggested questions", () => {
         name: "list_scheduled_changes",
         input: { from: "2026-12-12", to: "2027-01-11" },
         value: cutOf([
-          { personId: "p2", personName: "Zoe Park", kind: "FIELD", what: "office", effectiveAt: "2027-01-04", fieldId: "sys:office", value: "London Office" },
-          { personId: "p1", personName: "Elena Ruiz", kind: "TERMINATION", what: "termination", effectiveAt: "2026-12-18", fieldId: null, value: null },
+          { personId: "p2", personName: "Zoe Park", kind: "ASSIGNMENT_START" as const, what: "office", effectiveAt: "2027-01-04", fieldId: "sys:office", value: "London Office" },
+          { personId: "p1", personName: "Elena Ruiz", kind: "TERMINATION" as const, what: "termination", effectiveAt: "2026-12-18", fieldId: null, value: null },
         ]),
       },
     ];
@@ -242,10 +251,10 @@ describe("the blocks of the reads behind the suggested questions", () => {
         value: {
           teamName: "Design",
           members: 5,
-          items: [
-            { personId: "p1", personName: "Anna Lee", policyName: "Annual leave", status: "APPROVED", startDate: "2026-12-14", endDate: "2026-12-16" },
-            { personId: "p2", personName: "Ivo Berg", policyName: "withheldHealthData", status: "APPROVED", startDate: "2026-12-15", endDate: "2026-12-15" },
-          ],
+          absences: cutOf([
+            { personId: "p1", personName: "Anna Lee", policyName: "Annual leave", status: "APPROVED" as const, startDate: "2026-12-14", endDate: "2026-12-16" },
+            { personId: "p2", personName: "Ivo Berg", policyName: "withheldHealthData", status: "APPROVED" as const, startDate: "2026-12-15", endDate: "2026-12-15" },
+          ]),
         },
       },
     ];
@@ -270,7 +279,7 @@ describe("the blocks of the reads behind the suggested questions", () => {
   });
 
   it("names each asked person's last review cycle, though the question came with ids only", () => {
-    const review = (personName: string, cycleName: string) => ({ personName, ...cutOf([{ cycleId: "c", cycleName, status: "SHARED", sharedAt: "2026-06-30T10:00:00" }]) });
+    const review = (personName: string, cycleName: string) => ({ personName, ...cutOf([{ cycleId: "c", cycleName, status: "SHARED" as const, sharedAt: "2026-06-30T10:00:00" }]) });
     const runs: ToolRun[] = [
       { name: "list_person_reviews", input: { personId: "p1" }, value: review("Anna Lee", "Mid-year 2026") },
       { name: "list_person_reviews", input: { personId: "p2" }, value: review("Ivo Berg", "Annual 2025") },

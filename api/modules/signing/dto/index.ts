@@ -178,7 +178,7 @@ export type DocumentRequestRow = {
   askedByAvatarUrl?: string | null;
 };
 
-export type SectionCounts = { all: number; expiring: number; signing: number; requests: number; /** Somebody besides the reader may be asked. */ mayAsk: boolean };
+export type SectionCounts = { all: number; expiring: number; signing: number; requests: number; /** Somebody besides the reader may be asked. */ mayAsk: boolean; /** Deleted files the reader manages. */ trash: number };
 
 export type ExpiringRow = { document: DocumentDTO; personId: string; personName: string };
 

@@ -3,7 +3,10 @@ import type { ReportDriversDTO } from "@/api/modules/reports/dto";
 
 const drivers = jest.fn();
 jest.mock("@/api/modules/reports/services", () => ({
-  hrisApiReportsService: { drivers: (...args: unknown[]) => drivers(...args) },
+  hrisApiReportsService: {
+    drivers: (...args: unknown[]) => drivers(...args),
+    datasets: async () => ({ dataset: "PEOPLE", fields: [], measures: [] }),
+  },
 }));
 
 import { runOperation } from "../registry";
@@ -52,6 +55,20 @@ describe("explain_change", () => {
       to: "2026-06-30",
     });
     expect(result).toEqual(change);
+  });
+
+  it("gives a money measure's change per currency, as it came", async () => {
+    const byCurrency = [{ currency: "EUR", before: 100, after: 90, delta: -10 }, { currency: "GBP", before: null, after: 50, delta: null }];
+    drivers.mockResolvedValue({
+      ...change,
+      before: null,
+      after: null,
+      delta: null,
+      byCurrency,
+      drivers: [{ field: "sys:office", label: "Office", top: [{ value: "o1", label: "Riga", currency: "EUR", before: 60, after: 40, delta: -20 }] }],
+    });
+    const result = await runOperation("mcp", "explain_change", { measure: { id: "headcount" }, from: "2026-01-01", to: "2026-06-30" });
+    expect(result).toMatchObject({ before: null, byCurrency, drivers: [{ top: [{ currency: "EUR", delta: -20 }] }] });
   });
 
   it("refuses a date that is not a date before Java", async () => {

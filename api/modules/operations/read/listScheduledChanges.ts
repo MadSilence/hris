@@ -14,7 +14,7 @@ const span = (from: string, to: string) => Math.round((Date.parse(to) - Date.par
  * Who has a change coming, company-wide. Java reads each person as their profile's list does, so a person or a change
  * the reader may not act on is not in the answer — there is nothing to filter here.
  */
-export const listScheduledChanges: Operation<Args> = {
+export const listScheduledChanges = {
   name: "list_scheduled_changes",
   description:
     "Lists the changes scheduled across the company that take effect between two dates, soonest first: who it is for, " +
@@ -59,4 +59,4 @@ export const listScheduledChanges: Operation<Args> = {
       })),
     );
   },
-};
+} satisfies Operation<Args>;

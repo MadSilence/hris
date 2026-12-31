@@ -10,7 +10,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useReaderToday } from "@/components/hooks/useReaderToday";
 import { daysBetween, threeLetterMonths, useDisplayLocale, useShortDates } from "@/lib/date";
 import { dayAmountArgs, type TimeOffPolicy } from "@/models/timeOff";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
 import { useMyPublicHolidays } from "@/components/modules/home/hooks";
 import { useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";

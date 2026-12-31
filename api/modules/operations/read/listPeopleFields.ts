@@ -21,6 +21,7 @@ export const listPeopleFields: Operation = {
           type: f.type,
           group: f.group ?? null,
           options: f.options?.map((o) => ({ id: o.id, label: o.label })) ?? null,
+          operators: f.operators ?? null,
           sortable: f.sortable ?? false,
         })),
     };

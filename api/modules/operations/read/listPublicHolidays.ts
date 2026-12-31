@@ -32,7 +32,7 @@ const dayView = (h: PublicHoliday, calendarName: string) => ({
 });
 
 /** The holidays of a year: one calendar's, one person's, or every calendar the company has. */
-export const listPublicHolidays: Operation<Args> = {
+export const listPublicHolidays = {
   name: "list_public_holidays",
   description:
     "Lists the public holidays of a year: of one holiday calendar, of the calendar a person follows, or of every calendar the company has when neither is given. A person's days include the company's own days off, marked companyDay, which belong to no calendar.",
@@ -83,4 +83,4 @@ export const listPublicHolidays: Operation<Args> = {
       holidays: cut(days.map((h) => dayView(h, nameOf(h.calendarId)))),
     };
   },
-};
+} satisfies Operation<Args>;

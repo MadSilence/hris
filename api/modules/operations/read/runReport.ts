@@ -77,6 +77,7 @@ const rowView = (row: ReportRow) => ({
 export const reportView = (result: ReportResult) => {
   const measures = result.columns.filter((c) => c.kind === "MEASURE").length;
   const perRow = Math.max(1, result.columns.length + (result.compareTo ? measures : 0));
+  const totalRows = result.rows.length + (result.groupsNotShown ?? 0);
   const shown = result.rows.slice(0, Math.max(1, Math.floor(CELL_LIMIT / perRow)));
   return {
     shape: result.shape,
@@ -87,9 +88,10 @@ export const reportView = (result: ReportResult) => {
     compareTo: result.compareTo ?? null,
     columns: result.columns.map((c) => ({ key: c.key, label: c.label, kind: c.kind, percent: c.percent ?? false })),
     rows: shown.map(rowView),
-    totalRows: result.rows.length,
+    totalRows,
     totalColumns: result.columns.length,
-    truncated: shown.length < result.rows.length,
+    truncated: shown.length < totalRows,
+    groupsNotShown: result.groupsNotShown ?? 0,
     totals: result.totals ? rowView(result.totals) : null,
     people: result.total ?? null,
     narrowedBy: result.narrowedBy ?? [],
@@ -141,12 +143,12 @@ export const reportDefinitionOf = (args: ReportArgs): { definition: ReportDefini
 };
 
 /** A report composed as a definition — never a query — and run with the asker's rights. */
-export const runReport: Operation<ReportArgs> = {
+export const runReport = {
   name: "run_report",
   description:
     "Runs a report: measures (from list_report_fields) over a dataset, grouped by up to two fields, live, on a past date (asOf) " +
     "or over a range (from, to; a SERIES needs a step). A FLOW report takes flow measures over a range. Returns at most 50 cells " +
-    "with the total row and column counts; narrowedBy names fields that limited the report to the people you may see them on, " +
+    "with the total row and column counts; groupsNotShown counts groups the report itself left out, though the totals include them; narrowedBy names fields that limited the report to the people you may see them on, " +
     "coverage where a field's history starts — say both aloud.",
   kind: "read",
   doors: ["panel", "mcp"],
@@ -158,7 +160,7 @@ export const runReport: Operation<ReportArgs> = {
     additionalProperties: false,
   },
   handler: async (args) => {
-    const refusal = healthRefusal(args);
+    const refusal = await healthRefusal(args);
     if (refusal) return refusal;
     const built = reportDefinitionOf(args);
     if ("problem" in built) return invalid(built.problem);
@@ -172,7 +174,7 @@ export const runReport: Operation<ReportArgs> = {
       return { error: { code: refusal.code, message: `${message} ${await measuresSentence(built.definition.dataset ?? "PEOPLE")}` } };
     }
   },
-};
+} satisfies Operation<ReportArgs>;
 
 /** Refusals of a measure — unknown to the dataset, or of the wrong kind for the shape. */
 const MEASURE_REFUSALS = new Set<string>([errorCodes.report.INVALID_DEFINITION, errorCodes.report.UNKNOWN_MEASURE]);

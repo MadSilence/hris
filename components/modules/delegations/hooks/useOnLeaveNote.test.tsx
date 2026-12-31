@@ -14,7 +14,7 @@ const row = (userId: string, status: string, lastDay: string | null): WhosOutPer
   userId, firstName: null, lastName: null, avatarUrl: null, startDate: "2026-12-21", endDate: "2026-12-21", status, lastDay,
 });
 const answer: WhosOut = {
-  range: "TODAY", audience: "EVERYONE", from: "2026-12-21", to: "2026-12-21", hasTeam: true, more: 0,
+  range: "TODAY", audience: "EVERYONE", from: "2026-12-21", to: "2026-12-21", week: [], hasTeam: true, more: 0,
   people: [row("ann", "APPROVED", "2027-01-04"), row("bob", "PENDING", "2026-12-23"), row("cid", "APPROVED", null)],
 };
 

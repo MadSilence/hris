@@ -18,7 +18,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/h
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useDeleteTimeOffBusyTime", () => ({
   useDeleteTimeOffBusyTime: () => ({ mutateAsync: mockDelete, isPending: false, error: null, reset: jest.fn() }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: mockTypes, isError: false }),
 }));
 jest.mock("@/components/modules/settings/modules/teams/hooks/useTeams/useTeams", () => ({

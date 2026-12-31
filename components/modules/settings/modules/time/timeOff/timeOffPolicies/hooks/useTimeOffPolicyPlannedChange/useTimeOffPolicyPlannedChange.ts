@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getTimeOffPolicyPlannedChangeQueryKey, TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
-import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 import {
   planTimeOffPolicyChangeAction,
   removeTimeOffPolicyPlannedChangeAction,

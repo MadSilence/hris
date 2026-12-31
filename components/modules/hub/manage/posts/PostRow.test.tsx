@@ -2,14 +2,16 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ManagePostRow } from "@/models/hub";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { pinHubPostAction, unpinHubPostAction } from "../../actions";
+import { deleteHubPostAction, pinHubPostAction, unpinHubPostAction } from "../../actions";
 import { ManagePostRowView } from "./PostRow";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
+jest.mock("@/lib/errors/errorToast", () => ({ showError: jest.fn(), showSuccess: jest.fn() }));
 jest.mock("../../actions", () => ({
   deleteHubPostAction: jest.fn(),
   duplicateHubPostAction: jest.fn(),
@@ -50,6 +52,22 @@ describe("a post row's confirmation", () => {
     await user.click(await screen.findByRole("menuitem", { name: /Delete/ }));
     await user.click(await screen.findByRole("button", { name: "Cancel" }));
     expect(onEdit).not.toHaveBeenCalled();
+  });
+});
+
+describe("a deleted post", () => {
+  it("says it went to the trash", async () => {
+    jest.mocked(deleteHubPostAction).mockResolvedValue({ status: ActionStatus.SUCCESS, data: undefined });
+    const user = userEvent.setup();
+    render(
+      <ul>
+        <ManagePostRowView post={post} onEdit={jest.fn()} />
+      </ul>,
+    );
+    await user.click(screen.getByRole("button", { name: /^Actions for Summer party/ }));
+    await user.click(await screen.findByRole("menuitem", { name: /Delete/ }));
+    await user.click(await screen.findByRole("button", { name: "Delete post" }));
+    expect(showSuccess).toHaveBeenCalledWith("Summer party moved to trash");
   });
 });
 

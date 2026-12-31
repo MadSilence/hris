@@ -111,6 +111,8 @@ export type ReportFieldDTO = {
   historyFrom?: string;
   options?: ReportFieldOption[];
   buckets?: string[];
+  /** It tells about somebody's illness. */
+  health?: boolean;
 };
 
 export type ReportMeasureInput = "NONE" | "NUMERIC" | "NUMERIC_OR_DATE";
@@ -124,6 +126,8 @@ export type ReportMeasureDTO = {
   input: ReportMeasureInput;
   kind: ReportMeasureKind;
   percent: boolean;
+  /** It tells about somebody's illness. */
+  health?: boolean;
 };
 
 /** `GET /reports/datasets` — a dataset's fields and measures, as this reader may use them. */

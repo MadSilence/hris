@@ -47,7 +47,10 @@ const result = (rows: ReportRow[], extra: Partial<ReportResult> = {}): ReportRes
 });
 
 describe("run_report", () => {
-  beforeEach(() => run.mockReset());
+  beforeEach(() => {
+    run.mockReset();
+    datasets.mockResolvedValue({ dataset: "PEOPLE", fields: [], measures: [] });
+  });
 
   it("sends a definition, never a query, built from the arguments", async () => {
     run.mockResolvedValue(result([]));
@@ -105,6 +108,12 @@ describe("run_report", () => {
     expect(view.droppedFields).toEqual(["attr:secret"]);
     expect(view.rows[0].values).toEqual({ headcount: null, "avg:attr:salary": NOT_VISIBLE });
     expect(view.truncated).toBe(false);
+  });
+
+  it("counts the groups the report itself cut off", async () => {
+    run.mockResolvedValue(result([row(0), row(1)], { groupsNotShown: 7 }));
+    const view = (await runOperation("mcp", "run_report", { measures: [{ id: "headcount" }] })) as View;
+    expect(view).toMatchObject({ totalRows: 9, truncated: true, groupsNotShown: 7 });
   });
 
   it("says empty lists rather than leaving narrowing and coverage out", async () => {

@@ -21,7 +21,7 @@ const DEFAULT_FIELDS = ["sys:job", "sys:department", "sys:team", "sys:office", "
  * People as the reader may see them: at most 25 rows with the total, only the asked-for columns, and a column the
  * reader may not see said as {@link NOT_VISIBLE}.
  */
-export const searchPeople: Operation<Args> = {
+export const searchPeople = {
   name: "search_people",
   description:
     "Searches people by name and by field filters (keys from list_people_fields). Returns at most 25 people with the total count.",
@@ -84,7 +84,7 @@ export const searchPeople: Operation<Args> = {
       catalogue.map((f) => [f.id, f.level === "NONE" ? "withheld" : f.viewScopes?.includes("COMPANY") ? "yes" : "unknown"]),
     );
     const withheld = selected.includes(POLICY) ? await leaveNameWithheld() : undefined;
-    const people = page.items.slice(0, LIST_LIMIT).map((item) => {
+    const people = page.items.slice(0, LIST_LIMIT).map((item): FoundPerson => {
       const row = item as unknown as Record<string, unknown> & { custom?: Record<string, unknown> };
       const values: Record<string, unknown> = {};
       for (const key of selected) values[key] = personField(row, key, sight.get(key) ?? "withheld", withheld);
@@ -94,7 +94,10 @@ export const searchPeople: Operation<Args> = {
     // The answer's "Open in People" shows the same people: a department there is its branch too.
     return { people, total: count.count, truncated: count.count > people.length, ...(applied ? { appliedFilters: applied } : {}) };
   },
-};
+} satisfies Operation<Args>;
+
+/** Beside the name, the fields that were asked for. */
+type FoundPerson = { id: string; name: string; avatarUrl: string | null } & { [field: `sys:${string}`]: unknown };
 
 const SINGLE = ["eq", "neq", "contains", "starts_with", "before", "after", "gt", "gte", "lt", "lte"] as const;
 const LIST = ["in", "has_any", "not_in", "not_has_any"] as const;

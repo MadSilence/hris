@@ -192,7 +192,7 @@ function IconButton({ label, hidden, onClick, children }: {
   children: React.ReactNode;
 }) {
   return (
-    <Button type="button" variant="ghost" size="icon" className={cn("h-7 w-7", hidden && "invisible")} aria-label={label} title={label}
+    <Button type="button" variant="ghost" size="icon-sm" className={cn(hidden && "invisible")} aria-label={label} title={label}
       onClick={onClick}>
       {children}
     </Button>

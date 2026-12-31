@@ -22,6 +22,11 @@ export class DocumentsRoutes {
     return Response.json(data);
   }
 
+  public async getCategoryStarters() {
+    const data = await hrisDocumentsService.getCategoryStarters();
+    return Response.json(data);
+  }
+
   /** What deleting a category touches, read by the dialog before it asks. */
   public async getCategoryDeleteImpact(id: string) {
     const data = await hrisDocumentsService.getCategoryDeleteImpact(id);

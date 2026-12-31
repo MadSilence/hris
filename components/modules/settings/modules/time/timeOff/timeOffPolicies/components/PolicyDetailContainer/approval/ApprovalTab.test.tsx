@@ -24,13 +24,13 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAppro
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyApprovalSettings/hooks/useUpdateTimeOffPolicyApprovalSettings", () => ({
   useUpdateTimeOffPolicyApprovalSettings: () => ({ mutateAsync: mockUpdate, isPending: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useInvalidateTimeOffPoliciesQuery: () => async () => undefined,
 }));
 jest.mock("../../../hooks/useSaveTimeOffPolicy", () => ({
   useSaveTimeOffPolicy: () => ({ mutateAsync: mockSaveWhole, isPending: false }),
 }));
-jest.mock("../../../services/timeOffPoliciesService", () => ({
+jest.mock("@/components/modules/timeOff/data/services/timeOffPoliciesService", () => ({
   timeOffPoliciesService: { changeImpact: (...args: unknown[]) => mockImpact(...args) },
 }));
 jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));

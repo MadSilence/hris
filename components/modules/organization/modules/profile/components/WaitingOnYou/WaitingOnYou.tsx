@@ -7,7 +7,7 @@ import { Calendar03Icon, TaskDone01Icon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { useWaitingOnMe } from "@/components/hooks/useWaitingOnMe";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useMyReviews } from "@/components/modules/reviews/hooks";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";

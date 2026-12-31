@@ -3,7 +3,7 @@ import { serializeDoc } from "@/components/modules/hub/document/doc";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
 import { hrisApiDocumentTemplatesService } from "@/api/modules/documentTemplates/services";
 import { modelClient } from "../client";
-import type { DraftCall } from "../drafting";
+import type { DraftCall } from "../draftWithRepair";
 import { attachedFile } from "../prompt";
 import { assistantTurns, type TurnStart } from "../turns";
 import { matchBlanks, writeTemplate, type Blank, type DraftField, type TemplateText } from "./drafting";

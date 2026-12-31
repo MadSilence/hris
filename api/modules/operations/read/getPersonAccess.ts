@@ -6,7 +6,7 @@ import { LEVEL_WORDS, spoken } from "./roleGrants";
 type Args = { personId: string };
 
 /** What one person may see and do: their roles, and what those roles grant together. */
-export const getPersonAccess: Operation<Args> = {
+export const getPersonAccess = {
   name: "get_person_access",
   description:
     "Reads what a person may see and do: the roles they have and what those roles give together — each thing and level with over whom, and each field they may view or edit. For whoever may manage people's roles." + LEVEL_WORDS,
@@ -30,4 +30,4 @@ export const getPersonAccess: Operation<Args> = {
       fields: preview.fields.map((f) => ({ field: f.label, ...spoken({ action: f.action, over: f.scopes }) })),
     };
   },
-};
+} satisfies Operation<Args>;

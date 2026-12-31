@@ -1,0 +1,12 @@
+/calendar
+/organization/people/{id}
+/processes/{id}
+/reviews/cycles/{id}
+/settings/general/departments
+/settings/general/departments/{id}
+/settings/general/legal-entities
+/settings/general/legal-entities/{id}
+/settings/general/offices
+/settings/general/offices/{id}
+/settings/general/teams
+/settings/general/teams/{id}

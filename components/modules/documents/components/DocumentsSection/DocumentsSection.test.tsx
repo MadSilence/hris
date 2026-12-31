@@ -8,6 +8,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { DocumentsSection } from "./DocumentsSection";
 
 let mockMayAsk = true;
+let mockTrashed = 0;
+let mockSearch = "";
 let mockRows: SectionDocumentRow[] = [];
 let mockSignings: SectionSigningRow[] = [];
 let mockRequests: DocumentRequestRow[] = [];
@@ -19,14 +21,14 @@ const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
   usePathname: () => "/documents",
   useRouter: () => ({ push: mockPush }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(mockSearch),
 }));
 jest.mock("@tanstack/react-query", () => ({
   ...jest.requireActual("@tanstack/react-query"),
   useQueryClient: () => ({ invalidateQueries: jest.fn() }),
 }));
 jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
-  useSectionCounts: () => ({ data: { all: 1, expiring: 0, signing: 1, requests: 0, mayAsk: mockMayAsk } }),
+  useSectionCounts: () => ({ data: { all: 1, expiring: 0, signing: 1, requests: 0, mayAsk: mockMayAsk, trash: mockTrashed } }),
   useSectionFacets: () => ({ data: { people: [], categories: [] } }),
   useSectionDocuments: () => ({ data: { pages: [{ rows: mockRows, total: mockRows.length }] } }),
   useSectionSignings: () => ({ data: mockSignings }),
@@ -52,6 +54,7 @@ jest.mock(
   "@/components/modules/personalDocuments/components/modals/PreviewDocumentModal",
   () => ({ PreviewDocumentModal: () => null }),
 );
+jest.mock("./TrashView", () => ({ TrashView: () => <p>the trash</p> }));
 jest.mock("../RequestDocumentsDialog", () => ({ RequestDocumentsDialog: () => null }));
 jest.mock("../RequestDocumentsWindow", () => ({ RequestDocumentsWindow: () => null }));
 jest.mock("@/components/modules/signing/components/SendForSignatureDialog", () => ({
@@ -86,6 +89,8 @@ const signing = (over: Partial<EnvelopeDTO>, mayAsk = true) => partialMock<Secti
 
 beforeEach(() => {
   mockMayAsk = true;
+  mockTrashed = 0;
+  mockSearch = "";
   mockRows = [];
   mockSignings = [];
   mockRequests = [];
@@ -93,6 +98,24 @@ beforeEach(() => {
   mockNotDelivered = [];
   mockSend.mockClear();
   mockPush.mockClear();
+});
+
+it("shows the way to the trash only while something is in it, and the trash without the views", () => {
+  const { unmount } = render(<DocumentsSection initialView="all" />);
+  expect(screen.queryByRole("button", { name: /Trash/ })).not.toBeInTheDocument();
+  unmount();
+
+  mockTrashed = 5;
+  mockMayAsk = false;
+  const list = render(<DocumentsSection initialView="all" />);
+  fireEvent.click(screen.getByRole("button", { name: "Trash 5" }));
+  expect(mockPush).toHaveBeenCalledWith("/documents?view=trash", expect.anything());
+  list.unmount();
+
+  mockSearch = "view=trash";
+  render(<DocumentsSection initialView="trash" />);
+  expect(screen.getByText("the trash")).toBeInTheDocument();
+  expect(screen.queryByText("All documents")).not.toBeInTheDocument();
 });
 
 it("offers Request only to a reader who may ask somebody", () => {

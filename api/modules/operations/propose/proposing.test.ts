@@ -1,6 +1,6 @@
 import type { ProposalDTO, ProposalKind } from "@/api/modules/proposals";
 import { hrisApiProposalsService } from "@/api/modules/proposals";
-import { proposing, SHOWN, SHOWN_FOR_THE_EDITOR, WAITING_IN_NODDO } from "./proposing";
+import { proposing, SHOWN_FOR_THE_EDITOR } from "./proposing";
 
 jest.mock("@/api/modules/proposals/services", () => ({
   hrisApiProposalsService: { propose: jest.fn() },
@@ -24,6 +24,7 @@ const stored = (origin: string): Partial<ProposalDTO> => ({
   id: "p1",
   origin,
   link: "https://acme.noddo.test/proposals/p1",
+  createdAt: "2026-12-11T12:10:00Z",
   expiresAt: "2026-12-11T12:30:00Z",
 });
 
@@ -37,7 +38,7 @@ describe("a propose tool", () => {
   it("hands the panel the card in keys and the model the same card in English", async () => {
     propose.mockResolvedValue(stored("assistant"));
     const result = (await op.handler({ day: "2026-07-13" })) as { proposal: Record<string, unknown>; note: string };
-    expect(result.note).toBe(SHOWN);
+    expect(result.note).toMatch(/press Apply, within 20 minutes\.$/);
     expect(result.proposal.card).toMatchObject({ title: { key: "title.attendanceEntry" } });
     expect(result.proposal.summary).toEqual({
       title: "Log 1:00 of work on 2026-07-13",
@@ -61,7 +62,7 @@ describe("a propose tool", () => {
   it("gives an outside client the English words and the link its person applies it at, and no card", async () => {
     propose.mockResolvedValue(stored("mcp"));
     const result = (await op.handler({ day: "2026-07-13" })) as { proposal: Record<string, unknown>; note: string };
-    expect(result.note).toBe(WAITING_IN_NODDO);
+    expect(result.note).toMatch(/apply it there, within 20 minutes\.$/);
     expect(result.proposal).toEqual({
       id: "p1",
       link: "https://acme.noddo.test/proposals/p1",

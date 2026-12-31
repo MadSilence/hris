@@ -24,10 +24,9 @@ import type { AutomationCatalog, AutomationDefinition, StepSpec } from "@/models
 import { offersIfFails } from "../../model/tree";
 import { TokenText } from "../tokens/TokenTextField";
 import { MistNote } from "../parts/parts";
+import { upperFirst } from "../words/automationWords";
 import { useAutomationWords } from "../words/useAutomationWords";
 import { ReadRows, type ReadRow } from "./ReadRows";
-
-const upperFirst = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
 
 /** A step in read mode: its own values as icon rows, then when it runs, for whom, and what a failure does. */
 export const StepReadRows: React.FC<{ definition: AutomationDefinition; step: StepSpec; catalog: AutomationCatalog }> = ({ definition, step }) => {

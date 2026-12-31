@@ -34,7 +34,7 @@ const teamName = async (teamId: string): Promise<string> => {
  * Who of a team is away against how many it has, composed from the company calendar's two reads — the same roster
  * and leave `list_whos_out` reads, so the reader sees here exactly whom they see on the calendar.
  */
-export const getTeamStaffing: Operation<Args> = {
+export const getTeamStaffing = {
   name: "get_team_staffing",
   description:
     "Says how staffed a team is between two dates: how many of its members you may see, and for each day how many are " +
@@ -102,4 +102,4 @@ export const getTeamStaffing: Operation<Args> = {
       calendarHref: calendarHref(from, filters),
     };
   },
-};
+} satisfies Operation<Args>;

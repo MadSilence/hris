@@ -540,7 +540,6 @@ const useWhatHappens = () => {
 /** A step's hint by its outcome: "Would go to …", "Would be created: …, due …", "Skipped: only when declined". */
 const useOutcomeHint = (definition: AutomationDefinition) => {
   const t = useTranslations("automationsRuns");
-  const tShared = useTranslations("automations");
   const dates = useShortDates();
   const locale = useDisplayLocale();
   const list = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
@@ -612,35 +611,10 @@ const useOutcomeHint = (definition: AutomationDefinition) => {
     })();
     if (step.missingPlaceholders.length === 0) return main ? [main] : [];
     const fields = list(
-      step.missingPlaceholders.map((p) => {
-        const key = p as keyof typeof PLACEHOLDER_KEYS;
-        return key in PLACEHOLDER_KEYS ? tShared(`placeholder.${key}`) : p;
-      }),
+      step.missingPlaceholders.map(placeholderLabel),
     );
     const missing = t("test.outcome.missingPlaceholders", { fields });
     return main ? [main, missing] : [missing];
   };
 };
 
-/** The placeholders the shared catalogue names. */
-const PLACEHOLDER_KEYS = {
-  firstName: true,
-  lastName: true,
-  fullName: true,
-  startDate: true,
-  lastWorkingDay: true,
-  managerName: true,
-  companyName: true,
-  jobTitle: true,
-  office: true,
-  department: true,
-  leaveType: true,
-  leavePolicy: true,
-  leaveStart: true,
-  leaveEnd: true,
-  leaveDays: true,
-  processName: true,
-  processType: true,
-  holidayName: true,
-  holidayDate: true,
-} as const;

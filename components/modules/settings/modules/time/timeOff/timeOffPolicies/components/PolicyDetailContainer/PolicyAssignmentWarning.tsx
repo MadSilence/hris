@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { displayName, type NameParts } from "@/models/user/personName";
-import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact/useTimeOffAssignmentImpact";
+import { useTimeOffAssignmentImpact } from "@/components/modules/timeOff/data/useTimeOffAssignmentImpact/useTimeOffAssignmentImpact";
 
 type Props = {
   policyId: string;

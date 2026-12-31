@@ -5,7 +5,6 @@ import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocum
 import { toActionError } from "@/lib/errors/withActionError";
 
 export type TrashActionInput = {
-  userId: string;
   documentId: string;
 };
 

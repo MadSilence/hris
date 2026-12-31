@@ -5,10 +5,10 @@ import { useTranslations } from "next-intl";
 import { Briefcase01Icon, Calendar03Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useHolidayDeleteImpact, useHolidayMutation } from "@/components/modules/publicHolidays/data";
-import { datesOf, dayMonthRange } from "@/components/modules/publicHolidays/HolidayYear";
+import { dayMonthRange } from "@/components/modules/publicHolidays/HolidayYear";
 import { EffectLines, EffectLinesSkeleton, strong } from "@/components/modules/publicHolidays/RemoveCalendarDialog";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
-import { formatLongDate, useDateStyle, useDisplayLanguage } from "@/lib/date";
+import { formatLongDate, useDateStyle, useDisplayLanguage, daysOfSpan } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import { isDayOff, toYearDay, useDaysOffWeek } from "./yearOfHolidays";
@@ -24,7 +24,7 @@ export const DeleteHolidayDialog: FC<{ holiday: PublicHoliday; onClose: () => vo
   const remove = useHolidayMutation("deleteHolidayAction");
 
   const day = toYearDay(holiday);
-  const dates = datesOf(day.from, day.to);
+  const dates = daysOfSpan(day.from, day.to);
   const span = dates.length;
   const working = dates.filter((date) => !isDayOff(date, daysOffWeek)).length;
   const date = span > 1

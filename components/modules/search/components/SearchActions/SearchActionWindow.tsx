@@ -4,7 +4,7 @@ import * as React from "react";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
 import { AddTaskDialog } from "@/components/modules/tasks/components/AddTaskDialog";

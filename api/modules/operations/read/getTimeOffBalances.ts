@@ -8,7 +8,7 @@ import { policyNames } from "./names";
  * counted: "1 more you can't see" about one's own leave reads as a secret kept from oneself, and their time off page
  * shows it.
  */
-export const getTimeOffBalances: Operation<{ personId: string }> = {
+export const getTimeOffBalances = {
   name: "get_time_off_balances",
   description:
     "Reads a person's time-off balances per policy: what is left, what pending requests reserve, and what remains after them.",
@@ -42,4 +42,4 @@ export const getTimeOffBalances: Operation<{ personId: string }> = {
         })),
     );
   },
-};
+} satisfies Operation<{ personId: string }>;

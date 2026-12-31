@@ -87,7 +87,7 @@ export const FormDraftCard: React.FC<{
       <ol aria-label={t("questions")} className="flex flex-col rounded-tint border border-divider px-4 py-1">
         {form.questions.map((q, i) => (
           <li key={q.id} className="flex items-start gap-3 border-t border-mist py-3 first:border-t-0">
-            <span className="w-5 shrink-0 text-hint font-semibold text-disabled tabular-nums">{i + 1}</span>
+            <span className="w-5 shrink-0 text-hint font-semibold text-tertiary tabular-nums">{i + 1}</span>
             <span className="min-w-0 flex-1 text-body text-primary">{q.label}</span>
             <span className="flex shrink-0 items-center gap-1.5 text-hint text-tertiary">
               <Icon icon={TYPE_ICON[q.type]} size="sm" className="size-3.5" />

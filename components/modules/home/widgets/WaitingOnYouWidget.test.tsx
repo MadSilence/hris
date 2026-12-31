@@ -50,7 +50,7 @@ jest.mock("@/components/modules/organization/modules/profile/components/DetailsR
   FinishProfileWindow: ({ fields }: { fields: AskedDetail[] }) => <p role="dialog">{fields.map((f) => f.label).join("|")}</p>,
 }));
 jest.mock("@/components/modules/automations/runs", () => ({ useRunWords: () => ({}) }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave" }] }),
 }));
 jest.mock("@/components/modules/tasks/hooks/useTickTask", () => ({ useTickTask: () => jest.fn() }));

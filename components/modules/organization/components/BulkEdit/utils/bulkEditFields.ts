@@ -29,7 +29,7 @@ export type EditField = {
  * but there is no bulk write path for them, so they are not offered here.
  * The labels come from the field catalogue; only this permission mapping stays local.
  */
-const BULK_ASSIGNABLE_SOURCES: Partial<Record<ReferenceValueSource, ResourceCode>> = {
+export const BULK_ASSIGNABLE_SOURCES: Partial<Record<ReferenceValueSource, ResourceCode>> = {
   departments: "ORG.DEPARTMENT",
   offices: "ORG.OFFICE",
   legalEntities: "ORG.LEGAL_ENTITY",
@@ -55,18 +55,23 @@ export function buildEditableFields(
   }
 
   if (canEdit("PEOPLE.PROFILE")) {
-    const mayEdit = (id: string) => (fields ?? []).some((f) => f.id === id && f.level === "EDIT");
+    const editable = (id: string): FieldDTO | undefined => (fields ?? []).find((f) => f.id === id && f.level === "EDIT");
+    const date = (id: string, operations: BulkOperation[]) => {
+      const field = editable(id);
+      if (field) out.push({ key: id, label: field.label, kind: "systemScalar", operations, valueSource: "attribute", attrType: AttributeType.DATE });
+    };
     // Scalar employment/lifecycle system fields (rendered by attrType in the modal's ValueEditor). No last working
     // day: it starts a person's leaving, which is set up for one person at a time.
     const dateOps: BulkOperation[] = ["SET", "CLEAR"];
     // Everybody has these two, so a value can be given and not taken away.
     const always: BulkOperation[] = ["SET"];
-    if (mayEdit("sys:hire_date")) out.push({ key: "sys:hire_date", label: t("bulkEdit.fields.hireDate"), kind: "systemScalar", operations: always, valueSource: "attribute", attrType: AttributeType.DATE });
-    if (mayEdit("sys:probation_end")) out.push({ key: "sys:probation_end", label: t("bulkEdit.fields.probationEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
-    if (mayEdit("sys:contract_end")) out.push({ key: "sys:contract_end", label: t("bulkEdit.fields.contractEnd"), kind: "systemScalar", operations: dateOps, valueSource: "attribute", attrType: AttributeType.DATE });
-    if (mayEdit("sys:employment_type")) out.push({
+    date("sys:hire_date", always);
+    date("sys:probation_end", dateOps);
+    date("sys:contract_end", dateOps);
+    const employmentType = editable("sys:employment_type");
+    if (employmentType) out.push({
       key: "sys:employment_type",
-      label: t("bulkEdit.fields.employmentType"),
+      label: employmentType.label,
       kind: "systemScalar",
       operations: always,
       valueSource: "attribute",
@@ -105,7 +110,7 @@ export function buildEditableFields(
   if (policy && policy.level === "EDIT" && canEdit("PEOPLE.TIME_OFF_POLICIES")) {
     out.push({
       key: "sys:policy",
-      label: policy.label ?? t("bulkEdit.fields.timeOffPolicies"),
+      label: policy.label,
       kind: "association",
       operations: ["ADD", "REMOVE"],
       valueSource: "policies",

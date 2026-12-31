@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-working-hours
 owner: Ulia
 updated: 2026-12-31
@@ -64,7 +64,11 @@ None.
 ## Note on the sidebar in the pictures
 Build with the product's real sidebar and its current order.
 
----
-
 ## Built
-*Filled by the code side when the screen is built.*
+Settings › Time › Working hours, `/settings/time/attendance`. Not walked in a browser yet.
+
+Differs from the frames:
+- the company's day, the switch and the people who don't log hours are saved by one Save; a person's schedule is saved by its own window;
+- × is only on a schedule that has not started: one that has is part of the record;
+- the two disputed sentences are not written; the empty lists have neutral words;
+- windows keep Cancel; the sheet's side padding is the shared 28, not 32.

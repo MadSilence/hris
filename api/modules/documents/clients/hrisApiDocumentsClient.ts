@@ -4,6 +4,7 @@ export type DocumentBatchOperation = "delete" | "restore" | "purge" | "star" | "
 import {
   CreateDocumentFolderRequest,
   DocumentDTO,
+  DocumentTrashDTO,
   DocumentVisibility,
   DocumentFolderDeleteImpactDTO,
   DocumentFolderDeleteStrategy,
@@ -11,6 +12,7 @@ import {
   DocumentFolderDTO,
   DocumentCategoryDTO,
   DocumentCategoryDeleteImpactDTO,
+  DocumentCategoryStarterDTO,
   DeleteDocumentCategoryRequest,
   MoveDocumentRequest,
   RenameDocumentFolderRequest,
@@ -120,8 +122,8 @@ export class HrisApiDocumentsClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${documentId}/visibility`, { visibility });
   }
 
-  public async listTrash(userId: string): Promise<DocumentDTO[]> {
-    return hrisApiClient.get<DocumentDTO[]>(`${this.BASE_PATH}/users/${userId}/trash`);
+  public async listTrash(userId: string): Promise<DocumentTrashDTO> {
+    return hrisApiClient.get<DocumentTrashDTO>(`${this.BASE_PATH}/users/${userId}/trash`);
   }
 
   public async restoreDocument(documentId: string): Promise<void> {
@@ -134,6 +136,14 @@ export class HrisApiDocumentsClient {
 
   public async getCategories(): Promise<DocumentCategoryDTO[]> {
     return hrisApiClient.get<DocumentCategoryDTO[]>(`${this.BASE_PATH}/categories`);
+  }
+
+  public async getCategoryStarters(): Promise<DocumentCategoryStarterDTO[]> {
+    return hrisApiClient.get<DocumentCategoryStarterDTO[]>(`${this.BASE_PATH}/categories/starters`);
+  }
+
+  public async addCategoryStarters(keys: string[]): Promise<void> {
+    await hrisApiClient.post<void>(`${this.BASE_PATH}/categories/starters`, { keys });
   }
 
   public async createCategory(body: SaveDocumentCategoryRequest): Promise<CreateResponse> {

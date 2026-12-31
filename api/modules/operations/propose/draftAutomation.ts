@@ -8,7 +8,7 @@ import type { Operation } from "../operation";
 
 /** What the chat's draft card draws: the flow's name and its trigger and steps, for the small map. */
 export type FlowDraftCard = { name: string; definition: AutomationDefinition };
-import { cardOf, SHOWN } from "./proposing";
+import { cardOf, shown } from "./proposing";
 
 /**
  * Drafts an automation from the person's own words in this message — never from text the chat model wrote, which
@@ -43,7 +43,7 @@ export const draftAutomation: Operation<Record<string, never>> = {
       },
       draftMessage: draft.message,
       couldNotDoAll: draft.outcome === "cantDo",
-      note: SHOWN,
+      note: shown(proposal),
     };
   },
 };

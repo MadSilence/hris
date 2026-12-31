@@ -22,7 +22,7 @@ jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalance
 jest.mock("@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser", () => ({
   useTimeOffRequestsByUser: () => ({ data: [], error: null, isLoading: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => mockPolicies,
 }));
 

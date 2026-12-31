@@ -42,7 +42,7 @@ export const calendarHref = (from: string, filters: FilterDTO[] | null): string 
   return `/calendar?${params.toString()}`;
 };
 
-export const listWhosOut: Operation<Args> = {
+export const listWhosOut = {
   name: "list_whos_out",
   description:
     "Lists who is away between two dates, across everyone you may see on the company calendar — optionally narrowed by " +
@@ -102,6 +102,6 @@ export const listWhosOut: Operation<Args> = {
     const people = new Set(items.map((i) => i.personId)).size;
     return { ...cut(items), people, from, to, calendarHref: calendarHref(from, filters), rosterCut };
   },
-};
+} satisfies Operation<Args>;
 
 const name = (user: CompanyCalendarUser | undefined): string => (user ? displayName(user) : "");

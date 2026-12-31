@@ -8,15 +8,12 @@
   "attendance <-> settings",
   "auth <-> passwordReset",
   "automations <-> settings",
-  "calendar <-> publicHolidays",
-  "calendar <-> settings",
   "calendar <-> timeOff",
   "documentSendings <-> documents",
   "documents <-> personalDocuments",
   "forms <-> settings",
   "forms <-> tasks",
   "home <-> reports",
-  "home <-> settings",
   "home <-> timeOff",
   "identity <-> settings",
   "lifecycle <-> organization",
@@ -30,6 +27,5 @@
   "organization <-> timeOff",
   "personalDocuments <-> settings",
   "publicHolidays <-> settings",
-  "settings <-> timeOff",
   "signing <-> tasks"
 ]

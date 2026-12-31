@@ -44,6 +44,18 @@ export type DocumentExpiryState = "VALID" | "EXPIRING" | "EXPIRED";
 
 export type DocumentVisibility = "HR_ONLY" | "VISIBLE_TO_EMPLOYEE";
 
+/** Whether the files of a category have an expiry date; REQUIRED refuses a file without one. */
+export type DocumentExpiryRule = "NONE" | "OPTIONAL" | "REQUIRED";
+
+/** One of the categories offered to a company that has none, under its name in the company's language. */
+export type DocumentCategoryStarterDTO = {
+  key: string;
+  name: string;
+  expiryRule: DocumentExpiryRule;
+  remindDaysBefore: number | null;
+  defaultVisibility: DocumentVisibility | null;
+};
+
 export type DocumentCategoryDTO = {
   id: string;
   name: string;
@@ -57,6 +69,7 @@ export type DocumentCategoryDTO = {
   version?: number;
   /** A document of this category cannot be filed without an expiry date. */
   requiresExpiry?: boolean;
+  expiryRule: DocumentExpiryRule;
   /** Days before expiry the person and their HR are reminded; null is no reminder. */
   remindDaysBefore?: number | null;
   /** What an upload takes when it does not choose; null keeps the uploader's rule. */
@@ -65,7 +78,7 @@ export type DocumentCategoryDTO = {
 
 export type SaveDocumentCategoryRequest = {
   name: string;
-  requiresExpiry?: boolean;
+  expiryRule?: DocumentExpiryRule;
   /** 0 clears the reminder. */
   remindDaysBefore?: number | null;
   /** An empty string clears the default. */
@@ -136,3 +149,23 @@ export type MoveDocumentRequest = {
   folderId: string | null;
 };
 
+
+/** Deleted files that can still be brought back, the newest first. */
+export type DocumentTrashDTO = {
+  rows: DocumentTrashRowDTO[];
+  /** Every file in this trash, whatever was searched for. */
+  total: number;
+  retentionDays: number;
+};
+
+export type DocumentTrashRowDTO = {
+  document: DocumentDTO;
+  /** Null when the profile is deleted: then the file cannot be restored. */
+  personId: string | null;
+  personName: string | null;
+  personAvatarUrl: string | null;
+  /** The folder it was in; null at the top level. */
+  folderName: string | null;
+  folderIcon: string | null;
+  daysLeft: number;
+};

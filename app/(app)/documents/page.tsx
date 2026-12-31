@@ -8,9 +8,9 @@ export async function generateMetadata() {
 
 type Props = { searchParams: Promise<{ view?: string }> };
 
-const VIEWS = ["all", "expiring", "signing", "requests"] as const;
+const VIEWS = ["all", "expiring", "signing", "requests", "trash"] as const;
 
-/** The Documents item (documents-section): everyone's documents the reader may see, in four views. */
+/** The Documents item (documents-section): everyone's documents the reader may see, in four views, and its trash. */
 export default async function DocumentsPage({ searchParams }: Props) {
   const { view } = await searchParams;
   const initial = (VIEWS as readonly string[]).includes(view ?? "") ? (view as (typeof VIEWS)[number]) : "all";

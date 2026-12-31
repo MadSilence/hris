@@ -1,7 +1,7 @@
 import type { ReportColumn, ReportResult, ReportRow } from "@/api/modules/reports/dto";
 
 const dim = (key: string, label: string, type?: string): ReportColumn => ({ key, label, kind: "DIMENSION", type });
-const measure = (key: string, label: string, percent = false): ReportColumn => ({ key, label, kind: "MEASURE", percent });
+const measure = (key: string, label: string, percent = false): ReportColumn => ({ key, label, kind: "MEASURE", percent, additive: !percent });
 
 const row = (labels: string[], values: Record<string, number | null>, extra: Partial<ReportRow> = {}): ReportRow => ({
   key: labels,

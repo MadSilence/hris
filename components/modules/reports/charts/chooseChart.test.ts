@@ -58,9 +58,23 @@ describe("chooseChart", () => {
 
 describe("chart data", () => {
   it("folds the smallest names into Other when the measure adds up", () => {
-    const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, "headcount");
+    const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, true);
     expect(data.categories).toHaveLength(6);
     expect(data.categories[5]).toMatchObject({ key: "__other", folded: 4 });
+  });
+
+  it("folds and totals a measure the server says adds up, whatever its name, and no other", () => {
+    const holidays = (additive: boolean) => {
+      const result = headcountByDepartment(14);
+      result.columns = result.columns.map((c) => (c.kind === "MEASURE" ? { ...c, additive } : c));
+      const chart = buildChart({}, result, "window");
+      if (chart.kind !== "BARS") throw new Error(chart.kind);
+      return chart.data;
+    };
+    expect(holidays(true).categories.at(-1)?.key).toBe("__other");
+    expect(holidays(true).total?.value).toBe(120);
+    expect(holidays(false).categories.at(-1)?.key).not.toBe("__other");
+    expect(holidays(false).total).toBeUndefined();
   });
 
   it("folds into Other only when it would hide two or more groups, in bars and in donuts", () => {
@@ -87,7 +101,7 @@ describe("chart data", () => {
   });
 
   it("cuts a rate to the biggest instead of adding it up", () => {
-    const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, "turnover_rate");
+    const data = foldRows(pivot(headcountByDepartment(9), { axis: 0 }), 6, false);
     expect(data.categories.map((c) => c.key)).not.toContain("__other");
   });
 
@@ -99,7 +113,7 @@ describe("chart data", () => {
   it("hides Other when a group folded into it is hidden, rather than adding it as zero", () => {
     const pivoted = pivot(headcountByDepartment(9), { axis: 0 });
     const values = pivoted.series[0].values.map((v, i) => (i >= 6 ? { value: null, suppressed: true } : v));
-    const data = foldRows({ ...pivoted, series: [{ ...pivoted.series[0], values }] }, 6, "headcount");
+    const data = foldRows({ ...pivoted, series: [{ ...pivoted.series[0], values }] }, 6, true);
     expect(data.series[0].values[5]).toEqual({ value: null, suppressed: true });
   });
 

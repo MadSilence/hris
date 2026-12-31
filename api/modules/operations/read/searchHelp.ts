@@ -4,7 +4,7 @@ import type { Operation } from "../operation";
 type Args = { query: string };
 
 /** For a phrasing the help index in the prompt does not match; an article is product documentation, so nobody is refused. */
-export const searchHelp: Operation<Args> = {
+export const searchHelp = {
   name: "search_help",
   description:
     "Searches noddo's help articles for how the product works and returns the best matches with their links. Use it for a \"how do I\" question the help index does not answer; it says nothing about the company's own data.",
@@ -22,4 +22,4 @@ export const searchHelp: Operation<Args> = {
   handler: async ({ query }) => ({
     results: searchHelpArticles(query).map(({ slug, title, summary }) => ({ slug, title, summary, link: `/help/${slug}` })),
   }),
-};
+} satisfies Operation<Args>;

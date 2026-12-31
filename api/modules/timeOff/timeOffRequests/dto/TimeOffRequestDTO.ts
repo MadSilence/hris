@@ -61,4 +61,6 @@ export interface TimeOffRequestDTO {
   version?: number | null;
   /** One person's list only: what cancelling it would do for the reader; absent when they may not. */
   cancel?: TimeOffCancelOutcome | null;
+  /** The person's first working day after the leave, by their own schedule and holidays; absent when none is near. */
+  backOn?: string | null;
 }

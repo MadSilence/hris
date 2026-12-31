@@ -11,12 +11,9 @@ import { CompactPick, type PickOption } from "../conditions/chrome";
 import { DaysInput, Field, FieldStack, Hint, Indented, MistNote, WindowSection } from "../parts/parts";
 import { RelativeDays } from "../parts/RelativeDays";
 import { errorFor } from "../parts/problems";
+import { PERSON_DATES, isPersonDate, type PersonDate } from "../words/automationWords";
 import { fixedRunDate } from "./fixedRunDate";
 import type { TriggerPartProps } from "./triggerPartProps";
-
-const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "CONTRACT_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
-type PersonDate = (typeof PERSON_DATES)[number];
-const isPersonDate = (v: string): v is PersonDate => (PERSON_DATES as readonly string[]).includes(v);
 
 const ATTRIBUTE = "ATTRIBUTE:";
 

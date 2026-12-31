@@ -39,7 +39,7 @@ export const useFileActions = ({ userId, documents, ownerFirstName, deleteDocume
       message: t("documents.table.movedToTrash", { name: document.name }),
       name: document.name,
       onUndo: async () => {
-        const result = await restoreDocumentAction({ userId, documentId: document.id });
+        const result = await restoreDocumentAction({ documentId: document.id });
         unwrapAction(result);
         refresh.filesAndTasks(userId);
       },

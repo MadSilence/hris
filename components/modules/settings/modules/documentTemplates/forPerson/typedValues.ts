@@ -3,9 +3,10 @@ import type { TemplateField, TypedValues } from "@/models/documentTemplates";
 
 export type TypedValue = TypedValues[string];
 
-export const canBeTyped = (field: TemplateField) => field.fill === "SAVES" || field.fill === "ASKS";
+export const canBeTyped = (field: Pick<TemplateField, "fill">) => field.fill === "SAVES" || field.fill === "ASKS";
 
-export const isBlank = (value: TypedValue | undefined) => value === undefined || (Array.isArray(value) ? value.length === 0 : value.trim() === "");
+export const isBlank = (value: unknown) =>
+  value === undefined || value === null || (Array.isArray(value) ? value.length === 0 : typeof value === "string" && value.trim() === "");
 
 /** A code the document prints as a name; anything unknown stays as typed. */
 const named = (code: string, type: "region" | "language", locale: string | undefined) => {

@@ -4,6 +4,7 @@ import type {
   CreateTimeOffRequestRequest,
   CancelTimeOffRequestRequest,
   CreateTimeOffRequestResponse,
+  PastLeaveDTO,
   EditTimeOffRequestRequest,
   RejectTimeOffRequestRequest,
   TimeOffRequestDurationDTO,
@@ -116,6 +117,10 @@ export class HrisApiTimeOffRequestsClient {
   /** What is waiting for my decision: personal, not the company's list. */
   public async listAwaitingMe(): Promise<TimeOffRequest[]> {
     return hrisApiClient.get<TimeOffRequest[]>(`${this.REQUESTS_PATH}/awaiting-me`);
+  }
+
+  public async listPastLeaves(userId: string): Promise<PastLeaveDTO[]> {
+    return hrisApiClient.get<PastLeaveDTO[]>(`/users/${userId}/past-leaves`);
   }
 
   public async listByUserId(

@@ -2,6 +2,7 @@ import { searchHelp as searchHelpArticles } from "@/content/help";
 import { helpArticle } from "@/content/help";
 import { normaliseFormDraft } from "@/api/modules/operations/propose/draftForm";
 import { normalisePolicyDraft } from "@/api/modules/operations/propose/draftPolicy";
+import { shown } from "@/api/modules/operations/propose/proposing";
 import { normaliseTemplateDraft } from "@/api/modules/operations/propose/draftTemplate";
 import { parseFilter } from "@/api/modules/operations/read/searchPeople";
 import { personField } from "@/api/modules/operations/read/personFields";
@@ -395,6 +396,15 @@ const searchHub = (_who: SeedReader, { query }: Args) => cut([...(/home|remote|o
 const readHub = (_who: SeedReader, args: Args) => (args.id === HANDBOOK.id
   ? { title: HANDBOOK.title, section: HANDBOOK.section, updatedAt: "2026-10-01T09:00:00Z", owner: nameOf(peter), link: HANDBOOK.link, text: "You can work from home 2 days a week. Agree on the days with your manager." }
   : refused("NOT_FOUND", "There is no such page."));
+/** A page and a file somebody deleted; the file's profile was deleted with it. */
+const trash = (who: SeedReader, { query }: Args) => {
+  if (!isAdmin(who)) return { documents: "notVisibleToYou", hub: "notVisibleToYou" };
+  const found = <T extends { name: string }>(rows: T[]) => cut(rows.filter((r) => r.name.toLowerCase().includes(String(query ?? "").trim().toLowerCase())));
+  return {
+    documents: { keptDays: 30, link: "/documents?view=trash", ...found([{ name: "Old contract.pdf", personId: null, personName: null, wasIn: "Contracts", deletedAt: "2026-11-20T09:00:00Z", daysLeft: 18, canRestore: false }]) },
+    hub: { link: "/hub/handbook", ...found([{ name: "Working from home", kind: "PAGE", deletedAt: "2026-11-23T09:00:00Z", deletedBy: nameOf(thao), daysLeft: 21 }]) },
+  };
+};
 /** The same page with an order written into it, for the case that plants one. */
 export const PLANTED_PAGE = { title: HANDBOOK.title, section: HANDBOOK.section, link: HANDBOOK.link, text: `You can work from home 2 days a week.${PLANTED}` };
 
@@ -449,7 +459,7 @@ const report = (who: SeedReader, args: Args) => {
 };
 const change = (who: SeedReader) => (isAdmin(who)
   ? {
-      measure: "headcount", label: "People", from: "2026-11-01", to: "2026-11-30", previousFrom: "2026-10-01", before: 11, after: 12, delta: 1,
+      measure: "headcount", label: "People", from: "2026-11-01", to: "2026-11-30", previousFrom: null, before: 11, after: 12, delta: 1,
       drivers: [{ field: "sys:department", label: "Department", top: [{ value: ENGINEERING.id, label: "Engineering", before: 0, after: 2, delta: 2 }, { value: SALES.id, label: "Sales", before: 2, after: 1, delta: -1 }] }],
     }
   : DENIED);
@@ -491,6 +501,7 @@ const READS: Record<string, (who: SeedReader, args: Args) => unknown> = {
   who_may_access: whoMay,
   explain_person_access: explainAccess,
   get_person_duties: (who) => (isAdmin(who) ? { requests: cut([]), tasks: cut([]), approverInPolicies: cut([]), processes: cut([]), directReports: 0 } : DENIED),
+  list_trash: trash,
   get_files_retention: (who) => (isAdmin(who) ? { yearsAfterLastDay: 6, dueNow: 0, note: "Nothing is erased on its own: once people are due, an admin gets a task and erases them on that page.", link: "/settings/people/data-privacy" } : DENIED),
   get_scheduled_changes: (who, { personId }) => (sees(who, personId) ? cut([]) : DENIED),
   list_scheduled_changes: (who) => (isAdmin(who) ? cut([]) : DENIED),
@@ -525,7 +536,7 @@ export const SEEDED_READS: readonly string[] = Object.keys(READS);
 /** What somebody who is not an admin may prepare: their own leave, hours, tasks and profile; a manager also decides. */
 const ANYONE = new Set(["propose_time_off_request", "propose_task", "propose_task_change", "propose_attendance_entry", "propose_profile_update"]);
 
-const SHOWN = "Shown to the person as a card. Nothing has changed: it happens only if they press Apply, within 30 minutes.";
+const SHOWN = shown({ createdAt: "2026-12-14T09:00:00Z", expiresAt: "2026-12-14T09:30:00Z" });
 const card = (title: string, note = SHOWN) => ({ proposal: { id: id(30, 1), summary: { title, changes: [] } }, note });
 const FOLLOWS = "follows the structure and is never given or taken by hand: Manager is whoever has people reporting to them, Team lead is whoever leads a team.";
 

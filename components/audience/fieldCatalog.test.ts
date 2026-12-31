@@ -20,6 +20,15 @@ const field = (over: Partial<FieldDTO>): FieldDTO => ({
   ...over,
 });
 
+/** The operators as the server sends them with a company's own field. */
+const SERVER = {
+  TEXT: ["eq", "neq", "contains", "starts_with", "in", "not_in", "is_empty", "is_not_empty"],
+  NUMBER: ["eq", "neq", "gt", "gte", "lt", "lte", "between", "in", "not_in", "is_empty", "is_not_empty"],
+  DATE: ["eq", "neq", "before", "after", "between", "in", "not_in", "is_empty", "is_not_empty"],
+  SELECT: ["eq", "neq", "in", "not_in", "is_empty", "is_not_empty"],
+  MULTI_SELECT: ["has_any", "not_has_any", "has_all", "is_empty", "is_not_empty"],
+};
+
 /** A system REFERENCE field as the backend registry now describes it. */
 const reference = (over: Partial<FieldDTO>): FieldDTO =>
   field({
@@ -32,7 +41,7 @@ const reference = (over: Partial<FieldDTO>): FieldDTO =>
 
 describe("operatorsForField", () => {
   it("gives custom NUMBER attributes numeric comparison + range operators", () => {
-    expect(operatorsForField(field({ type: AttributeType.NUMBER }))).toEqual([
+    expect(operatorsForField(field({ type: AttributeType.NUMBER, operators: SERVER.NUMBER }))).toEqual([
       "eq",
       "neq",
       "gt",
@@ -46,7 +55,7 @@ describe("operatorsForField", () => {
   });
 
   it("gives custom DATE attributes eq + range operators", () => {
-    expect(operatorsForField(field({ type: AttributeType.DATE }))).toEqual([
+    expect(operatorsForField(field({ type: AttributeType.DATE, operators: SERVER.DATE }))).toEqual([
       "eq",
       "neq",
       "before",
@@ -58,7 +67,7 @@ describe("operatorsForField", () => {
   });
 
   it("keeps text custom attributes on equality/text operators", () => {
-    expect(operatorsForField(field({ type: AttributeType.TEXT }))).toEqual([
+    expect(operatorsForField(field({ type: AttributeType.TEXT, operators: SERVER.TEXT }))).toEqual([
       "eq",
       "neq",
       "contains",
@@ -71,7 +80,7 @@ describe("operatorsForField", () => {
   });
 
   it("lets multi-select custom attributes be matched or excluded by set", () => {
-    expect(operatorsForField(field({ type: AttributeType.MULTI_SELECT })))
+    expect(operatorsForField(field({ type: AttributeType.MULTI_SELECT, operators: SERVER.MULTI_SELECT })))
       .toEqual(["has_any", "not_has_any", "is_empty", "is_not_empty"]);
   });
 
@@ -131,7 +140,7 @@ describe("operatorsForField", () => {
 
   // Pin parity with the engine rather than the individual lists.
   it("offers a negation for every field kind that has one server-side", () => {
-    expect(operatorsForField(field({ type: AttributeType.SELECT }))).toContain("not_in");
+    expect(operatorsForField(field({ type: AttributeType.SELECT, operators: SERVER.SELECT }))).toContain("not_in");
     expect(operatorsForField(field({ isSystem: true, type: AttributeType.SELECT })))
       .toContain("not_in");
 
@@ -220,6 +229,18 @@ describe("buildAudienceFields", () => {
     expect(result.map((f) => f.key)).toEqual(["sys:office", "attr:visible"]);
   });
 
+  it("leaves out a field that takes no comparison, and one with no control to pick its value", () => {
+    const result = buildAudienceFields([
+      field({ id: "attr:long", type: AttributeType.LONG_TEXT, operators: ["is_empty", "is_not_empty"] }),
+      field({ id: "attr:money", type: AttributeType.MONEY, operators: ["is_empty", "is_not_empty"] }),
+      field({ id: "attr:yes", type: AttributeType.CHECKBOX, operators: SERVER.SELECT }),
+      field({ id: "attr:mentor", type: AttributeType.PERSON, operators: SERVER.SELECT }),
+      field({ id: "attr:shirt", type: AttributeType.SELECT, operators: SERVER.SELECT }),
+    ]);
+
+    expect(result.map((f) => f.key)).toEqual(["attr:shirt"]);
+  });
+
   it("returns nothing when the catalogue is empty", () => {
     expect(buildAudienceFields([])).toEqual([]);
   });
@@ -279,7 +300,7 @@ describe("value pickers for custom attributes", () => {
     AttributeType.CURRENCY,
   ])("picks a %s from its managed catalogue instead of a text box", (type) => {
     expect(sourceOf({ type })).toBe("catalog");
-    expect(operatorsForField(field({ type }))).toEqual(["eq", "neq", "in", "not_in", "is_empty", "is_not_empty"]);
+    expect(operatorsForField(field({ type, operators: SERVER.SELECT }))).toEqual(["eq", "neq", "in", "not_in", "is_empty", "is_not_empty"]);
   });
 
   // The backend matches an option by its id, so a SELECT with no options yet must not fall back to a text box.

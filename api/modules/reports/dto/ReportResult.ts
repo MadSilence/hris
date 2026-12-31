@@ -25,6 +25,8 @@ export type ReportColumn = {
   kind: ReportColumnKind;
   type?: string;
   percent?: boolean;
+  /** The groups' figures add up to the whole, so a rest can be summed and a total written. */
+  additive?: boolean;
 };
 
 /** One value and how it reads. `value` is the raw id, code, date or number. */
