@@ -41,6 +41,12 @@ describe("useUpdatePeopleImport", () => {
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["PEOPLE_IMPORT"] });
   });
 
+  it("reloads the import when the check run before importing found errors", () => {
+    captured.onError(new ActionError({ code: "IMP00104" }));
+
+    expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ["PEOPLE_IMPORT"] });
+  });
+
   it("leaves the page as it is for any other refusal", () => {
     captured.onError(new ActionError({ code: "IMP00114" }));
 

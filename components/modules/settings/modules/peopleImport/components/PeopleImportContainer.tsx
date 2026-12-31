@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { useCurrentPeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
+import { peopleImportQueryKeys, useCurrentPeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
 import { UploadStep } from "./UploadStep";
 import { MapStep } from "./MapStep";
 import { ConfirmStep } from "./ConfirmStep";
@@ -17,7 +18,10 @@ import { ReportStep } from "./ReportStep";
  * from the server — so a reload, or coming back after the job finished, lands where things are.
  */
 export const PeopleImportContainer: React.FC = () => {
-  const current = useCurrentPeopleImport();
+  // Somebody's unfinished import the caller chose to go on with, instead of the one the server opens on.
+  const [resumedId, setResumedId] = useState<string | null>(null);
+  const current = useCurrentPeopleImport(resumedId);
+  const queryClient = useQueryClient();
   // After a report, "Import another file" shows the upload without forgetting the report on the server.
   const [startedNew, setStartedNew] = useState<string | null>(null);
 
@@ -50,7 +54,15 @@ export const PeopleImportContainer: React.FC = () => {
 
   return (
     <div className="flex w-full flex-col gap-6 overflow-auto pb-10">
-      {showUpload && <UploadStep />}
+      {showUpload && (
+        <UploadStep
+          onContinue={(left) => {
+            setResumedId(left.id);
+            queryClient.setQueryData(peopleImportQueryKeys.current, left);
+          }}
+          onUploaded={() => setResumedId(null)}
+        />
+      )}
       {!showUpload && anImport && (anImport.status === "UPLOADED" || anImport.status === "MAPPED") && (
         <MapStep key={`${anImport.id}-${anImport.checkedAt ?? "unchecked"}`} anImport={anImport} />
       )}

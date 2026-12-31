@@ -37,7 +37,7 @@ export const ConfirmStep: React.FC<Props> = ({ anImport }) => {
 
   const onApply = () => {
     setError(null);
-    apply.mutate(anImport.id, { onError: (e) => setError(messageForError(e)) });
+    apply.mutate({ id: anImport.id, version: anImport.version }, { onError: (e) => setError(messageForError(e)) });
   };
 
   // Changing the mapping again: saving it unchanged sends the import back to the Map step.
@@ -127,6 +127,7 @@ const KindSummary: React.FC<Props> = ({ anImport }) => {
         <li>{t.rich("confirm.balancesSet", { count: toSet, b: (chunks) => <strong>{chunks}</strong> })}</li>
         {unchanged > 0 && <li>{t("confirm.balancesUnchanged", { count: unchanged })}</li>}
         <li>{t("confirm.balancesAsOf")}</li>
+        {toSet > 0 && <li>{t("confirm.balancesTold")}</li>}
       </ul>
       <BalancePreview importId={anImport.id} />
     </div>

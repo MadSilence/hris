@@ -99,6 +99,7 @@ export const errorCodes = {
     OFFBOARDING_NEEDS_TERMINATION: "LC00050",
   },
   peopleImport: {
+    IMPORT_NOT_CHECKED: "IMP00104",
     IMPORT_CHANGED: "IMP00113",
     LEAD_NOT_FOUND: "IMP00229",
   },

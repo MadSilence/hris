@@ -649,7 +649,7 @@
   "ATD00013": "These times overlap each other. Change one of them.",
   "IMP00001": "The file is empty.",
   "IMP00002": "The file is larger than {0} MB. Split it, or save it as XLSX, which is smaller.",
-  "IMP00003": "The file has more than {0} people. Split it into smaller files.",
+  "IMP00003": "The file has more than {0} rows. Split it into smaller files.",
   "IMP00004": "Only .csv and .xlsx files can be imported. Save the file in one of those formats.",
   "IMP00005": "The CSV file is not UTF-8. Save it again as “CSV UTF-8”, or as XLSX.",
   "IMP00006": "The file could not be read. Check that it opens in a spreadsheet, and that it is not password-protected.",

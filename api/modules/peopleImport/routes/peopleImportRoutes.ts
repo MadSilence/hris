@@ -19,6 +19,11 @@ export class PeopleImportRoutes {
     return current ? Response.json(current) : new Response(null, { status: 204 });
   }
 
+  public async getUnfinished() {
+    const unfinished = await hrisPeopleImportService.getUnfinished();
+    return unfinished ? Response.json(unfinished) : new Response(null, { status: 204 });
+  }
+
   public async kinds() {
     return Response.json(await hrisPeopleImportService.kinds());
   }
@@ -41,8 +46,9 @@ export class PeopleImportRoutes {
     return streamBinary(await hrisPeopleImportService.template(formatOf(req), kindOf(req)));
   }
 
-  public async errorFile(id: string) {
-    return streamBinary(await hrisPeopleImportService.errorFile(id));
+  public async errorFile(req: Request, id: string) {
+    const notImported = new URL(req.url).searchParams.get("notImported") === "true";
+    return streamBinary(await hrisPeopleImportService.errorFile(id, notImported));
   }
 }
 

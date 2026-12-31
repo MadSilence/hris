@@ -16,6 +16,11 @@ export class HrisApiPeopleImportClient {
     return hrisApiClient.get<PeopleImportDTO | undefined>(`${BASE}/current`);
   }
 
+  /** An import somebody left unfinished, or `undefined` when there is none (204). */
+  public async getUnfinished(): Promise<PeopleImportDTO | undefined> {
+    return hrisApiClient.get<PeopleImportDTO | undefined>(`${BASE}/unfinished`);
+  }
+
   public async get(id: string): Promise<PeopleImportDTO> {
     return hrisApiClient.get<PeopleImportDTO>(`${BASE}/${id}`);
   }
@@ -46,8 +51,8 @@ export class HrisApiPeopleImportClient {
     return hrisApiClient.post<PeopleImportDTO>(`${BASE}/${id}/check`);
   }
 
-  public async apply(id: string): Promise<PeopleImportDTO> {
-    return hrisApiClient.post<PeopleImportDTO>(`${BASE}/${id}/apply`);
+  public async apply(id: string, version: number): Promise<PeopleImportDTO> {
+    return hrisApiClient.post<PeopleImportDTO>(`${BASE}/${id}/apply`, { version });
   }
 
   public async invite(id: string): Promise<PeopleImportDTO> {
@@ -63,8 +68,8 @@ export class HrisApiPeopleImportClient {
     return hrisApiClient.fetch(`${BASE}/template?format=${format}&kind=${kind}`, "*/*");
   }
 
-  public async errorFile(id: string): Promise<Response> {
-    return hrisApiClient.fetch(`${BASE}/${id}/error-file`, "*/*");
+  public async errorFile(id: string, notImported: boolean): Promise<Response> {
+    return hrisApiClient.fetch(`${BASE}/${id}/error-file?notImported=${notImported}`, "*/*");
   }
 }
 

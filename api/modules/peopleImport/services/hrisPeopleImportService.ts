@@ -16,6 +16,10 @@ export class HrisPeopleImportService {
     return (await hrisApiPeopleImportClient.getCurrent()) ?? null;
   }
 
+  public async getUnfinished(): Promise<PeopleImportDTO | null> {
+    return (await hrisApiPeopleImportClient.getUnfinished()) ?? null;
+  }
+
   public async get(id: string): Promise<PeopleImportDTO> {
     return hrisApiPeopleImportClient.get(id);
   }
@@ -44,8 +48,8 @@ export class HrisPeopleImportService {
     return hrisApiPeopleImportClient.check(id);
   }
 
-  public async apply(id: string): Promise<PeopleImportDTO> {
-    return hrisApiPeopleImportClient.apply(id);
+  public async apply(id: string, version: number): Promise<PeopleImportDTO> {
+    return hrisApiPeopleImportClient.apply(id, version);
   }
 
   public async invite(id: string): Promise<PeopleImportDTO> {
@@ -60,8 +64,8 @@ export class HrisPeopleImportService {
     return hrisApiPeopleImportClient.template(format, kind);
   }
 
-  public async errorFile(id: string): Promise<Response> {
-    return hrisApiPeopleImportClient.errorFile(id);
+  public async errorFile(id: string, notImported: boolean): Promise<Response> {
+    return hrisApiPeopleImportClient.errorFile(id, notImported);
   }
 }
 

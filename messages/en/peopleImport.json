@@ -2,7 +2,7 @@
   "kinds": {
     "orgStructure": {
       "title": "Structure",
-      "description": "Departments and teams, with their parents, leads and codes. Units are only created: a name the company already has is an error.",
+      "description": "Departments and teams with their parents and leads. Units are only created: a name the company already has is an error.",
       "noun": "{count, plural, one {# unit} other {# units}}"
     },
     "peopleCreate": {
@@ -59,6 +59,8 @@
   },
   "upload": {
     "intro": "Bring a company in from spreadsheets: its structure first, then its people, then their leave balances. Nothing is written until a file has no errors — the check lists every problem in every row, and you can fix a row right there or download the file back with an <b>Errors</b> column.",
+    "unfinished": "The import of {fileName} is not finished.",
+    "continueUnfinished": "Continue",
     "whatTitle": "What are you importing?",
     "whatAria": "What are you importing",
     "noPermission": "You do not have permission to import anything.",
@@ -145,7 +147,8 @@
     "structureNobodyPlaced": "Nobody is placed in them yet: the people import does that.",
     "balancesSet": "<b>{count, plural, one {# balance} other {# balances}}</b> will be set, all at once.",
     "balancesUnchanged": "{count, plural, one {# is} other {# are}} already at the target and will not change.",
-    "balancesAsOf": "Each balance is set as of its date. Leave already booked for later dates is subtracted on its own."
+    "balancesAsOf": "Each balance is set as of its date. Leave already booked for later dates is subtracted on its own.",
+    "balancesTold": "Everybody whose balance changes is notified."
   },
   "progress": {
     "importing": "Importing {fileName}…",
@@ -162,6 +165,7 @@
     "unchanged": "{count, plural, one {# balance was} other {# balances were}} already at the target.",
     "invited": "{count, plural, one {# person} other {# people}} invited.",
     "noInvitations": "No invitations were sent, because a row failed.",
+    "downloadNotImported": "Download the rows not imported",
     "openPeople": "Open people",
     "seeLogs": "See it in the logs",
     "sending": "Sending…",
