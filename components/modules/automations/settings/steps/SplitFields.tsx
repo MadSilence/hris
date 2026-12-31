@@ -13,6 +13,7 @@ import { AddConditionButton } from "@/components/audience/ConditionChrome";
 import { ConditionBuilder } from "../conditions/ConditionBuilder";
 import { Field, FieldStack, Hint } from "../parts/parts";
 import { errorFor } from "../parts/problems";
+import { usePathName } from "../words/usePathName";
 import type { StepPartProps } from "./stepPartProps";
 
 /** Paths at most, "Anyone else" included (the card draws three; five are allowed). */
@@ -26,7 +27,7 @@ const hasCondition = (path: SplitPath) => hasConditions(path.condition);
  */
 export const SplitFields: React.FC<StepPartProps> = ({ step, problems, onStep }) => {
   const t = useTranslations("automationsSettings");
-  const tShared = useTranslations("automations");
+  const pathName = usePathName();
   const questionId = React.useId();
   const pathsId = React.useId();
   const paths = step.paths ?? [];
@@ -41,10 +42,9 @@ export const SplitFields: React.FC<StepPartProps> = ({ step, problems, onStep })
   const addPath = () => {
     const id = newPathId(step);
     setFresh((s) => new Set(s).add(id));
-    onStep({ paths: [...paths, { id, name: tShared("pathDefault", { n: paths.length + 1 }), condition: null, steps: [] }] });
+    onStep({ paths: [...paths, { id, name: pathName("", paths.length), condition: null, steps: [] }] });
   };
   const removePath = (id: string) => onStep({ paths: paths.filter((p) => p.id !== id) });
-  const nameOf = (path: SplitPath, i: number) => path.name.trim() || tShared("pathDefault", { n: i + 1 });
 
   return (
     <FieldStack>
@@ -80,7 +80,7 @@ export const SplitFields: React.FC<StepPartProps> = ({ step, problems, onStep })
                     <button
                       type="button"
                       onClick={() => removePath(path.id)}
-                      aria-label={t("split.removePath", { name: nameOf(path, i) })}
+                      aria-label={t("split.removePath", { name: pathName(path.name, i) })}
                       className="flex size-7 shrink-0 items-center justify-center rounded-control text-tertiary outline-none hover:bg-mist focus-visible:shadow-focus"
                     >
                       <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
@@ -98,7 +98,7 @@ export const SplitFields: React.FC<StepPartProps> = ({ step, problems, onStep })
             );
           })}
           <div className="flex flex-col gap-0.5 rounded-popover bg-subtle p-3">
-            <span className="text-body font-medium">{t("split.anyoneElse")}</span>
+            <span className="text-body font-medium">{pathName(null, null)}</span>
             <Hint>{t("split.anyoneElseHint")}</Hint>
           </div>
           {paths.length + 1 < MAX_PATHS && <AddConditionButton onClick={addPath}>{t("split.addPath")}</AddConditionButton>}

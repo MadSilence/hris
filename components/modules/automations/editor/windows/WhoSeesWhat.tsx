@@ -11,6 +11,7 @@ import { useShortDates } from "@/lib/date";
 import type { RecipientKind, StepExample, StepSpec } from "@/models/automations";
 import { hasConditions } from "@/models/segment/Segment";
 import { usePlaceholderLabel } from "../seams";
+import { usePathName } from "@/components/modules/automations/settings/words/usePathName";
 import { OTHERWISE } from "@/components/modules/automations/model/tree";
 import { initialsOf } from "@/models/user/personName";
 
@@ -210,12 +211,12 @@ export const WhoSeesWhat: React.FC<{
  */
 const WhoGoesWhere: React.FC<{ step: StepSpec; example: StepExample | null | undefined }> = ({ step, example }) => {
   const t = useTranslations("automationsEditor");
-  const tShared = useTranslations("automations");
+  const pathName = usePathName();
   const paths = step.paths ?? [];
   const nameOf = (key: string): string => {
-    if (key === OTHERWISE) return t("canvas.otherwise");
+    if (key === OTHERWISE) return pathName(null, null);
     const i = paths.findIndex((p) => p.id === key);
-    return i < 0 ? "" : paths[i].name.trim() || tShared("pathDefault", { n: i + 1 });
+    return i < 0 ? "" : pathName(paths[i].name, i);
   };
   const routes = example?.routes ?? [];
   if (!paths.some((p) => hasConditions(p.condition)) || routes.length === 0) {

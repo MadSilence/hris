@@ -1,6 +1,6 @@
 import type { AutomationDefinition, StepSpec } from "@/models/automations";
 import { emptyDefinition, newStep } from "@/components/modules/automations/model/tree";
-import { cardHeight, FIT_ZOOM_MIN, fitViewport, layoutTree, nearestSpot, stepNodeId, TRIGGER_NODE_ID } from "./layout";
+import { cardHeight, connectorMarks, FIT_ZOOM_MIN, fitViewport, layoutTree, nearestSpot, stepNodeId, TRIGGER_NODE_ID } from "./layout";
 
 const step = (id: string, over: Partial<StepSpec> = {}): StepSpec => ({ ...newStep(id, "NOTIFY"), ...over });
 const def = (steps: StepSpec[], trigger: AutomationDefinition["trigger"] = { type: "PERSON_HIRED" }): AutomationDefinition => ({
@@ -132,5 +132,22 @@ describe("fitViewport", () => {
 
     expect(fitViewport(wide, { width: 1400, height: 900 }, free).zoom).toBeLessThan(0.75);
     expect(fitViewport(wide, { width: 1400, height: 900 }, free, { min: FIT_ZOOM_MIN, max: 1 }).zoom).toBe(0.75);
+  });
+});
+
+describe("the marks of a connector", () => {
+  it("puts the place a step is dropped on the connector's +, a split's path included", () => {
+    const steps = [{ ...newStep("s1", "SPLIT"), paths: [{ id: "p1", name: "", condition: null, steps: [newStep("s2", "NOTIFY")] }] }];
+    const laid = layoutTree(def(steps));
+    const edge = laid.edges.find((e) => e.target.endsWith("s2"))!;
+    const node = (id: string) => laid.nodes.find((n) => n.id === id)!;
+    const from = node(edge.source);
+    const marks = connectorMarks(from.y + from.height, node(edge.target).y, edge.branch);
+    expect(laid.spots.find((s) => s.key === `edge:${edge.source}->${edge.target}`)?.y).toBe(marks.plus);
+    expect(marks.label).toBeLessThan(marks.plus);
+  });
+
+  it("puts the + of a straight connector in its middle, with no label", () => {
+    expect(connectorMarks(100, 148, null)).toEqual({ plus: 124, label: null });
   });
 });

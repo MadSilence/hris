@@ -6,6 +6,8 @@ import {
   moveStep,
   newStep,
   newStepId,
+  moveStepAfter,
+  findStep,
   numbers,
   dependants,
   dependsOnSkippable,
@@ -118,5 +120,25 @@ describe("{document} after a wait that goes on", () => {
     expect(unsignedDocumentWait(def(sign, wait("CONTINUE"), plain), plain)).toBeNull();
     // The step above the wait is not after it.
     expect(unsignedDocumentWait(def(sign, told, wait("CONTINUE")), told)).toBeNull();
+  });
+});
+
+describe("a removed step", () => {
+  const wait: StepSpec = { id: "s2", type: "WAIT_UNTIL", until: "TASK_DONE", taskStepId: "s3", maxDays: 10 };
+  const live: AutomationDefinition = { ...emptyDefinition(), steps: [notify("s1"), { id: "s3", type: "CREATE_TASK", title: "Book" }, wait] };
+
+  it("never gives its id to the next one while the live version has it", () => {
+    const next = removeStep(live, "s3");
+    expect(newStepId(next, live)).toBe("s4");
+    expect(newStepId(live)).toBe("s4");
+  });
+
+  it("leaves the wait for it without a task", () => {
+    expect(findStep(removeStep(live, "s3"), "s2")?.taskStepId).toBeNull();
+    expect(findStep(removeStep(live, "s1"), "s2")?.taskStepId).toBe("s3");
+  });
+
+  it("is not a moved one: the wait keeps its task", () => {
+    expect(findStep(moveStepAfter(live, "s3", { kind: "trunkStart" }), "s2")?.taskStepId).toBe("s3");
   });
 });

@@ -56,7 +56,6 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
         { name: "leaveType", type: "TEXT" },
       ],
       placeholders: ["leaveType", "leaveStart", "leaveEnd", "leaveDays"],
-      countsFromLeave: true,
       recipientKinds: ["APPROVER" as const],
     })),
     {
@@ -67,7 +66,6 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
         { name: "processType", type: "ONBOARDING,OFFBOARDING" },
       ],
       placeholders: ["processName", "processType"],
-      countsFromLeave: false,
       recipientKinds: [],
     },
   ],

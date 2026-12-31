@@ -148,13 +148,16 @@ export const unsignedDocumentWait = (d: Pick<AutomationDefinition, "steps"> | nu
 
 // ── ids ───────────────────────────────────────────────────────────────────────────────────────
 
-/** A fresh id, unique within the definition. */
-export const newStepId = (d: Pick<AutomationDefinition, "steps"> | null | undefined): string => {
-  const taken = new Set(allSteps(d).map((s) => s.id));
-  for (let i = taken.size + 1; ; i++) {
-    const id = `s${i}`;
-    if (!taken.has(id)) return id;
-  }
+/**
+ * A fresh id: past every number of the draft and of the live version, so a step added after one was removed is never
+ * taken for it.
+ */
+export const newStepId = (
+  d: Pick<AutomationDefinition, "steps"> | null | undefined,
+  live?: Pick<AutomationDefinition, "steps"> | null,
+): string => {
+  const used = [...allSteps(d), ...allSteps(live)].map((s) => Number(/^s(\d+)$/.exec(s.id)?.[1] ?? 0));
+  return `s${Math.max(0, ...used) + 1}`;
 };
 
 /** A fresh path id within a split. */
@@ -257,8 +260,8 @@ const setBranch = (s: StepSpec, key: string, steps: StepSpec[]): StepSpec => {
 export const updateStep = (d: AutomationDefinition, id: string, patch: (s: StepSpec) => StepSpec): AutomationDefinition =>
   withLines(d, (line) => line.map((s) => (s.id === id ? patch(s) : s)));
 
-/** Removes a step; a branch point takes its paths with it, except the first path's steps, which move up. */
-export const removeStep = (d: AutomationDefinition, id: string): AutomationDefinition =>
+/** Takes a step out of its line; a branch point takes its paths with it, except the first path's steps, which move up. */
+const takeOut = (d: AutomationDefinition, id: string): AutomationDefinition =>
   withLines(d, (line) => {
     const i = line.findIndex((s) => s.id === id);
     if (i < 0) return line;
@@ -267,11 +270,19 @@ export const removeStep = (d: AutomationDefinition, id: string): AutomationDefin
     return [...line.slice(0, i), ...kept, ...line.slice(i + 1)];
   });
 
-/** A copy right after it with a fresh id. A branch point is copied without its paths' steps: the copy ends nothing. */
-export const duplicateStep = (d: AutomationDefinition, id: string): AutomationDefinition => {
+/** Removes a step for good: a wait on it, or on a step that went with it, has no task to wait for any more. */
+export const removeStep = (d: AutomationDefinition, id: string): AutomationDefinition => {
+  const next = takeOut(d, id);
+  const left = new Set(allSteps(next).map((s) => s.id));
+  const gone = new Set(allSteps(d).map((s) => s.id).filter((one) => !left.has(one)));
+  return withLines(next, (line) => line.map((s) => (s.taskStepId && gone.has(s.taskStepId) ? { ...s, taskStepId: null } : s)));
+};
+
+/** A copy right after it, under `copyId`. A branch point is copied without its paths' steps: the copy ends nothing. */
+export const duplicateStep = (d: AutomationDefinition, id: string, copyId: string): AutomationDefinition => {
   const source = findStep(d, id);
   if (!source) return d;
-  const copy: StepSpec = { ...source, id: newStepId(d) };
+  const copy: StepSpec = { ...source, id: copyId };
   if (source.type === "REQUEST_APPROVAL") {
     copy.approved = [];
     copy.declined = [];
@@ -300,7 +311,7 @@ export const moveStepAfter = (d: AutomationDefinition, id: string, target: Inser
   const step = findStep(d, id);
   if (!step || branches(step)) return d;
   if (target.kind === "after" && target.stepId === id) return d;
-  return insertStep(removeStep(d, id), step, target);
+  return insertStep(takeOut(d, id), step, target);
 };
 
 // ── new steps ────────────────────────────────────────────────────────────────────────────────

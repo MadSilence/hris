@@ -241,7 +241,6 @@ export type Automation = {
   origin: AutomationOrigin;
   pause: AutomationPause | null;
   owner: PersonRef | null;
-  ownerActive: boolean;
   versionNo: number;
   definition: AutomationDefinition | null;
   /** On an active or paused one: changes kept beside the live version until Save changes or Discard. */
@@ -282,7 +281,7 @@ export type SaveAutomationRequest = {
   expectedVersionNo?: number | null;
   confirmVolume?: boolean | null;
 };
-export type SaveAutomationResult = { automation: Automation; movedRuns: number; keptRuns: number };
+export type SaveAutomationResult = { automation: Automation };
 
 // ── checking ──────────────────────────────────────────────────────────────────────────────────
 
@@ -462,7 +461,6 @@ export type AutomationEventOption = {
   family: "TIME_OFF" | "PROCESS";
   fields: { name: string; type: string }[];
   placeholders: string[];
-  countsFromLeave: boolean;
   recipientKinds: RecipientKind[];
 };
 

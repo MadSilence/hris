@@ -6,7 +6,6 @@ import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { Add01Icon, FlashIcon, AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { NodRing } from "@/components/desact/nod";
 import { cn } from "@/lib/cn";
 import { StepCard, type StepCardProps } from "./StepCard";
 
@@ -140,27 +139,8 @@ export function AddPlaceholderNode({ data }: NodeProps<AddPlaceholderFlowNode>) 
   );
 }
 
-// ── noddo AI adding a step — built, never drawn while the assistant is not connected ──
-
-export type AiStepPlaceholderData = { label?: string };
-export type AiStepPlaceholderFlowNode = Node<AiStepPlaceholderData, "aiStep">;
-
-export function AiStepPlaceholderNode({ data }: NodeProps<AiStepPlaceholderFlowNode>) {
-  const t = useTranslations("automationsEditor");
-  return (
-    <>
-      <Handles />
-      <div className={cn(placeholderClass, "h-20 flex-row items-center gap-2")}>
-        <NodRing size="sm" label="" />
-        <span className="text-body text-secondary">{data.label ?? t("canvas.addingStep")}</span>
-      </div>
-    </>
-  );
-}
-
 export const nodeTypes = {
   card: CardNode,
   triggerPlaceholder: TriggerPlaceholderNode,
   addPlaceholder: AddPlaceholderNode,
-  aiStep: AiStepPlaceholderNode,
 };

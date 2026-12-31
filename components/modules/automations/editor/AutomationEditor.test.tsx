@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TooltipProvider } from "@/components/desact/tooltip";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { newStep } from "@/components/modules/automations/model/tree";
+import { newStep, type InsertTarget } from "@/components/modules/automations/model/tree";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { Automation, AutomationCatalog, AutomationCheck, AutomationDefinition, StepSpec } from "@/models/automations";
 import { partialMock } from "@/test/types";
@@ -104,8 +104,13 @@ jest.mock("./canvas/AutomationCanvas", () => {
     definition: AutomationDefinition;
     needs: Map<string | null, string>;
     onSelectStep: (id: string) => void;
+    onOpenAddStep: (target: InsertTarget | null) => void;
   }) => (
     <ul>
+      <li>
+        <button type="button" onClick={() => props.onOpenAddStep({ kind: "branchStart", stepId: "s1", branchKey: "declined" })}>add on declined</button>
+        <button type="button" onClick={() => props.onOpenAddStep({ kind: "after", stepId: "s2" })}>all steps after s2</button>
+      </li>
       {allSteps(props.definition).map((s) => (
         <li key={s.id}>
           <button type="button" onClick={() => props.onSelectStep(s.id)}>
@@ -371,7 +376,7 @@ describe("AutomationEditor — changes kept on a live one", () => {
   it("publishes the kept changes with Save", async () => {
     const kept = { ...definition, steps: [{ ...definition.steps[0], skipped: true }] };
     jest.mocked(actions.saveAutomationAction).mockResolvedValue(
-      ok({ automation: { ...active, versionNo: 2, definition: kept }, movedRuns: 0, keptRuns: 0 }),
+      ok({ automation: { ...active, versionNo: 2, definition: kept } }),
     );
     const draft = { name: automation.name, description: "", icon: null, definition: kept };
     const live = { ...draft, definition };
@@ -442,6 +447,29 @@ describe("AutomationEditor — Split by a condition", () => {
     const split = JSON.stringify(saved.request.definition);
     expect(split).toContain('"type":"SPLIT"');
     expect(split).toContain('"name":"Path 1"');
+  });
+
+  it.each([
+    ["add on declined", ["s3", "s2"]],
+    ["all steps after s2", ["s2", "s3"]],
+  ])("adds the step where it was asked for, whatever is selected: %s", async (press, declined) => {
+    const draft = { name: automation.name, description: "", icon: null, definition };
+    render(
+      <TooltipProvider>
+        <AutomationEditor
+          initial={{ automation, draft, baseline: draft, persisted: draft, tool: null, selectedStepId: "s1", runId: null, aiPrompt: null, turnOnOnLoad: false }}
+          catalog={partialMock<AutomationCatalog>({ actions: ["NOTIFY", "SPLIT"] })}
+          canManage
+        />
+      </TooltipProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: press }));
+    fireEvent.click(screen.getByRole("button", { name: "Send a notification" }));
+
+    await waitFor(() => expect(actions.saveAutomationDraftAction).toHaveBeenCalled(), { timeout: 3000 });
+    const saved = jest.mocked(actions.saveAutomationDraftAction).mock.calls.at(-1)![0].request.definition;
+    expect(saved?.steps[0].approved).toEqual([]);
+    expect(saved?.steps[0].declined?.map((s) => s.id)).toEqual(declined);
   });
 
   it("names the path without a condition on the card when a turn-on is held", async () => {

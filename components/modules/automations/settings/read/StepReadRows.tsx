@@ -26,6 +26,7 @@ import { TokenText } from "../tokens/TokenTextField";
 import { MistNote } from "../parts/parts";
 import { upperFirst } from "../words/automationWords";
 import { useAutomationWords } from "../words/useAutomationWords";
+import { usePathName } from "../words/usePathName";
 import { ReadRows, type ReadRow } from "./ReadRows";
 
 /** A step in read mode: its own values as icon rows, then when it runs, for whom, and what a failure does. */
@@ -33,6 +34,7 @@ export const StepReadRows: React.FC<{ definition: AutomationDefinition; step: St
   const t = useTranslations("automationsSettings");
   const tA = useTranslations("automations");
   const w = useAutomationWords(definition);
+  const pathName = usePathName();
   const who = (s: string | null) => (s ? upperFirst(s) : t("read.nobody"));
   const rows: ReadRow[] = [];
 
@@ -95,10 +97,10 @@ export const StepReadRows: React.FC<{ definition: AutomationDefinition; step: St
       break;
     case "SPLIT":
       rows.push({ icon: GitBranchIcon, value: w.stepTitle(step), caption: t("words.step.paths", { count: (step.paths?.length ?? 0) + 1 }) });
-      (step.paths ?? []).forEach((p) =>
-        rows.push({ icon: FilterIcon, value: p.name || t("split.unnamed"), caption: w.conditionsText(p.condition) ?? t("read.noConditions") }),
+      (step.paths ?? []).forEach((p, i) =>
+        rows.push({ icon: FilterIcon, value: pathName(p.name, i), caption: w.conditionsText(p.condition) ?? t("read.noConditions") }),
       );
-      rows.push({ icon: FilterIcon, value: t("split.anyoneElse"), caption: t("split.anyoneElseHint") });
+      rows.push({ icon: FilterIcon, value: pathName(null, null), caption: t("split.anyoneElseHint") });
       break;
     default:
       break;

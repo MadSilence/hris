@@ -34,10 +34,8 @@ export const TurnOnDialog: React.FC<{
   check: AutomationCheck;
   /** Who it runs for is everyone: no conditions. */
   everyone: boolean;
-  /** Time-off events wait as requests. */
-  requests: boolean;
   /** What is already waiting, in the trigger's words. */
-  waitingKind?: WaitingKind;
+  waitingKind: WaitingKind;
   /** The steps a run skips because they are not connected yet, by name. */
   notConnected: string[];
   turning: boolean;
@@ -45,7 +43,7 @@ export const TurnOnDialog: React.FC<{
   onCancel: () => void;
   onTestFirst: () => void;
   onConfirm: (backfill: BackfillChoice, confirmVolume: boolean) => void;
-}> = ({ open, name, check, everyone, requests, waitingKind = requests ? "requests" : "cases", notConnected, turning, error, onCancel, onTestFirst, onConfirm }) => {
+}> = ({ open, name, check, everyone, waitingKind, notConnected, turning, error, onCancel, onTestFirst, onConfirm }) => {
   const t = useTranslations("automationsEditor");
   const locale = useDisplayLocale();
   const [backfill, setBackfill] = React.useState<BackfillChoice>("NONE");
@@ -138,7 +136,7 @@ export const TurnOnDialog: React.FC<{
           ) : (
             <ul className="flex flex-col gap-3">
               <Line icon={UserGroupIcon}>{runsFor}</Line>
-              <Line icon={FlashIcon}>{requests ? t("turnOnDialog.startsWithRequests") : t("turnOnDialog.startsFromToday")}</Line>
+              <Line icon={FlashIcon}>{waitingKind === "requests" ? t("turnOnDialog.startsWithRequests") : t("turnOnDialog.startsFromToday")}</Line>
               <Line icon={Notification01Icon}>
                 {check.audiences.length > 0 ? t("turnOnDialog.hears", { who: list(check.audiences) }) : t("turnOnDialog.hearsNobody")}
               </Line>
