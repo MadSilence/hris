@@ -1,3 +1,4 @@
+import { streamBinary } from "@/api/utils/exportResponse";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 
 type RouteContext = { params: Promise<{ fileId: string }> };
@@ -17,13 +18,7 @@ export async function POST(req: Request, context: RouteContext) {
   }
   try {
     const backend = await hrisApiLifecycleService.preboardingFile(token, fileId);
-    return new Response(backend.body, {
-      status: backend.status,
-      headers: {
-        "Content-Type": backend.headers.get("content-type") ?? "application/octet-stream",
-        "Content-Disposition": backend.headers.get("content-disposition") ?? "attachment",
-      },
-    });
+    return streamBinary(backend);
   } catch {
     // One answer for every refusal, as the page's own link gives: the file is not this link's to hand out.
     return new Response(null, { status: 404 });

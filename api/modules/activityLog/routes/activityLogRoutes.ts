@@ -1,3 +1,4 @@
+import { streamBinary } from "@/api/utils/exportResponse";
 import { hrisActivityLogService } from "@/api/modules/activityLog/services";
 import type { ActivityLogFilters } from "@/models/activityLog";
 
@@ -58,13 +59,7 @@ export class ActivityLogRoutes {
       filters,
       url.searchParams.get("format") ?? "csv",
     );
-    return new Response(backendResponse.body, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type": backendResponse.headers.get("content-type") ?? "application/octet-stream",
-        "Content-Disposition": backendResponse.headers.get("content-disposition") ?? "attachment",
-      },
-    });
+    return streamBinary(backendResponse);
   }
 }
 

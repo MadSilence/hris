@@ -1,4 +1,4 @@
-import { formatOf } from "@/api/utils/exportResponse";
+import { formatOf, streamBinary } from "@/api/utils/exportResponse";
 import { jobFamilyService, JobFamilyService } from "@/api/modules/jobfamily/services/jobFamilyService";
 
 export class JobFamilyRoutes {
@@ -18,13 +18,7 @@ export class JobFamilyRoutes {
   /** Binary passthrough — the only transport that can stream the spreadsheet back. */
   public async exportJobCatalog(req: Request) {
     const backendResponse = await this.service.exportJobCatalog(formatOf(req));
-    return new Response(backendResponse.body, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type": backendResponse.headers.get("content-type") ?? "application/octet-stream",
-        "Content-Disposition": backendResponse.headers.get("content-disposition") ?? "attachment",
-      },
-    });
+    return streamBinary(backendResponse);
   }
 }
 
