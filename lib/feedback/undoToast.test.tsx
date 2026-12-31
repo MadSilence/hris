@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { toast, Toaster } from "sonner";
 import { Toaster as AppToaster } from "@/components/desact/sonner";
-import { showUndoToast, UNDO_WINDOW_MS } from "./undoToast";
+import { NamedLine, showUndoToast, UNDO_WINDOW_MS } from "./undoToast";
 
 const showError = jest.fn();
 jest.mock("@/lib/errors/errorToast", () => ({
@@ -39,6 +39,17 @@ describe("showUndoToast", () => {
 
     expect(await screen.findByText("Annual Leave archived")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /undo/i })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["Annual Leave archived", "Annual Leave", ["Annual Leave", " archived"]],
+    ["Deleted Annual Leave", "Annual Leave", ["Deleted ", "Annual Leave"]],
+  ])("cuts the name of %s, never the rest of the line", (message, name, parts) => {
+    const { container } = render(<NamedLine message={message} name={name} />);
+    const spans = Array.from(container.firstElementChild?.children ?? []);
+    expect(spans.map((span) => span.textContent)).toEqual(parts);
+    const gives = spans.map((span) => /shrink-\[999\]/.test(span.className));
+    expect(gives).toEqual(parts.map((part) => part === name));
   });
 
   it("runs the undo when it is pressed", async () => {

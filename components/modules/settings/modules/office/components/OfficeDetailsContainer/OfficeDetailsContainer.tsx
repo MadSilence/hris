@@ -151,6 +151,7 @@ const OfficeDetails: React.FC<{
   const { values, change, errors, saving } = form;
   const nameError = form.nameError ?? errors.name;
 
+  const hasOwnCalendar = calendar !== null && calendar.kind !== "COMPANY_CALENDAR";
   const givenCalendar = calendars.find((one) => one.id === values.calendar?.calendarId);
   const calendarLabel =
     values.calendar?.kind === "COMPANY_CALENDAR"
@@ -165,7 +166,7 @@ const OfficeDetails: React.FC<{
         kind="offices"
         place={office}
         mark={office.headquarters && <HeadquartersMark size="lg" />}
-        archiveNote={[office.headquarters && t("archive.headquarters"), t("archive.holidays")].filter(Boolean).join(" ")}
+        archiveNote={[office.headquarters && t("archive.headquarters"), hasOwnCalendar && t("archive.holidays")].filter(Boolean).join(" ")}
       >
         {form.savedElsewhere && <SavedElsewhere />}
         <SettingsSheet>

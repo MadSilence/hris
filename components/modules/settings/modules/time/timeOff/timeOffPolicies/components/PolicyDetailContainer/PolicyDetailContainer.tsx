@@ -13,7 +13,7 @@ import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { useRestoreAsking } from "@/components/modules/archive";
+import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { useTimeOffPolicyAssignments } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
 import { SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/ui/SettingsSheet";
 import { LawFlag } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
@@ -147,7 +147,12 @@ const Page: FC<PageProps> = ({ settings, values, planned: waiting, peopleCount, 
   const remove = useDeleteTimeOffPolicy();
   const duplicate = useDuplicateTimeOffPolicy();
   const unarchive = useUnarchiveTimeOffPolicy();
-  const restore = useRestoreAsking({ resource: "time-off/policies", restore: (id) => unarchive.mutateAsync({ id }) });
+  const archiveAgain = useArchiveWithUndo("TIME_OFF_POLICY_ARCHIVE", useInvalidateTimeOffPoliciesQuery());
+  const restore = useRestoreAsking({
+    resource: "time-off/policies",
+    restore: (id) => unarchive.mutateAsync({ id }),
+    undo: archiveAgain,
+  });
   const [editing, setEditing] = useState<WizardStepId | null>(null);
   const [asking, setAsking] = useState<"turnOn" | "turnOff" | "archive" | "delete" | "duplicate" | null>(null);
   const [refusal, setRefusal] = useState<string | null>(null);

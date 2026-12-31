@@ -59,6 +59,7 @@ export const holdWithUndo = async ({
   targetId,
   payload,
   message,
+  name,
   invalidate,
   quietRefusal = false,
   onRefused,
@@ -74,6 +75,8 @@ export const holdWithUndo = async ({
   payload?: Record<string, unknown>;
   /** What just happened, in the past tense: "Approved". */
   message: string;
+  /** The thing the message names: a long one is cut before the rest of the line. */
+  name?: string;
   /** Re-reads what the kind changes for the reader. */
   invalidate: Invalidate;
   /** The caller shows a refusal itself (a window with its own red line), so no card slides in. */
@@ -133,6 +136,7 @@ export const holdWithUndo = async ({
     (ownId) => (
       <UndoCard
         message={message}
+        name={name}
         onKeyboardFocus={onKeyboardFocus}
         action={
           action && {

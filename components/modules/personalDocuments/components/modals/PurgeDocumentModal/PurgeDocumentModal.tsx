@@ -13,7 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
-import { Alert02Icon, Delete02Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 export interface PurgeDocumentModalProps {
@@ -59,18 +59,6 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
           </AlertDialogDescription>
         </AlertDialogHeader>
 
-        <div className="rounded-card border border-divider bg-mist p-4">
-          <div className="flex items-start gap-3">
-            <Icon icon={Alert02Icon} className="mt-0.5 text-secondary" />
-            <div>
-              <h4 className="mb-1 font-medium text-primary">{t("documents.purge.noTrashTitle")}</h4>
-              <p className="text-body text-secondary">
-                {t("documents.purge.noTrashBody")}
-              </p>
-            </div>
-          </div>
-        </div>
-
         <FormError message={errorMessage} />
 
         <AlertDialogFooter>
@@ -85,7 +73,7 @@ export const PurgeDocumentModal: FC<PurgeDocumentModalProps> = ({
             }}
             destructive
           >
-            {t("documents.purge.title", { name: documentName ?? t("documents.deleteDocument.untitled") })}
+            {t("documents.trash.deleteForever")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

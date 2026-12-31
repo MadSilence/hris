@@ -36,15 +36,8 @@ export const useFileActions = ({ userId, documents, ownerFirstName, deleteDocume
       return;
     }
     showUndoToast({
-      // One line: the name is cut, "moved to trash" stays whole.
-      message: (
-        <span className="flex min-w-0 whitespace-pre">
-          {t.rich("documents.table.movedToTrash", {
-            name: document.name,
-            cut: (chunks) => <span className="min-w-0 truncate">{chunks}</span>,
-          })}
-        </span>
-      ),
+      message: t("documents.table.movedToTrash", { name: document.name }),
+      name: document.name,
       onUndo: async () => {
         const result = await restoreDocumentAction({ userId, documentId: document.id });
         unwrapAction(result);
@@ -85,8 +78,10 @@ export const useFileActions = ({ userId, documents, ownerFirstName, deleteDocume
     const ids = await runBatch("delete");
     if (!ids) return;
     clearSelection();
+    const only = ids.length === 1 ? documents.find((one) => one.id === ids[0])?.name : undefined;
     showUndoToast({
-      message: t("documents.table.movedManyToTrash", { count: ids.length }),
+      message: only ? t("documents.table.movedToTrash", { name: only }) : t("documents.table.movedManyToTrash", { count: ids.length }),
+      name: only,
       onUndo: async () => {
         const result = await batchDocumentsAction({ operation: "restore", ids });
         unwrapAction(result);

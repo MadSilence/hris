@@ -1,134 +1,55 @@
-import { ComponentProps } from "react";
+import type { ComponentProps } from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import {
-  DeleteRoleModal
-} from "@/components/modules/settings/modules/roles/dialogs/DeleteRoleModal/DeleteRoleModal";
-import { BackendUnavailableError } from "@/components/clients/exceptions";
+import { DeleteRoleModal } from "./DeleteRoleModal";
 
-const renderModal = (
-  props?: Partial<ComponentProps<typeof DeleteRoleModal>>,
-) => {
-  const defaultProps: ComponentProps<typeof DeleteRoleModal> = {
-    isOpen: true,
-    isLoading: false,
-    roleName: "Admin",
-    onConfirmAction: jest.fn(),
-    onRequestCloseAction: jest.fn(),
-  };
-
-  const mergedProps = { ...defaultProps, ...props };
-
-  return {
-    ...render(<DeleteRoleModal {...mergedProps} />),
-    props: mergedProps,
-  };
-};
+type Props = ComponentProps<typeof DeleteRoleModal>;
+const onConfirm = jest.fn();
+const onClose = jest.fn();
+const open = (props: Partial<Props> = {}) =>
+  render(<DeleteRoleModal isOpen roleName="Recruiter" onConfirmAction={onConfirm} onRequestCloseAction={onClose} {...props} />);
+const held = (peopleCount: number, more: Partial<NonNullable<Props["impact"]>> = {}) => ({
+  roleName: "Recruiter", peopleCount, peopleLosingLastRole: 1, assignmentRuleCount: 0, providerGroupCount: 0, holders: ["Ann Lee"], ...more,
+});
+const question = () => screen.getByRole("alertdialog", { name: "Delete Recruiter?" });
 
 describe("DeleteRoleModal", () => {
-  afterEach(() => jest.clearAllMocks());
+  beforeEach(() => jest.clearAllMocks());
 
-  it("does not render when closed", () => {
-    renderModal({ isOpen: false });
-
-    expect(
-      screen.queryByRole("heading", { name: /delete role/i }),
-    ).not.toBeInTheDocument();
+  it.each([
+    [6, "6 people lose this role and what it lets them do. This can’t be undone."],
+    [1, "1 person loses this role and what it lets them do. This can’t be undone."],
+    [0, "It’s deleted and can’t be undone"],
+  ])("says what a delete does to %i people, and nothing else", (count, text) => {
+    open({ impact: held(count) });
+    expect(question()).toHaveTextContent(`Delete Recruiter?${text}CancelDelete role`);
   });
 
-  it("renders role content", () => {
-    renderModal();
-
-    expect(
-      screen.getByRole("heading", { name: /delete role/i }),
-    ).toBeInTheDocument();
-
-    expect(screen.getByText("Admin")).toBeInTheDocument();
-
-    expect(
-      screen.getByText(/people who have this role may lose access/i),
-    ).toBeInTheDocument();
+  it("does not pass for a role nobody has when the count could not be read", () => {
+    open({ impact: undefined });
+    expect(question()).toHaveTextContent("People who have this role lose it and what it lets them do. This can’t be undone.");
+    expect(screen.getByRole("button", { name: "Delete role" })).toBeEnabled();
   });
 
-  it("renders fallback role name", () => {
-    renderModal({ roleName: undefined });
-
-    expect(screen.getByText(/the selected role/i)).toBeInTheDocument();
+  it("can be left while it is still counting", () => {
+    open({ isImpactLoading: true });
+    expect(question()).toHaveTextContent("Checking what depends on this role…");
+    expect(screen.getByRole("button", { name: "Delete role" })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onClose).toHaveBeenCalled();
   });
 
-  it("calls confirm action", () => {
-    const onConfirmAction = jest.fn();
-
-    renderModal({ onConfirmAction });
-
-    fireEvent.click(screen.getByRole("button", { name: /delete role/i }));
-
-    expect(onConfirmAction).toHaveBeenCalledTimes(1);
+  it("says what stops giving the role with it", () => {
+    open({ impact: held(2, { assignmentRuleCount: 1, providerGroupCount: 1 }) });
+    expect(question()).toHaveTextContent("1 assignment rule will be removed.");
+    expect(question()).toHaveTextContent("1 group from your identity provider gives this role and will stop giving it.");
   });
 
-  it("calls request close action", () => {
-    const onRequestCloseAction = jest.fn();
-
-    renderModal({ onRequestCloseAction });
-
-    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-
-    expect(onRequestCloseAction).toHaveBeenCalledTimes(1);
-  });
-
-  it("disables actions while loading", () => {
-    const onConfirmAction = jest.fn();
-    const onRequestCloseAction = jest.fn();
-
-    renderModal({ isLoading: true, onConfirmAction, onRequestCloseAction });
-
-    expect(screen.getByRole("button", { name: /cancel/i })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /delete role/i })).toBeDisabled();
-
-    fireEvent.click(screen.getByRole("button", { name: /cancel/i }));
-    fireEvent.click(screen.getByRole("button", { name: /delete role/i }));
-
-    expect(onConfirmAction).not.toHaveBeenCalled();
-    expect(onRequestCloseAction).not.toHaveBeenCalled();
-  });
-
-  /** An impact that could not be read must not look like a role with no holders. */
-  it("says the impact is unknown when it could not be read", () => {
-    renderModal({ impact: null, impactError: new BackendUnavailableError("boom") });
-
-    expect(screen.getByText(/couldn’t reach the server/i)).toBeInTheDocument();
-    expect(screen.getByText(/unknown/i)).toBeInTheDocument();
-    expect(
-      screen.queryByText(/people who have this role may lose access/i),
-    ).not.toBeInTheDocument();
-  });
-
-  it("keeps the generic warning when there is simply no impact yet", () => {
-    renderModal({ impact: null });
-
-    expect(
-      screen.getByText(/people who have this role may lose access/i),
-    ).toBeInTheDocument();
-  });
-
-  it("says the role's assignment rules are removed with it", () => {
-    renderModal({
-      impact: { roleName: "Admin", peopleCount: 2, peopleLosingLastRole: 0, assignmentRuleCount: 1, providerGroupCount: 1, holders: [] },
-    });
-
-    expect(screen.getByText("1 assignment rule will be removed.")).toBeInTheDocument();
-  });
-});
-
-describe("DeleteRoleModal names everybody it reaches", () => {
-  it("lists the holders and says nobody is told", () => {
-    renderModal({
-      impact: {
-        roleName: "Payroll", peopleCount: 3, peopleLosingLastRole: 1, assignmentRuleCount: 0, providerGroupCount: 1,
-        holders: ["Ann Lee", "Bo Kim"],
-      },
-    });
-
-    expect(screen.getByText("Who: Ann Lee, Bo Kim and 1 more.")).toBeInTheDocument();
-    expect(screen.getByText(/Nobody is notified/)).toBeInTheDocument();
+  it("deletes on the red button, once", () => {
+    const { rerender } = open({ impact: held(0) });
+    fireEvent.click(screen.getByRole("button", { name: "Delete role" }));
+    expect(onConfirm).toHaveBeenCalledTimes(1);
+    rerender(<DeleteRoleModal isOpen isLoading roleName="Recruiter" onConfirmAction={onConfirm} onRequestCloseAction={onClose} errorMessage="Nope." />);
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeDisabled();
+    expect(question()).toHaveTextContent("Nope.");
   });
 });

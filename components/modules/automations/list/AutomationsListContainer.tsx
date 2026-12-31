@@ -18,14 +18,13 @@ import { ListToolbar } from "@/components/ui/ListToolbar";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { MovingList } from "@/components/ui/ListMotion";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { showError, showSuccess } from "@/lib/errors/errorToast";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
 import {
   changeAutomationOwnerAction,
   deleteAutomationAction,
   duplicateAutomationAction,
   takeOverAutomationAction,
-  unarchiveAutomationAction,
 } from "@/components/modules/automations/actions/automationActions";
 import {
   useArchivedAutomationsCount,
@@ -33,7 +32,7 @@ import {
   useAutomations,
   useInvalidateAutomations,
 } from "@/components/modules/automations/hooks";
-import { useArchiveWithUndo } from "@/components/modules/archive";
+import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
 import { AiPromptField } from "@/components/modules/automations/shared";
 import { useAssistant } from "@/components/modules/assistant";
 import type { AutomationSummary } from "@/models/automations";
@@ -104,10 +103,11 @@ export const AutomationsListContainer: React.FC<{
   const archivedList = useAutomations(true, scope === "mine");
 
   const duplicate = useAutomationMutation(duplicateAutomationAction);
-  const unarchive = useAutomationMutation(unarchiveAutomationAction);
   const archive = useArchiveWithUndo("AUTOMATION_ARCHIVE", useInvalidateAutomations());
   const remove = useAutomationMutation(deleteAutomationAction);
   const invalidate = useInvalidateAutomations();
+  const unarchive = useUnarchiveWithUndo({ kind: "AUTOMATION_UNARCHIVE", invalidate });
+  const { back } = unarchive;
   // Turned off and still held on the server: drawn as done at once, and as the server has it when that ends.
   const [heldOff, setHeldOff] = React.useState<ReadonlySet<string>>(new Set());
   const turnOff = async (automation: AutomationSummary) => {
@@ -132,8 +132,11 @@ export const AutomationsListContainer: React.FC<{
 
   const { user: viewer } = useCurrentUser();
   const archivedCount =
-    scope === "mine" ? inScope(archivedList.data ?? [], scope, viewer?.id).length : (companyArchived.data ?? 0);
-  const automations = React.useMemo(() => inScope(asHeld(query.data ?? [], heldOff), scope, viewer?.id), [query.data, heldOff, scope, viewer?.id]);
+    (scope === "mine" ? inScope(archivedList.data ?? [], scope, viewer?.id).length : (companyArchived.data ?? 0)) - back.size;
+  const automations = React.useMemo(
+    () => inScope(asHeld(query.data ?? [], heldOff), scope, viewer?.id).filter((each) => !(showArchived && back.has(each.id))),
+    [query.data, heldOff, scope, viewer?.id, showArchived, back],
+  );
   const shown = React.useMemo(() => filterAutomations(automations, filters, firstId), [automations, filters, firstId]);
   const listedAgents = React.useMemo(() => (scope === "mine" && !showArchived ? agents : []), [scope, showArchived, agents]);
   const shownAgents = React.useMemo(() => {
@@ -172,10 +175,7 @@ export const AutomationsListContainer: React.FC<{
         // Held: turning it off cancels its waiting runs, which turning it on again would not bring back.
         return void turnOff(automation);
       case "unarchive":
-        return unarchive.mutate(automation.id, {
-          onSuccess: () => showSuccess(t("toast.unarchived")),
-          onError: (error) => showError(error),
-        });
+        return void unarchive.start(automation);
       case "archive":
         return void archive(automation);
       case "duplicate":
@@ -202,7 +202,7 @@ export const AutomationsListContainer: React.FC<{
     try {
       await remove.mutateAsync(automation.id);
       close();
-      showSuccess(t("toast.deleted"));
+      showSuccess(t("toast.deleted", { name: automation.name }));
     } catch (error) {
       setConfirmError(refusal(error, t("delete.error")));
     }

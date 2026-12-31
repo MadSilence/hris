@@ -10,9 +10,8 @@ import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { MovingBlock } from "@/components/ui/ListMotion";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
+import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { unarchiveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
 import {
   DeleteTemplateDialog,
@@ -42,7 +41,12 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
   const [showArchived, setShowArchived] = React.useState(false);
   const [confirm, setConfirm] = React.useState<{ kind: "delete" | "duplicate"; template: TemplateSummary } | null>(null);
 
-  const all = React.useMemo(() => templates.data ?? [], [templates.data]);
+  const unarchive = useUnarchiveWithUndo({ kind: "PROCESS_TEMPLATE_UNARCHIVE", resource: "lifecycle/templates", invalidate });
+  const { back } = unarchive;
+  const all = React.useMemo(
+    () => (templates.data ?? []).map((tpl) => (back.has(tpl.id) ? { ...tpl, archivedAt: null } : tpl)),
+    [templates.data, back],
+  );
   const archivedCount = all.filter((tpl) => tpl.archivedAt).length;
   const q = query.trim().toLowerCase();
   const shown = all
@@ -59,15 +63,6 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     setConfirm(null);
   };
 
-  const restoreFlow = useRestoreAsking({
-    resource: "lifecycle/templates",
-    restore: async (id) => {
-      const result = await unarchiveTemplateAction(id);
-      await invalidate();
-      return result;
-    },
-  });
-
   const archive = useArchiveWithUndo("PROCESS_TEMPLATE_ARCHIVE", invalidate);
 
   const pick = (item: TemplateMenuItem, template: TemplateSummary) => {
@@ -76,7 +71,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
         router.push(templateEditorHref(template.id));
         return;
       case "unarchive":
-        void restoreFlow.start(template);
+        void unarchive.start(template);
         return;
       case "archive":
         void archive(template);
@@ -124,7 +119,6 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
       </div>
       {body}
 
-      {restoreFlow.dialog}
       <DuplicateTemplateDialog
         open={confirm?.kind === "duplicate"}
         template={confirm?.template ?? null}

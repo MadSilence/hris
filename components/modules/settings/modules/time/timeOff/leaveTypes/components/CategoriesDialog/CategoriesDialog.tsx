@@ -17,6 +17,8 @@ import { useDragWords } from "@/components/modules/settings/modules/profileField
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { isEditingInline } from "@/components/ui/InlineRename";
 import { showError } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
+import { useArchiveLeaveType } from "../../hooks/useArchiveLeaveType";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
 import { useCreateLeaveType } from "../../hooks/useCreateLeaveType";
@@ -45,6 +47,7 @@ export const CategoriesDialog: FC<{ types: LeaveType[]; policies: TimeOffPolicy[
   const create = useCreateLeaveType();
   const update = useUpdateLeaveType();
   const restore = useRestoreLeaveType();
+  const archiveAgain = useArchiveLeaveType();
   const reorder = useReorderLeaveTypes();
   const remove = useDeleteLeaveType();
   const { active, archived } = useMemo(() => {
@@ -78,6 +81,20 @@ export const CategoriesDialog: FC<{ types: LeaveType[]; policies: TimeOffPolicy[
     if (!over || moved.id === over.id) return;
     const ids = active.map((one) => one.id);
     reorder.mutate(arrayMove(ids, ids.indexOf(String(moved.id)), ids.indexOf(String(over.id))), { onError: showError });
+  };
+
+  const unarchive = async (type: LeaveType) => {
+    try {
+      await restore.mutateAsync({ id: type.id });
+    } catch (error) {
+      showError(error);
+      return;
+    }
+    showUndoToast({
+      message: tCommon("unarchivedToast", { name: type.name, parents: "none", flows: 0 }),
+      name: type.name,
+      onUndo: () => archiveAgain.mutateAsync({ id: type.id }),
+    });
   };
 
   const back = archivedView && archived.length > 0;
@@ -135,7 +152,7 @@ export const CategoriesDialog: FC<{ types: LeaveType[]; policies: TimeOffPolicy[
                     variant="secondary"
                     size="sm"
                     loading={restore.isPending && restore.variables?.id === type.id}
-                    onClick={() => restore.mutate({ id: type.id }, { onError: showError })}
+                    onClick={() => void unarchive(type)}
                   >
                     {t("unarchive")}
                   </Button>

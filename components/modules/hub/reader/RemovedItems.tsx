@@ -20,12 +20,33 @@ import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { RemovedItem } from "@/models/hub";
-import { restoreHubPageAction, restoreHubPostAction } from "../actions";
+import { deleteHubPageAction, restoreHubPageAction, restoreHubPostAction } from "../actions";
 import { useInvalidateHub, usePageTree, useRemovedItems } from "../hooks";
 import { useHubDates } from "../shared";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
+import { showUndoToast } from "@/lib/feedback/undoToast";
 
 type View = "archived" | "trash";
+
+/** Says what came back. A page out of the archive goes back there on Undo: deleting one with agreements archives it. */
+const useSayBack = (view: View) => {
+  const t = useTranslations("hub");
+  const tCommon = useTranslations("common");
+  const invalidate = useInvalidateHub();
+  return (item: RemovedItem) => {
+    const name = item.title || t("manage.untitled");
+    if (view === "trash") return showSuccess(t("removed.restored", { name }));
+    showUndoToast({
+      message: tCommon("unarchivedToast", { name, parents: "none", flows: 0 }),
+      name,
+      onUndo: async () => {
+        unwrapAction(await deleteHubPageAction(item.id));
+        await invalidate();
+      },
+    });
+  };
+};
 
 /** "Archived" and "Trash" beside the handbook's search, each with its window. A list with nothing in it has no link. */
 export const RemovedItems: React.FC<{ enabled: boolean }> = ({ enabled }) => {
@@ -72,6 +93,7 @@ const RemovedWindow: React.FC<{ view: View; items: RemovedItem[]; onClose: () =>
   const [busyId, setBusyId] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const [placing, setPlacing] = React.useState<RemovedItem | null>(null);
+  const sayBack = useSayBack(view);
   const action = t(view === "archived" ? "removed.unarchive" : "removed.restore");
 
   const restore = async (item: RemovedItem) => {
@@ -88,6 +110,7 @@ const RemovedWindow: React.FC<{ view: View; items: RemovedItem[]; onClose: () =>
           ? await restoreHubPostAction(item.id)
           : await restoreHubPageAction({ id: item.id, sectionId: null }),
       );
+      sayBack(item);
       await invalidate();
     } catch (e) {
       setError(e instanceof Error ? e.message : null);
@@ -105,6 +128,7 @@ const RemovedWindow: React.FC<{ view: View; items: RemovedItem[]; onClose: () =>
         onClose={() => setPlacing(null)}
         onDone={() => {
           setPlacing(null);
+          sayBack(placing);
           void invalidate();
         }}
       />

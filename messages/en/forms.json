@@ -68,14 +68,14 @@
     },
     "error": "We couldn’t load the forms",
     "delete": {
-      "title": "Delete “{name}”?",
+      "title": "Delete {name}?",
       "description": "Nobody has answered it, so no answers are lost. This can’t be undone.",
-      "keep": "Keep it",
+      "neverSent": "It’s deleted and can’t be undone",
       "confirm": "Delete form",
-      "done": "Form deleted"
+      "done": "{name} deleted"
     },
     "duplicate": {
-      "title": "Duplicate “{name}”?",
+      "title": "Duplicate {name}?",
       "description": "A copy named “{copy}” appears among the forms. Nothing is sent.",
       "confirm": "Duplicate"
     },
@@ -87,8 +87,7 @@
     },
     "archive": {
       "action": "Archive",
-      "unarchive": "Unarchive",
-      "unarchived": "Form unarchived"
+      "unarchive": "Unarchive"
     }
   },
   "sent": {

@@ -12,8 +12,8 @@ type UnarchiveKind = Extract<HeldActionKind, `${string}_UNARCHIVE`>;
 
 type Params<Impact, Body> = {
   kind: UnarchiveKind;
-  /** The `/api` path of what comes back. */
-  resource: string;
+  /** The `/api` path of what comes back; left out for a thing nothing else depends on, which is read nowhere. */
+  resource?: string;
   invalidate: () => unknown;
   /** What comes back with it. Given, an impact that could not be read stops the whole: it cannot be guessed. */
   body?: (impact: Impact) => Body;
@@ -40,7 +40,7 @@ export const useUnarchiveWithUndo = <
     try {
       let impact: Impact | null = null;
       try {
-        impact = await internalApiClient.get<Impact>(`/${resource}/${target.id}/restore-impact`);
+        if (resource) impact = await internalApiClient.get<Impact>(`/${resource}/${target.id}/restore-impact`);
       } catch (error) {
         if (body) return showError(error);
       }
@@ -54,8 +54,9 @@ export const useUnarchiveWithUndo = <
         message: t("unarchivedToast", {
           name: target.name,
           parents: parents || "none",
-          flows: impact ? impact.pausedRules.length : -1,
+          flows: impact ? impact.pausedRules.length : resource ? -1 : 0,
         }),
+        name: target.name,
         invalidate,
         onUndone: letGo,
         onSettled: letGo,

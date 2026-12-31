@@ -6,7 +6,9 @@ import {
   RestoreWithChildrenModal,
   useRestoreWithChildren,
 } from "@/components/modules/settings/shared/RestoreWithChildrenModal";
-import { useRestoreUnit, useUnitRestoreImpact } from "@/components/modules/settings/shared/unitLifecycle";
+import { useArchiveUnit, useRestoreUnit, useUnitRestoreImpact } from "@/components/modules/settings/shared/unitLifecycle";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
 import { branchIds, type UnitKind, type UnitNode } from "./unitKind";
 
 type Props = {
@@ -22,7 +24,9 @@ type Props = {
 /** Mounted when Unarchive is pressed: restores at once, or asks first when there is something to choose or to say. */
 export function RestoreUnit({ kind, unit, allUnits, onFinished }: Props) {
   const t = useTranslations("structure");
+  const tCommon = useTranslations("common");
   const restoreUnit = useRestoreUnit(kind);
+  const archiveUnit = useArchiveUnit(kind);
   const impact = useUnitRestoreImpact(kind, unit.id);
   const flow = useRestoreWithChildren({
     targetId: unit.id,
@@ -34,7 +38,22 @@ export function RestoreUnit({ kind, unit, allUnits, onFinished }: Props) {
       isError: impact.isError,
       error: impact.error,
     },
-    restore: (id, restoreUnitIds, placement) => restoreUnit.mutateAsync({ id, restoreUnitIds, placement }),
+    restore: async (id, restoreUnitIds, placement) => {
+      await restoreUnit.mutateAsync({ id, restoreUnitIds, placement });
+      const message = tCommon("unarchivedToast", { name: unit.name, parents: "none", flows: impact.data?.pausedRules?.length ?? 0 });
+      // A unit moved on its way back would not return to where it was, so that is not offered as an undo.
+      if (placement) return showSuccess(message);
+      const inside = (impact.data?.archivedUnits ?? []).filter((one) => restoreUnitIds?.includes(one.id));
+      showUndoToast({
+        message,
+        name: unit.name,
+        onUndo: async () => {
+          // One with something in use inside cannot be archived, so the deepest goes first.
+          for (const one of [...inside].sort((a, b) => b.depth - a.depth)) await archiveUnit.mutateAsync({ id: one.id });
+          await archiveUnit.mutateAsync({ id });
+        },
+      });
+    },
     onFinished,
   });
 

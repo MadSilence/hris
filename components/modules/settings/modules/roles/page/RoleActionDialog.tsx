@@ -6,6 +6,8 @@ import { ArchiveConsequencesNotice, PausedRulesNotice, useArchiveImpact, useRest
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { freeCopyName } from "@/lib/copyName";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { Role } from "@/models/role/Role";
 import { DeleteRoleModal } from "../dialogs/DeleteRoleModal";
 import { RoleImpactList } from "../dialogs/RoleImpactList";
@@ -72,6 +74,7 @@ const NameRole: React.FC<Props & { mode: "rename" | "duplicate" }> = ({ role, al
 };
 
 const DeleteRole: React.FC<Props> = ({ role, onClose, onDeleted }) => {
+  const tCommon = useTranslations("common");
   const impact = useRoleDeleteImpact(role.id);
   const remove = useDeleteRoleAction();
   return (
@@ -82,11 +85,11 @@ const DeleteRole: React.FC<Props> = ({ role, onClose, onDeleted }) => {
       roleName={role.name}
       impact={impact.data}
       isImpactLoading={impact.isLoading}
-      impactError={impact.error}
       onRequestCloseAction={onClose}
       onConfirmAction={async () => {
         try {
           await remove.mutateAsync({ id: role.id });
+          showSuccess(tCommon("deletedToast", { name: role.name }));
           onDeleted();
         } catch {
           // Said inside the dialog.
@@ -124,7 +127,7 @@ const ArchiveRole: React.FC<Props> = ({ role, onClose }) => {
       onCancelAction={onClose}
     >
       {impact.isError && <p className="text-body text-secondary">{t("roles.table.archiveUnchecked")}</p>}
-      {impact.data && <RoleImpactList impact={impact.data} mode="archive" />}
+      {impact.data && <RoleImpactList impact={impact.data} />}
       <ArchiveConsequencesNotice
         planned={consequences.data?.planned}
         isLoading={consequences.isLoading}
@@ -137,6 +140,7 @@ const ArchiveRole: React.FC<Props> = ({ role, onClose }) => {
 /** Everybody still holding the role gets its access back at once, so they are named; a paused flow stays paused. */
 const RestoreRole: React.FC<Props> = ({ role, onClose }) => {
   const t = useTranslations("settings");
+  const tCommon = useTranslations("common");
   const archive = useArchiveRoleAction();
   const impact = useRestoreImpact("roles", role.id);
   const count = impact.data?.peopleCount ?? role.userCount ?? 0;
@@ -157,6 +161,11 @@ const RestoreRole: React.FC<Props> = ({ role, onClose }) => {
         try {
           await archive.mutateAsync({ id: role.id, archived: false });
           onClose();
+          showUndoToast({
+            message: tCommon("unarchivedToast", { name: role.name, parents: "none", flows: impact.data?.pausedRules?.length ?? -1 }),
+            name: role.name,
+            onUndo: () => archive.mutateAsync({ id: role.id, archived: true }),
+          });
         } catch {
           // Said inside the dialog.
         }

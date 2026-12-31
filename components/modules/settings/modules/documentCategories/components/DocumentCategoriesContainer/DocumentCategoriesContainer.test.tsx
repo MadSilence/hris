@@ -69,7 +69,7 @@ describe("DocumentCategoriesContainer", () => {
     expect(await screen.findByRole("menuitem", { name: "Edit" })).toBeInTheDocument();
     await user.click(screen.getByRole("menuitem", { name: "Delete" }));
 
-    expect(await screen.findByText("Delete “Certificates”?")).toBeInTheDocument();
+    expect(await screen.findByText("Delete Certificates?")).toBeInTheDocument();
     expect(await screen.findByText("12 documents have this category")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Keep them as they are" })).toBeChecked();
 

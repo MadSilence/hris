@@ -8,6 +8,7 @@ import { SettingsField } from "@/components/ui/SettingsSheet";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { showSuccess } from "@/lib/errors/errorToast";
 import type { PlacementKind } from "@/models/placement";
 import { useMovePeople, usePlaceImpact, type PlaceEnding } from "./useEndPlace";
 
@@ -75,6 +76,12 @@ export const EndPlace: React.FC<Props> = ({
           } catch (error) {
             return messageForError(error);
           }
+          // Only sub-departments may have moved, and those are nobody's count.
+          if (people > 0) {
+            showSuccess(target === NOWHERE
+              ? t(`movedNowhere.${kind}`, { count: people, name })
+              : t("moved", { count: people, place: targets.options.find((one) => one.value === target)?.label ?? "" }));
+          }
           await impact.refetch();
           setMoving(false);
           return null;
@@ -83,6 +90,7 @@ export const EndPlace: React.FC<Props> = ({
       >
         <SettingsField
           label={t("moveTo")}
+          quietLabel
           htmlFor={fieldId}
           hint={hint}
           error={unpicked && !target ? t(`pick.${kind}`) : null}
@@ -137,6 +145,7 @@ export const EndPlace: React.FC<Props> = ({
       onRunAction={async () => {
         try {
           await onEndAction();
+          if (!archiving) showSuccess(tCommon("deletedToast", { name }));
           return null;
         } catch (error) {
           // Somebody may have come in meanwhile: then the window says so itself.

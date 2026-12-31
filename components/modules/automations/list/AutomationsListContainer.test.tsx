@@ -25,7 +25,6 @@ jest.mock("@/components/modules/assistant", () => ({
 
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   duplicateAutomationAction: jest.fn(),
-  unarchiveAutomationAction: jest.fn(),
   deleteAutomationAction: jest.fn(),
   changeAutomationOwnerAction: jest.fn(),
   takeOverAutomationAction: jest.fn(),
@@ -376,7 +375,7 @@ describe("the dialogs", () => {
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Delete flow" })));
 
     expect(actions.deleteAutomationAction).toHaveBeenCalledWith("a3");
-    expect(showSuccess).toHaveBeenCalledWith("Flow deleted");
+    expect(showSuccess).toHaveBeenCalledWith("Sick day notice deleted");
   });
 
   it("Turn off is held: its waiting runs are canceled only once Undo has passed", async () => {

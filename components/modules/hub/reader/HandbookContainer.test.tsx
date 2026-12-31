@@ -127,7 +127,7 @@ describe("HandbookContainer", () => {
     render(<HandbookContainer />);
     await userEvent.click(screen.getByRole("button", { name: "Actions for Travel" }));
     expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
-      "Rename", "Change icon and colour", "Who sees this section", "Delete section",
+      "Rename", "Change icon and color", "Who sees this section", "Delete section",
     ]);
     await userEvent.click(screen.getByRole("menuitem", { name: "Rename" }));
     const field = screen.getByRole("textbox", { name: "Section name" });

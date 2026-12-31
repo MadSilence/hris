@@ -1,8 +1,10 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { PlacementKind } from "@/models/placement";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { EndPlace } from "./EndPlace";
 
 type Impact = { people: number; notStarted?: number; departments: number; inactive?: number; planned?: []; automations?: string[]; assignmentRuleCount?: number };
+jest.mock("@/lib/errors/errorToast", () => ({ ...jest.requireActual<object>("@/lib/errors/errorToast"), showSuccess: jest.fn() }));
 let mockImpact: { data?: Impact; isLoading: boolean; isError: boolean };
 const mockRefetch = jest.fn();
 const mockMove = jest.fn();
@@ -145,7 +147,31 @@ describe("archiving or deleting what people belong to", () => {
     await pick("Mobile");
     await press("Move");
     expect(said()).toHaveTextContent("Office is required.");
+    expect(showSuccess).not.toHaveBeenCalled();
     expect(screen.getByRole("combobox")).toHaveValue("Mobile");
+  });
+
+  it.each([
+    ["departments", 9, "Platform", "9 people moved to Platform"],
+    ["departments", 1, "Platform", "1 person moved to Platform"],
+    ["offices", 9, "Leave them without an office", "9 people are now without an office"],
+    ["job-roles", 1, "Leave them without a job", "1 person is now without a job"],
+    ["teams", 9, "Take them out of this team", "9 people taken out of Backend"],
+  ] as const)("one of the %s, %i inside, %s: says they moved", async (kind, people, choice, toast) => {
+    inside(people);
+    show(kind, "archive");
+    await press("Move people");
+    await pick(choice);
+    await press("Move");
+    expect(showSuccess).toHaveBeenCalledTimes(1);
+    expect(showSuccess).toHaveBeenCalledWith(toast);
+  });
+
+  it("says what was deleted, by its name", async () => {
+    inside(0);
+    show("teams", "delete");
+    await press("Delete");
+    expect(showSuccess).toHaveBeenCalledWith("Backend deleted");
   });
 
   it("offers no move to somebody who may not make one", () => {
@@ -170,8 +196,8 @@ describe("archiving or deleting what people belong to", () => {
   it("says what a delete takes besides", () => {
     inside(0, 0, { inactive: 2, assignmentRuleCount: 1, automations: [] });
     show("job-family", "delete", { jobs: 3 });
-    expect(said()).toHaveTextContent("It and its 3 jobs are deleted and can’t be undone.");
-    expect(said()).toHaveTextContent("2 inactive people lose it from their profile.");
+    expect(said()).toHaveTextContent("It and its 3 jobs are deleted and can’t be undone");
+    expect(said()).toHaveTextContent("2 inactive people lose it from their profile");
     expect(said()).toHaveTextContent("1 assignment rule will be removed.");
   });
 });

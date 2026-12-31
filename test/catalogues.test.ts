@@ -131,3 +131,17 @@ describe("the message catalogues", () => {
     expect(missing.length).toBeLessThanOrEqual(english.size);
   });
 });
+
+describe("a question about a thing", () => {
+  /** A name in quotation marks before the question mark of its own sentence. */
+  const QUOTED_NAME = /[“"«][^”"».?]*\{[^}]*\}[^”"».?]*[”"»][^.?!]*\?/;
+
+  it("names it without quotation marks", () => {
+    expect([...english].filter(([, message]) => QUOTED_NAME.test(message)).map(([key]) => key)).toEqual([]);
+  });
+
+  it("would be caught with them, while words somebody typed keep theirs", () => {
+    expect(QUOTED_NAME.test("Delete “{name}”?")).toBe(true);
+    expect(QUOTED_NAME.test("Nothing called “{query}”")).toBe(false);
+  });
+});

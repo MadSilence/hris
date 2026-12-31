@@ -127,7 +127,7 @@ const useCardDelete = (id: string, name: string, shared: boolean) => {
           onSuccess: () => {
             setAsking(false);
             unpin(id);
-            showSuccess(t("done"));
+            showSuccess(t("done", { name }));
           },
         })
       }

@@ -37,11 +37,13 @@ export const DeleteSectionDialog: React.FC<{
   const [error, setError] = React.useState<string | null>(null);
 
   const pages = impact.data?.pages ?? 0;
-  // An answer that failed may hide pages, so the choice stays on offer.
   const othersPages = impact.data?.othersPages ?? 0;
   const refused = othersPages > 0;
+  // An answer that failed may hide pages, so the choice stays on offer.
   const canChoose = !refused && others.length > 0 && (pages > 0 || impact.isError);
   const moving = canChoose && choice === "move";
+  /** What goes to the trash: a page with agreements is archived instead. */
+  const trashed = pages - (impact.data?.agreedPages ?? 0);
 
   const line = () => {
     if (impact.isLoading) return t("manage.confirm.deleteSectionChecking");
@@ -84,13 +86,16 @@ export const DeleteSectionDialog: React.FC<{
       <DialogContent frame="simple">
         <DialogTitle className="break-words">{t("manage.confirm.deleteSectionTitle", { section: section.name })}</DialogTitle>
         <DialogDescription className="mt-2">{line()}</DialogDescription>
+        {!canChoose && !refused && !impact.isLoading && trashed > 0 && (
+          <p className="mt-1 text-label font-normal text-tertiary">{t("manage.confirm.deleteWithPagesHint", { count: trashed })}</p>
+        )}
         {canChoose && (
           <RadioGroup value={choice} onValueChange={(v) => setChoice(v as Choice)} className="mt-2.5 gap-2.5">
             <ChoiceCard
               value="delete"
               picked={!moving}
               title={t("manage.confirm.deleteWithPages")}
-              hint={t("manage.confirm.deleteWithPagesHint")}
+              hint={t("manage.confirm.deleteWithPagesHint", { count: impact.data ? pages : 2 })}
             />
             <ChoiceCard value="move" picked={moving} title={t("manage.confirm.keepPages")} hint={t("manage.confirm.keepPagesHint")}>
               {moving && (
@@ -130,7 +135,7 @@ const ChoiceCard: React.FC<{
       <RadioGroupItem value={value} className="mt-0.5" aria-label={title} />
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-body font-medium text-primary">{title}</span>
-        <span className="text-hint text-tertiary">{hint}</span>
+        <span className="text-label font-normal text-tertiary">{hint}</span>
       </span>
     </label>
     {children && <div className="mt-2.5 pl-7">{children}</div>}

@@ -458,11 +458,11 @@
     "emptyLine": "Save a copy of any report.",
     "emptyLineNew": "Save a copy of any report.\nOr make a new one.",
     "delete": {
-      "title": "Delete “{name}”?",
+      "title": "Delete {name}?",
       "line": "People it is shared with lose it too. This can’t be undone.",
       "confirm": "Delete report",
-      "done": "Report deleted",
-      "lineUnshared": "This can’t be undone."
+      "done": "{name} deleted",
+      "lineUnshared": "This can’t be undone"
     }
   },
   "shared": {

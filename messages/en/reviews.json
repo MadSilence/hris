@@ -461,7 +461,7 @@
       "unarchive": "Unarchive"
     },
     "duplicateDialog": {
-      "title": "Duplicate “{name}”?",
+      "title": "Duplicate {name}?",
       "body": "The copy has the same questions. No review uses it yet."
     },
     "deleteDialog": {

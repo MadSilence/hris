@@ -3,6 +3,8 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { partialMock } from "@/test/types";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { restoreDocumentAction } from "../../actions/document/trashActions";
 import { batchDocumentsAction } from "../../actions/document/batchDocumentsAction";
 import { PersonalDocumentsTrash } from "./PersonalDocumentsTrash";
 
@@ -16,6 +18,7 @@ const mockDocuments = [document("d1", "Contract.pdf", "hr"), document("d2", "Pas
 jest.mock("@/components/providers/AppDataProvider", () => ({
   useAppDataContext: () => ({ internalApiClient: { get: () => Promise.resolve(mockDocuments) } }),
 }));
+jest.mock("@/lib/errors/errorToast", () => ({ ...jest.requireActual<object>("@/lib/errors/errorToast"), showSuccess: jest.fn() }));
 jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () => undefined }));
 jest.mock(
   "@/components/modules/personalDocuments/actions/document/batchDocumentsAction",
@@ -43,9 +46,19 @@ describe("PersonalDocumentsTrash", () => {
     rerender(ui(client, { search: "passport" }));
 
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
-    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: /delete/i }));
+    const question = screen.getByRole("alertdialog", { name: "Delete 1 document?" });
+    expect(question).toHaveTextContent("They’re deleted and can’t be undone");
+    fireEvent.click(within(question).getByRole("button", { name: "Delete" }));
 
     await waitFor(() => expect(batchDocumentsAction).toHaveBeenCalledWith({ operation: "purge", ids: ["d2"] }));
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Passport.pdf deleted"));
+  });
+
+  it("says which file came back", async () => {
+    (restoreDocumentAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    render(ui(new QueryClient()));
+    fireEvent.click((await screen.findAllByRole("button", { name: "Restore" }))[0]);
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Contract.pdf restored"));
   });
 
   it("keeps the dialog open with the reason when erasing several is refused", async () => {

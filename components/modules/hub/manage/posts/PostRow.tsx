@@ -151,7 +151,7 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
   return (
     <>
       <span className="flex shrink-0 [&_button>svg]:size-5">
-      <RowActionsMenu label={t("manage.postMenu", { title: post.title })} stopPropagation>
+      <RowActionsMenu label={t("manage.postMenu", { title: post.title || t("manage.untitled") })} stopPropagation>
         {canChange && (
           <RowAction icon={<Icon icon={PencilEdit02Icon} size="sm" />} onClick={onEdit}>
             {t("manage.menu.edit")}
@@ -196,7 +196,7 @@ export const PostRowMenu: React.FC<{ post: ManagePostRow; onEdit: () => void }> 
       <span className="contents" onClick={(e) => e.stopPropagation()}>
       <ConfirmActionModal
         isOpen={confirm !== null}
-        title={confirm === "duplicate" ? t("manage.confirm.duplicateTitle", { title: post.title }) : t("manage.confirm.deleteTitle", { title: post.title })}
+        title={confirm === "duplicate" ? t("manage.confirm.duplicateTitle", { title: post.title || t("manage.untitled") }) : t("manage.confirm.deleteTitle", { title: post.title || t("manage.untitled") })}
         description={confirm === "duplicate" ? t("manage.confirm.duplicateLine") : <>{t("manage.confirm.deleteLine")}{" "}{t("manage.confirm.deleteTrash")}</>}
         confirmLabel={confirm === "duplicate" ? t("manage.menu.duplicate") : t("manage.confirm.deletePost")}
         destructive={confirm === "delete"}

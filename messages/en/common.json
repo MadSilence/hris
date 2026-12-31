@@ -488,6 +488,7 @@
     "temporary": "Temporary"
   },
   "archivedToast": "{name} archived",
+  "deletedToast": "{name} deleted",
   "userPicker": {
     "find": "Find a person",
     "unnamed": "Unknown",

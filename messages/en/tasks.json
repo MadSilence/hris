@@ -108,6 +108,8 @@
     "blockedPick": "{name}’s account is blocked. Pick who does it now.",
     "movedFrom": "Moved from {date}: a day off for {name}",
     "cancelTask": "Cancel task",
+    "delete": "Delete",
+    "deleteFailed": "We couldn’t delete it. Nothing is lost. Try again.",
     "doneOn": "Done · {date}",
     "answeredOn": "Answered · {date}",
     "agreedOn": "Agreed · {date}",
@@ -155,6 +157,7 @@
   },
   "toast": {
     "done": "Task done",
+    "deleted": "Task deleted",
     "added": "Task added",
     "moved": "Moved to {date}",
     "reminded": "Reminder sent"

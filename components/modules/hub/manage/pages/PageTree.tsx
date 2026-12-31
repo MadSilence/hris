@@ -204,7 +204,7 @@ const PageRow: React.FC<{
       </span>
       <span className={cn(ACTIONS, "[&_button>svg]:size-5")}>
         {!overlay && (
-          <RowActionsMenu label={t("manage.pageMenu", { title: page.title })}>
+          <RowActionsMenu label={t("manage.pageMenu", { title: page.title || t("manage.untitled") })}>
             {page.canChange && (
               <RowAction
                 icon={<Icon icon={PencilEdit02Icon} size="sm" />}

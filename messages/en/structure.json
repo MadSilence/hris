@@ -53,12 +53,21 @@
       "levelsKept": "Everyone keeps their level. If {job} doesn’t have it, they take the nearest one it has, the lower of two.",
       "move": "Move",
       "moving": "Moving…",
+      "moved": "{count, plural, one {# person} other {# people}} moved to {place}",
+      "movedNowhere": {
+        "departments": "{count, plural, one {# person is} other {# people are}} now without a department",
+        "teams": "{count, plural, one {# person} other {# people}} taken out of {name}",
+        "offices": "{count, plural, one {# person is} other {# people are}} now without an office",
+        "legal-entities": "{count, plural, one {# person is} other {# people are}} now without a legal entity",
+        "job-roles": "{count, plural, one {# person is} other {# people are}} now without a job",
+        "job-family": "{count, plural, one {# person is} other {# people are}} now without a job"
+      },
       "archiveTitle": "Archive {name}?",
       "archiveText": "{jobs, plural, =0 {It leaves} one {It and its # job leave} other {It and its # jobs leave}} lists and pickers. You can bring it back from Archived.",
       "deleteTitle": "Delete {name}?",
-      "deleteText": "{jobs, plural, =0 {It’s} one {It and its # job are} other {It and its # jobs are}} deleted and can’t be undone.",
-      "deleteJobText": "It’s deleted at every level and can’t be undone.",
-      "inactiveLose": "{count, plural, one {# inactive person loses} other {# inactive people lose}} it from their profile."
+      "deleteText": "{jobs, plural, =0 {It’s} one {It and its # job are} other {It and its # jobs are}} deleted and can’t be undone",
+      "deleteJobText": "It’s deleted at every level and can’t be undone",
+      "inactiveLose": "{count, plural, one {# inactive person loses} other {# inactive people lose}} it from their profile"
     },
     "archived": {
       "on": "{place, select, after {{about} · archived {date}} other {Archived {date}}}",

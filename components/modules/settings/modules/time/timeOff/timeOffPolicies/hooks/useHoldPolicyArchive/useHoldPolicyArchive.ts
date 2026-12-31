@@ -24,6 +24,7 @@ export const useHoldPolicyArchive = () => {
         kind: "TIME_OFF_POLICY_ARCHIVE",
         targetId: policy.id,
         message: t("policies.archive.done", { name: policy.name }),
+        name: policy.name,
         invalidate,
         quietRefusal: true,
         onRefused: (result) => setErrorMessage(result.errorMessage ?? fallbackErrorMessage()),

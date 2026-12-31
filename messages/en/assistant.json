@@ -195,7 +195,7 @@
     "outOfFolder": "Out of the folder",
     "delete": "Delete",
     "deleteTitle": "Delete this chat?",
-    "deleteLine": "“{title}” and everything said in it will be gone.",
+    "deleteLine": "{title} and everything said in it will be gone",
     "deleted": "Chat deleted",
     "startPlaceholder": "How can noddo help you today?",
     "forYou": "For you today",

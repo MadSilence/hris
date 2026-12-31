@@ -50,7 +50,7 @@ export const PlacePage: React.FC<Props> = ({
   const { params } = useUrlState();
   const tab = params.get("tab") === "people" ? "people" : "details";
   const [open, setOpen] = React.useState<"assign" | "archive" | "delete" | "export" | null>(null);
-  const restoring = useRestoreAsking({ resource: api, restore: (id) => restore.mutateAsync({ id }) });
+  const restoring = useRestoreAsking({ resource: api, restore: (id) => restore.mutateAsync({ id }), undo: ({ id }) => archive.mutateAsync({ id }) });
   const page = `${href}/${place.id}`;
   const others = useReferenceOptions(kind, open === "archive" || open === "delete");
 
