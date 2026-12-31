@@ -31,7 +31,7 @@ describe("A report's public page", () => {
     expect(screen.getByText("Link works until 8 Jan 2027")).toBeInTheDocument();
     expect(screen.getByTestId("chart")).toBeInTheDocument();
     expect(screen.getByTestId("table")).toBeInTheDocument();
-    expect(screen.getByText("Groups of fewer than 5 people are not shown.")).toBeInTheDocument();
+    expect(screen.getByText(/^Groups of fewer than 5 people are not shown\./)).toBeInTheDocument();
     expect(screen.getByText("Made with")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "noddo" })).toBeInTheDocument();
   });
