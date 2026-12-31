@@ -21,6 +21,32 @@ export const APPLIED_CHIPS_SHOWN = 3;
 const chipClasses =
   "inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-pill border border-field bg-card text-label text-tertiary";
 
+/** The pill of one thing that is chosen, with its ×. `onOpen` makes the words a button: a press opens what chose it. */
+export const AppliedChip: React.FC<{ removeLabel: string; onRemove: () => void; onOpen?: () => void; children: React.ReactNode }> = ({
+  removeLabel,
+  onRemove,
+  onOpen,
+  children,
+}) => (
+  <span className={cn(chipClasses, "pr-2 pl-3")}>
+    {onOpen ? (
+      <button type="button" onClick={onOpen} className="inline-flex items-center gap-1.5 rounded-pill outline-none focus-visible:shadow-focus">
+        {children}
+      </button>
+    ) : (
+      children
+    )}
+    <button
+      type="button"
+      onClick={onRemove}
+      aria-label={removeLabel}
+      className="flex rounded-pill text-tertiary outline-none hover:text-secondary focus-visible:shadow-focus"
+    >
+      <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
+    </button>
+  </span>
+);
+
 /**
  * One applied condition in a toolbar: field, value, then ×. Not a `FilterChip` (a choice that is on or off): this says
  * what narrows the list and takes it off. An operator other than "is" is said between the two ("Office is not Vilnius").
@@ -30,11 +56,12 @@ export const AppliedFilterChip: React.FC<{
   field: AudienceField | null;
   dto: FieldDTO | null;
   onRemove: () => void;
+  onOpen?: () => void;
   /** Set to show a leading mark, such as a policy's `PolicyMarker`. */
   icon?: React.ReactNode;
   /** The fields are still on their way, so an unknown one is not said to be deleted yet. */
   loading?: boolean;
-}> = ({ filter, field, dto, onRemove, icon, loading = false }) => {
+}> = ({ filter, field, dto, onRemove, onOpen, icon, loading = false }) => {
   const t = useTranslations("access");
   const value = useFilterValueLabel(field, dto, filter);
   const unknown = loading ? "…" : t("audience.filter.goneField");
@@ -43,7 +70,7 @@ export const AppliedFilterChip: React.FC<{
   const chips = ids.map((id) => optionChip(dto, id));
   const plainIs = filter.op === "eq" || filter.op === "in";
   return (
-    <span className={cn(chipClasses, "pr-2 pl-3")}>
+    <AppliedChip removeLabel={t("audience.filter.removeChip", { field: fieldLabel })} onRemove={onRemove} onOpen={onOpen}>
       <span>
         {fieldLabel}
         {plainIs ? null : ` ${t(`audience.operatorWords.${operatorWordKey(filter.op, filter.field)}`)}`}
@@ -55,15 +82,7 @@ export const AppliedFilterChip: React.FC<{
         <span className="max-w-48 truncate font-medium text-primary">{value}</span>
       ) : null}
       {operatorWordKey(filter.op, filter.field) === "in_subtree" ? <span>{t("audience.filter.withSubUnits")}</span> : null}
-      <button
-        type="button"
-        onClick={onRemove}
-        aria-label={t("audience.filter.removeChip", { field: fieldLabel })}
-        className="flex rounded-pill text-tertiary outline-none hover:text-secondary focus-visible:shadow-focus"
-      >
-        <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
-      </button>
-    </span>
+    </AppliedChip>
   );
 };
 

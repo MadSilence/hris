@@ -265,7 +265,6 @@
     "view": "View",
     "addFilter": "Add filter",
     "removeFilter": "Remove {filter}",
-    "goneField": "Deleted or hidden field",
     "loggedOut": "You were logged out. Your text is saved as a draft"
   },
   "manage": {

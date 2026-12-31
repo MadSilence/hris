@@ -6,6 +6,10 @@ import { toast } from "sonner";
 import { noteLoggedOut } from "@/lib/loggedOut";
 import { saveHubPostAction } from "../../actions";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
+import { partialMock } from "@/test/types";
+import { AttributeType } from "@/models/attribute/AttributeType";
+import type { HubAudience } from "@/models/hub";
+import type { FieldDTO } from "@/models/user/fields";
 import { Dialog, DialogContent } from "@/components/desact/dialog";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
@@ -33,7 +37,16 @@ jest.mock("../../hooks", () => ({
 let mockUserId = "me";
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: mockUserId }) }));
 jest.mock("@/components/auth", () => ({ useCanAccess: () => true }));
-jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+const mockFields: FieldDTO[] = [
+  partialMock<FieldDTO>({ id: "attr:shirt", label: "Shirt", isSystem: false, type: AttributeType.SELECT }),
+  partialMock<FieldDTO>({ id: "attr:rank", label: "Rank", isSystem: false, type: AttributeType.NUMBER }),
+];
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: mockFields, isLoading: false }) }));
+jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: { systemOwner: true } }), useCanAccess: () => true }));
+jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({
+  useAudienceFieldOptions: () => ({ options: [], known: [{ id: "o1", label: "Medium" }], isLoading: false, hasOptions: true }),
+}));
+jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: undefined }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: { name: "Acme" } }),
 }));
@@ -271,5 +284,39 @@ describe("PostForm on a text the chat wrote", () => {
     await act(async () => { fireEvent.keyDown(screen.getByDisplayValue("Party"), { key: "Escape" }); });
     expect(save).toHaveBeenCalledWith(expect.objectContaining({ id: null, write: expect.objectContaining({ title: "Party" }) }));
     expect(onClose).toHaveBeenCalled();
+  });
+});
+
+describe("who sees a post", () => {
+  const openWith = (audience: Partial<HubAudience>) =>
+    render(
+      <Dialog open>
+        <DialogContent>
+          <PostForm
+            postId={null}
+            initial={{ ...emptyPostDraft(), audience: { mode: "FILTER", filters: [], userIds: [], roleIds: [], ...audience } }}
+            status={null}
+            pinnedElsewhereTitle={null}
+            onClose={jest.fn()}
+          />
+        </DialogContent>
+      </Dialog>,
+    );
+  const chip = (name: RegExp) => screen.getByRole("button", { name });
+
+  it("says 'is not' where the condition is one", () => {
+    openWith({ filters: [{ field: "attr:shirt", op: "neq", value: "o1" }] });
+    expect(chip(/^Shirt is not/)).toHaveTextContent("Medium");
+  });
+
+  it("says both ends of a range", () => {
+    openWith({ filters: [{ field: "attr:rank", op: "between", value: "3", valueTo: "7" }] });
+    expect(chip(/^Rank between/)).toHaveTextContent(/3.*7/);
+  });
+
+  it("counts the people a role holds, not the role as a person", () => {
+    openWith({ mode: "PEOPLE", roleIds: ["r1"] });
+    expect(chip(/^12 people$/)).toBeInTheDocument();
+    expect(screen.queryByText("1 person")).not.toBeInTheDocument();
   });
 });
