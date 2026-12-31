@@ -106,6 +106,42 @@
     "withCurrency": "{currency}, {period}",
     "withFinding": "{finding} · {period}"
   },
+  "finding": {
+    "leader": {
+      "people": "The biggest group is {group}, {share} of people",
+      "missing": "{group} is missing most often, on {share} of profiles with a gap",
+      "hires": "The most hires are in {group}, {share} of all",
+      "leavers": "The most leavers are in {group}, {share} of all",
+      "reason": "The most common reason is {group}, {share} of leavers",
+      "stayed": "The biggest group is {group}, {share} of leavers",
+      "absence": "The most days away are {group}, {share} of all",
+      "unusedLeave": "The most unused leave is in {group}, {share} of all",
+      "hours": "The most hours are in {group}, {share} of all",
+      "overtime": "The most overtime is in {group}, {share} of all",
+      "cost": "The highest cost is in {group}, {share} of all",
+      "overdue": "The most overdue tasks are with {group}, {share} of all",
+      "payroll": "The highest payroll is in {group}, {share} of all"
+    },
+    "year": {
+      "headcountUp": "Headcount is up {change} in a year",
+      "headcountDown": "Headcount is down {change} in a year",
+      "hiresMore": "{count, plural, one {# person} other {# people}} joined, {change} more than a year earlier",
+      "hiresFewer": "{count, plural, one {# person} other {# people}} joined, {change} fewer than a year earlier",
+      "turnoverUp": "Turnover is up to {now}, from {before} a year ago",
+      "turnoverDown": "Turnover is down to {now}, from {before} a year ago",
+      "payGapUp": "The pay gap is up to {now}, from {before} a year ago",
+      "payGapDown": "The pay gap is down to {now}, from {before} a year ago"
+    },
+    "peak": {
+      "absenceRate": "Absence peaks in {month}",
+      "absenceDays": "{month} had the most days away",
+      "movement": "{month} was the busiest month",
+      "hires": "{month} had the most hires",
+      "raises": "{month} had the most raises",
+      "started": "The most processes started in {month}",
+      "away": "{count, plural, one {# person is} other {# people are}} away in the week of {date}"
+    }
+  },
   "card": {
     "open": "Open {name}",
     "live": "Live",

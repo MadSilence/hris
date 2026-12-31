@@ -155,4 +155,4 @@ same way the report window does (RP101–RP104).
 
 ## Built
 - **Where to see it:** Every card on `/reports`. Code: `components/modules/reports/card/`, the charts in `…/charts/` (one per type, sized card / window / widget; `chooseChart` picks the one the data fits).
-- **Differs from the design:** The card line shows the period (or a saved report's description); no computed finding yet. The skeleton shows only after 2 s. A ready report the engine marks unavailable is not listed. "No data yet" comes from the server's rule; cards whose fill-in place is departments, offices, legal entities or leave policies have no button yet (DR-14).
+- **Differs from the design:** The card line shows the period (or a saved report's description); a ready report leads with a computed finding where its numbers allow one of the three rules in `READY-REPORTS.md`, and shows the period alone where they do not. The skeleton shows only after 2 s. A ready report the engine marks unavailable is not listed. "No data yet" comes from the server's rule; cards whose fill-in place is departments, offices, legal entities or leave policies have no button yet (DR-14).

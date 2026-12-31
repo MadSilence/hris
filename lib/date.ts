@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { useLocale, useTranslations } from "next-intl";
 
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
@@ -567,6 +567,12 @@ export const formatShortRange = (
 /** A month of a year: "Mar 2018". */
 export const formatMonthYear = (iso: string, language: string): string =>
   threeLetterMonths(new Intl.DateTimeFormat(displayLocale(language), { month: "short", year: "numeric" }).format(isoToDate(iso)));
+
+/** The name of the month a `yyyy-MM-dd` is in, with no year: "August". */
+export const useMonthName = () => {
+  const locale = useDisplayLocale();
+  return useCallback((iso: string): string => dateTimeFormat(locale, { month: "long" }).format(isoToDate(iso)), [locale]);
+};
 
 /**
  * One date in the long style, the year always unless `hideYear`: "18 November 2026", "November 18, 2026"; with its

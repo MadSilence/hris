@@ -21,6 +21,8 @@ import {
   zeroIsEmpty,
   noDataTitleKey,
   periodOf,
+  findingOf,
+  useFindingWords,
   usePeriodWords,
   type ReportCardActions,
 } from "../card";
@@ -121,6 +123,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const t = useTranslations("reports");
   const { access } = useAccess();
   const words = usePeriodWords();
+  const findingWords = useFindingWords();
   const { isPinned, pin, unpin } = usePinnedReports();
   const create = useCreateReport();
   const duplicate = useDuplicateReport();
@@ -164,7 +167,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
     ? t("window.changesCount", { count: result?.total ?? result?.rows.length ?? 0 })
     : changed
       ? null
-      : opened?.description ?? null;
+      : (opened && !opened.saved ? findingWords(findingOf(definition, result)) : null) ?? opened?.description ?? null;
   const line = words(periodOf(effective, result, today), { finding, currency });
   const viewOnly = opened?.level === "VIEW";
   const onHome = useReportOnHome(reportId, { name: title, period: words(periodOf(definition, result, today)), definition, result });
