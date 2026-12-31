@@ -1,3 +1,5 @@
+import { requestBody } from "@/api/utils/requestBody";
+import { queryString } from "@/lib/queryString";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   AgreeResultDTO,
@@ -38,24 +40,15 @@ import type {
 } from "@/api/modules/hub/dto";
 import type { AgreementTab, FeedScope, PostStatusFilter, SavedType } from "@/models/hub";
 
-const query = (params: Record<string, string | null | undefined>): string => {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
-  const text = search.toString();
-  return text ? `?${text}` : "";
-};
-
-const body = <T extends object>(value: T): Record<string, unknown> => value as unknown as Record<string, unknown>;
-
 /** The export's filters; an empty one is no filter. */
 export type AgreementExportFilters = { department?: string | null; office?: string | null; q?: string | null };
 
 /** The hub's backend URLs (`/hub/**`), one method per endpoint. No logic. */
 export class HrisApiHubClient {
   // ── reading ──
-  home = (scope: FeedScope) => hrisApiClient.get<HubHomeDTO>(`/hub/home${query({ scope })}`);
+  home = (scope: FeedScope) => hrisApiClient.get<HubHomeDTO>(`/hub/home${queryString({ scope })}`);
   posts = (params: { scope: FeedScope; q: string | null; cursor: string | null }) =>
-    hrisApiClient.get<PostPageDTO>(`/hub/posts${query(params)}`);
+    hrisApiClient.get<PostPageDTO>(`/hub/posts${queryString(params)}`);
   post = (id: string) => hrisApiClient.get<PostDTO>(`/hub/posts/${id}`);
   handbook = () => hrisApiClient.get<HandbookDTO>("/hub/handbook");
   page = (id: string) => hrisApiClient.get<PageDTO>(`/hub/pages/${id}`);
@@ -65,14 +58,14 @@ export class HrisApiHubClient {
   save = (type: SavedType, id: string) => hrisApiClient.put<void>(`/hub/saved/${type}/${id}`);
   unsave = (type: SavedType, id: string) => hrisApiClient.delete<void>(`/hub/saved/${type}/${id}`);
   search = (q: string, pagesOnly: boolean) =>
-    hrisApiClient.get<SearchResultDTO>(`/hub/search${query({ q, pagesOnly: pagesOnly ? "true" : null })}`);
+    hrisApiClient.get<SearchResultDTO>(`/hub/search${queryString({ q, pagesOnly: pagesOnly ? "true" : null })}`);
   file = (id: string): Promise<Response> => hrisApiClient.fetch(`/hub/files/${id}`, "image/*");
 
   // ── managing: posts ──
   overview = () => hrisApiClient.get<OverviewDTO>("/hub/manage/overview");
   managePosts = (status: PostStatusFilter, q: string | null) =>
-    hrisApiClient.get<ManagePostRowDTO[]>(`/hub/manage/posts${query({ status, q })}`);
-  createPost = (write: PostWriteDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/posts/create", body(write));
+    hrisApiClient.get<ManagePostRowDTO[]>(`/hub/manage/posts${queryString({ status, q })}`);
+  createPost = (write: PostWriteDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/posts/create", requestBody(write));
   postEdit = (id: string) => hrisApiClient.get<PostEditDTO>(`/hub/manage/posts/${id}`);
   updatePost = (id: string, write: PostWriteDTO) => hrisApiClient.patch<PostSavedDTO, PostWriteDTO>(`/hub/manage/posts/${id}`, write);
   publishPost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/publish`);
@@ -87,40 +80,40 @@ export class HrisApiHubClient {
   // ── managing: what was archived or deleted ──
   removed = () => hrisApiClient.get<RemovedItemsDTO>("/hub/manage/removed");
   restorePage = (id: string, sectionId: string | null) =>
-    hrisApiClient.post<void>(`/hub/manage/pages/${id}/restore`, body({ sectionId }));
+    hrisApiClient.post<void>(`/hub/manage/pages/${id}/restore`, requestBody({ sectionId }));
   restorePost = (id: string) => hrisApiClient.post<void>(`/hub/manage/posts/${id}/restore`);
 
   // ── managing: sections ──
   pageTree = () => hrisApiClient.get<PageTreeDTO>("/hub/manage/pages");
-  createSection = (write: SectionWriteDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/sections/create", body(write));
+  createSection = (write: SectionWriteDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/sections/create", requestBody(write));
   updateSection = (id: string, write: SectionWriteDTO) =>
     hrisApiClient.patch<void, SectionWriteDTO>(`/hub/manage/sections/${id}`, write);
-  reorderSections = (request: ReorderRequestDTO) => hrisApiClient.post<void>("/hub/manage/sections/reorder", body(request));
+  reorderSections = (request: ReorderRequestDTO) => hrisApiClient.post<void>("/hub/manage/sections/reorder", requestBody(request));
   sectionDeleteImpact = (id: string) => hrisApiClient.get<SectionDeleteImpactDTO>(`/hub/manage/sections/${id}/delete-impact`);
   deleteSection = (id: string, request: SectionDeleteRequestDTO) =>
-    hrisApiClient.post<void>(`/hub/manage/sections/${id}/delete`, body(request));
+    hrisApiClient.post<void>(`/hub/manage/sections/${id}/delete`, requestBody(request));
 
   // ── managing: pages ──
-  createPage = (request: PageCreateDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/pages/create", body(request));
+  createPage = (request: PageCreateDTO) => hrisApiClient.post<CreatedDTO>("/hub/manage/pages/create", requestBody(request));
   pageEdit = (id: string) => hrisApiClient.get<PageEditDTO>(`/hub/manage/pages/${id}`);
   saveDraft = (id: string, write: DraftWriteDTO) => hrisApiClient.put<DraftSavedDTO, DraftWriteDTO>(`/hub/manage/pages/${id}/draft`, write);
   updatePageProps = (id: string, write: PagePropsWriteDTO) =>
     hrisApiClient.patch<PagePropsSavedDTO, PagePropsWriteDTO>(`/hub/manage/pages/${id}`, write);
   discardDraft = (id: string) => hrisApiClient.post<DraftSavedDTO>(`/hub/manage/pages/${id}/discard`);
   askAgain = (id: string, agreeBy: string | null) =>
-    hrisApiClient.post<PublishedDTO>(`/hub/manage/pages/${id}/ask-again`, body({ agreeBy }));
+    hrisApiClient.post<PublishedDTO>(`/hub/manage/pages/${id}/ask-again`, requestBody({ agreeBy }));
   previewPage = (id: string) => hrisApiClient.get<PageDTO>(`/hub/manage/pages/${id}/preview`);
-  movePage = (id: string, request: MoveRequestDTO) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/move`, body(request));
-  reorderPages = (request: ReorderRequestDTO) => hrisApiClient.post<void>("/hub/manage/pages/reorder", body(request));
+  movePage = (id: string, request: MoveRequestDTO) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/move`, requestBody(request));
+  reorderPages = (request: ReorderRequestDTO) => hrisApiClient.post<void>("/hub/manage/pages/reorder", requestBody(request));
   duplicatePage = (id: string) => hrisApiClient.post<CreatedDTO>(`/hub/manage/pages/${id}/duplicate`);
   deletePage = (id: string) => hrisApiClient.post<void>(`/hub/manage/pages/${id}/delete`);
 
   // ── managing: who agreed ──
-  whoAgreed = (id: string, tab: AgreementTab) => hrisApiClient.get<WhoAgreedDTO>(`/hub/manage/pages/${id}/agreements${query({ tab })}`);
+  whoAgreed = (id: string, tab: AgreementTab) => hrisApiClient.get<WhoAgreedDTO>(`/hub/manage/pages/${id}/agreements${queryString({ tab })}`);
   /** The tab as the screen filters it — its Department and Office chips and its search. */
   exportAgreements = (id: string, tab: AgreementTab, filters: AgreementExportFilters = {}): Promise<Response> =>
     hrisApiClient.fetch(
-      `/hub/manage/pages/${id}/agreements/export${query({ tab, department: filters.department, office: filters.office, q: filters.q })}`,
+      `/hub/manage/pages/${id}/agreements/export${queryString({ tab, department: filters.department, office: filters.office, q: filters.q })}`,
       "text/csv, */*",
     );
 
@@ -134,7 +127,7 @@ export class HrisApiHubClient {
   audienceRoles = () => hrisApiClient.get<{ id: string; name: string }[]>("/hub/audience/roles");
 
   resolveAudience = (request: AudienceResolveRequestDTO) =>
-    hrisApiClient.post<AudienceResolvedDTO>("/hub/audience/resolve", body(request));
+    hrisApiClient.post<AudienceResolvedDTO>("/hub/audience/resolve", requestBody(request));
   settings = () => hrisApiClient.get<HubSettingsDTO>("/hub/manage/settings");
   updateSettings = (write: HubSettingsWriteDTO) => hrisApiClient.patch<HubSettingsDTO, HubSettingsWriteDTO>("/hub/manage/settings", write);
 }

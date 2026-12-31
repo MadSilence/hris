@@ -1,5 +1,6 @@
 "use client";
 
+import { queryString } from "@/lib/queryString";
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
@@ -14,13 +15,6 @@ export const notesQueryKeys = {
   people: (userId: string, q: string, withAccessOnly: boolean) => ["NOTES", userId, "PEOPLE", q, withAccessOnly] as const,
 };
 
-const qs = (params: Record<string, string | null | undefined>): string => {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
-  const text = search.toString();
-  return text ? `?${text}` : "";
-};
-
 /** The tab's timeline: 20 a page, the next page when the reader nears the end. A search reads from the start. */
 export const useNotes = (userId: string, q: string) => {
   const { internalApiClient } = useAppDataContext();
@@ -28,7 +22,7 @@ export const useNotes = (userId: string, q: string) => {
     queryKey: notesQueryKeys.list(userId, q.trim()),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      internalApiClient.get<NotesPage>(`/users/${userId}/notes${qs({ q: q.trim() || null, cursor: pageParam as string | null })}`),
+      internalApiClient.get<NotesPage>(`/users/${userId}/notes${queryString({ q: q.trim() || null, cursor: pageParam as string | null })}`),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
   });
@@ -52,7 +46,7 @@ export const useNotePeople = (userId: string, q: string, withAccessOnly: boolean
     queryKey: notesQueryKeys.people(userId, q.trim(), withAccessOnly),
     queryFn: () =>
       internalApiClient.get<NoteCandidate[]>(
-        `/users/${userId}/notes/people${qs({ q: q.trim() || null, withAccessOnly: withAccessOnly ? "true" : null })}`,
+        `/users/${userId}/notes/people${queryString({ q: q.trim() || null, withAccessOnly: withAccessOnly ? "true" : null })}`,
       ),
     enabled,
     staleTime: 30_000,

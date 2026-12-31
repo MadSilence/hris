@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
 import { hrisApiHubService } from "@/api/modules/hub/services";
-import { feedScopeOf, textOf } from "@/api/modules/hub/routes";
+import { feedScopeOf } from "@/api/modules/hub/routes";
+import { textOf } from "@/api/utils/routeParams";
 
 /** The news feed: a page of 20 posts. Copied value by value: what reaches Java is what the list can ask for. */
 export const GET = apiRequestWrapper(async (req: Request) => {

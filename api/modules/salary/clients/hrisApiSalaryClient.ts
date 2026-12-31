@@ -1,3 +1,4 @@
+import { requestBody } from "@/api/utils/requestBody";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   CompanyOvertime,
@@ -33,7 +34,6 @@ export type PayReportWire = {
   totals: PayPageTotalDTO[];
 };
 
-const body = <T extends object>(value: T): Record<string, unknown> => value as unknown as Record<string, unknown>;
 const yearQuery = (year: number | null | undefined) => (year === null || year === undefined ? "" : `?year=${year}`);
 
 /** The salary module's backend URLs (`/users/{id}/salary/**`, `/salary/**`), one method per endpoint. No logic. */
@@ -41,10 +41,10 @@ export class HrisApiSalaryClient {
   overview = (userId: string) => hrisApiClient.get<SalaryOverviewDTO>(`/users/${userId}/salary`);
   companyOvertime = () => hrisApiClient.get<CompanyOvertime>("/company/overtime-rule");
   updateCompanyOvertime = (change: CompanyOvertimeChange) =>
-    hrisApiClient.put<CompanyOvertime>("/company/overtime-rule", body(change));
+    hrisApiClient.put<CompanyOvertime>("/company/overtime-rule", requestBody(change));
   overtime = (userId: string) => hrisApiClient.get<PersonOvertime>(`/users/${userId}/overtime`);
   updateOvertime = (userId: string, change: OvertimeChange) =>
-    hrisApiClient.put<PersonOvertime>(`/users/${userId}/overtime`, body(change));
+    hrisApiClient.put<PersonOvertime>(`/users/${userId}/overtime`, requestBody(change));
   cancelPlannedOvertime = (userId: string) =>
     hrisApiClient.delete<PersonOvertime>(`/users/${userId}/overtime/planned`);
   changes = (userId: string, year?: number | null) =>
@@ -53,21 +53,21 @@ export class HrisApiSalaryClient {
     hrisApiClient.get<PayPeriodsDTO>(`/users/${userId}/salary/pay-periods${yearQuery(year)}`);
 
   createChange = (userId: string, write: SalaryChangeWrite) =>
-    hrisApiClient.post<SalaryChangeResult>(`/users/${userId}/salary/changes/create`, body(write));
+    hrisApiClient.post<SalaryChangeResult>(`/users/${userId}/salary/changes/create`, requestBody(write));
   updateChange = (userId: string, changeId: string, update: SalaryChangeUpdate) =>
-    hrisApiClient.patch<SalaryChangeResult>(`/users/${userId}/salary/changes/${changeId}`, body(update));
+    hrisApiClient.patch<SalaryChangeResult>(`/users/${userId}/salary/changes/${changeId}`, requestBody(update));
   deleteChange = (userId: string, changeId: string) =>
     hrisApiClient.post<void>(`/users/${userId}/salary/changes/${changeId}/delete`, {});
 
   createExtra = (userId: string, write: SalaryExtraWrite) =>
-    hrisApiClient.post<SalaryExtraDTO>(`/users/${userId}/salary/extras/create`, body(write));
+    hrisApiClient.post<SalaryExtraDTO>(`/users/${userId}/salary/extras/create`, requestBody(write));
   updateExtra = (userId: string, extraId: string, write: SalaryExtraWrite) =>
-    hrisApiClient.patch<SalaryExtraDTO>(`/users/${userId}/salary/extras/${extraId}`, body(write));
+    hrisApiClient.patch<SalaryExtraDTO>(`/users/${userId}/salary/extras/${extraId}`, requestBody(write));
   deleteExtra = (userId: string, extraId: string) =>
     hrisApiClient.post<void>(`/users/${userId}/salary/extras/${extraId}/delete`, {});
 
-  payReport = (query: PayPeriodQuery) => hrisApiClient.post<PayReportWire>("/salary/pay-periods/report", body(query));
-  salariesReport = (query: SalaryPageQuery) => hrisApiClient.post<SalariesReportDTO>("/salary/salaries/report", body(query));
+  payReport = (query: PayPeriodQuery) => hrisApiClient.post<PayReportWire>("/salary/pay-periods/report", requestBody(query));
+  salariesReport = (query: SalaryPageQuery) => hrisApiClient.post<SalariesReportDTO>("/salary/salaries/report", requestBody(query));
 
   /** The file, unread — Java names it and the route streams it through. */
   exportView = (request: SalaryExportRequest & { format: "csv" | "xlsx" }): Promise<Response> =>

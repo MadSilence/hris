@@ -1,3 +1,4 @@
+import { requestBody } from "@/api/utils/requestBody";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type {
   AllAnswers,
@@ -21,20 +22,18 @@ import type {
   SendResult,
 } from "@/models/forms";
 
-const body = <T extends object>(value: T): Record<string, unknown> => value as unknown as Record<string, unknown>;
-
 /** The Forms backend URLs (`/forms/**`), one method per endpoint. No logic. */
 export class HrisApiFormsClient {
   list = (archived = false) => hrisApiClient.get<FormSummary[]>(archived ? "/forms?archived=true" : "/forms");
   get = (id: string) => hrisApiClient.get<Form>(`/forms/${id}`);
-  create = (write: FormWrite) => hrisApiClient.post<Form>("/forms", body(write));
+  create = (write: FormWrite) => hrisApiClient.post<Form>("/forms", requestBody(write));
   update = (id: string, write: FormWrite) => hrisApiClient.put<Form, FormWrite>(`/forms/${id}`, write);
   duplicate = (id: string) => hrisApiClient.post<Form>(`/forms/${id}/duplicate`);
-  copyFor = (id: string, usedBy: string) => hrisApiClient.post<Form>(`/forms/${id}/copy-for`, body({ usedBy }));
+  copyFor = (id: string, usedBy: string) => hrisApiClient.post<Form>(`/forms/${id}/copy-for`, requestBody({ usedBy }));
   remove = (id: string) => hrisApiClient.post<void>(`/forms/${id}/delete`);
   profileFields = () => hrisApiClient.get<ProfileField[]>("/forms/profile-fields");
-  audience = (to: FormAudience) => hrisApiClient.post<AudiencePreview>("/forms/audience", body(to));
-  send = (id: string, req: SendRequest) => hrisApiClient.post<SendResult>(`/forms/${id}/send`, body(req));
+  audience = (to: FormAudience) => hrisApiClient.post<AudiencePreview>("/forms/audience", requestBody(to));
+  send = (id: string, req: SendRequest) => hrisApiClient.post<SendResult>(`/forms/${id}/send`, requestBody(req));
   file = (fileId: string, sendingId: string | null): Promise<Response> =>
     hrisApiClient.fetch(`/forms/files/${fileId}${sendingId ? `?sending=${encodeURIComponent(sendingId)}` : ""}`, "*/*");
 

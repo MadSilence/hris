@@ -1,13 +1,9 @@
 import { NextResponse } from "next/server";
 import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
+import { textOf } from "@/api/utils/routeParams";
 import { hrisApiNotesService } from "@/api/modules/notes/services";
 
 type RouteContext = { params: Promise<{ id: string }> };
-
-const textOf = (value: string | null): string | null => {
-  const text = value?.trim() ?? "";
-  return text ? text.slice(0, 200) : null;
-};
 
 /** A page of the Notes tab. Copied value by value; Java decides who reads which note (`NoteAccess`). */
 export const GET = apiRequestWrapper(async (req: Request, context: RouteContext) => {
