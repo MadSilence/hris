@@ -7,7 +7,7 @@ import { useAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { SettingsPage } from "@/components/ui/SettingsSheet";
-import { useTimeOffBusyTimes } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes";
+import { useTimeOffBusyTimes } from "@/components/modules/timeOff/data/useTimeOffBusyTimes";
 import { canAccess } from "@/models/access";
 import { BusyTimeDialog } from "../BusyTimeDialog";
 import { emptyBusyTime, type BusyTimeKind } from "../BusyTimeDialog/busyTimeForm";

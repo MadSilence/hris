@@ -13,8 +13,10 @@ import {
   useDisplayLanguage,
   useDisplayLocale,
   useWeekStartsOn,
+  daysOfSpan,
+  WEEKDAYS,
 } from "@/lib/date";
-import { datesOf, dayMonthRange } from "./spans";
+import { dayMonthRange } from "./spans";
 
 /** One stretch of days off, by the dates people are off. */
 export type YearDay = {
@@ -67,7 +69,7 @@ export const HolidayYear: FC<HolidayYearProps> = ({ year, days, marked, daysOffW
   const byDate = useMemo(() => {
     const map = new Map<string, YearDay[]>();
     for (const day of days) {
-      for (const date of datesOf(day.from, day.to)) map.set(date, [...(map.get(date) ?? []), day]);
+      for (const date of daysOfSpan(day.from, day.to)) map.set(date, [...(map.get(date) ?? []), day]);
     }
     // A holiday names the day before a company day off does.
     for (const list of map.values()) list.sort((a, b) => Number(a.companyDay) - Number(b.companyDay));
@@ -117,8 +119,6 @@ export const HolidayYear: FC<HolidayYearProps> = ({ year, days, marked, daysOffW
     </div>
   );
 };
-
-const WEEKDAYS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
 const weeksOf = (year: number, month: number, weekStartsOn: number): (Date | null)[][] => {
   const lead = (new Date(year, month, 1).getDay() - weekStartsOn + 7) % 7;
@@ -279,7 +279,7 @@ export const useDescribeDay = () => {
   const dateStyle = useDateStyle();
 
   return (day: YearDay): { when: string; moved: string | null } => {
-    const count = datesOf(day.from, day.to).length;
+    const count = daysOfSpan(day.from, day.to).length;
     const date =
       count > 1
         ? dayMonthRange(day.from, day.to, { language, dateStyle })

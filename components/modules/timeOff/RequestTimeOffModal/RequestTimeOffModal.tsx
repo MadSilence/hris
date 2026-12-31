@@ -1,6 +1,6 @@
 "use client";
 
-import { dateToISO, isoToDate, useDateFormatter, localToday } from "@/lib/date";
+import { dateToISO, isoToDate, useDateFormatter, localToday, daysOfSpan, nonWorkingDayTest } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
@@ -39,13 +39,12 @@ import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } fro
 import { asTimeOffDayPart, TimeOffDayPart, TimeOffOverlapChoice, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
-import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
-import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
+import { useUserPublicHolidays } from "@/components/modules/publicHolidays/data";
 import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
 import { AlsoOff } from "@/components/modules/timeOff/AlsoOff";
 import { BusyDaysNote } from "@/components/modules/timeOff/BusyDaysNote";
 import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
-import { useTimeOffBusyDays } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useTimeOffBusyTimes";
+import { useTimeOffBusyDays } from "@/components/modules/timeOff/data/useTimeOffBusyTimes";
 import { BookedDays } from "@/components/modules/timeOff/BookedDays";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
@@ -131,7 +130,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
   const { data: holidayRows, error: holidaysError, refetch: refetchHolidays } = useUserPublicHolidays({ userId });
   const holidays = useMemo(
-    () => new Map((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate).map((d) => [d, h.name] as const))),
+    () => new Map((holidayRows ?? []).flatMap((h) => daysOfSpan(h.holidayDate, h.endDate).map((d) => [d, h.name] as const))),
     [holidayRows],
   );
 

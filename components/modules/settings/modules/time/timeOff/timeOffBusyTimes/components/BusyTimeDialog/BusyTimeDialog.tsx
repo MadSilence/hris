@@ -19,7 +19,7 @@ import { Input } from "@/components/desact/input";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { FormError } from "@/components/feedback/FormError";
-import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
+import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
 import { useDeleteTimeOffBusyTime } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useDeleteTimeOffBusyTime";
 import { useSaveTimeOffBusyTime } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useSaveTimeOffBusyTime";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";

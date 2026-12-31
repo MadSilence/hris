@@ -3,7 +3,7 @@ import {
   assertTimeOffId,
   getTimeOffPolicyAssignmentsQueryKey,
 } from "@/components/modules/timeOff/utils";
-import { timeOffPolicyAssignmentsService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/services/timeOffPolicyAssignmentsService";
+import { timeOffPolicyAssignmentsService } from "@/components/modules/timeOff/data/services/timeOffPolicyAssignmentsService";
 
 type UseTimeOffPolicyAssignmentsArgs = {
   policyId: string;

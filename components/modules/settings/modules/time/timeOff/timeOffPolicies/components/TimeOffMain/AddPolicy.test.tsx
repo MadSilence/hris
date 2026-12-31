@@ -17,7 +17,7 @@ let mockCountries: object[] = [];
 jest.mock("../../hooks/useCreateTimeOffPolicy", () => ({ useCreateTimeOffPolicy: () => ({ mutateAsync: mockCreate }) }));
 jest.mock("../../hooks/useSaveTimeOffPolicy", () => ({ useSaveTimeOffPolicy: () => ({ mutateAsync: mockSave }) }));
 jest.mock("../../hooks/useActivateTimeOffPolicy", () => ({ useActivateTimeOffPolicy: () => ({ mutateAsync: mockActivate }) }));
-jest.mock("../../hooks/useTimeOffPolicies", () => ({ useInvalidateTimeOffPoliciesQuery: () => jest.fn() }));
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({ useInvalidateTimeOffPoliciesQuery: () => jest.fn() }));
 jest.mock("../../actions/setPolicyPartsSetUpAction", () => ({ setPolicyPartsSetUpAction: (input: unknown) => mockParts(input) }));
 jest.mock("../usePolicyValues", () => ({
   usePolicyValues: () => ({ values: { ...defaultPolicyWizardValues, name: "Annual leave", version: 7, grantingModeLocked: true }, error: null, retry: jest.fn() }),

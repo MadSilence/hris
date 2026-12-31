@@ -1,4 +1,5 @@
-import { addDays, startOfWeek, toISO } from "@/components/modules/calendar/lib/dateRange";
+import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
+import { isoToDate, startOfWeekISO } from "@/lib/date";
 
 /**
  * The company calendar's geometry — the pure half, so it can be tested without a board. A month is fixed-width days,
@@ -55,7 +56,7 @@ export const DAYS_BEFORE_TODAY = 3;
  * seven days fill the board.
  */
 export const landingDay = (anchor: Date, weekStartsOn: number, scale: BoardScale = "month"): Date =>
-  scale === "week" ? startOfWeek(anchor, weekStartsOn) : addDays(anchor, -DAYS_BEFORE_TODAY);
+  scale === "week" ? isoToDate(startOfWeekISO(toISO(anchor), weekStartsOn)) : addDays(anchor, -DAYS_BEFORE_TODAY);
 
 /** The days loaded when the board opens on `anchor`. */
 export const initialRange = (anchor: Date, weekStartsOn: number): BoardRange => ({

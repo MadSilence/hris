@@ -12,7 +12,7 @@ import { CALENDAR_ICONS } from "@/components/modules/publicHolidays/CalendarMark
 import { useCalendarRemoval } from "@/components/modules/publicHolidays/data";
 import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
-import { useDisplayLanguage, useDisplayLocale } from "@/lib/date";
+import { useDisplayLanguage, useDisplayLocale, WEEKDAYS } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import {
   HOLIDAY_CALENDAR_ICONS,
@@ -23,7 +23,7 @@ import {
 import { DetailRow } from "./DetailRow";
 import { FeedLinkRow } from "./FeedLinkRow";
 import type { DetailsDraft } from "./useDetailsDraft";
-import { useDaysOffWeek, WEEKDAYS } from "./yearOfHolidays";
+import { useDaysOffWeek } from "./yearOfHolidays";
 
 const RULES: WeekendRule[] = ["NONE", "NEXT_WORKING_DAY", "PREVIOUS_WORKING_DAY", "NEAREST_WORKING_DAY", "MANUAL_COMPENSATION"];
 const MAX_NAME = 120;

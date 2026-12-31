@@ -7,17 +7,13 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
-import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
+import { useUserPublicHolidays, usePersonHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { usePersonHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { HolidayYear, YearStepper } from "@/components/modules/publicHolidays/HolidayYear";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { PublicHolidayDayPart } from "@/api/modules/publicHolidays/holidays/dto";
-import { isoToDate } from "@/lib/date";
+import { isoToDate, WEEKDAYS, daysOfSpan, nonWorkingDayTest } from "@/lib/date";
 import type { CalendarRef } from "@/models/publicHolidays/holidayCalendars";
-
-const WEEKDAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY", "SUNDAY"];
 
 /** Whose holidays the month above is tinted with; pressing it opens the person's whole year. */
 export const PersonHolidays: FC<{ userId: string }> = ({ userId }) => {
@@ -80,7 +76,7 @@ const HolidaysWindow: FC<{ userId: string; calendar: CalendarRef | null; title: 
   const isOff = nonWorkingDayTest(workingDays);
   const count = {
     count: counted.length,
-    working: counted.filter((day) => expandSpanToDays(day.from, day.to).some((iso) => !isOff(isoToDate(iso)))).length,
+    working: counted.filter((day) => daysOfSpan(day.from, day.to).some((iso) => !isOff(isoToDate(iso)))).length,
   };
 
   return (

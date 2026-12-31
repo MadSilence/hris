@@ -1,5 +1,7 @@
 "use client";
 
+import { isoToDate } from "@/lib/date";
+import { useIsNonWorking } from "./useIsNonWorking";
 import type { FC, ReactNode } from "react";
 import { Fragment } from "react";
 import { Calendar03Icon, Copy01Icon, PlusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";
@@ -11,7 +13,6 @@ import {
   cellSpan,
   daysOfWeek,
   holidayRun,
-  isWeekend,
   joinedSpan,
   offersPlus,
   workweekSpan,
@@ -120,22 +121,23 @@ export const DayRow: FC<DayRowProps> = ({
   weekLabel,
   size = "row",
 }) => {
+  const isNonWorking = useIsNonWorking();
   const row = size === "row";
   const squareWidth = Math.min(row ? 26 : 28, column - GAP);
   const allDays = weeks.flatMap(daysOfWeek);
   const allCells = weeks.flatMap((week) => week.cells);
   const clickable = Boolean(onDayClick || onDayPointerDown);
-  const joined = row && joinedLabel ? joinedSpan(allDays) : null;
+  const joined = row && joinedLabel ? joinedSpan(allDays, isNonWorking) : null;
   const lead = joined?.lead ?? 0;
 
   /**
    * A day not worked by the calendar — the weekend, a holiday — drawn as the grey behind the row; one with hours keeps
-   * the grey, its square on it. Before someone's first day only the weekend is grey: the rest is where the label goes.
+   * the grey, its square on it. Before someone's first day only the company's days off are grey: the rest is where the label goes.
    */
   const isOff = (at: number): boolean => {
     const cell = allCells[at];
     if (cell?.kind !== "day") return false;
-    if (at < lead) return isWeekend(cell.day.date);
+    if (at < lead) return isNonWorking(isoToDate(cell.day.date));
     return cell.day.employed && !cell.day.workingDay;
   };
 
@@ -302,7 +304,7 @@ export const DayRow: FC<DayRowProps> = ({
         // A week wholly before someone's first day has no hours to sum: the label says why.
         const beforeJoining = dayAt + days <= lead;
         dayAt += days;
-        const workweek = weekLabel && !beforeJoining ? workweekSpan(week) : null;
+        const workweek = weekLabel && !beforeJoining ? workweekSpan(week, isNonWorking) : null;
         const label = workweek && weekLabel ? weekLabel(week) : null;
         return (
           <div key={w} className={cn("relative flex flex-col", !row && "gap-2")} style={{ width: days * column }}>
@@ -317,7 +319,7 @@ export const DayRow: FC<DayRowProps> = ({
                 // A day off is a square too where days can be picked: a worked Saturday is logged, ranged and copied to
                 // like any other day.
                 if (index < lead) {
-                  return isWeekend(cell.day.date)
+                  return isNonWorking(isoToDate(cell.day.date))
                     ? offBlock(cell, index)
                     : <div key={cell.day.date} className="h-13" style={{ width: column }} />;
                 }
@@ -333,7 +335,7 @@ export const DayRow: FC<DayRowProps> = ({
                 {label}
               </span>
             ) : (
-              // A thin bracket across Monday to Friday, so the total reads as the week's and not one day's.
+              // A thin bracket across the working days, so the total reads as the week's and not one day's.
               <span
                 className={cn(
                   "relative min-h-5.5 border-t border-divider pt-1.25 text-center text-hint font-medium tabular-nums text-secondary",

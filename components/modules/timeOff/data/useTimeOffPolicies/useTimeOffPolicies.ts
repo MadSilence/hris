@@ -3,7 +3,7 @@ import {
   getTimeOffPoliciesQueryKey,
   TIME_OFF_QUERY_KEY,
 } from "@/components/modules/timeOff/utils";
-import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 
 export const useTimeOffPolicies = () => {
   return useQuery({

@@ -3,7 +3,7 @@ import {
   assertTimeOffId,
   getTimeOffPolicySettingsQueryKey,
 } from "@/components/modules/timeOff/utils";
-import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 
 /** A policy with every part of its settings but who approves. */
 export const useTimeOffPolicySettings = (policyId: string) =>

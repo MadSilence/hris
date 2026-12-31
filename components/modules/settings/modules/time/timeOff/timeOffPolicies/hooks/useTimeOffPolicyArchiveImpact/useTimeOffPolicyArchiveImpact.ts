@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { getTimeOffPolicyArchiveImpactQueryKey } from "@/components/modules/timeOff/utils";
-import { timeOffPoliciesService } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/services/timeOffPoliciesService";
+import { timeOffPoliciesService } from "@/components/modules/timeOff/data/services/timeOffPoliciesService";
 
 /** Asked each time the archive dialog opens: somebody may have filed leave since the last time. */
 export const useTimeOffPolicyArchiveImpact = (policyId: string | null) =>

@@ -2,7 +2,6 @@ import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOf
 import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRequestUnit";
 import {
   allowsHalfDays,
-  backAfter,
   halfColumns,
   hoursOf,
   isPartDayLeave,
@@ -72,12 +71,11 @@ describe("leave by the hour", () => {
     expect(sentDayParts("hours", true, { ...afternoon, toHour: 14 })).toEqual(WHOLE_DAYS);
   });
 
-  it("is drawn on the half it starts in, and the person is back the same day", () => {
+  it("is drawn on the half it starts in", () => {
     const span = { start: "2026-12-09", end: "2026-12-09", ...afternoon };
     expect(halfColumns(3, 3, span, { startIsEdge: true, endIsEdge: true })).toEqual({ from: 7, to: 8 });
     expect(halfColumns(3, 3, { ...span, fromHour: 9, toHour: 11 }, { startIsEdge: true, endIsEdge: true })).toEqual({ from: 6, to: 7 });
     expect(isPartDayLeave(span)).toBe(true);
-    expect(backAfter(span, () => "later")).toBe("2026-12-09");
     expect(hoursOf({ ...span, startPart: MORNING })).toBeUndefined();
   });
 });
@@ -104,16 +102,6 @@ describe("the half pill's geometry", () => {
   it("in pixels: half a 38 px day less the 2 px insets", () => {
     expect(pillBox({ from: 7, to: 8 }, 38, { left: 2, right: 2 })).toEqual({ left: 135, width: 15 });
     expect(pillBox({ from: 4, to: 10 }, 38, { left: 2, right: 2 })).toEqual({ left: 78, width: 110 });
-  });
-});
-
-describe("backAfter", () => {
-  const next = () => "2026-12-14";
-
-  it("is the same day when the leave ends on a morning, else the next working day", () => {
-    expect(backAfter({ end: "2026-12-11", endPart: MORNING }, next)).toBe("2026-12-11");
-    expect(backAfter({ end: "2026-12-11", endPart: FULL }, next)).toBe("2026-12-14");
-    expect(backAfter({ end: "2026-12-11", endPart: AFTERNOON }, next)).toBe("2026-12-14");
   });
 });
 

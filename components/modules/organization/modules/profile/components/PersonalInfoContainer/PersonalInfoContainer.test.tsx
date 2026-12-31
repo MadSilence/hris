@@ -61,7 +61,7 @@ jest.mock(
   "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
   () => ({ useEmployeeTimeOffBalancesByUser: () => ({ data: undefined }) }),
 );
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: undefined }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
@@ -111,7 +111,7 @@ jest.mock("@/components/modules/salary/actions/salaryActions", () => ({
   updatePersonOvertimeAction: jest.fn(),
   cancelPlannedOvertimeAction: jest.fn(),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: [{ id: "lt-1", name: "Annual leave", status: "ACTIVE" }], isLoading: false }),
 }));
 

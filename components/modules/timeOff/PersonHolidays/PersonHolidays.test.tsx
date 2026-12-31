@@ -8,8 +8,8 @@ import { PersonHolidays } from "./PersonHolidays";
 let mockCalendar: PersonHolidayCalendar | undefined;
 let mockHolidays: UserPublicHoliday[] = [];
 const mockAsked = jest.fn();
-jest.mock("@/components/modules/publicHolidays/data", () => ({ usePersonHolidayCalendar: () => ({ data: mockCalendar }) }));
-jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({
+jest.mock("@/components/modules/publicHolidays/data", () => ({
+  usePersonHolidayCalendar: () => ({ data: mockCalendar }),
   useUserPublicHolidays: (args: unknown) => {
     mockAsked(args);
     return { data: mockHolidays, error: null };

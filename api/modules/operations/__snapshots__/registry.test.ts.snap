@@ -135,6 +135,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "enum": [
             "PENDING",
             "APPROVED",
+            "CANCELLATION_PENDING",
             "REJECTED",
             "CANCELLED",
           ],

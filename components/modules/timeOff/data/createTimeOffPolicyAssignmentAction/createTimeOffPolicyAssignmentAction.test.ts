@@ -1,6 +1,6 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisTimeOffPolicyAssignmentsService } from "@/api/modules/timeOff/timeOffPolicyAssignments/services";
-import { createTimeOffPolicyAssignmentAction } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/actions/createTimeOffPolicyAssignmentAction/createTimeOffPolicyAssignmentAction";
+import { createTimeOffPolicyAssignmentAction } from "@/components/modules/timeOff/data/createTimeOffPolicyAssignmentAction/createTimeOffPolicyAssignmentAction";
 
 jest.mock("@/api/modules/timeOff/timeOffPolicyAssignments/services", () => ({
   hrisTimeOffPolicyAssignmentsService: { create: jest.fn() },

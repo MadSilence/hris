@@ -16,6 +16,7 @@ const answer = (audience: WhosOutAudience, hasTeam: boolean): WhosOut => ({
   audience,
   from: "2026-11-19",
   to: "2026-11-19",
+  week: [],
   hasTeam,
   people: [],
   more: 0,

@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
-import { useInvalidateTimeOffPolicyAssignmentsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
+import { useInvalidateTimeOffPolicyAssignmentsQuery } from "@/components/modules/timeOff/data/useTimeOffPolicyAssignments";
 import {
   endTimeOffPolicyAssignmentAction,
   type EndTimeOffPolicyAssignmentActionInput,

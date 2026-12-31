@@ -1,11 +1,11 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
-import { useInvalidateTimeOffPolicyAssignmentsQuery } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments";
+import { useInvalidateTimeOffPolicyAssignmentsQuery } from "@/components/modules/timeOff/data/useTimeOffPolicyAssignments";
 import {
   createTimeOffPolicyAssignmentAction,
   type CreateTimeOffPolicyAssignmentActionInput,
-} from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/actions/createTimeOffPolicyAssignmentAction";
+} from "@/components/modules/timeOff/data/createTimeOffPolicyAssignmentAction";
 
 export const useCreateTimeOffPolicyAssignment = () => {
   const invalidateAssignments = useInvalidateTimeOffPolicyAssignmentsQuery();

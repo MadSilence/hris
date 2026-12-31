@@ -2,6 +2,7 @@ import { renderHook } from "@testing-library/react";
 
 import {
   dateToISO,
+  daysOfSpan,
   displayLocale,
   formatDisplayDate,
   formatDisplayRange,
@@ -22,6 +23,7 @@ import {
   isoToday,
   resetDisplayPreferences,
   setDisplayPreferences,
+  startOfWeekISO,
   threeLetterMonths,
   useDateFormatter,
   weekStartsOnOf,
@@ -480,5 +482,26 @@ describe("isoToday", () => {
   it("falls back to the browser's day for a zone nobody knows", () => {
     setDisplayPreferences({ timeZone: "Nowhere/Land" });
     expect(isoToday(now)).toMatch(/^2026-12-2[67]$/);
+  });
+});
+
+describe("daysOfSpan", () => {
+  it("counts both ends, over a month's end", () => {
+    expect(daysOfSpan("2026-02-27", "2026-03-01")).toEqual(["2026-02-27", "2026-02-28", "2026-03-01"]);
+  });
+
+  it("is the one day without an end, or with one before the start", () => {
+    expect(daysOfSpan("2026-02-27")).toEqual(["2026-02-27"]);
+    expect(daysOfSpan("2026-02-27", null)).toEqual(["2026-02-27"]);
+    expect(daysOfSpan("2026-02-27", "2026-02-20")).toEqual(["2026-02-27"]);
+  });
+});
+
+describe("startOfWeekISO", () => {
+  it("goes back to the company's first day, which may be the day itself", () => {
+    // A Sunday.
+    expect(startOfWeekISO("2026-11-15", 1)).toBe("2026-11-09");
+    expect(startOfWeekISO("2026-11-15", 0)).toBe("2026-11-15");
+    expect(startOfWeekISO("2026-11-15", 6)).toBe("2026-11-14");
   });
 });

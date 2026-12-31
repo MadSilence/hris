@@ -26,7 +26,7 @@ import { setPolicyPartsSetUpAction } from "../../actions/setPolicyPartsSetUpActi
 import { useActivateTimeOffPolicy } from "../../hooks/useActivateTimeOffPolicy";
 import { useCreateTimeOffPolicy } from "../../hooks/useCreateTimeOffPolicy";
 import { useSaveTimeOffPolicy } from "../../hooks/useSaveTimeOffPolicy";
-import { useInvalidateTimeOffPoliciesQuery } from "../../hooks/useTimeOffPolicies";
+import { useInvalidateTimeOffPoliciesQuery } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import type { StartFrom } from "./StartCards";
 import { TemplateWindow, type TemplateTab } from "./TemplateWindow";
 import { draftOf, requestOf } from "../PolicyDetailContainer/approval/approvalDraft";

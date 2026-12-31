@@ -17,9 +17,9 @@ import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerEx
 import { LeaveTypeCategory, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { CategoriesDialog } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog";
-import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
+import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
 import { TimeOffSwitch } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/components/TimeOffSwitch";
-import { useTimeOffPolicies } from "../../hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { CountryPickerDialog, LawChangedNotes, LawDraftsNote } from "@/components/modules/settings/modules/time/timeOff/leaveLaw/components";
 import { policyValuesOf, takePolicyDraft } from "../policyDraftHandoff";
 import { AddPolicy } from "./AddPolicy";

@@ -9,14 +9,13 @@ import { useShortDates } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { useLeaveName } from "@/components/modules/calendar/components/LeavePill/LeavePill";
-import { backDay, requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
-import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
+import { requestSpan, type AlsoAway } from "@/components/modules/calendar/lib/leaveText";
+import { isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
 
 type Props = {
   absence: CompanyCalendarAbsence;
-  isNonWorkingDay: (d: Date) => boolean;
   /** Pending: who else on the board is away then (the amber line). */
   alsoAway?: AlsoAway | null;
   /** ↗ — the request in full. A rendered control, so the caller decides dialog or page. */
@@ -33,17 +32,17 @@ type Props = {
  * only to the person and a holder of `PEOPLE.TIME_OFF` over them; everybody else sees the policy — or "Away" — and
  * the dates. Content only; the caller places it.
  */
-export const LeaveCard: FC<Props> = ({ absence, isNonWorkingDay, alsoAway, openFull, onApprove, onDecline, againstPolicy }) => {
+export const LeaveCard: FC<Props> = ({ absence, alsoAway, openFull, onApprove, onDecline, againstPolicy }) => {
   const t = useTranslations("calendar");
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const name = useLeaveName()(absence);
   const spanText = useLeaveSpanText();
   const span = requestSpan(absence);
-  // A leave ending on a first half is back the same day; a half day off has no "back" at all.
-  const back = isPartDayLeave(span)
-    ? null
-    : shortDates.date(backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)), { weekday: true, hideYear: true });
+  // A half day off has no "back" at all.
+  const back = absence.backOn && !isPartDayLeave(span)
+    ? shortDates.date(absence.backOn, { weekday: true, hideYear: true })
+    : null;
   const length =
     absence.amount === undefined || absence.amount === null
       ? null

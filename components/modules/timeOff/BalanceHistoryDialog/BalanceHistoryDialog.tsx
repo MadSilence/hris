@@ -39,6 +39,7 @@ import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffBalanceTransactionType, type EmployeeTimeOffBalanceTransactionDTO } from "@/api/modules/timeOff/employeeTimeOffBalances/dto";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { LEDGER_REASONS, type LedgerReason } from "@/components/modules/timeOff/lib/ledgerReasons";
 import { getEmployeeTimeOffBalanceTransactionsQueryKey } from "@/components/modules/timeOff/utils";
 import { employeeTimeOffBalancesService } from "@/components/modules/timeOff/balances/services/employeeTimeOffBalancesService";
 import { useAdjustEmployeeTimeOffBalance } from "@/components/modules/timeOff/balances/hooks/useAdjustEmployeeTimeOffBalance";
@@ -70,20 +71,6 @@ const withLeavingShare = (rows: Row[]): Row[] => {
 };
 
 type Period = { balance: EmployeeTimeOffBalance; rows: Row[] };
-
-/** The reasons the backend writes as codes (`BalanceLedgerReasons`). */
-const LEDGER_REASONS = [
-  "YEARLY_ALLOWANCE", "ACCRUED", "AFTER_LAST_DAY", "LEAVING_SHARE", "TENURE_BONUS", "QUOTA_CHANGED", "SCHEDULE_CHANGED", "CARRIED_OVER",
-  "MOVED_IN", "MOVED_OUT", "LEAVE_MOVED",
-  "OPENING_ADJUSTMENT", "OVERTIME_TIME_OFF", "HOLIDAY_ON_DAY_OFF", "HOLIDAY_DAY_EXPIRED",
-  "EDIT_DATES_REVERSED", "EDIT_DATES_CHARGED", "RECOUNT_REVERSED", "RECOUNTED",
-  // Leave settled for a cause nobody decided: given back whole, or cut at a last day.
-  "EMPLOYMENT_ENDED", "ASSIGNMENT_ENDED", "POLICY_ARCHIVED", "NOTHING_LEFT", "TAKEN_OVER",
-  "EMPLOYMENT_ENDED_DATES_REVERSED", "EMPLOYMENT_ENDED_DAYS_CHARGED",
-  "ASSIGNMENT_ENDED_DATES_REVERSED", "ASSIGNMENT_ENDED_DAYS_CHARGED",
-  "POLICY_ARCHIVED_DATES_REVERSED", "POLICY_ARCHIVED_DAYS_CHARGED",
-] as const;
-type LedgerReason = (typeof LEDGER_REASONS)[number];
 
 /**
  * A policy's balance history, opened from a balance row: what is left, and **Adjust balance** for whoever may

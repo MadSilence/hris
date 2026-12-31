@@ -1,3 +1,4 @@
+import { nonWorkingDayTest } from "@/lib/date";
 import type { AttendanceLogDay } from "@/models/attendance";
 import { dayLook, holidayRun, joinedSpan, offersPlus, weeksOf, withoutEntries, workingDaysIn, workweekSpan } from "./dayCells";
 
@@ -19,6 +20,9 @@ const day = (date: string, over: Partial<AttendanceLogDay> = {}): AttendanceLogD
 });
 
 const weekend = (date: string) => day(date, { workingDay: false, normMinutes: 0, expected: false });
+
+const monFri = nonWorkingDayTest();
+const sunThu = nonWorkingDayTest(["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY"]);
 
 describe("dayLook", () => {
   it("draws hours first, then what is owed, then the calendar", () => {
@@ -132,8 +136,16 @@ describe("workweekSpan", () => {
       day("2026-11-16"), day("2026-11-17"), day("2026-11-18"), day("2026-11-19"), day("2026-11-20"),
       weekend("2026-11-21"), weekend("2026-11-22"),
     ], "2026-12-10");
-    expect(workweekSpan(first)).toBeNull();
-    expect(workweekSpan(second)).toEqual({ start: 0, span: 5 });
+    expect(workweekSpan(first, monFri)).toBeNull();
+    expect(workweekSpan(second, monFri)).toEqual({ start: 0, span: 5 });
+  });
+
+  it("is the company's own week: one that works Sunday to Thursday has a total under a lone Sunday, none under Friday and Saturday", () => {
+    const [sunday, week] = weeksOf([day("2026-11-15"), day("2026-11-16"), day("2026-11-17")], "2026-12-10");
+    expect(workweekSpan(sunday, sunThu)).toEqual({ start: 0, span: 1 });
+    expect(workweekSpan(week, sunThu)).toEqual({ start: 0, span: 2 });
+    const [daysOff] = weeksOf([weekend("2026-11-20"), weekend("2026-11-21")], "2026-12-10");
+    expect(workweekSpan(daysOff, sunThu)).toBeNull();
   });
 });
 
@@ -159,17 +171,23 @@ describe("joinedSpan", () => {
       before("2026-11-22"),
       day("2026-11-23"),
     ];
-    expect(joinedSpan(days)).toEqual({ joined: "2026-11-23", lead: 8, start: 1, span: 5 });
+    expect(joinedSpan(days, monFri)).toEqual({ joined: "2026-11-23", lead: 8, start: 1, span: 5 });
+  });
+
+  it("breaks the run at the company's days off", () => {
+    // Sun 15 – Thu 19 worked, Fri 20 and Sat 21 off, joined Sun 22.
+    const days = [...["15", "16", "17", "18", "19", "20", "21"].map((d) => before(`2026-11-${d}`)), day("2026-11-22")];
+    expect(joinedSpan(days, sunThu)).toEqual({ joined: "2026-11-22", lead: 7, start: 0, span: 5 });
   });
 
   it("spreads over everything before the first day when no run is wide enough", () => {
     // Sat 14, Sun 15, Mon 16, joined Tue 17.
     const days = [before("2026-11-14"), before("2026-11-15"), before("2026-11-16"), day("2026-11-17")];
-    expect(joinedSpan(days)).toEqual({ joined: "2026-11-17", lead: 3, start: 0, span: 3 });
+    expect(joinedSpan(days, monFri)).toEqual({ joined: "2026-11-17", lead: 3, start: 0, span: 3 });
   });
 
   it("is nothing for someone employed from the period's first day, or never in it", () => {
-    expect(joinedSpan([day("2026-11-16"), day("2026-11-17")])).toBeNull();
-    expect(joinedSpan([before("2026-11-16")])).toBeNull();
+    expect(joinedSpan([day("2026-11-16"), day("2026-11-17")], monFri)).toBeNull();
+    expect(joinedSpan([before("2026-11-16")], monFri)).toBeNull();
   });
 });

@@ -144,10 +144,10 @@ describe("a leave pill", () => {
       <CompanyCalendarRow
         user={user}
         marks={[]}
-        absences={[leave({ policyName: "Parental leave", startDate: "2026-11-02", endDate: "2026-12-31", amount: 44 })]}
+        absences={[leave({ policyName: "Parental leave", startDate: "2026-11-02", endDate: "2026-12-31", backOn: "2027-01-04", amount: 44 })]}
       />,
     );
-    expect(screen.getByRole("button", { name: /Parental leave · back/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Parental leave · back Mon,? 4 Jan/ })).toBeInTheDocument();
   });
 });
 
@@ -157,13 +157,13 @@ describe("the leave card", () => {
       <CompanyCalendarRow
         user={user}
         marks={[]}
-        absences={[leave({ policyName: "Annual leave", amount: 2, comment: "Family trip to Madeira", requestId: "r1" })]}
+        absences={[leave({ policyName: "Annual leave", amount: 2, backOn: "2026-11-05", comment: "Family trip to Madeira", requestId: "r1" })]}
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: /Annual leave/ }));
     const card = screen.getByRole("dialog");
     expect(within(card).getByText("Family trip to Madeira")).toBeInTheDocument();
-    expect(within(card).getByText(/2 days · back/)).toBeInTheDocument();
+    expect(within(card).getByText(/2 days · back Thu,? 5 Nov/)).toBeInTheDocument();
     expect(within(card).getByText("Approved")).toBeInTheDocument();
     expect(within(card).queryByRole("button", { name: "Approve" })).not.toBeInTheDocument();
   });
