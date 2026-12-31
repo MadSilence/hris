@@ -1,4 +1,4 @@
-import { BackendUnavailableError, errorForStatus } from "@/components/clients/exceptions";
+import { BackendUnavailableError, errorForStatus, RequestTimeoutError } from "@/components/clients/exceptions";
 import { scopedBearer } from "./bearerScope";
 import { PROPOSAL_HEADER, scopedProposal } from "./proposalScope";
 import { cookies, headers as nextHeaders } from "next/headers";
@@ -19,6 +19,11 @@ const renewals = new Map<string, Promise<SessionTokens | null>>();
  * an assignment that includes them. The session is fine in both; a fresh token carries the new permissions.
  */
 const RENEWABLE = new Set(["TOKEN_INVALID", "PERM_HASH_MISMATCH", "PERM_HASH_LEGACY"]);
+
+/** How long the server may stay silent before the caller hears that it did not answer. */
+const ANSWER_TIMEOUT_MS = 60_000;
+/** A file is built or read whole before the first byte of its answer. */
+const FILE_ANSWER_TIMEOUT_MS = 180_000;
 
 /** One cookie's value out of a `Set-Cookie` header — the refresh token the backend hands back. */
 const setCookieValue = (response: Response, name: string): string | undefined => {
@@ -146,14 +151,20 @@ export class HrisApiClient {
   }
 
   /**
-   * A passthrough whose answer is the caller's to read whatever its status — the OAuth endpoints, whose refusals are
-   * the client's protocol (`{"error": "invalid_grant"}`), not the app's. No session travels on a public path.
+   * A passthrough whose answer is the caller's to read whatever its status: the OAuth endpoints, whose refusals are
+   * the client's protocol (`{"error": "invalid_grant"}`) and not the app's; an upload; a read revalidated by its
+   * `ETag`. No session travels on a public path.
    */
-  public async raw(path: string, init: { method: string; body?: string; contentType?: string }): Promise<Response> {
+  public async raw(
+    path: string,
+    init: { method: string; body?: string | FormData; contentType?: string; headers?: Record<string, string>; timeoutMs?: number },
+  ): Promise<Response> {
     const headers = await this.prepareHeaders(path);
     headers.set("Accept", "application/json");
     if (init.contentType) headers.set("Content-Type", init.contentType);
-    return this.send(path, { method: init.method, body: init.body, headers, cache: "no-store" });
+    for (const [name, value] of Object.entries(init.headers ?? {})) headers.set(name, value);
+    return this.send(path, { method: init.method, body: init.body, headers, cache: "no-store" },
+      init.timeoutMs ?? (init.body instanceof FormData ? FILE_ANSWER_TIMEOUT_MS : ANSWER_TIMEOUT_MS));
   }
 
   /** A POST with no body either way and headers of its own — sign-out, which sends only the refresh cookie. */
@@ -175,7 +186,7 @@ export class HrisApiClient {
     const response = await this.send(path, {
       headers,
       cache: "no-store",
-    });
+    }, FILE_ANSWER_TIMEOUT_MS);
 
     await this.checkResponseStatus(response);
 
@@ -196,7 +207,7 @@ export class HrisApiClient {
       body: JSON.stringify(body ?? {}),
       headers,
       cache: "no-store",
-    });
+    }, FILE_ANSWER_TIMEOUT_MS);
 
     await this.checkResponseStatus(response);
 
@@ -207,8 +218,8 @@ export class HrisApiClient {
    * The only place `fetch` is called. A throw here means the request never reached the backend —
    * it is down, the port is wrong, DNS failed — which is not a 500 from the API.
    */
-  private async send(path: string, init: RequestInit): Promise<Response> {
-    const response = await this.reach(path, init);
+  private async send(path: string, init: RequestInit, timeoutMs = ANSWER_TIMEOUT_MS): Promise<Response> {
+    const response = await this.reach(path, init, timeoutMs);
     // An expired access token is renewed here and the call made once more: a server action, unlike a browser read
     // (`internalApiClient`), does not renew itself.
     if (response.status !== 401 || isPublicBackendPath(path)) return response;
@@ -219,17 +230,25 @@ export class HrisApiClient {
     const renewed = await this.renewSession();
     if (!renewed) return response;
     sent.set("Authorization", `Bearer ${renewed}`);
-    return this.reach(path, { ...init, headers: sent });
+    return this.reach(path, { ...init, headers: sent }, timeoutMs);
   }
 
-  private async reach(path: string, init: RequestInit): Promise<Response> {
+  /** The limit ends with the answer's headers: a body may stream for as long as it needs. */
+  private async reach(path: string, init: RequestInit, timeoutMs = ANSWER_TIMEOUT_MS): Promise<Response> {
+    const silence = new AbortController();
+    const timer = setTimeout(() => silence.abort(), timeoutMs);
     try {
-      return await fetch(this.BASE_URL + path, init);
+      return await fetch(this.BASE_URL + path, { ...init, signal: silence.signal });
     } catch (cause) {
+      if (silence.signal.aborted) {
+        throw new RequestTimeoutError(`The API did not answer ${path.split("?")[0]} in ${timeoutMs / 1000} s`, { cause });
+      }
       throw new BackendUnavailableError(
         `Cannot reach the API at ${this.BASE_URL} — is the backend running?`,
         { cause },
       );
+    } finally {
+      clearTimeout(timer);
     }
   }
 
@@ -340,7 +359,7 @@ export class HrisApiClient {
       body: formData,
       headers,
       cache: "no-store",
-    });
+    }, FILE_ANSWER_TIMEOUT_MS);
 
     await this.checkResponseStatus(response);
 

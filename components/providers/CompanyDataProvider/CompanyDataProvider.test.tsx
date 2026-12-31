@@ -1,6 +1,9 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import CompanyDataProvider, { useCompanyData } from "./CompanyDataProvider";
 
+const get = jest.fn();
+jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => get(path) } }));
+
 function TestConsumer() {
   const { company, companyId, isLoading } = useCompanyData();
 
@@ -18,15 +21,7 @@ describe("CompanyDataProvider", () => {
   beforeEach(() => {
     jest.clearAllMocks();
 
-    global.fetch = jest.fn().mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        id: "company-id",
-        name: "My Company",
-        subdomain: "my-company",
-        companyLogo: null,
-      }),
-    }) as jest.Mock;
+    get.mockResolvedValue({ id: "company-id", name: "My Company", subdomain: "my-company", companyLogo: null });
   });
 
   it("loads company data and exposes it through context", async () => {
@@ -41,8 +36,7 @@ describe("CompanyDataProvider", () => {
     });
 
     expect(screen.getByTestId("company-name")).toHaveTextContent("My Company");
-    expect(global.fetch).toHaveBeenCalledWith("/api/company", {
-      credentials: "include",
-    });
+    // Through the shared client, which renews an expired session and keeps an error's code.
+    expect(get).toHaveBeenCalledWith("/company");
   });
 });

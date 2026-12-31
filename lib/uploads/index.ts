@@ -1,1 +1,1 @@
-export { passedResponseHeaders, proxyUpload, upstreamRequest, uploadPath } from "./uploadProxy";
+export { passedRequestHeaders, passedResponseHeaders, proxyUpload, uploadPath } from "./uploadProxy";

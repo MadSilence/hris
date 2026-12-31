@@ -2,18 +2,9 @@
 
 import React, { useContext } from "react";
 import useSWR from "swr";
+import { internalApiClient } from "@/components/clients/apiClient";
 import type { Company } from "@/models/company/Company";
 import { CompanyDataContext } from "./companyDataContext";
-
-const fetcher = async <T, >(url: string): Promise<T> => {
-  const res = await fetch(url, { credentials: "include" });
-
-  if (!res.ok) {
-    throw new Error(`Failed to fetch: ${res.status}`);
-  }
-
-  return res.json();
-};
 
 const CompanyDataProvider = ({ children }: { children: React.ReactNode }) => {
   const {
@@ -22,7 +13,7 @@ const CompanyDataProvider = ({ children }: { children: React.ReactNode }) => {
     isLoading,
     isValidating,
     mutate,
-  } = useSWR<Company>("/api/company", fetcher, {
+  } = useSWR<Company>("/api/company", () => internalApiClient.get<Company>("/company"), {
     dedupingInterval: 0,
     revalidateOnFocus: false,
   });

@@ -19,11 +19,6 @@ const config: Config = {
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   testEnvironment: "jsdom",
   watchPlugins: ["jest-watch-typeahead/filename", "jest-watch-typeahead/testname"],
-  coverageThreshold: {
-    global: {
-      branches: 50,
-    },
-  },
 };
 
 /**

@@ -3,7 +3,10 @@ import { NextRequest } from "next/server";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { forwardUpload } from "./forwardUpload";
 
-jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "tok" }) }) }));
+jest.mock("next/headers", () => ({
+  cookies: async () => ({ get: () => ({ value: "tok" }) }),
+  headers: async () => new Map([["x-forwarded-for", "203.0.113.7"], ["user-agent", "Mozilla/5.0"]]),
+}));
 jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://api.test/issuer" } } }));
 
 const upload = withErrorMiddleware(async (req) => forwardUpload(req, "/forms/files/header"));
@@ -29,6 +32,21 @@ describe("forwardUpload", () => {
     expect(response.status).toBe(422);
     expect(response.headers.get("X-Request-Id")).toBe("req-1");
     expect(await response.json()).toEqual({ code: "E00413" });
+  });
+
+  // The journal says who uploaded from where.
+  it("says whose browser it is and where they are", async () => {
+    process.env.APP_PROXY_HOPS = "1";
+    fetchMock.mockResolvedValue(new Response("{}"));
+    await upload(request(), undefined);
+    delete process.env.APP_PROXY_HOPS;
+    const { headers, body } = fetchMock.mock.calls[0][1];
+    expect(headers.get("Authorization")).toBe("Bearer tok");
+    expect(headers.get("X-Forwarded-For")).toBe("203.0.113.7");
+    expect(headers.get("User-Agent")).toBe("Mozilla/5.0");
+    // The boundary is fetch's to write.
+    expect(headers.get("Content-Type")).toBeNull();
+    expect(body.get("file")).toBeTruthy();
   });
 
   const cutShort = (length: string) =>
