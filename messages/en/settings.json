@@ -242,15 +242,9 @@
   "documentCategories": {
     "add": "Add category",
     "emptyTitle": "No categories yet",
-    "emptyDescription": "Most teams start with Contract, ID and Certificate.",
-    "system": "System",
-    "systemLocked": "System categories can't be edited or deleted",
-    "deleteTitle": "Delete “{name}”?",
+    "deleteTitle": "Delete {name}?",
     "editTitle": "Edit category",
     "newTitle": "New category",
-    "formDescription": "Categories label a person's documents — contracts, certificates, payslips.",
-    "actionsAria": "Actions for {name}",
-    "edit": "Edit",
     "delete": "Delete",
     "deleteCount": "{count, plural, =0 {No documents have this category} one {# document has this category} other {# documents have this category}}",
     "deleteCountWithTrash": "{count, plural, =0 {{trashed, plural, one {# document in the trash has this category} other {# documents in the trash have this category}}} one {# document has this category, and {trashed, plural, other {# in the trash}}} other {# documents have this category, and {trashed, plural, other {# in the trash}}}}",
@@ -258,17 +252,41 @@
     "keepHint": "They keep the “{name}” tag. Nobody can pick it for new files.",
     "move": "Move them to another category",
     "moveTo": "Choose a category",
-    "moveToRequired": "Choose the category to move them to.",
+    "moveToRequired": "Choose the category to move them to",
     "deleteConfirm": "Delete category",
     "deleteAndMove": "Delete and move",
-    "summary": {
-      "expiryRequired": "Expiry date required",
-      "expiryOptional": "Expiry date optional",
-      "noExpiry": "No expiry",
-      "remind": "remind {count, plural, one {# day} other {# days}} before",
-      "visible": "visible to the person",
-      "hidden": "hidden from the person",
-      "uploaderDecides": "uploader decides"
+    "find": "Find a category",
+    "columns": {
+      "expiry": "Expiry date",
+      "reminder": "Reminder",
+      "newFiles": "New files"
+    },
+    "expiry": {
+      "NONE": "None",
+      "OPTIONAL": "Optional",
+      "REQUIRED": "Required"
+    },
+    "noReminder": "None",
+    "daysBefore": "{count, plural, one {# day before} other {# days before}}",
+    "newFiles": {
+      "HR_ONLY": "Hidden from the person",
+      "VISIBLE_TO_EMPLOYEE": "Visible to the person",
+      "UPLOADER": "Uploader decides"
+    },
+    "form": {
+      "newFiles": "For the person, new files are",
+      "HR_ONLY": "Hidden",
+      "VISIBLE_TO_EMPLOYEE": "Visible",
+      "UPLOADER": "Uploader decides",
+      "remind": "Remind <days></days> days before",
+      "remindDays": "Days before the expiry date",
+      "remindName": "Remind before the expiry date",
+      "daysRange": "Enter a number from 1 to 365"
+    },
+    "starters": {
+      "line": "Start with the ones most teams use",
+      "add": "{all, select, yes {Add all {count}} other {Add {count}}}",
+      "pick": "Add {name}"
     }
   },
   "logs": {

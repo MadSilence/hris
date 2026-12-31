@@ -362,24 +362,6 @@
     "title": "Expiry date",
     "reminderHintDays": "{name} and whoever manages their documents get a reminder {days, plural, one {# day} other {# days}} before."
   },
-  "category": {
-    "requiresExpiry": "Requires an expiry date",
-    "remind": "Remind",
-    "days": "Days",
-    "daysBefore": "days before it expires",
-    "daysRange": "Between 1 and 365 days.",
-    "visibleByDefault": "Visible to the person by default",
-    "uploaderDecides": "The uploader decides",
-    "needsExpiry": "Needs an expiry date",
-    "needsExpiryHint": "A file of this category can’t be uploaded without one.",
-    "remindBefore": "Remind before it expires",
-    "daysBeforeShort": "days before",
-    "dontRemind": "Don’t remind",
-    "remindHint": "The person and everyone who edits their documents get a notice and an email.",
-    "whoSeesNew": "Who can see new files",
-    "hiddenFromPerson": "Hidden from the person",
-    "visibleToPerson": "Visible to the person"
-  },
   "pick": {
     "title": "Send for signature",
     "subtitle": "Pick the document",

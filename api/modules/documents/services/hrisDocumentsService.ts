@@ -8,6 +8,7 @@ import {
   DocumentFolderContentDTO,
   DocumentCategoryDTO,
   DocumentCategoryDeleteImpactDTO,
+  DocumentCategoryStarterDTO,
   DeleteDocumentCategoryRequest,
   MoveDocumentRequest,
   RenameDocumentFolderRequest,
@@ -108,6 +109,14 @@ export class HrisDocumentsService {
 
   public async getCategories(): Promise<DocumentCategoryDTO[]> {
     return hrisApiDocumentsClient.getCategories();
+  }
+
+  public async getCategoryStarters(): Promise<DocumentCategoryStarterDTO[]> {
+    return hrisApiDocumentsClient.getCategoryStarters();
+  }
+
+  public async addCategoryStarters(keys: string[]): Promise<void> {
+    return hrisApiDocumentsClient.addCategoryStarters(keys);
   }
 
   public async createCategory(body: SaveDocumentCategoryRequest): Promise<CreateResponse> {

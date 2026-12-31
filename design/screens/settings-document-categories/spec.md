@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-document-categories
 owner: Ulia
 updated: 2026-12-31
@@ -79,7 +79,10 @@ None.
 ## Note on the sidebar in the pictures
 Build with the product's real sidebar and its current order.
 
----
-
 ## Built
-*Filled by the code side when the screen is built.*
+Settings › Documents › Document categories (`/settings/people/documents`), for whoever manages document categories.
+
+- The expiry date of a category is None, Optional or Required, stored; None clears its reminder. Search, a row that opens the window, Delete in the window, and the five usual categories offered to a company with none.
+- A new company starts with the five usual ones.
+- Not built: the category that cannot be changed (nothing in the product makes one) and a view without changes (the page has one right, and it is to manage).
+- The window keeps Cancel, and the choice of an expiry date does not change the upload windows: a file of a category with None may still be given a date.

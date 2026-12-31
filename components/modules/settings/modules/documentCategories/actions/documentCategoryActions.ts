@@ -2,6 +2,7 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
+import type { DocumentExpiryRule } from "@/api/modules/documents/dto";
 import { toActionError } from "@/lib/errors/withActionError";
 
 export type DocumentCategoryActionOutput = {
@@ -12,8 +13,8 @@ export type DocumentCategoryActionOutput = {
 export type SaveDocumentCategoryInput = {
   id?: string;
   name: string;
-  /** A date is required; remind N days before (0 = no reminder); who sees an upload by default. */
-  requiresExpiry?: boolean;
+  /** Whether files have a date; remind N days before (0 = no reminder); who sees an upload by default. */
+  expiryRule?: DocumentExpiryRule;
   remindDaysBefore?: number | null;
   defaultVisibility?: "HR_ONLY" | "VISIBLE_TO_EMPLOYEE" | "" | null;
   /** Edit only: the version the dialog was opened with; a stale one comes back as E00409. */
@@ -27,7 +28,7 @@ export const saveDocumentCategoryAction = async (
     const body = {
       name: submission.name,
       // Sent only when the form gave them: an absent field is left as it is (DocumentCategorySettings is partial).
-      ...(submission.requiresExpiry !== undefined ? { requiresExpiry: submission.requiresExpiry } : {}),
+      ...(submission.expiryRule !== undefined ? { expiryRule: submission.expiryRule } : {}),
       ...(submission.remindDaysBefore !== undefined ? { remindDaysBefore: submission.remindDaysBefore ?? 0 } : {}),
       ...(submission.defaultVisibility !== undefined ? { defaultVisibility: submission.defaultVisibility ?? "" } : {}),
     };
@@ -39,6 +40,16 @@ export const saveDocumentCategoryAction = async (
       await hrisDocumentsService.createCategory(body);
     }
 
+    return { status: ActionStatus.SUCCESS };
+  } catch (error) {
+    return toActionError(error, "documentCategoryActions");
+  }
+};
+
+/** Adds the picked starter categories to a company that has none. */
+export const addDocumentCategoryStartersAction = async (keys: string[]): Promise<DocumentCategoryActionOutput> => {
+  try {
+    await hrisDocumentsService.addCategoryStarters(keys);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "documentCategoryActions");

@@ -1,8 +1,11 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
+import type { DocumentCategoryStarterDTO } from "@/api/modules/documents/dto";
+import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import {
+  addDocumentCategoryStartersAction,
   deleteDocumentCategoryAction,
   saveDocumentCategoryAction,
   type SaveDocumentCategoryInput,
@@ -23,6 +26,23 @@ export const useSaveDocumentCategory = () => {
     // The list is held fresh for five minutes: after a refusal (E00409 above all) refetch, so a reopened
     // dialog does not start from the same stale version. An open dialog keeps the row it was opened with.
     onError: () => queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),
+  });
+};
+
+export const useDocumentCategoryStarters = () => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<DocumentCategoryStarterDTO[]>({
+    queryKey: ["DOCUMENT_CATEGORY_STARTERS"],
+    queryFn: () => internalApiClient.get<DocumentCategoryStarterDTO[]>("/documents/categories/starters"),
+  });
+};
+
+export const useAddDocumentCategoryStarters = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (keys: string[]) => unwrapAction(await addDocumentCategoryStartersAction(keys)),
+    // Refused, the company has categories by now: the list has to show them.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: CATEGORIES_KEY }),
   });
 };
 
