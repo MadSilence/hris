@@ -110,7 +110,6 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
   // Below this many peers, a person's anonymous peer reviews are never shown.
   const threshold = peerKind?.anonymous ? peerKind.anonymityThreshold ?? 3 : null;
   const openKinds: ReadonlySet<ReviewKind> = new Set(c.kinds.filter((k) => k.opened).map((k) => k.kind));
-  const managerShares = c.sharingMode === "MANAGER_SHARES";
 
   return (
     <div className="flex w-full max-w-6xl flex-col gap-6 pb-16">
@@ -168,7 +167,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
               <PersonCard key={p.participantId} person={p} reviews={byParticipant.get(p.participantId) ?? []}
                 openKinds={openKinds}
                 hasPeers={c.kinds.some((k) => k.kind === "PEER")} manage={manage} canReadResults={data.canReadResults}
-                scale={c.scale} threshold={threshold} canShareOnBehalf={manage && managerShares}
+                scale={c.scale} threshold={threshold}
                 onShare={() => setConfirm({ kind: "share", person: p })}
                 onChoosePeers={() => setPeersFor(p)}
                 onRemove={() => setConfirm({ kind: "remove", person: p })}
@@ -204,7 +203,7 @@ export function CycleRunContainer({ cycleId }: { cycleId: string }) {
               </thead>
               <tbody>
                 {data.reviewers.map((r) => {
-                  const open = data.assignments.filter((a) => a.reviewer.userId === r.reviewer.userId && a.status === "OPEN" && openKinds.has(a.kind));
+                  const open = data.assignments.filter((a) => a.reviewer.userId === r.reviewer.userId && a.status === "OPEN" && !a.reviewerLeft && openKinds.has(a.kind));
                   return (
                     <tr key={r.reviewer.userId} className="border-b border-divider last:border-0">
                       <td className="px-4 py-2 text-primary">
@@ -323,7 +322,7 @@ function Fact({ label, value, warn }: { label: string; value: string; warn?: boo
 }
 
 function PersonCard({
-  person: p, reviews, openKinds, hasPeers, manage, canReadResults, scale, threshold, canShareOnBehalf, onShare, onChoosePeers, onRemove,
+  person: p, reviews, openKinds, hasPeers, manage, canReadResults, scale, threshold, onShare, onChoosePeers, onRemove,
   onReassign, onNudge, onWithdraw,
 }: {
   person: PersonRow;
@@ -336,7 +335,6 @@ function PersonCard({
   scale: CycleOverview["cycle"]["scale"];
   /** The anonymity threshold when peer reviews are anonymous, else null. */
   threshold: number | null;
-  canShareOnBehalf: boolean;
   onShare: () => void;
   onChoosePeers: () => void;
   onRemove: () => void;
@@ -350,8 +348,6 @@ function PersonCard({
   const shown = shownReviews(reviews);
   const rating = p.finalRating != null ? scale.find((s) => s.value === p.finalRating)?.label : null;
   const belowThreshold = hasPeers && !removed && threshold != null && p.peers < threshold;
-  // A manager review waiting for its approver is not shared by anybody.
-  const shareable = canShareOnBehalf && !removed && p.managerReviewIn && !p.shared && (p.approver == null || p.approvedAt != null);
   return (
     <li className={`rounded-card border border-divider bg-card px-5 py-4 ${removed ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-2">
@@ -405,7 +401,7 @@ function PersonCard({
               {t("run.person.peers", { count: p.peers, min: p.peerMin ?? 0, max: p.peerMax ?? 0 })}
             </span>
           )}
-          {(canReadResults || p.managerReviewIn) && (
+          {p.canOpen && (
             <Link href={`/reviews/packets/${p.participantId}`} className="text-hint text-accent-text underline-offset-4 hover:underline">
               {tCommon("actions.open")}
             </Link>
@@ -417,7 +413,7 @@ function PersonCard({
                   {t("run.choosePeers")}
                 </RowAction>
               )}
-              {shareable && (
+              {p.canShare && (
                 <RowAction icon={<Icon icon={SentIcon} size="sm" className="text-tertiary" />} onClick={onShare}>
                   {t("packet.shareOnBehalf")}
                 </RowAction>
@@ -437,9 +433,15 @@ function PersonCard({
               <span className="text-tertiary">{t(REVIEW_KIND_KEYS[a.kind])}</span>
               <PersonName id={a.reviewer.userId} name={a.reviewer.name} className="text-primary" />
               <AssignmentStatusBadge status={a.status} overdue={a.overdue} />
-              {manage && a.status === "OPEN" && (openKinds.has(a.kind) || a.kind !== "SELF") && (
+              {a.reviewerLeft && (
+                <span className="flex items-center gap-1 text-status-pending-text">
+                  <Icon icon={Alert02Icon} size="sm" />
+                  {t("run.person.reviewerLeft")}
+                </span>
+              )}
+              {manage && a.status === "OPEN" && ((openKinds.has(a.kind) && !a.reviewerLeft) || a.kind !== "SELF") && (
                 <RowActionsMenu label={t("run.person.reviewActions")}>
-                  {openKinds.has(a.kind) && (
+                  {openKinds.has(a.kind) && !a.reviewerLeft && (
                     <RowAction icon={<Icon icon={Notification01Icon} size="sm" className="text-tertiary" />} onClick={() => onNudge(a)}>
                       {t("run.sendReminder")}
                     </RowAction>

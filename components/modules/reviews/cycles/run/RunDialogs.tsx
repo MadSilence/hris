@@ -26,7 +26,7 @@ import {
   reassignReviewAction,
   updateCycleDatesAction,
 } from "@/components/modules/reviews/actions/reviewCycleActions";
-import { REVIEW_KIND_KEYS, reviewNoticeLines, type Cycle, type PersonRow, type ReviewKind } from "@/models/reviews";
+import { REVIEW_KIND_KEYS, reviewNoticeLines, type Cycle, type CycleKind, type PersonRow, type ReviewKind } from "@/models/reviews";
 import { displayName } from "@/models/user/personName";
 
 const nameOf = (u: PickedUser, fallback: string) => displayName(u) || u.email || fallback;
@@ -175,6 +175,13 @@ export function ReassignDialog({ target, open, onCloseAction, onDoneAction }: {
   );
 }
 
+const DATE_KEYS = ["opensOn", "dueOn", "nominationDueOn", "approvalDueOn"] as const;
+type KindDates = Record<(typeof DATE_KEYS)[number], string>;
+
+const datesOf = (k: CycleKind): KindDates => ({
+  opensOn: k.opensOn ?? "", dueOn: k.dueOn ?? "", nominationDueOn: k.nominationDueOn ?? "", approvalDueOn: k.approvalDueOn ?? "",
+});
+
 /** The windows of a running cycle; open reviews' due dates and reminders move with them. */
 export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
   cycle: Cycle;
@@ -184,21 +191,24 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
 }) {
   const t = useTranslations("reviews");
   const tCommon = useTranslations("common");
-  const [dates, setDates] = useState<Record<string, { opensOn: string; dueOn: string }>>({});
+  const [dates, setDates] = useState<Partial<Record<ReviewKind, KindDates>>>({});
   const [release, setRelease] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     if (!open) return;
-    setDates(Object.fromEntries(cycle.kinds.map((k) => [k.kind, { opensOn: k.opensOn ?? "", dueOn: k.dueOn ?? "" }])));
+    setDates(Object.fromEntries(cycle.kinds.map((k) => [k.kind, datesOf(k)])));
     setRelease(cycle.releaseDate ?? "");
     setError(null);
   }, [open, cycle]);
   const releases = cycle.sharingMode === "RELEASED_ON_DATE" && !cycle.releasedAt;
   const dirty = open && Object.keys(dates).length > 0 && (
-    cycle.kinds.some((k) => (dates[k.kind]?.opensOn ?? "") !== (k.opensOn ?? "") || (dates[k.kind]?.dueOn ?? "") !== (k.dueOn ?? ""))
+    cycle.kinds.some((k) => DATE_KEYS.some((key) => (dates[k.kind]?.[key] ?? "") !== datesOf(k)[key]))
     || release !== (cycle.releaseDate ?? "")
   );
+
+  const setDate = (k: CycleKind, key: keyof KindDates) => (value: string) =>
+    setDates((all) => ({ ...all, [k.kind]: { ...datesOf(k), ...all[k.kind], [key]: value } }));
 
   const save = async () => {
     setBusy(true);
@@ -208,6 +218,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
         id: cycle.id,
         kinds: cycle.kinds.map((k) => ({
           kind: k.kind, formId: k.formId, opensOn: dates[k.kind]?.opensOn || null, dueOn: dates[k.kind]?.dueOn || null,
+          nominationDueOn: dates[k.kind]?.nominationDueOn || null, approvalDueOn: dates[k.kind]?.approvalDueOn || null,
         })),
         releaseDate: releases ? release || null : null,
         version: cycle.version,
@@ -247,14 +258,29 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
                 <div className="space-y-1">
                   <RequiredLabel htmlFor={opensId} required={false}>{t("builder.kind.opensOn")}</RequiredLabel>
                   <DatePicker id={opensId} value={dates[k.kind]?.opensOn ?? ""} clearable
-                    onChange={(v) => setDates({ ...dates, [k.kind]: { ...dates[k.kind], opensOn: v } })} />
+                    onChange={setDate(k, "opensOn")} />
                 </div>
               )}
               <div className="space-y-1">
                 <RequiredLabel htmlFor={dueId} required>{t("builder.kind.dueOn")}</RequiredLabel>
                 <DatePicker clearable={false} id={dueId} value={dates[k.kind]?.dueOn ?? ""}
-                  onChange={(v) => setDates({ ...dates, [k.kind]: { ...dates[k.kind], dueOn: v } })} />
+                  onChange={setDate(k, "dueOn")} />
               </div>
+              {k.kind === "PEER" && k.peerMode === "SUBJECT_NOMINATES" && (
+                <>
+                  <span />
+                  <div className="space-y-1">
+                    <RequiredLabel htmlFor="dates-nominate" required>{t("builder.kind.nominatedBy")}</RequiredLabel>
+                    <DatePicker clearable={false} id="dates-nominate" value={dates[k.kind]?.nominationDueOn ?? ""}
+                      onChange={setDate(k, "nominationDueOn")} />
+                  </div>
+                  <div className="space-y-1">
+                    <RequiredLabel htmlFor="dates-approve" required>{t("builder.kind.approvedBy")}</RequiredLabel>
+                    <DatePicker clearable={false} id="dates-approve" value={dates[k.kind]?.approvalDueOn ?? ""}
+                      onChange={setDate(k, "approvalDueOn")} />
+                  </div>
+                </>
+              )}
             </div>
             );
           })}
