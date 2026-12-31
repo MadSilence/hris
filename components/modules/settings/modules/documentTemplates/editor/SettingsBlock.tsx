@@ -11,7 +11,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/desact/switch";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { TemplateSigner } from "@/models/documentTemplates";
-import { stepsOf, useSignerWho } from "../hooks";
+import { stepsOf } from "@/models/signers";
+import { useSignerWho } from "../hooks";
 import { SignerPicker, type SignerChoice } from "./SignerPicker";
 import { MAX_SIGNERS, moveSigner } from "./templateText";
 import type { TemplateDraftState } from "./useTemplateDraft";

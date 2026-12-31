@@ -1,3 +1,4 @@
+import { publicFileError } from "@/api/utils/publicFileError";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 import { isSigningParty } from "@/api/modules/signing/dto";
 
@@ -11,17 +12,12 @@ export async function POST(req: Request) {
   const party = body?.party;
   if (!isSigningParty(party)) return new Response(null, { status: 400 });
   try {
-    const upstream =
-      party.kind === "member"
-        ? await hrisApiSigningService.pdf(party.envelopeId)
-        : party.kind === "guest"
-          ? await hrisApiSigningService.guestPdf(party.token)
-          : await hrisApiSigningService.joinerPdf(party.token, party.taskId);
+    const upstream = await hrisApiSigningService.pdf(party);
     return new Response(upstream.body, {
       status: 200,
       headers: { "Content-Type": "application/pdf", "Cache-Control": "no-store" },
     });
-  } catch {
-    return new Response(null, { status: 404 });
+  } catch (error) {
+    return publicFileError(error);
   }
 }

@@ -29,9 +29,7 @@ const fillInProblems = (error: unknown): FillInProblem[] | undefined => {
 /** A 6-digit code to the signer's email; bound to this browser. */
 export async function sendSigningCodeAction(party: SigningParty, browserToken: string): Promise<ActionResult<void>> {
   try {
-    if (party.kind === "member") await hrisApiSigningService.sendCode(party.envelopeId, browserToken);
-    else if (party.kind === "guest") await hrisApiSigningService.guestCode(party.token, browserToken);
-    else await hrisApiSigningService.joinerCode(party.token, party.taskId, browserToken);
+    await hrisApiSigningService.sendCode(party, browserToken);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "sendSigningCodeAction");
@@ -41,9 +39,7 @@ export async function sendSigningCodeAction(party: SigningParty, browserToken: s
 /** The code checked on its own, on the code step; a wrong one counts one of its five tries. */
 export async function checkSigningCodeAction(party: SigningParty, code: string, browserToken: string): Promise<ActionResult<void>> {
   try {
-    if (party.kind === "member") await hrisApiSigningService.checkCode(party.envelopeId, code, browserToken);
-    else if (party.kind === "guest") await hrisApiSigningService.guestCheckCode(party.token, code, browserToken);
-    else await hrisApiSigningService.joinerCheckCode(party.token, party.taskId, code, browserToken);
+    await hrisApiSigningService.checkCode(party, code, browserToken);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "checkSigningCodeAction");
@@ -53,12 +49,7 @@ export async function checkSigningCodeAction(party: SigningParty, code: string, 
 /** The details the document needs from its signer, checked before the code is asked for. */
 export async function checkFillInsAction(party: SigningParty, values: FillInValues): Promise<FillInsResult<FillIn[]>> {
   try {
-    const data =
-      party.kind === "member"
-        ? await hrisApiSigningService.checkFillIns(party.envelopeId, values)
-        : party.kind === "guest"
-          ? await hrisApiSigningService.guestCheckFillIns(party.token, values)
-          : await hrisApiSigningService.joinerCheckFillIns(party.token, party.taskId, values);
+    const data = await hrisApiSigningService.checkFillIns(party, values);
     return { status: ActionStatus.SUCCESS, data };
   } catch (error) {
     return { ...(await toActionError(error, "checkFillInsAction")), fillInProblems: fillInProblems(error) };
@@ -68,12 +59,7 @@ export async function checkFillInsAction(party: SigningParty, values: FillInValu
 /** Signs with the code, the name and the drawing when drawn; `completed` says whether this was the last signature. */
 export async function signAction(party: SigningParty, body: SignatureSubmission): Promise<FillInsResult<{ completed: boolean }>> {
   try {
-    const after =
-      party.kind === "member"
-        ? await hrisApiSigningService.sign(party.envelopeId, body)
-        : party.kind === "guest"
-          ? await hrisApiSigningService.guestSign(party.token, body)
-          : await hrisApiSigningService.joinerSign(party.token, party.taskId, body);
+    const after = await hrisApiSigningService.sign(party, body);
     const status = (after as { status?: string } | null | undefined)?.status;
     return { status: ActionStatus.SUCCESS, data: { completed: status === "COMPLETED" } };
   } catch (error) {
@@ -84,9 +70,8 @@ export async function signAction(party: SigningParty, body: SignatureSubmission)
 /** Decline with a comment; a joiner declines through their HR, not here. */
 export async function declineSigningAction(party: SigningParty, reason: string): Promise<ActionResult<void>> {
   try {
-    if (party.kind === "member") await hrisApiSigningService.decline(party.envelopeId, reason);
-    else if (party.kind === "guest") await hrisApiSigningService.guestDecline(party.token, reason);
-    else throw new Error("A joiner cannot decline from their link page");
+    if (party.kind === "joiner") throw new Error("A joiner cannot decline from their link page");
+    await hrisApiSigningService.decline(party, reason);
     return { status: ActionStatus.SUCCESS };
   } catch (error) {
     return toActionError(error, "declineSigningAction");
@@ -96,12 +81,7 @@ export async function declineSigningAction(party: SigningParty, reason: string):
 /** A one-time link to draw on the phone; a new one ends the last. */
 export async function drawingLinkAction(party: SigningParty): Promise<ActionResult<DrawingLink>> {
   try {
-    const data =
-      party.kind === "member"
-        ? await hrisApiSigningService.drawingLink(party.envelopeId)
-        : party.kind === "guest"
-          ? await hrisApiSigningService.guestDrawingLink(party.token)
-          : await hrisApiSigningService.joinerDrawingLink(party.token, party.taskId);
+    const data = await hrisApiSigningService.drawingLink(party);
     return { status: ActionStatus.SUCCESS, data };
   } catch (error) {
     return toActionError(error, "drawingLinkAction");

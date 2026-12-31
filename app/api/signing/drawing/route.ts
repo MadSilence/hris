@@ -10,12 +10,7 @@ export async function POST(req: Request) {
   const party = body?.party;
   if (!isSigningParty(party)) return new Response(null, { status: 400 });
   try {
-    const data =
-      party.kind === "member"
-        ? await hrisApiSigningService.drawing(party.envelopeId)
-        : party.kind === "guest"
-          ? await hrisApiSigningService.guestDrawing(party.token)
-          : await hrisApiSigningService.joinerDrawing(party.token, party.taskId);
+    const data = await hrisApiSigningService.drawing(party);
     return Response.json(data, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return Response.json({ drawing: null, at: null }, { status: 200 });

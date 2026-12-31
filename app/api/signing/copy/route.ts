@@ -1,3 +1,4 @@
+import { publicFileError } from "@/api/utils/publicFileError";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 
 /** A guest's signed copy, streamed; the link's token travels in the body. */
@@ -11,7 +12,7 @@ export async function POST(req: Request) {
       status: 200,
       headers: { "Content-Type": "application/pdf", "Cache-Control": "no-store" },
     });
-  } catch {
-    return new Response(null, { status: 404 });
+  } catch (error) {
+    return publicFileError(error);
   }
 }

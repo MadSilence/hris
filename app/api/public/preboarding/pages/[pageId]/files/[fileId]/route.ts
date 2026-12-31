@@ -1,3 +1,4 @@
+import { publicFileError } from "@/api/utils/publicFileError";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 
 type RouteContext = { params: Promise<{ pageId: string; fileId: string }> };
@@ -24,8 +25,7 @@ export async function POST(req: Request, context: RouteContext) {
         "Cache-Control": "private, no-store",
       },
     });
-  } catch {
-    // One answer for every refusal: the image is not this link's to hand out.
-    return new Response(null, { status: 404 });
+  } catch (error) {
+    return publicFileError(error);
   }
 }
