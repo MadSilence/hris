@@ -316,13 +316,13 @@
   "mine": {
     "empty": {
       "title": "No reviews for you yet",
-      "description": "When a review cycle asks you to write a review, it appears here and in your Tasks. Reviews shared with you appear here too."
+      "description": "When a review cycle asks you to write a review, it appears here and in your Inbox. Reviews shared with you appear here too."
     },
     "toDo": "To do",
     "toWrite": {
       "title": "To write",
       "emptyTitle": "All caught up",
-      "emptyDescription": "Nothing to write right now. A new review appears here and in your Tasks."
+      "emptyDescription": "Nothing to write right now. A new review appears here and in your Inbox."
     },
     "team": "My team",
     "aboutMe": {
@@ -556,7 +556,7 @@
   },
   "launch": {
     "title": "Launch cycle",
-    "description": "Launching asks everybody below for their reviews and puts them in their Tasks. A review with a later opening day is asked for on that day. After launch the forms, the kinds of review, the scale and anonymity can no longer change; dates still can.",
+    "description": "Launching asks everybody below for their reviews: each one appears in My reviews and in their Inbox. A review with a later opening day is asked for on that day. After launch the forms, the kinds of review, the scale and anonymity can no longer change; dates still can.",
     "fact": {
       "people": "People",
       "self": "Self reviews",
