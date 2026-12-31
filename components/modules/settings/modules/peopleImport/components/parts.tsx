@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, ArrowLeft01Icon, CheckmarkCircle02Icon } from "@hugeicons/core-free-icons";
+import type { PeopleImportDTO } from "@/api/modules/peopleImport/dto";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { SettingsSection, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
@@ -76,4 +77,11 @@ export const TableHero: React.FC<{
       {action && <div className="flex flex-wrap items-center gap-2">{action}</div>}
     </div>
   );
+};
+
+/** "9 departments and 4 teams", or the one of them a structure file has. */
+export const StructureCount: React.FC<{ summary: PeopleImportDTO["summary"] }> = ({ summary: { departments = 0, teams = 0 } }) => {
+  const t = useTranslations("peopleImport");
+  if (departments > 0 && teams > 0) return t.rich("found.structure", { departments, teams, b: bold });
+  return teams > 0 ? t.rich("found.teams", { count: teams, b: bold }) : t.rich("found.departments", { count: departments, b: bold });
 };

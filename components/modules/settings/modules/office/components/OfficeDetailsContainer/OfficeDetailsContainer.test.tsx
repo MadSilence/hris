@@ -2,7 +2,7 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { CalendarFieldProps } from "@/components/modules/publicHolidays/CalendarField";
 import type { Office } from "@/models/office";
-import type { HolidayWayRow, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
+import type { CalendarChoice, HolidayWayRow, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
 import { partialMock } from "@/test/types";
 import OfficeDetailsContainer from "./OfficeDetailsContainer";
 
@@ -24,10 +24,11 @@ jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
 const row = (over: Partial<HolidayWayRow> = {}) =>
   partialMock<HolidayWayRow>({ kind: "OFFICE", ref: "vno", choice: { kind: "CALENDAR", calendarId: "lt" }, decided: true, ...over });
 let way: HolidayWaySettings;
+let mockGiven: CalendarChoice;
 let mockWayRefused = false;
 jest.mock("@/components/modules/publicHolidays/data", () => ({
   useHolidayWay: (enabled: boolean) => ({ data: enabled && !mockWayRefused ? way : undefined, isError: mockWayRefused }),
-  useOfficeHolidayCalendar: (_id: string, enabled: boolean) => ({ data: enabled ? { kind: "CALENDAR", calendarId: "lt" } : undefined, isError: false }),
+  useOfficeHolidayCalendar: (_id: string, enabled: boolean) => ({ data: enabled ? mockGiven : undefined, isError: false }),
   useHolidayCalendars: (enabled: boolean) => ({ data: enabled ? [{ id: "lt", name: "Lithuania" }] : undefined, isError: false }),
 }));
 // The field's own list is its test.
@@ -67,6 +68,7 @@ describe("Settings › an office", () => {
     mayEdit = true;
     mayGive = true;
     mockWayRefused = false;
+    mockGiven = { kind: "CALENDAR", calendarId: "lt" };
     way = partialMock<HolidayWaySettings>({ way: "BY_OFFICE", offices: [row()], mix: [] });
     office = {
       id: "vno", name: "Vilnius office", archived: false, headquarters: false, version: 3,
@@ -96,16 +98,10 @@ describe("Settings › an office", () => {
     expect(update.mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ holidayCalendar: { kind: "COUNTRY", countryCode: "PL" } }));
   });
 
-  it("shows the mix's line while the company is on the mix, and the company's calendar while a row is only proposed", () => {
-    const field = () => screen.getByLabelText("Calendar");
-    way = { ...way, way: "MIX", mix: [row({ choice: { kind: "NO_HOLIDAYS" } })] };
-    const { unmount } = render(<OfficeDetailsContainer officeId="vno" />);
-    expect(field()).toHaveTextContent('{"kind":"NO_HOLIDAYS"}');
-    unmount();
-
-    way = { ...way, way: "EVERYONE", mix: [], offices: [row({ decided: false })] };
+  it("shows the calendar the server says the office gives, whatever the lines of the way hold", () => {
+    mockGiven = { kind: "NO_HOLIDAYS" };
     render(<OfficeDetailsContainer officeId="vno" />);
-    expect(field()).toHaveTextContent('{"kind":"COMPANY_CALENDAR"}');
+    expect(screen.getByLabelText("Calendar")).toHaveTextContent('{"kind":"NO_HOLIDAYS"}');
   });
 
   it("says the calendar is not used while people get holidays another way", () => {
@@ -124,7 +120,7 @@ describe("Settings › an office", () => {
     expect(screen.getByTestId("archive-note")).toHaveTextContent(/holiday/i);
     unmount();
 
-    way = { ...way, offices: [row({ choice: { kind: "COMPANY_CALENDAR" } })] };
+    mockGiven = { kind: "COMPANY_CALENDAR" };
     render(<OfficeDetailsContainer officeId="vno" />);
     expect(screen.getByTestId("archive-note")).toBeEmptyDOMElement();
   });
@@ -141,7 +137,7 @@ describe("Settings › an office", () => {
   it("does not send the calendar it was opened with over the one a colleague gave in between", async () => {
     const { rerender } = render(<OfficeDetailsContainer officeId="vno" />);
     fireEvent.change(screen.getByLabelText("City"), { target: { value: "Kaunas" } });
-    way = { ...way, offices: [row({ choice: { kind: "NO_HOLIDAYS" } })] };
+    mockGiven = { kind: "NO_HOLIDAYS" };
     rerender(<OfficeDetailsContainer officeId="vno" />);
     await save();
     expect(update.mutateAsync.mock.calls[0][0]).not.toHaveProperty("holidayCalendar");

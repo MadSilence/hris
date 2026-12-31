@@ -12,7 +12,7 @@ import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerEx
 import { messageForCode, messageForError } from "@/lib/errors/errorMessages";
 import { useInvitePeopleImport, usePeopleImportRows } from "../hooks";
 import { inFoundOrder } from "./importKinds";
-import { bold, FoundRow, ImportSheet } from "./parts";
+import { bold, FoundRow, ImportSheet, StructureCount } from "./parts";
 
 /** How many problems are read out here; the rest are in the file to download. */
 const REASONS = 5;
@@ -65,9 +65,7 @@ const WhatCameIn: React.FC<{ file: PeopleImportDTO }> = ({ file }) => {
   if (file.kind === "PEOPLE_CREATE") return t.rich("done.peopleIn", { count, b: bold });
   if (file.kind === "PAST_LEAVES") return t.rich("found.pastLeaves", { count, b: bold });
   if (file.kind === "LEAVE_BALANCES") return t.rich("found.balances", { count: count + file.unchangedCount, b: bold });
-  const { departments = 0, teams = 0 } = file.summary;
-  if (departments > 0 && teams > 0) return t.rich("found.structure", { departments, teams, b: bold });
-  return teams > 0 ? t.rich("found.teams", { count: teams, b: bold }) : t.rich("found.departments", { count: departments, b: bold });
+  return <StructureCount summary={file.summary} />;
 };
 
 const Problem: React.FC<{ file: PeopleImportDTO }> = ({ file }) => {
