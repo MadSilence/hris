@@ -165,8 +165,6 @@
     "field": "Field",
     "operator": "Comparison",
     "value": "Value",
-    "from": "From",
-    "to": "To",
     "is": "is",
     "pickField": "Pick a field",
     "pickOperator": "Pick a comparison",

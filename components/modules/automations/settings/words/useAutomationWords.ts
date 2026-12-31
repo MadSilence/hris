@@ -24,6 +24,7 @@ import { unknownField } from "../conditions/ConditionSummary";
 import { eventValueLabel, useEventFieldLabel } from "../conditions/EventConditionBuilder";
 import { automationWords, type NameBook } from "./automationWords";
 import { displayName } from "@/models/user/personName";
+import { useRelativeDateWords } from "@/components/audience/hooks/useRelativeDateWords";
 
 const ASSIGNABLE_SOURCE: Record<string, ReferenceValueSource> = {
   ROLE: "roles",
@@ -144,6 +145,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
   const sent = useFormsById(formIds, formIds.length > 0);
   const short = useShortDates();
   const formatDate = useDateFormatter();
+  const relative = useRelativeDateWords();
   const locale = useDisplayLocale();
   const language = useDisplayLanguage();
   const placeholder = usePlaceholderLabel();
@@ -157,7 +159,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
       if (source === "people") return t("words.aPerson");
       return nameIn(refs[source] ?? [], v) ?? (read(source) ? t("conditions.deleted") : "…");
     }
-    if (dto.type === "DATE") return formatDate(v, { style: "medium" });
+    if (dto.type === "DATE") return relative(v) ?? formatDate(v, { style: "medium" });
     if (isManagedCatalogType(dto.type)) return getCatalogOptions(dto.type, language).find((o) => o.value === v)?.label ?? v;
     const option = dto.options?.find((o) => o.id === v);
     if (option) return option.label ?? option.value;

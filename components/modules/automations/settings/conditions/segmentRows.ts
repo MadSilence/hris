@@ -56,8 +56,12 @@ export const treeFromSegment = (segment: Segment | null): { tree: ConditionTree<
  * The segment the tree says, keeping what the builder does not edit (excluded people, inactive, drafts). Null when
  * nothing is left — "no condition" — unless the base still excludes somebody.
  */
-export const segmentFromTree = (tree: ConditionTree<ConditionRow>, base: Segment | null): Segment | null => {
-  const settled = settledTree(tree, rowComplete);
+export const segmentFromTree = (
+  tree: ConditionTree<ConditionRow>,
+  base: Segment | null,
+  complete: (row: ConditionRow) => boolean = rowComplete,
+): Segment | null => {
+  const settled = settledTree(tree, complete);
   const excluded = base?.excludeUserIds ?? [];
   if (settled.items.length === 0 && excluded.length === 0) return null;
   const { group: _group, ...rest } = base ?? { filters: [], excludeUserIds: [] };
@@ -72,13 +76,6 @@ export const segmentFromTree = (tree: ConditionTree<ConditionRow>, base: Segment
   );
   return { ...rest, filters: [], excludeUserIds: excluded, group: { kind: kindOf(settled.joiner), children } };
 };
-
-/** Every condition as one "and" list — the reading of a segment for a caller that shows no groups. */
-export const rowsFromSegment = (segment: Segment | null): ConditionRow[] => treeRows(treeFromSegment(segment).tree);
-
-/** {@link segmentFromTree} for a plain list of rows joined by "and". */
-export const segmentFromRows = (rows: ConditionRow[], base: Segment | null): Segment | null =>
-  segmentFromTree(treeOfRows(rows), base);
 
 /** The same conditions in the same order — what tells an outside change from the echo of our own. */
 export const sameFilters = (a: Segment | null, b: Segment | null): boolean =>

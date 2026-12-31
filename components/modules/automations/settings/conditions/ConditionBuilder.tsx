@@ -11,10 +11,11 @@ import type { FieldDTO } from "@/models/user/fields";
 import type { ConditionBuilderProps } from "../../contracts";
 import { CompactPick, type PickOption } from "./chrome";
 import { ConditionCard, PendingPick } from "@/components/audience/ConditionChrome";
-import { ConditionValue } from "./ConditionValue";
+import { ConditionValueCell } from "@/components/audience/ConditionValueCell";
+import { carryOperand } from "@/components/audience/carryOperand";
 import { ConditionSummaryList } from "./ConditionSummary";
 import { MatchCount } from "./MatchCount";
-import { blankRow, type ConditionRow } from "@/components/audience/conditionRow";
+import { blankRow, rowFinished, type ConditionRow } from "@/components/audience/conditionRow";
 import { sameFilters, segmentFromTree, treeFromSegment } from "./segmentRows";
 import { treeOfRows, type ConditionTree } from "./conditionTree";
 import { ConditionTreeEditor } from "./ConditionTreeEditor";
@@ -28,7 +29,7 @@ export const useConditionFields = () => {
     () => buildAudienceFields(fields.data, (resource) => canAccess({ access, resource, action: "VIEW" })),
     [fields.data, access],
   );
-  return { catalog, dtos: fields.data ?? [], isLoading: fields.isLoading, isError: fields.isError, refetch: fields.refetch };
+  return { catalog, dtos: fields.data ?? [], isRead: fields.data !== undefined, isLoading: fields.isLoading, isError: fields.isError, refetch: fields.refetch };
 };
 
 /** The product's one field menu: the usual fields first, then every other A–Z, the company's own marked Custom. */
@@ -58,7 +59,7 @@ export const ConditionBuilder: React.FC<
   }
 > = ({ value, readOnly = false, onChange, count, autoOpen = false, onEmpty, narrow = false }) => {
   const t = useTranslations("automationsSettings");
-  const { catalog, dtos, isLoading } = useConditionFields();
+  const { catalog, dtos, isLoading, isRead: fieldsRead } = useConditionFields();
   const fieldOptions = useFieldOptions(catalog);
   const [seed] = React.useState(() => {
     const read = treeFromSegment(value);
@@ -90,7 +91,7 @@ export const ConditionBuilder: React.FC<
 
   const commit = (next: ConditionTree<ConditionRow>) => {
     setTree(next);
-    const segment = segmentFromTree(next, value);
+    const segment = segmentFromTree(next, value, (row) => rowFinished(row, catalog.find((f) => f.key === row.key)));
     emitted.current = segment;
     onChange(segment);
   };
@@ -115,6 +116,7 @@ export const ConditionBuilder: React.FC<
             dtos={dtos}
             fieldOptions={fieldOptions}
             loading={isLoading}
+            fieldsRead={fieldsRead}
             autoOpen={open}
             narrow={narrow}
             onPickField={(key) => {
@@ -137,17 +139,34 @@ const ConditionRowCard: React.FC<{
   dtos: FieldDTO[];
   fieldOptions: PickOption[];
   loading: boolean;
+  fieldsRead: boolean;
   autoOpen: boolean;
   narrow: boolean;
   onPickField: (key: string) => void;
   onPatch: (changes: Partial<ConditionRow>) => void;
   onRemove: () => void;
-}> = ({ row, catalog, dtos, fieldOptions, loading, autoOpen, narrow, onPickField, onPatch, onRemove }) => {
+}> = ({ row, catalog, dtos, fieldOptions, loading, fieldsRead, autoOpen, narrow, onPickField, onPatch, onRemove }) => {
   const t = useTranslations("automationsSettings");
+  const tAccess = useTranslations("access");
   const operatorWidth = narrow ? "w-[84px]" : "w-[108px]";
   const field = catalog.find((f) => f.key === row.key) ?? null;
   const dto = dtos.find((d) => d.id === row.key) ?? null;
   const [fieldOpen, setFieldOpen] = React.useState(autoOpen);
+  if (row.key && !field && fieldsRead) {
+    // Somebody else's condition on a field this reader has no right to: kept as it is, or taken away.
+    return (
+      <ConditionCard
+        removeLabel={t("conditions.remove")}
+        onRemove={onRemove}
+        first={
+          <span className="block truncate px-2 text-label text-secondary">
+            {tAccess(row.key.startsWith("attr:") ? "audience.builder.goneField" : "audience.builder.unseenField")}
+          </span>
+        }
+        second={<span className="min-w-0 flex-1 px-2 text-hint text-tertiary">{tAccess("audience.builder.unseenKept")}</span>}
+      />
+    );
+  }
   return (
     <ConditionCard
       removeLabel={t("conditions.remove")}
@@ -173,13 +192,15 @@ const ConditionRowCard: React.FC<{
               <CompactPick
                 options={field.operators.map((op) => ({ value: op, label: t(`operator.${operatorWordKey(op, field.key)}`) }))}
                 value={row.op}
-                onChange={(op) => onPatch({ op: op as AudienceOperator, value: "", valueTo: "", values: [] })}
+                onChange={(op) => onPatch({ op: op as AudienceOperator, ...carryOperand(row, op as AudienceOperator) })}
                 placeholder={t("conditions.pickOperator")}
                 emptyLabel={t("conditions.noValues")}
                 ariaLabel={t("conditions.operator")}
               />
             </div>
-            <ConditionValue field={field} dto={dto} row={row} onPatch={onPatch} />
+            <div className="min-w-0 flex-1">
+              <ConditionValueCell field={field} dto={dto} row={row} onPatch={onPatch} />
+            </div>
           </>
         ) : (
           // Before a field is picked they look like any select; pressing one opens the field list.

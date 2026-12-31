@@ -39,6 +39,13 @@ describe("useFilterValueLabel", () => {
     expect(result.current).toBe("");
   });
 
+  it("joins several values with a comma on a chip and with “or” inside a sentence", () => {
+    optionsState = { known: [{ id: "a", label: "Poland" }, { id: "b", label: "Lithuania" }], isLoading: false, hasOptions: true };
+    const two = { field: "sys:department", op: "in" as const, values: ["a", "b"] };
+    expect(renderHook(() => useFilterValueLabel(department, null, two)).result.current).toBe("Poland, Lithuania");
+    expect(renderHook(() => useFilterValueLabel(department, null, two, { joining: "or" })).result.current).toBe("Poland or Lithuania");
+  });
+
   it.each([{ value: "u1" }, { values: ["u1"] }])("names the person a branch condition is about, kept as %j", (operand) => {
     const manager = partialMock<AudienceField>({ key: "sys:manager", label: "Manager", valueSource: "people" });
     const { result } = renderHook(() => useFilterValueLabel(manager, null, { field: "sys:manager", op: "in_subtree", ...operand }));

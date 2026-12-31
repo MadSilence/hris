@@ -5,11 +5,12 @@ import type { Segment } from "@/models/segment/Segment";
 import type { EventCondition } from "@/models/automations";
 import { ConditionBuilder } from "./ConditionBuilder";
 import { blankRow, rowComplete, type ConditionRow } from "@/components/audience/conditionRow";
-import { segmentFromRows, rowsFromSegment, segmentFromTree, treeFromSegment } from "./segmentRows";
-import { fromTree, toTree, isFlatAnd, comparisons, eventFromTree, treeFromEvent, type EventLeaf } from "./eventConditionModel";
-import { emptyTree } from "./conditionTree";
+import { segmentFromTree, treeFromSegment } from "./segmentRows";
+import { eventFromTree, treeFromEvent, type EventLeaf } from "./eventConditionModel";
+import { emptyTree, treeOfRows, treeRows } from "./conditionTree";
 
 jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
+jest.mock("@/components/ui/Combobox", () => jest.requireActual("@/test/automationPickersMock"));
 jest.mock("@/components/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);
 jest.mock("@/components/auth/useAccess", () => jest.requireActual("@/test/automationSettingsMocks").access);
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => jest.requireActual("@/test/automationSettingsMocks").audienceFieldOptions);
@@ -27,13 +28,13 @@ describe("segment rows", () => {
   });
 
   it("writes the Segment DSL: flat filters, values for a list, includeEmpty only on an exclusion", () => {
-    const segment = segmentFromRows(
-      [
+    const segment = segmentFromTree(
+      treeOfRows([
         row({ key: "sys:office", op: "in", values: ["o-vil", "o-war"] }),
         row({ key: "sys:office", op: "neq", value: "o-war" }),
         row({ key: "sys:hire_date", op: "between", value: "2026-01-01", valueTo: "2026-06-30" }),
         row({ key: "sys:hire_date", op: "eq" }),
-      ],
+      ]),
       { filters: [], excludeUserIds: ["u-1"], includeInactive: true },
     );
     expect(segment).toEqual({
@@ -48,9 +49,9 @@ describe("segment rows", () => {
   });
 
   it("no condition is null, and reads back what it wrote", () => {
-    expect(segmentFromRows([row({})], null)).toBeNull();
+    expect(segmentFromTree(treeOfRows([row({})]), null)).toBeNull();
     const segment: Segment = { filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] };
-    expect(segmentFromRows(rowsFromSegment(segment), segment)).toEqual(segment);
+    expect(segmentFromTree(treeFromSegment(segment).tree, segment)).toEqual(segment);
   });
 });
 
@@ -75,8 +76,9 @@ describe("segment tree", () => {
       excludeUserIds: [],
       group: { kind: "ANY", children: [{ kind: "MATCH", filter: f("a") }, { kind: "ALL", children: [{ kind: "ANY", children: [{ kind: "MATCH", filter: f("b") }, { kind: "MATCH", filter: f("c") }] }] }] },
     };
-    expect(treeFromSegment(deep).exact).toBe(false);
-    expect(rowsFromSegment(deep).map((r) => r.value)).toEqual(["a", "b", "c"]);
+    const { tree, exact } = treeFromSegment(deep);
+    expect(exact).toBe(false);
+    expect(treeRows(tree).map((r) => r.value)).toEqual(["a", "b", "c"]);
   });
 
   it("flat filters beside a group are read as “and” with the group nested", () => {
@@ -117,30 +119,16 @@ describe("event condition tree", () => {
   const leaf = (field: string, op: EventLeaf["op"], value: string): EventLeaf => ({ kind: "leaf", id: Math.random(), field, op, value });
 
   it("writes one ALL over the complete comparisons — a flat list joined by AND — and nothing for none", () => {
-    expect(toTree([leaf("days", "gt", "10"), leaf("leaveType", "eq", "Vacation"), leaf("days", "lt", "")])).toEqual({
+    expect(eventFromTree(treeOfRows([leaf("days", "gt", "10"), leaf("leaveType", "eq", "Vacation"), leaf("days", "lt", "")]))).toEqual({
       kind: "ALL",
       children: [
         { kind: "MATCH", field: "days", op: "gt", value: "10" },
         { kind: "MATCH", field: "leaveType", op: "eq", value: "Vacation" },
       ],
     });
-    expect(toTree([leaf("days", "gt", "")])).toBeNull();
+    expect(eventFromTree(treeOfRows([leaf("days", "gt", "")]))).toBeNull();
   });
 
-  it("reads a stored tree back as its comparisons, a NOT over one comparison as its opposite, and says when OR was in it", () => {
-    const tree: EventCondition = {
-      kind: "ANY",
-      children: [
-        { kind: "NOT", children: [{ kind: "MATCH", field: "days", op: "gt", value: "5" }] },
-        { kind: "MATCH", field: "leaveType", op: "eq", value: "Sick" },
-      ],
-    };
-    expect(fromTree(tree).map((l) => `${l.field} ${l.op} ${l.value}`)).toEqual(["days lte 5", "leaveType eq Sick"]);
-    expect(isFlatAnd(tree)).toBe(false);
-    expect(isFlatAnd({ kind: "ALL", children: [{ kind: "MATCH", field: "days", op: "gt", value: "5" }] })).toBe(true);
-    expect(isFlatAnd(null)).toBe(true);
-    expect(comparisons(tree).map((l) => `${l.field} ${l.op} ${l.value}`)).toEqual(["days lte 5", "leaveType eq Sick"]);
-  });
 });
 
 describe("ConditionBuilder", () => {
@@ -273,6 +261,51 @@ describe("ConditionBuilder", () => {
     expect(screen.getByText("or")).toBeInTheDocument();
     expect(screen.getByText("and")).toBeInTheDocument();
     expect(screen.getAllByRole("group")).toHaveLength(2);
+  });
+
+  const lastFilters = (onChange: jest.Mock) => (onChange.mock.calls.at(-1)?.[0] as Segment | null)?.filters;
+
+  it("another comparison keeps the value already picked", () => {
+    const onChange = jest.fn();
+    render(<Harness initial={{ filters: [{ field: "sys:office", op: "eq", value: "o-vil" }], excludeUserIds: [] }} onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText("Comparison"), { target: { value: "neq" } });
+    expect(lastFilters(onChange)).toEqual([{ field: "sys:office", op: "neq", value: "o-vil", includeEmpty: false }]);
+  });
+
+  it("several typed values are written with commas", () => {
+    const onChange = jest.fn();
+    render(<Harness initial={{ filters: [{ field: "attr:TEXT", op: "in", values: ["S"] }], excludeUserIds: [] }} onChange={onChange} />);
+    const typed = screen.getByLabelText("Values, separated by commas");
+    fireEvent.change(typed, { target: { value: "S," } });
+    expect(typed).toHaveValue("S,");
+    fireEvent.change(typed, { target: { value: "S, M" } });
+    expect(lastFilters(onChange)).toEqual([{ field: "attr:TEXT", op: "in", values: ["S", "M"] }]);
+  });
+
+  it("a number half typed is not a condition yet", () => {
+    const onChange = jest.fn();
+    render(<Harness initial={{ filters: [{ field: "attr:NUMBER", op: "eq", value: "1" }], excludeUserIds: [] }} onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText("Value"), { target: { value: "-" } });
+    expect(onChange).toHaveBeenLastCalledWith(null);
+    fireEvent.change(screen.getByLabelText("Value"), { target: { value: "-2" } });
+    expect(lastFilters(onChange)).toEqual([{ field: "attr:NUMBER", op: "eq", value: "-2" }]);
+  });
+
+  it("a condition on a field the reader may not see is kept, and can only be removed", () => {
+    const onChange = jest.fn();
+    render(<Harness initial={{ filters: [{ field: "sys:hidden", op: "eq", value: "x" }], excludeUserIds: [] }} onChange={onChange} />);
+    expect(screen.getByText("A field you can’t see")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Field")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Remove the condition" }));
+    expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("a date counted from today is said in words", () => {
+    render(
+      <ConditionBuilder readOnly value={{ filters: [{ field: "sys:hire_date", op: "after", value: "TODAY" }], excludeUserIds: [] }} onChange={jest.fn()} />,
+    );
+    expect(screen.getByText(/today/i)).toBeInTheDocument();
+    expect(screen.queryByText(/TODAY/)).not.toBeInTheDocument();
   });
 
   it("removing the last condition leaves no condition", () => {

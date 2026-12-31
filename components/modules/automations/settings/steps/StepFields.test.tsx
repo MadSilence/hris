@@ -6,6 +6,7 @@ import { automationCatalogFixture, definitionFixture } from "@/test/fixtures/aut
 import { StepFields, placeholdersOf } from "./StepFields";
 
 jest.mock("@/components/modules/automations/settings/conditions/chrome", () => jest.requireActual("@/test/automationPickersMock"));
+jest.mock("@/components/ui/Combobox", () => jest.requireActual("@/test/automationPickersMock"));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/components/hooks/useReferenceOptions", () => jest.requireActual("@/test/automationSettingsMocks").referenceOptions);
 jest.mock("@/components/hooks/useUserFields", () => jest.requireActual("@/test/automationSettingsMocks").userFields);

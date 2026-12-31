@@ -2,14 +2,14 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { operatorWordKey, type AudienceField } from "@/components/audience/fieldCatalog";
+import { isValuelessOperator, operatorWordKey, type AudienceField } from "@/components/audience/fieldCatalog";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { ConditionGroup } from "@/components/audience/ConditionChrome";
 import type { Segment } from "@/models/segment/Segment";
 import { JoinerLine } from "./ConditionTreeEditor";
 import { rowToFilter, type ConditionRow } from "@/components/audience/conditionRow";
 import { treeFromSegment } from "./segmentRows";
-import { useFilterValueText } from "./ConditionValue";
+import { useFilterValueLabel } from "@/components/audience/hooks/useFilterValueLabel";
 
 /**
  * Conditions in read mode: no inputs — a card per condition, "and" or "or" between them, inside the outlined group, a
@@ -65,6 +65,13 @@ const ConditionSummaryCard: React.FC<{ filter: FilterDTO; catalog: AudienceField
   );
 };
 
+/** The value as a sentence says it; "a person" for somebody the reader may not read. */
+const useValueWords = (field: AudienceField | null, dto: FieldDTO | null, filter: FilterDTO): string => {
+  const t = useTranslations("automationsSettings");
+  const value = useFilterValueLabel(field, dto, filter, { joining: "or" });
+  return value || (field?.valueSource === "people" && !isValuelessOperator(filter.op) ? t("conditions.aPerson") : "");
+};
+
 /** "is **Poland or Lithuania**" — the operator plain, the value in 500. */
 export const ConditionSentence: React.FC<{ filter: FilterDTO; field: AudienceField | null; dto: FieldDTO | null }> = ({
   filter,
@@ -72,7 +79,7 @@ export const ConditionSentence: React.FC<{ filter: FilterDTO; field: AudienceFie
   dto,
 }) => {
   const t = useTranslations("automationsSettings");
-  const value = useFilterValueText(field, dto, filter);
+  const value = useValueWords(field, dto, filter);
   return (
     <span className="text-body text-primary">
       {t.rich("conditions.sentence", {
@@ -89,6 +96,6 @@ export const ConditionLine: React.FC<{ filter: FilterDTO; catalog: AudienceField
   const t = useTranslations("automationsSettings");
   const field = catalog.find((c) => c.key === filter.field) ?? null;
   const dto = dtos.find((d) => d.id === filter.field) ?? null;
-  const value = useFilterValueText(field, dto, filter);
+  const value = useValueWords(field, dto, filter);
   return <>{t("conditions.line", { field: field?.label ?? dto?.label ?? unknownField(filter.field, dtos, t), op: t(`operator.${operatorWordKey(filter.op, filter.field)}`), value })}</>;
 };
