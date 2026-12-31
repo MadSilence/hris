@@ -1,7 +1,8 @@
 import { Home01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import type { EffectiveAccess } from "@/models/access";
 import en from "@/messages/en/search.json";
-import { buildSearchPages, matchSearchPages, PAGE_WORDS, type PageWordsKey } from "./searchPages";
+import { PAGE_WORDS, type PageWordsKey } from "@/lib/pageWords";
+import { buildSearchPages, matchSearchPages } from "./searchPages";
 
 const labels = { label: (key: string) => key, section: (groupTitle: string) => groupTitle, words: (key: PageWordsKey) => en.pages.words[key] };
 

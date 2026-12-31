@@ -8,6 +8,7 @@ import {
   type SettingsMenuItemKey,
 } from "@/components/modules/settings/config/settings.config";
 import { compareNames } from "@/lib/compareNames";
+import { PAGE_WORDS, splitWords, type PageWordsKey } from "@/lib/pageWords";
 
 /**
  * How the settings pages are named in the reader's language: the menu's own words (`settings` catalogue) and
@@ -34,23 +35,6 @@ export type SearchPage = {
 
 /** The sidebar's Settings item: every settings page is reached through it. */
 const SETTINGS_ICON = Settings01Icon;
-
-/** Pages a reader also finds by other words ("holidays" finds Public holidays): each names its words in the catalogue. */
-export const PAGE_WORDS = {
-  "/dashboard": "home",
-  "/organization/people": "people",
-  "/calendar": "calendar",
-  "/settings/time/public-holidays": "publicHolidays",
-  "/settings/time/leave-type": "leave",
-  "/settings/people/roles": "roles",
-  "/settings/people/attributes": "fields",
-  "/settings/general/offices": "offices",
-  "/settings/general/job-catalog": "jobCatalog",
-  "/settings/admin/logs": "logs",
-  "/processes": "processes",
-} as const;
-
-export type PageWordsKey = (typeof PAGE_WORDS)[keyof typeof PAGE_WORDS];
 
 /**
  * The pages index: the app's own destinations, as the sidebar already offers them to this reader,
@@ -80,7 +64,7 @@ export const buildSearchPages = (
   );
   return [...appPages, ...settingsPages].map((page) => {
     const key = PAGE_WORDS[page.href as keyof typeof PAGE_WORDS];
-    return key ? { ...page, words: labels.words(key).split(",").map((word) => word.trim()).filter(Boolean) } : page;
+    return key ? { ...page, words: splitWords(labels.words(key)) } : page;
   });
 };
 

@@ -7,6 +7,8 @@ export type SettingsFind = {
   icon: IconSvgElement;
   /** Where it is, as the reader sees it: "Company › Company". */
   place: string;
+  /** Other words it is found by. */
+  words?: string[];
 };
 
 /** Where the term starts a word of the label, or -1: "work" finds "Working days", not "Network". */
@@ -20,10 +22,16 @@ export const matchAt = (label: string, term: string): number => {
   return -1;
 };
 
-/** What the term finds, labels that begin with it first. Equal ones keep the menu's order. */
-export const findSettings = (all: SettingsFind[], term: string): SettingsFind[] =>
-  all
-    .map((find) => ({ find, at: matchAt(find.label, term) }))
-    .filter(({ at }) => at >= 0)
-    .sort((a, b) => Number(a.at > 0) - Number(b.at > 0))
+/** What the term finds: labels that begin with it, labels that hold it, then what is found by another word only. */
+export const findSettings = (all: SettingsFind[], term: string): SettingsFind[] => {
+  const rank = ({ label, words = [] }: SettingsFind): number => {
+    const at = matchAt(label, term);
+    if (at >= 0) return at === 0 ? 0 : 1;
+    return words.some((word) => matchAt(word, term) >= 0) ? 2 : -1;
+  };
+  return all
+    .map((find) => ({ find, rank: rank(find) }))
+    .filter((found) => found.rank >= 0)
+    .sort((a, b) => a.rank - b.rank)
     .map(({ find }) => find);
+};

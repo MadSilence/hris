@@ -15,6 +15,7 @@ import { useAttributeGroups } from "@/components/modules/settings/modules/attrib
 import { findSettings, matchAt, type SettingsFind } from "@/components/modules/settings/utils/findSettings";
 import { canAccess } from "@/models/access";
 import { cn } from "@/lib/cn";
+import { PAGE_WORDS, splitWords } from "@/lib/pageWords";
 import { WhatsNewBar } from "./WhatsNewBar";
 
 const FIELDS_PAGE = "/settings/people/attributes";
@@ -57,6 +58,7 @@ const SettingsContainer: React.FC = () => {
   const { access, loading, unavailable, error, refresh } = useAccess();
   const t = useTranslations("settings");
   const tNav = useTranslations("navigation");
+  const tSearch = useTranslations("search");
   const [term, setTerm] = React.useState("");
   const typed = term.trim();
 
@@ -84,15 +86,17 @@ const SettingsContainer: React.FC = () => {
           const { href } = item;
           const groupName = tNav(group.titleKey);
           const place = t("hub.place", { group: groupName, page: tNav(item.labelKey) });
+          const other = PAGE_WORDS[href as keyof typeof PAGE_WORDS];
+          const words = other && splitWords(tSearch(`pages.words.${other}`));
           const inside = (label: string): SettingsFind => ({ label, href, icon: group.icon, place });
           return [
-            { label: tNav(item.labelKey), href, icon: group.icon, place: groupName },
+            { label: tNav(item.labelKey), href, icon: group.icon, place: groupName, words },
             ...(item.finds ?? []).map((key) => inside(tNav(key))),
             ...(href === FIELDS_PAGE ? (fields.data ?? []).flatMap((section) => section.attributes.map((field) => inside(field.name))) : []),
           ];
         }),
       ),
-    [groups, fields.data, t, tNav],
+    [groups, fields.data, t, tNav, tSearch],
   );
   const found = findSettings(all, typed);
 
@@ -224,7 +228,7 @@ const Group: React.FC<{ group: (typeof settingsGroups)[number] }> = ({ group }) 
 
 const Found: React.FC<{ find: SettingsFind; term: string }> = ({ find, term }) => {
   const at = matchAt(find.label, term);
-  const end = at + term.length;
+  const end = at < 0 ? 0 : at + term.length;
   return (
     <Link
       href={find.href}
@@ -232,8 +236,8 @@ const Found: React.FC<{ find: SettingsFind; term: string }> = ({ find, term }) =
     >
       <Icon icon={find.icon} size="md" className="shrink-0 text-accent-text" />
       <span className="min-w-0 flex-1 truncate text-record text-primary">
-        {find.label.slice(0, at)}
-        <span className="font-medium">{find.label.slice(at, end)}</span>
+        {find.label.slice(0, Math.max(at, 0))}
+        <span className="font-medium">{find.label.slice(Math.max(at, 0), end)}</span>
         {find.label.slice(end)}
       </span>
       <span className="shrink-0 text-label font-normal text-tertiary">{find.place}</span>

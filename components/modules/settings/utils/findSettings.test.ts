@@ -15,4 +15,9 @@ describe("the Settings search", () => {
     const all = ["Remote work", "Working days", "Teams", "Working hours"].map(find);
     expect(findSettings(all, "work").map((one) => one.label)).toEqual(["Working days", "Working hours", "Remote work"]);
   });
+
+  it("finds a page by another word for it, after those found by name", () => {
+    const all = [{ ...find("Public holidays"), words: ["bank holidays"] }, find("Bank details")];
+    expect(findSettings(all, "bank").map((one) => one.label)).toEqual(["Bank details", "Public holidays"]);
+  });
 });
