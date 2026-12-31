@@ -1,4 +1,5 @@
 import { hrisApiAttendanceClient } from "@/api/modules/attendance/clients";
+import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 import type {
   AttendanceCapabilities,
   AttendanceEntry,
@@ -7,6 +8,7 @@ import type {
   AttendanceExportPreview,
   AttendanceExportRequest,
   AttendanceNotLogging,
+  PersonWorkSchedules,
   AttendanceLog,
   AttendanceMyWeek,
   AttendancePayPeriod,
@@ -89,6 +91,11 @@ export class HrisApiAttendanceService {
       q: body.q ?? null,
       filters: body.filters?.length ? body.filters : null,
     });
+  }
+
+  public async personalSchedules(): Promise<PersonWorkSchedules[]> {
+    const people = await hrisApiAttendanceClient.personalSchedules();
+    return people.map((person) => ({ ...person, avatarUrl: resolveBackendAssetUrl(person.avatarUrl) }));
   }
 
   public async notLogging(): Promise<AttendanceNotLogging[]> {

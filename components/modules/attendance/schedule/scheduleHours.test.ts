@@ -1,8 +1,6 @@
 import type { WorkSchedule } from "@/models/attendance";
-import { scheduleInForce, weeklyMinutes } from "@/components/modules/attendance/schedule/WorkSchedulePanel";
+import { scheduleInForce, weeklyMinutes } from "@/components/modules/attendance/schedule/scheduleHours";
 
-// The panel's hooks reach the app providers; the rule under test needs none of them.
-jest.mock("@/components/modules/attendance/hooks", () => ({}));
 
 const schedule = (id: string, effectiveFrom: string): WorkSchedule => ({
   id,

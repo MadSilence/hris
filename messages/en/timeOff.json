@@ -120,11 +120,6 @@
     "long": "{unit, select, years {{count, plural, one {# year} other {# years}}} other {{count, plural, one {# week} other {# weeks}}}}",
     "once": "once"
   },
-  "settingsPages": {
-    "attendance": {
-      "description": "What Attendance expects of people. Everybody works the company week at the company's working-day length, unless they have a personal schedule: hours per weekday, from a date on. Leave is not charged for a day with no hours, and time logged beyond a day's hours is overtime."
-    }
-  },
   "policies": {
     "assignGrant": {
       "label": "The period is already running. What {people, plural, one {this person gets} other {each person gets}} for it",

@@ -49,7 +49,7 @@ const ASKS_OTHERWISE: Record<string, string> = {
   "/settings/general/import": "the server refuses each kind of import by its own right, and the page shows the refusal",
   "/settings/general/offices": "opens the legal entities for whoever may read only those",
   "/hub/manage/settings": "HubManageGate, by the name of the right",
-  "/hub/manage/pages": "HubManageGate, by the name of the right",
+  "/hub/manage/pages?mustRead=1": "HubManageGate, by the name of the right",
   "/processes?tab=templates": "the page has a tab for processes too",
 };
 

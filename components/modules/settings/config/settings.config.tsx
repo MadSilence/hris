@@ -131,7 +131,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     feature: true,
     items: [
       { labelKey: "settingsMenu.items.attendance", href: "/settings/time/attendance", resources: ["SETTINGS.GENERAL"] },
-      { labelKey: "settingsMenu.items.overtime", resources: ["SETTINGS.GENERAL"] },
+      { labelKey: "settingsMenu.items.overtime", href: "/settings/time/overtime", resources: ["SETTINGS.GENERAL"] },
     ],
   },
   {
@@ -160,7 +160,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     feature: true,
     items: [
       { labelKey: "settingsMenu.items.hubPosting", href: "/hub/manage/settings", grants: [{ resource: "HUB.NEWS", action: "MANAGE" }, { resource: "HUB.HANDBOOK", action: "MANAGE" }] },
-      { labelKey: "settingsMenu.items.hubMustRead", href: "/hub/manage/pages", grants: [{ resource: "HUB.HANDBOOK", action: "EDIT" }] },
+      { labelKey: "settingsMenu.items.hubMustRead", href: "/hub/manage/pages?mustRead=1", grants: [{ resource: "HUB.HANDBOOK", action: "EDIT" }] },
     ],
   },
   {
