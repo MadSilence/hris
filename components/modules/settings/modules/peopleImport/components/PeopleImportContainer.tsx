@@ -50,7 +50,7 @@ export const PeopleImportContainer: React.FC = () => {
     setOpened(null);
     setFresh(false);
     setBatchId(ready);
-  });
+  }, discard.mutate);
 
   const files = batch.data ?? [];
   const id = files[0]?.batchId ?? null;

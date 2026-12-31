@@ -37,7 +37,7 @@ const FRESH = { reason: null, foreign: false, unrecognised: false } as const;
 const isArchive = (file: File) => /\.zip$/i.test(file.name);
 
 /** The files dropped, sent one after another into a batch the page names, and what became of each. */
-export const useImportFiles = (tooLarge: string, onRead: (batchId: string) => void) => {
+export const useImportFiles = (tooLarge: string, onRead: (batchId: string) => void, onGivenUp: (batchId: string) => void) => {
   const { internalApiClient } = useAppDataContext();
   const [files, setFiles] = useState<DroppedFile[]>([]);
   const batch = useRef(newId());
@@ -116,6 +116,10 @@ export const useImportFiles = (tooLarge: string, onRead: (batchId: string) => vo
     },
     /** Goes on with what was read. */
     goOn: handOver,
-    clear: () => setFiles([]),
+    /** Back to the start; what the server had read already is given up with it. */
+    clear: () => {
+      if (files.some((file) => file.state === "read")) onGivenUp(batch.current);
+      setFiles([]);
+    },
   };
 };

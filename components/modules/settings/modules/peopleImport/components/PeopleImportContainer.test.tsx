@@ -125,6 +125,19 @@ describe("dropping files", () => {
     expect(await screen.findByText("noddo found all this")).toBeInTheDocument();
   });
 
+  it("gives up what was read when other files are chosen instead", async () => {
+    fetchFile
+      .mockResolvedValueOnce(answer({ fileName: "people.csv", file: file({}), code: null, params: null }))
+      .mockResolvedValueOnce(answer({ fileName: "scan.csv", file: null, code: "IMP00006", params: [] }));
+    actions.discardPeopleImportsAction.mockResolvedValue({ status: "SUCCESS", data: undefined });
+    await show();
+    await drop("people.csv", "scan.csv");
+    fireEvent.click(await screen.findByRole("button", { name: "Choose other files" }));
+    expect(screen.getByText("Drop your files")).toBeInTheDocument();
+    const batchId = /batches\/([^/]+)\/files/.exec(fetchFile.mock.calls[0][0])?.[1];
+    await waitFor(() => expect(actions.discardPeopleImportsAction).toHaveBeenCalledWith(batchId));
+  });
+
   it("sends a file that did not upload again", async () => {
     fetchFile
       .mockRejectedValueOnce(new ServerError("down", { status: 502 }))
