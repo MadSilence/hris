@@ -14,6 +14,7 @@ export interface TimeOffDecisionContextDTO {
   request: TimeOffRequestDTO;
   requesterName: string | null;
   requesterGivenName?: string | null;
+  requesterAvatarUrl?: string | null;
   balance: EmployeeTimeOffBalanceDTO | null;
   otherLeave: TimeOffRequestDTO[];
   peersAway: TimeOffOverlapDTO[];

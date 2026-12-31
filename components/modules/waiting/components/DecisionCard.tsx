@@ -41,7 +41,7 @@ import { CardWindows } from "./CardWindows";
  * a skeleton — "Someone" would read as an answer.
  */
 const CardHeader: React.FC<{
-  face?: string | null;
+  face?: { name: string; avatarUrl?: string | null } | null;
   /** The person the card is about. The header is itself the card's link, so the name stays plain: links cannot nest. */
   personId?: string | null;
   name: React.ReactNode;
@@ -59,7 +59,7 @@ const CardHeader: React.FC<{
       <Skeleton className="my-0.5 h-3.5 w-40" />
     ) : (
       <span className="flex min-w-0 items-center gap-1.5 text-body leading-[18px] font-semibold text-primary">
-        {face && <NamedFace name={face} size={20} />}
+        {face && <NamedFace {...face} size={20} />}
         <PersonName id={personId} name={name} linked={false} className="truncate" />
       </span>
     )}
@@ -120,7 +120,7 @@ export const DecisionCard: React.FC<{
     header = (
       <CardHeader
         loading={!context.data}
-        face={name}
+        face={{ name, avatarUrl: context.data?.requesterAvatarUrl }}
         personId={card.request.userId}
         name={name}
         line={t(card.kind === "CANCELLATION" ? "waitingOnYou.wantsToCancel" : "waitingOnYou.wantsTimeOff", {
@@ -395,7 +395,7 @@ export const DecisionCard: React.FC<{
   } else if (card.kind === "PROFILE_CHANGE") {
     const { change } = card;
     const name = change.person.name ?? change.firstName;
-    header = <CardHeader face={name} personId={change.person.id} name={name} line={t("waitingOnYou.profileChange.wants", { what: change.what })} />;
+    header = <CardHeader face={{ name, avatarUrl: change.person.avatarUrl }} personId={change.person.id} name={name} line={t("waitingOnYou.profileChange.wants", { what: change.what })} />;
     when = dates.ago(change.askedAt);
     main = change.fields.every((f) => f.empties)
       ? t("waitingOnYou.profileChange.remove", { what: change.what })

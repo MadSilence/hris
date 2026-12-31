@@ -11,9 +11,12 @@ import { DecisionCard } from "./DecisionCard";
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-31" }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
+jest.mock("@/components/ui/NamedFace", () => ({
+  NamedFace: ({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) => <span data-testid="face">{`${name} ${avatarUrl}`}</span>,
+}));
 jest.mock("@/components/modules/hints", () => ({ useHint: () => ({}) }));
 jest.mock("@/components/modules/waiting/hooks/useDecisionContext", () => ({
-  useDecisionContext: () => ({ data: { requesterName: "Lena Novak", requesterGivenName: "Lena" } }),
+  useDecisionContext: () => ({ data: { requesterName: "Lena Novak", requesterGivenName: "Lena", requesterAvatarUrl: "/leave.png" } }),
   usePolicyName: () => "Vacation",
 }));
 jest.mock("@/components/modules/waiting/hooks/useChangeLine", () => ({ useChangeLine: () => () => "Riga → Vilnius" }));
@@ -40,7 +43,7 @@ const change: DeckCard = {
   key: "change", group: "DECIDE", kind: "PROFILE_CHANGE",
   change: partialMock<ProfileChangeCard>({
     firstName: "Lena", what: "address", askedAt: "2026-12-30T09:00:00Z",
-    person: partialMock<ProfileChangeCard["person"]>({ id: "u1", name: "Lena Novak" }),
+    person: partialMock<ProfileChangeCard["person"]>({ id: "u1", name: "Lena Novak", avatarUrl: "/change.png" }),
     fields: [partialMock<ProfileChangeCard["fields"][number]>({ id: "f1" }), partialMock<ProfileChangeCard["fields"][number]>({ id: "f2" })],
   }),
 };
@@ -52,6 +55,14 @@ const windows = (card: DeckCard, open: { finishing?: boolean; declining?: boolea
     onFinishingClose={jest.fn()} onDecliningClose={jest.fn()} firstName="Lena" policyName="Vacation"
   />
 );
+
+it.each([
+  ["a leave request", leave, "Lena Novak /leave.png"],
+  ["a profile change", change, "Lena Novak /change.png"],
+])("the card of %s shows its person's photo", (_, card, face) => {
+  render(<DecisionCard card={card} leaving={null} onApprove={jest.fn()} onDone={jest.fn()} />);
+  expect(screen.getByTestId("face")).toHaveTextContent(face);
+});
 
 describe("the windows a card is answered in", () => {
   it("opens the one its kind has, and none until it is asked for", () => {
