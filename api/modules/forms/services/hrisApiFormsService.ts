@@ -40,7 +40,6 @@ export class HrisApiFormsService {
   duplicate = (id: string) => hrisApiFormsClient.duplicate(id);
   copyFor = (id: string, usedBy: string) => hrisApiFormsClient.copyFor(id, usedBy);
   remove = (id: string) => hrisApiFormsClient.remove(id);
-  unarchive = (id: string) => hrisApiFormsClient.unarchive(id);
   profileFields = () => hrisApiFormsClient.profileFields();
   audience = async (to: FormAudience): Promise<AudiencePreview> => {
     const preview = await hrisApiFormsClient.audience(to);
