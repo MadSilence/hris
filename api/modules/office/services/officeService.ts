@@ -2,14 +2,10 @@ import { NewEntity, UpdatedEntity } from "@/models/misc";
 import { hrisOfficeClient } from "@/api/modules/office/clients";
 import { Office } from "@/models/office";
 import { CreateOfficeRequest, UpdateOfficeRequest } from "@/api/modules/office/dto";
-import { officeMapper } from "@/api/modules/office/mappers/officeMapper";
 
 export class OfficeService {
   public async getOffices(): Promise<Office[]> {
-    const response = await hrisOfficeClient.getOffices();
-    return response.map((office) =>
-      officeMapper.mapOfficeDtoToOffice(office)
-    );
+    return hrisOfficeClient.getOffices();
   }
 
   public async createOffice(
