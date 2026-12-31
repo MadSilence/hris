@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { useAccess } from "@/components/auth/useAccess";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { EXPORT_GRANTS, holdsAny, IMPORT_GRANTS, ImportExportPage } from "@/components/modules/settings/modules/importExport";
 import { PeopleImportContainer } from "@/components/modules/settings/modules/peopleImport";
 

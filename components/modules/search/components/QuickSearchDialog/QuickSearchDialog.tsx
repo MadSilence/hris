@@ -25,7 +25,7 @@ import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { useAccess } from "@/components/auth";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { MIN_SEARCH_LENGTH, QUICK_SEARCH_LIMIT, useGlobalSearch } from "@/components/modules/search/hooks";
 import {
