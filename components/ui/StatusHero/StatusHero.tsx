@@ -35,7 +35,7 @@ export function StatusHero({
   className,
 }: {
   tone: StatusHeroTone;
-  /** A `StatusHeroTile`, `StatusHeroDateTile` or `StatusHeroAvatar`. */
+  /** A `StatusHeroTile`, `StatusHeroIconTile`, `StatusHeroDateTile` or `StatusHeroAvatar`. */
   media: ReactNode;
   eyebrow?: { icon: IconSvgElement; text: string };
   title: ReactNode;
@@ -82,6 +82,15 @@ export function StatusHeroTile({ value, label, tone }: { value: string; label: s
   );
 }
 
+/** An icon on a white tile, where there is no number to show. */
+export function StatusHeroIconTile({ icon }: { icon: IconSvgElement }) {
+  return (
+    <div className="flex size-24 items-center justify-center rounded-card bg-card shadow-raised">
+      <Icon icon={icon} className="size-8 text-accent-text" />
+    </div>
+  );
+}
+
 /** A day on a white tile — "DEC / 14 / Mon · 14:30". */
 export function StatusHeroDateTile({ month, day, caption }: { month: string; day: string; caption: string }) {
   return (
@@ -111,7 +120,7 @@ export function StatusHeroAvatar({
         {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
         <AvatarFallback name={name}>{initials}</AvatarFallback>
       </Avatar>
-      <span className="absolute -right-1 -bottom-1 flex size-7 items-center justify-center rounded-pill bg-accent text-on-accent ring-2 ring-card">
+      <span className="absolute -right-1 -bottom-1 flex size-6.5 items-center justify-center rounded-pill bg-card text-accent-text shadow-raised">
         <Icon icon={badge} size="sm" />
       </span>
     </div>

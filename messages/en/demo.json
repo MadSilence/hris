@@ -20,14 +20,7 @@
   "goLive": {
     "title": "Go live",
     "description": "Turn this company into your real one. What you keep stays; the sample people and everything done in the demo are deleted.",
-    "status": {
-      "trial": "Trial — {days, plural, =0 {ends today} one {# day left} other {# days left}}",
-      "readOnly": "Trial ended — read-only",
-      "active": "Active",
-      "comped": "Active"
-    },
     "empty": {
-      "title": "Your company has no sample data",
       "body": "Going live only needs the company to be activated. Nothing is deleted."
     },
     "list": {
@@ -55,7 +48,8 @@
         "AUTOMATION": "Agents & flows"
       },
       "keepAll": "Keep all",
-      "deleteAll": "Delete all"
+      "deleteAll": "Delete all",
+      "cancel": "Not now"
     },
     "goes": {
       "title": "Deleted whatever you choose",
@@ -78,20 +72,26 @@
     "confirm": {
       "title": "Go live?",
       "body": "Once the company is activated, the sample people and everything done in the demo are deleted. This can’t be undone, and there is no way back to the demo.",
-      "confirm": "Request activation",
-      "cancel": "Cancel"
+      "confirm": "Request activation"
     },
     "requestedToast": "Activation requested",
     "state": {
-      "REQUESTED": "Waiting for activation. We will activate the company and let you know; nothing is deleted before that.",
-      "ACTIVATED": "Activated. Removing the sample data will start in a moment.",
-      "RUNNING": "Removing the sample data…",
-      "DONE": "Your company is live.",
-      "FAILED": "Going live stopped part of the way. Nothing you kept is lost."
+      "requestedTitle": "Waiting for activation",
+      "requestedLine": "We will activate the company and let you know; nothing is deleted before that.",
+      "runningTitle": "Removing the sample data…",
+      "runningLine": "Activated. Your own set-up stays as you chose.",
+      "failedTitle": "Going live stopped part of the way",
+      "failedLine": "Nothing you kept is lost. We’re on it — write if you need anything.",
+      "liveTitle": "Your company is live",
+      "liveLine": "Questions or a hand with setup? Write or book a call anytime.",
+      "liveLineWriteOnly": "Questions or a hand with setup? Write anytime."
     },
     "retry": "Try again",
     "requestedBy": "Requested by {name} on {date}",
-    "notAllowed": "Only the account owner can take the company live."
+    "notAllowed": "Only the account owner can take the company live.",
+    "open": "Go live",
+    "failed": "Could not ask for activation. Try again.",
+    "write": "Write a message"
   },
   "trial": {
     "banner": {
@@ -103,7 +103,8 @@
     "page": {
       "title": "Subscription",
       "pill": "Free trial",
-      "loading": "Loading the subscription"
+      "active": "Active",
+      "ended": "Trial ended"
     },
     "hero": {
       "daysLeft": "{days, plural, one {day left} other {days left}}",
@@ -130,42 +131,19 @@
       "gotIt": "Got it"
     },
     "card": {
-      "title": "Free trial",
-      "span": "Started {start} · ends <b>{end}</b>",
-      "spanPlain": "Started {start} · ends {end}",
-      "daysLeft": "{days, plural, =0 {Ends today} one {# day left} other {# days left}}",
+      "title": "Usage",
       "days": "Days",
-      "credits": "Assistant credits",
       "used": "{used, number} of {total, number} used",
-      "addedDays": "+{days, plural, one {# day} other {# days}}",
-      "addedCredits": "+{credits, number}"
+      "addedDays": "+{days, plural, one {# day} other {# days}}"
     },
     "person": {
+      "title": "Help",
       "role": "Your person at noddo",
       "line": "Questions, setup, a quick tour — write or book a call anytime.",
       "lineCall": "Questions before the call? Write anytime.",
       "lineWriteOnly": "Questions, setup, a quick tour — write anytime.",
       "write": "Write a message",
       "book": "Book a call"
-    },
-    "tips": {
-      "title": "Things to try",
-      "ask": {
-        "title": "Ask noddo",
-        "text": "Ask a question or hand it a job. It answers from your data, or keeps an eye on things for you.",
-        "example": "“Who’s off next week?”",
-        "link": "Ask noddo"
-      },
-      "timeOff": {
-        "title": "Book a day off",
-        "text": "See a request go from asking to approved in a few clicks.",
-        "link": "Try it"
-      },
-      "people": {
-        "title": "Make People your own",
-        "text": "Pick columns, group by team, filter — and save it as your view.",
-        "link": "Open People"
-      }
     },
     "window": {
       "title": "Want more time?",
@@ -188,7 +166,15 @@
       "sentTitle": "Sent to {name}",
       "sentLine": "You’ll get a reply at {email}.",
       "done": "Done",
-      "icsTitle": "noddo: {minutes} minutes with {name}"
+      "icsTitle": "noddo: {minutes} minutes with {name}",
+      "live": {
+        "title": "Write to {name}",
+        "callTitle": "Book a call with {name}",
+        "callLine": "{minutes} minutes with {name} — your questions answered, or a hand with setup.",
+        "noteStart": "Hi {name}, ",
+        "justAsk": "Write instead",
+        "bookedLine": "See you then."
+      }
     }
   }
 }

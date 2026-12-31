@@ -1,39 +1,24 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { CompanyState, GoLivePreview, GoLiveStatus } from "@/models/demo";
+import type { GoLivePreview } from "@/models/demo";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { GoLiveContainer } from "./GoLiveContainer";
+import { GoLiveSection } from "./GoLiveSection";
 
-let state: CompanyState;
-let status: GoLiveStatus | null = null;
 let preview: GoLivePreview;
 const requestGoLiveAction = jest.fn();
 
 jest.mock("@/components/modules/demo/hooks", () => ({
-  useCompanyState: () => ({ data: state, error: null }),
-  useGoLiveStatus: () => ({ data: status, error: null, isLoading: false, isSuccess: true }),
   useGoLivePreview: () => ({ data: preview, error: null }),
   useInvalidateDemo: () => jest.fn(),
 }));
 jest.mock("@/components/modules/demo/actions/goLiveActions", () => ({
   requestGoLiveAction: (...args: unknown[]) => requestGoLiveAction(...args),
-  retryGoLiveAction: jest.fn(),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 
-const trial: CompanyState = {
-  status: "TRIALING",
-  writable: true,
-  isDemo: true,
-  trialEndsAt: "2026-11-28T10:00:00Z",
-  trialDaysLeft: 9,
-  readOnlySince: null,
-  goLive: null,
-};
+const open = () => fireEvent.click(screen.getByRole("button", { name: "Go live" }));
 
-describe("GoLiveContainer", () => {
+describe("GoLiveSection", () => {
   beforeEach(() => {
-    state = trial;
-    status = null;
     requestGoLiveAction.mockReset();
     preview = {
       isDemo: true,
@@ -46,7 +31,8 @@ describe("GoLiveContainer", () => {
   });
 
   it("lists what goes regardless and what to keep, with the suggestion chosen", () => {
-    render(<GoLiveContainer />);
+    render(<GoLiveSection />);
+    open();
     expect(screen.getByText("24 sample people")).toBeInTheDocument();
     expect(screen.getByText("7 time off requests")).toBeInTheDocument();
     expect(screen.getByText("You changed it")).toBeInTheDocument();
@@ -54,12 +40,14 @@ describe("GoLiveContainer", () => {
   });
 
   it("says the changes planned for a date go too, roles given on a date included, and only when there are some", () => {
-    const { unmount } = render(<GoLiveContainer />);
+    const { unmount } = render(<GoLiveSection />);
+    open();
     expect(screen.queryByText(/planned change/)).not.toBeInTheDocument();
     unmount();
 
     preview.counts.plannedChanges = 3;
-    render(<GoLiveContainer />);
+    render(<GoLiveSection />);
+    open();
     expect(screen.getByText(/^3 planned changes, a role given or taken on a date included/)).toBeInTheDocument();
   });
 
@@ -69,14 +57,16 @@ describe("GoLiveContainer", () => {
       ...preview.items[0], reason: "IN_USE",
       usedBy: [{ kind: "VIEW", id: "v1", name: "Engineers" }, { kind: "AUTOMATION", id: "a1", name: "Welcome pack" }],
     };
-    render(<GoLiveContainer />);
+    render(<GoLiveSection />);
+    open();
     expect(screen.getByText("Used by Engineers, Welcome pack")).toBeInTheDocument();
     expect(screen.queryByText("Used by your people")).not.toBeInTheDocument();
   });
 
   it("asks once, naming what cannot be undone, and sends what is kept", async () => {
     requestGoLiveAction.mockResolvedValue({ status: ActionStatus.SUCCESS, data: null });
-    render(<GoLiveContainer />);
+    render(<GoLiveSection />);
+    open();
 
     fireEvent.click(screen.getByRole("button", { name: "Request activation" }));
     expect(screen.getByText(/This can’t be undone, and there is no way back to the demo\./)).toBeInTheDocument();
@@ -85,22 +75,23 @@ describe("GoLiveContainer", () => {
     await waitFor(() => expect(requestGoLiveAction).toHaveBeenCalledWith(["ORG_UNIT:d1"]));
   });
 
-  it("an empty trial has nothing to choose: activation only", () => {
-    preview = { isDemo: false, items: [], counts: {} };
-    state = { ...trial, isDemo: false };
-    render(<GoLiveContainer />);
-    expect(screen.getByText("Your company has no sample data")).toBeInTheDocument();
+  it("opens the list only when asked, and closes it without asking anything of noddo", () => {
+    render(<GoLiveSection />);
     expect(screen.queryByText("What to keep")).not.toBeInTheDocument();
-    expect(screen.queryByText(/the sample people and everything done in the demo are deleted/)).not.toBeInTheDocument();
+    open();
+    fireEvent.click(screen.getByRole("button", { name: "Not now" }));
+    expect(screen.queryByText("What to keep")).not.toBeInTheDocument();
+    expect(requestGoLiveAction).not.toHaveBeenCalled();
   });
 
-  it("after asking, says it waits for activation and offers nothing to change", () => {
-    status = {
-      status: "REQUESTED", step: null, requestedAt: "2026-11-14T10:00:00Z", requestedByName: "Petr K",
-      activatedAt: null, activatedBy: null, finishedAt: null, counts: null, errorDetail: null,
-    };
-    render(<GoLiveContainer />);
-    expect(screen.getByText(/Waiting for activation/)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Request activation" })).not.toBeInTheDocument();
+  it("an empty trial has nothing to choose: the confirmation at once, and nothing said to be deleted", async () => {
+    requestGoLiveAction.mockResolvedValue({ status: ActionStatus.SUCCESS, data: null });
+    preview = { isDemo: false, items: [], counts: {} };
+    render(<GoLiveSection />);
+    open();
+    expect(screen.queryByText("What to keep")).not.toBeInTheDocument();
+    expect(screen.queryByText(/the sample people and everything done in the demo are deleted/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Request activation" }));
+    await waitFor(() => expect(requestGoLiveAction).toHaveBeenCalledWith([]));
   });
 });

@@ -1,1 +1,1 @@
-export { StatusHero, StatusHeroTile, StatusHeroDateTile, StatusHeroAvatar, type StatusHeroTone } from "./StatusHero";
+export { StatusHero, StatusHeroTile, StatusHeroIconTile, StatusHeroDateTile, StatusHeroAvatar, type StatusHeroTone } from "./StatusHero";

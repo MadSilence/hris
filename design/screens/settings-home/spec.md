@@ -81,7 +81,6 @@ The sidebar in these frames is a stand-in: build with the product's real sidebar
 
 ## Built
 Laid over the frames at 1710 × 1112 in the main states and windows; 1470 × 956, loading, error and the AI panel not compared. Differences from the frames:
-- Company hub lists *Reminders and celebrations*.
-- *Overtime* is shown as *Soon*: it has no page. *Who can post* is left out: posting is set in roles.
+- *Overtime* and *Folders* are shown as *Soon*: they have no page. *Who can post* opens Manage hub › Settings.
 - Approvals, Notifications and Support left the menu: they were pages with nothing on them.
 - The changes of 31 December (the air around the groups, the line under *What’s new*) are in the code and not seen running yet.

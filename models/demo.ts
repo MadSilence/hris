@@ -126,7 +126,10 @@ export type TrialGrant = { id: string; days: number; credits: number; grantedAt:
 /** Where the window's embed books the call; null when no call can be booked. */
 export type TrialBooking = { organization: string; slug: string };
 
-/** Settings › Subscription for an admin who may manage billing (`GET /billing/trial`); null outside a trial. */
+/**
+ * Settings › Subscription for an admin who may manage billing (`GET /billing/trial`). A
+ * live company keeps its person and the way to reach them; what is of the trial is empty.
+ */
 export type TrialView = {
   status: SubscriptionStatus;
   startedAt: string;
@@ -141,6 +144,8 @@ export type TrialView = {
   grant: TrialGrant | null;
   booking: TrialBooking | null;
 };
+
+export const isLive = (status: SubscriptionStatus): boolean => status === "ACTIVE" || status === "COMPED";
 
 /** The banner and the ask come only in the trial's last days. */
 export const TRIAL_ASK_DAYS = 5;

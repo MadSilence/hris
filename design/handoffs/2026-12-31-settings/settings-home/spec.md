@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-home
 owner: Ulia
 updated: 2026-12-31
@@ -75,4 +75,8 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+- **Where to see it:** `/settings`.
+- **Differs from the design:**
+  - **Folders and Overtime are shown as Soon**: they have no page yet.
+  - **Who can post opens Manage hub › Settings**; the block it leads to comes with that page.
+- Not laid over its frames in a browser yet.

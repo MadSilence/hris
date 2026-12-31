@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-subscription
 owner: Ulia
 updated: 2026-12-31
@@ -76,4 +76,13 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+- **Where to see it:** Settings › Subscription.
+- **Differs from the design:**
+  - **No bar for assistant credits** until credits are counted: the number is always 0 today.
+  - **Go live opens the list in place**, under its row: what is deleted whatever you choose, and what to keep. One confirmation follows, with Cancel. An empty company gets the confirmation at once.
+  - **Stopped part of the way keeps Try again**, beside Write a message.
+  - **Waiting says who asked and when.**
+  - **A live company writes and books in the same window**, with words of its own. A call it books is not shown on the page afterwards.
+  - **The tips are gone**, as in the frames.
+  - **Where no call can be booked**, the lines do not name one.
+- Not laid over its frames in a browser yet.

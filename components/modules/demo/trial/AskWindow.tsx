@@ -21,7 +21,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import type { TrialCall, TrialView } from "@/models/demo";
+import { isLive, type TrialCall, type TrialView } from "@/models/demo";
 import { sendTrialNoteAction, trialCallLinkAction } from "../actions/trialActions";
 import { NeetoCalEmbed } from "./NeetoCalEmbed";
 import { isoDayIn, videoKind, zoneCity } from "./trialFormat";
@@ -85,21 +85,26 @@ function CallView({ view, onNote, onBooked }: { view: TrialView; onNote: () => v
   const t = useTranslations("demo.trial.window");
   const [token, setToken] = useState<string | null | undefined>(undefined);
   const name = firstWordOf(view.person.name);
+  const live = isLive(view.status);
 
   useEffect(() => {
-    let live = true;
+    let here = true;
     trialCallLinkAction().then((result) => {
       // Without a token the form is filled by hand: still a booking, so the window goes on.
-      if (live) setToken(result.status === ActionStatus.SUCCESS ? (result.data ?? null) : null);
+      if (here) setToken(result.status === ActionStatus.SUCCESS ? (result.data ?? null) : null);
     });
     return () => {
-      live = false;
+      here = false;
     };
   }, []);
 
   return (
     <>
-      <Header view={view} title={t("title")} line={t("callLine", { minutes: 20, name })} />
+      <Header
+        view={view}
+        title={live ? t("live.callTitle", { name }) : t("title")}
+        line={live ? t("live.callLine", { minutes: 20, name }) : t("callLine", { minutes: 20, name })}
+      />
       <div className="mt-6 h-110 overflow-hidden rounded-card border border-divider">
         {view.booking && token !== undefined ? (
           <NeetoCalEmbed
@@ -117,7 +122,7 @@ function CallView({ view, onNote, onBooked }: { view: TrialView; onNote: () => v
       <div className="mt-6 flex items-center justify-between gap-4">
         <Button type="button" variant="ghost" className="text-secondary" onClick={onNote}>
           <Icon icon={PencilEdit02Icon} size="sm" />
-          {t("justAsk")}
+          {live ? t("live.justAsk") : t("justAsk")}
         </Button>
         <span className="text-hint text-tertiary">{t("byNeeto")}</span>
       </div>
@@ -133,7 +138,7 @@ function BookedView({ view, email, onDone }: { view: TrialView; email: string; o
   const words = call ? callWords(call) : null;
   return (
     <>
-      <Header view={view} badge={Tick02Icon} title={t("bookedTitle", { name })} line={t("bookedLine")} />
+      <Header view={view} badge={Tick02Icon} title={t("bookedTitle", { name })} line={isLive(view.status) ? t("live.bookedLine") : t("bookedLine")} />
       <ul className="mt-6 flex flex-col gap-3 rounded-tint bg-subtle p-4 text-body text-secondary">
         {call && words && (
           <>
@@ -180,7 +185,8 @@ function NoteView({
   const t = useTranslations("demo.trial.window");
   const tCommon = useTranslations("common");
   const name = firstWordOf(view.person.name);
-  const start = t("noteStart", { name });
+  const live = isLive(view.status);
+  const start = live ? t("live.noteStart", { name }) : t("noteStart", { name });
   const [text, setText] = useState(start);
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
@@ -197,7 +203,8 @@ function NoteView({
   useEffect(() => onDirtyChange(text !== start), [text, start, onDirtyChange]);
 
   const send = async () => {
-    if (!text.trim()) {
+    // A greeting alone asks for nothing.
+    if (!text.trim() || (live && text.trim() === start.trim())) {
       setError(tCommon("validation.required"));
       field.current?.focus();
       return;
@@ -220,7 +227,7 @@ function NoteView({
         void send();
       }}
     >
-      <Header view={view} title={t("title")} line={t("noteLine", { name })} />
+      <Header view={view} title={live ? t("live.title", { name }) : t("title")} line={t("noteLine", { name })} />
       <div className="mt-6 flex flex-col">
         <Textarea
           ref={field}
