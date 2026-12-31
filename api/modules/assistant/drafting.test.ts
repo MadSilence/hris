@@ -12,6 +12,7 @@ jest.mock("./turns", () => ({
   assistantTurns: { reserve: async () => ({}), settle: async () => undefined },
 }));
 
+import { ServerError, UnauthorizedError, ValidationError } from "@/components/clients/exceptions";
 import { draftDefinition } from "./drafting";
 
 const answer = (definition: Record<string, unknown>) => ({
@@ -52,7 +53,7 @@ describe("draftDefinition", () => {
   });
 
   it("sends a definition Java cannot read back once for repair, instead of handing it on", async () => {
-    check.mockRejectedValueOnce(new Error("Validation error.")).mockResolvedValue({ problems: [] });
+    check.mockRejectedValueOnce(new ValidationError("Validation error.", { status: 422 })).mockResolvedValue({ problems: [] });
     const { client, create } = clientAnswering(answer(wrong), answer(right));
 
     const draft = await draftDefinition(call(client), "a task when someone joins", null);
@@ -62,8 +63,18 @@ describe("draftDefinition", () => {
     expect(draft?.definition).toEqual(right);
   });
 
+  it.each([
+    ["an outage", new ServerError("Down", { status: 503 })],
+    ["an ended session", new UnauthorizedError("Session ended", { status: 401 })],
+  ])("takes %s for what it is, not for a mistake a second paid call would mend", async (_, error) => {
+    check.mockRejectedValue(error);
+    const { client, create } = clientAnswering(answer(right), answer(right));
+    await expect(draftDefinition(call(client), "a task when someone joins", null)).rejects.toBe(error);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
   it("gives up when the repair is still unreadable", async () => {
-    check.mockRejectedValue(new Error("Validation error."));
+    check.mockRejectedValue(new ValidationError("Validation error.", { status: 422 }));
     const { client } = clientAnswering(answer(wrong), answer(wrong));
     expect(await draftDefinition(call(client), "a task when someone joins", null)).toBeNull();
   });

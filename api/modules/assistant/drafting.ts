@@ -1,12 +1,7 @@
-import type Anthropic from "@anthropic-ai/sdk";
-import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
 import { hrisApiAutomationsService } from "@/api/modules/automations/services";
 import { helpArticle } from "@/content/help";
 import type { AutomationCheck, AutomationDefinition } from "@/models/automations";
-import { meteredCall, streamed } from "./modelCall";
-
-/** The drafting model's whole answer, as structured output. */
-type DraftAnswer = { outcome: "draft" | "cantDo"; name: string; message: string; definitionJson: string };
+import { CATALOGUE_CHARS, draftWithRepair, isRefusal, type DraftCall } from "./draftWithRepair";
 
 export type Draft = {
   outcome: "draft" | "cantDo";
@@ -15,21 +10,6 @@ export type Draft = {
   definition: AutomationDefinition;
   check: AutomationCheck | null;
 };
-
-const ANSWER_SCHEMA = {
-  type: "object",
-  properties: {
-    outcome: { type: "string", enum: ["draft", "cantDo"] },
-    name: { type: "string" },
-    message: { type: "string" },
-    definitionJson: { type: "string" },
-  },
-  required: ["outcome", "name", "message", "definitionJson"],
-  additionalProperties: false,
-} as const;
-
-/** What the catalogue may weigh in the prompt: a large company's fields are cut, not the request. */
-const CATALOGUE_CHARS = 40_000;
 
 /** The definition's field names as Java reads them; a name outside these is refused before any check runs. */
 const SHAPE = `The shape (every field optional unless the step type needs it; omit what does not apply):
@@ -57,90 +37,45 @@ The catalogue (JSON):
 ${catalogue.slice(0, CATALOGUE_CHARS)}`;
 };
 
-/** One drafting call's budget and model. today is the company's date: without it "next month" is the model's guess. */
-export type DraftCall = { client: Anthropic; turnId: string; model: string; maxTokens: number; today?: string };
-
-/**
- * The instructions as a cached block: they carry the whole catalogue and are the same on every prompt, and what is not
- * read from the cache counts toward the conversation's cap — three uncached drafts fill it.
- */
-export const cachedSystem = (text: string) => [{ type: "text" as const, text, cache_control: { type: "ephemeral" as const } }];
-
-export const todayLine = (today: string | undefined): string => (today ? `Today is ${today}.\n\n` : "");
-
-const answerOf = (message: Anthropic.Message): DraftAnswer | null => {
-  const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  try {
-    const value = JSON.parse(text) as DraftAnswer;
-    return typeof value.definitionJson === "string" ? value : null;
-  } catch {
-    return null;
-  }
+const definitionOf = (value: unknown): AutomationDefinition | null => {
+  const definition = value as AutomationDefinition | null;
+  return definition && Array.isArray(definition.steps) ? definition : null;
 };
 
-const definitionOf = (answer: DraftAnswer): AutomationDefinition | null => {
-  try {
-    const value = JSON.parse(answer.definitionJson) as AutomationDefinition;
-    return value && Array.isArray(value.steps) ? value : null;
-  } catch {
-    return null;
-  }
-};
+/** A definition the server could not read at all: usually a field name it does not know. */
+const UNREADABLE = "The builder could not read the definition: a field name is not one of the shape's. Use only those names.";
 
-/** Why a draft came to nothing, for the server's log: the chat only says it could not be drafted. Never the request. */
-const gaveUp = (why: string, draft: Draft | null): Draft | null => {
-  console.warn(`Flow drafting gave up: ${why}`);
-  return draft;
-};
+const repairOf = (problems: string) => `The builder found problems. Fix them and answer again:\n${problems}`;
 
-/**
- * Drafts an automation from the person's words: one call to the drafting model, the result checked by Java the way
- * the builder checks it, and sent back once for repair when it has problems. Each call is reserved on the turn.
- */
+/** Drafts a flow from the person's words, checked the way the builder checks it. */
 export const draftDefinition = async (
   call: DraftCall,
   request: string,
   current: AutomationDefinition | null,
 ): Promise<Draft | null> => {
   const catalogue = JSON.stringify(await hrisApiAutomationsService.catalog());
-  const system = instructions(catalogue);
-  const messages: MessageParam[] = [
-    {
-      role: "user",
-      content: `${todayLine(call.today)}${current ? `The current definition:\n${JSON.stringify(current)}\n\n` : ""}The request:\n<request>${request}</request>`,
+  return draftWithRepair<AutomationDefinition, Draft>({
+    what: "Flow",
+    call,
+    system: instructions(catalogue),
+    first: `${current ? `The current definition:\n${JSON.stringify(current)}\n\n` : ""}The request:\n<request>${request}</request>`,
+    field: "definitionJson",
+    parse: definitionOf,
+    check: async (definition, words) => {
+      let check: AutomationCheck | null;
+      try {
+        check = await hrisApiAutomationsService.check({ definition });
+      } catch (error) {
+        if (!isRefusal(error)) throw error;
+        return { draft: null, repair: repairOf(UNREADABLE) };
+      }
+      const problems = check?.problems ?? [];
+      return {
+        draft: { ...words, definition, check: check ?? null },
+        repair: problems.length > 0
+          ? repairOf(JSON.stringify(problems.map((p) => ({ step: p.stepId, field: p.field, problem: p.message }))))
+          : null,
+      };
     },
-  ];
-  let draft: Draft | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const reply = await meteredCall(call.turnId, {
-      model: call.model,
-      max_tokens: call.maxTokens,
-      system: cachedSystem(system),
-      messages,
-      output_config: { format: { type: "json_schema", schema: ANSWER_SCHEMA } },
-    }, streamed(call.client));
-    if (reply.stop_reason === "refusal") return gaveUp("the model refused", null);
-    // Any other stop leaves an answer the schema does not vouch for, even when it parses.
-    const answer = reply.stop_reason === "end_turn" ? answerOf(reply) : null;
-    const definition = answer && definitionOf(answer);
-    if (!answer || !definition) {
-      return gaveUp(`an answer it could not read (stop: ${reply.stop_reason}, attempt ${attempt + 1})`, draft);
-    }
-    const check = await hrisApiAutomationsService.check({ definition }).catch(() => undefined);
-    draft = { outcome: answer.outcome, name: answer.name, message: answer.message, definition, check: check ?? null };
-    // A refused check is a definition Java could not read at all — usually a field name it does not know.
-    const problems = check === undefined
-      ? "The builder could not read the definition: a field name is not one of the shape's. Use only those names."
-      : check && check.problems.length > 0
-        ? JSON.stringify(check.problems.map((p) => ({ step: p.stepId, field: p.field, problem: p.message })))
-        : null;
-    if (!problems) break;
-    // Still unreadable after the repair: nothing the card or the editor could show.
-    if (attempt === 1) return check === undefined ? gaveUp(`a definition the builder could not read: ${problems}`, null) : draft;
-    messages.push(
-      { role: "assistant", content: reply.content.map((b) => (b.type === "text" ? { type: "text" as const, text: b.text } : null)).filter((b) => b !== null) },
-      { role: "user", content: `The builder found problems. Fix them and answer again:\n${problems}` },
-    );
-  }
-  return draft;
+  });
 };

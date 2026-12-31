@@ -1,5 +1,3 @@
-import type Anthropic from "@anthropic-ai/sdk";
-import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
@@ -9,28 +7,9 @@ import { REPORT_DATASETS } from "@/api/modules/operations/read/listReportFields"
 import { reportDefinitionOf, type ReportArgs } from "@/api/modules/operations/read/runReport";
 import { validateArgs } from "@/api/modules/operations/validate";
 import { reportKind } from "@/api/modules/proposals/kinds";
-import { cachedSystem, todayLine, type DraftCall } from "./drafting";
-import { meteredCall, streamed } from "./modelCall";
-
-/** The drafting model's whole answer, as structured output. */
-type ReportDraftAnswer = { outcome: "draft" | "cantDo"; name: string; message: string; reportJson: string };
+import { CATALOGUE_CHARS, draftWithRepair, isRefusal, type DraftCall } from "./draftWithRepair";
 
 export type ReportDraft = { outcome: "draft" | "cantDo"; name: string; message: string; definition: ReportDefinition };
-
-const ANSWER_SCHEMA = {
-  type: "object",
-  properties: {
-    outcome: { type: "string", enum: ["draft", "cantDo"] },
-    name: { type: "string" },
-    message: { type: "string" },
-    reportJson: { type: "string" },
-  },
-  required: ["outcome", "name", "message", "reportJson"],
-  additionalProperties: false,
-} as const;
-
-/** What the catalogue may weigh in the prompt: a large company's fields are cut, not the request. */
-const CATALOGUE_CHARS = 40_000;
 
 const instructions = (catalogue: string, references: string): string => `You change a noddo report that is open in the report editor. You answer with JSON only, matching the schema you were given.
 - reportJson is the whole report as JSON text, in the arguments propose_report takes, without the name: {"dataset"?, "filters"?, "shape"?, "measures": [{"id", "field"?}], "groupBy"?: [{"field", "bucket"?}], "asOf"? | "from"? + "to"? + "step"?, "compareTo"?}. Start from the current report when there is one and change only what the request asks.
@@ -83,16 +62,6 @@ const unitsOf = async (kind: (typeof REFERENCE_KINDS)[number]): Promise<{ id: st
   return Array.isArray(items) ? items.map((u) => ({ id: u.id, name: u.name })) : [];
 };
 
-const answerOf = (message: Anthropic.Message): ReportDraftAnswer | null => {
-  const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
-  try {
-    const value = JSON.parse(text) as ReportDraftAnswer;
-    return typeof value.reportJson === "string" ? value : null;
-  } catch {
-    return null;
-  }
-};
-
 /**
  * Why these arguments are not a report the reader may run, or null: the checks propose_report makes before it shows a
  * card — its schema, the definition it composes, and a run of the report with the reader's rights.
@@ -106,25 +75,18 @@ const problemOf = async (args: ReportArgs & { name: string }): Promise<{ problem
     const preview = await reportKind.preview(args);
     if (preview.blocked) return { problem: preview.blocked };
   } catch (error) {
-    if (error instanceof UnauthorizedError) throw error;
+    if (!isRefusal(error)) throw error;
     return { problem: (await toActionError(error, "report draft")).errorMessage ?? "The report was refused." };
   }
   return built;
 };
 
-const parse = (json: string): Record<string, unknown> | null => {
-  try {
-    const value = JSON.parse(json) as unknown;
-    return value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : null;
-  } catch {
-    return null;
-  }
-};
+const argsOf = (value: unknown): ReportArgs | null =>
+  value && typeof value === "object" && !Array.isArray(value) ? (value as ReportArgs) : null;
 
 /**
- * Changes the report in the editor from the person's words: one call to the drafting model, the answer checked the
- * way propose_report checks a report before its card, and sent back once for repair. Each call is reserved on the
- * turn; nothing is stored as a proposal, since the editor's own Save is what saves.
+ * Changes the report in the editor from the person's words, checked the way propose_report checks a report before its
+ * card. Nothing is stored as a proposal, since the editor's own Save is what saves.
  */
 export const draftReport = async (
   call: DraftCall,
@@ -132,34 +94,18 @@ export const draftReport = async (
   current: ReportDefinition | null,
 ): Promise<ReportDraft | null> => {
   const { catalogue, references } = await catalogueText();
-  const system = instructions(catalogue, references);
-  const messages: MessageParam[] = [
-    {
-      role: "user",
-      content: `${todayLine(call.today)}${current ? `The current report:\n${JSON.stringify(current)}\n\n` : ""}The request:\n<request>${request}</request>`,
+  return draftWithRepair<ReportArgs, ReportDraft>({
+    what: "Report",
+    call,
+    system: instructions(catalogue, references),
+    first: `${current ? `The current report:\n${JSON.stringify(current)}\n\n` : ""}The request:\n<request>${request}</request>`,
+    field: "reportJson",
+    parse: argsOf,
+    check: async (args, words) => {
+      const checked = await problemOf({ ...args, name: words.name.slice(0, 200) || "Report" });
+      return "definition" in checked
+        ? { draft: { ...words, definition: checked.definition }, repair: null }
+        : { draft: null, repair: `That report cannot be run: ${checked.problem}\nFix it and answer again.` };
     },
-  ];
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const reply = await meteredCall(call.turnId, {
-      model: call.model,
-      max_tokens: call.maxTokens,
-      system: cachedSystem(system),
-      messages,
-      output_config: { format: { type: "json_schema", schema: ANSWER_SCHEMA } },
-    }, streamed(call.client));
-    if (reply.stop_reason === "refusal") return null;
-    // Any other stop leaves an answer the schema does not vouch for, even when it parses.
-    const answer = reply.stop_reason === "end_turn" ? answerOf(reply) : null;
-    const args = answer && parse(answer.reportJson);
-    if (!answer || !args) return null;
-    const checked = await problemOf({ ...(args as ReportArgs), name: answer.name.slice(0, 200) || "Report" });
-    if ("definition" in checked) {
-      return { outcome: answer.outcome, name: answer.name, message: answer.message, definition: checked.definition };
-    }
-    messages.push(
-      { role: "assistant", content: reply.content.map((b) => (b.type === "text" ? { type: "text" as const, text: b.text } : null)).filter((b) => b !== null) },
-      { role: "user", content: `That report cannot be run: ${checked.problem}\nFix it and answer again.` },
-    );
-  }
-  return null;
+  });
 };

@@ -11,6 +11,7 @@ jest.mock("./turns", () => ({
   assistantTurns: { reserve: jest.fn().mockResolvedValue({}), settle: jest.fn().mockResolvedValue(undefined) },
 }));
 
+import { ServerError } from "@/components/clients/exceptions";
 import { draftReport } from "./reportDrafting";
 
 const answer = (report: Record<string, unknown>, outcome = "draft") => ({
@@ -52,6 +53,14 @@ describe("draftReport", () => {
     const second = create.mock.calls[1][0] as { messages: { content: unknown }[] };
     expect(JSON.stringify(second.messages.at(-1))).toContain("No such measure.");
     expect(draft?.definition.measures).toMatchObject([{ id: "headcount" }]);
+  });
+
+  it("takes an outage for what it is, not for a mistake a second paid call would mend", async () => {
+    const down = new ServerError("Down", { status: 503 });
+    preview.mockRejectedValue(down);
+    const { client, create } = clientAnswering(answer({ measures: [{ id: "headcount" }] }));
+    await expect(draftReport({ client, turnId: "t1", model: "m", maxTokens: 100 }, "count", null)).rejects.toBe(down);
+    expect(create).toHaveBeenCalledTimes(1);
   });
 
   it("gives the model the company's date, so \"end of last year\" is counted from it", async () => {
