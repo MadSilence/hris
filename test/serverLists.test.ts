@@ -15,6 +15,7 @@ import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyAp
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import type { TimeOffCancellationCause } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestDTO";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestStatus";
+import { SINGLE_VALUED } from "@/components/audience/assignment/provenance/ProvenanceMarker";
 import { LEDGER_REASONS } from "@/components/modules/timeOff/lib/ledgerReasons";
 import type { CelebrationKind } from "@/models/home";
 import type { NotificationOutcome } from "@/models/notifications/Notification";
@@ -77,6 +78,13 @@ const LISTS: [enumFile: string, web: readonly string[]][] = [
 withBackend("the web's lists are the backend's (needs hris-api beside hris)", () => {
   it.each(LISTS)("%s", (enumFile, web) => {
     expect([...web].sort()).toEqual(constantsOf(path.join(BACKEND, `${enumFile}.java`)).sort());
+  });
+
+  it("what a person has at most one of", () => {
+    const enumSource = source(path.join(BACKEND, "entities/assignment/AssignableType.java"));
+    const single = [...enumSource.matchAll(/\b([A-Z_]+)\([^()]*,\s*true\)/g)].map((m) => m[1]);
+    expect(single).not.toHaveLength(0);
+    expect([...SINGLE_VALUED].sort()).toEqual(single.sort());
   });
 
   it("the reasons a balance's history can put into words", () => {

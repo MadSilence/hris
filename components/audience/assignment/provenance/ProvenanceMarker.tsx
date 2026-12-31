@@ -21,7 +21,8 @@ export const PROVENANCE_FIELD_TYPES: Record<string, AssignableType> = {
   "sys:job": "JOB",
 };
 
-const SINGLE_VALUED = new Set<AssignableType>(["OFFICE", "DEPARTMENT", "LEGAL_ENTITY", "JOB"]);
+/** What a person has at most one of: giving another replaces it. */
+export const SINGLE_VALUED: ReadonlySet<AssignableType> = new Set<AssignableType>(["OFFICE", "DEPARTMENT", "LEGAL_ENTITY", "JOB"]);
 
 /**
  * Whose decision a value is: "From rule: …" when a live rule set it; for a hand value that holds a rule off,
