@@ -3,15 +3,14 @@
 import { useTranslations } from "next-intl";
 import React from "react";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Badge } from "@/components/desact/badge";
 import { cn } from "@/lib/cn";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 type Props = React.HTMLAttributes<HTMLDivElement> & {
   name: string;
   jobName?: string | null;
   avatarUrl?: string | null;
-  initials: string;
   /** "row" is the compact list line; "card" is the square tile used on the block canvas. */
   variant?: "row" | "card";
   selected?: boolean;
@@ -33,7 +32,6 @@ export const PersonChip = React.forwardRef<HTMLDivElement, Props>(function Perso
     name,
     jobName,
     avatarUrl,
-    initials,
     variant = "row",
     selected,
     matched,
@@ -63,10 +61,7 @@ export const PersonChip = React.forwardRef<HTMLDivElement, Props>(function Perso
   if (variant === "card") {
     return (
       <div ref={ref} title={title} className={cn("flex flex-col items-center gap-1 rounded-popover p-2 shadow-raised", shared)} {...rest}>
-        <Avatar className="size-9 flex-none">
-          {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-          <AvatarFallback name={name}>{initials}</AvatarFallback>
-        </Avatar>
+        <PersonAvatar name={name} avatarUrl={avatarUrl} size={36} />
         <span className="w-full text-center">
           <span className="line-clamp-2 text-hint font-medium text-primary">{name}</span>
           {jobName && !archived && <span className="mt-0.5 block truncate text-hint text-tertiary">{jobName}</span>}
@@ -79,10 +74,7 @@ export const PersonChip = React.forwardRef<HTMLDivElement, Props>(function Perso
 
   return (
     <div ref={ref} title={title} className={cn("flex items-center gap-2 rounded-control px-2 py-1.5", shared)} {...rest}>
-      <Avatar className="size-[22px] flex-none">
-        {avatarUrl && <AvatarImage src={avatarUrl} alt="" />}
-        <AvatarFallback name={name}>{initials}</AvatarFallback>
-      </Avatar>
+      <PersonAvatar name={name} avatarUrl={avatarUrl} size={22} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-hint font-medium text-primary">{name}</span>
         {(jobName || archived) && <span className="block truncate text-hint text-tertiary">{archived ? t("status.archived") : jobName}</span>}

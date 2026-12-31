@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
-import { PersonAvatar } from "@/components/modules/attributeField/reading";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import { cn } from "@/lib/cn";
 import type { SalaryChangeItemDTO, SalaryScheduledDTO } from "@/models/salary";
@@ -175,7 +175,7 @@ function ChangeRow({
       <span className="flex min-w-0 items-center justify-end gap-2">
         {item.createdBy ? (
           <>
-            <PersonAvatar name={item.createdBy.fullName} size="ref" />
+            <PersonAvatar name={item.createdBy.fullName} size={20} />
             <PersonName id={item.createdBy.id} className="min-w-0 text-body text-secondary">
               <TruncatedText text={item.createdBy.fullName} />
             </PersonName>

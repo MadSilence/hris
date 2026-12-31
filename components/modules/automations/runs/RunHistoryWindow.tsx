@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useDisplayLocale } from "@/lib/date";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { NodRing } from "@/components/desact/nod";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -15,12 +14,12 @@ import { useAutomation, useAutomationRuns } from "@/components/modules/automatio
 import type { RunHistoryWindowProps } from "@/components/modules/automations/contracts";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
 import { cn } from "@/lib/cn";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { RunStatusBadge } from "./RunStatusBadge";
 import { runDay, useRunWords } from "./runWords";
 import { ToolWindow, WindowEmpty } from "./ToolWindow";
 import { useAutomationWords } from "./seams";
 import { showThumbWhileScrolling } from "./scrollThumb";
-import { initialsOf } from "@/models/user/personName";
 
 /** The chips of a run history, in the frame's order, with the count each reads. */
 const CHIPS: { chip: Exclude<RunChip, "NEXT_7_DAYS">; count: keyof RunCounts }[] = [
@@ -175,12 +174,7 @@ const RunRow: React.FC<{ run: AutomationRun; selected: boolean; onOpen: () => vo
           selected ? "bg-accent-subtle" : "hover:bg-row-hover",
         )}
       >
-        <Avatar className="size-6">
-          {run.person?.avatarUrl ? <AvatarImage src={run.person.avatarUrl} alt="" /> : null}
-          <AvatarFallback name={name}>
-            {initialsOf(name)}
-          </AvatarFallback>
-        </Avatar>
+        <PersonAvatar name={name} avatarUrl={run.person?.avatarUrl} size={24} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body font-medium text-primary" title={name}>
             {name}

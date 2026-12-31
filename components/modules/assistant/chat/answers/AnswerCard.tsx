@@ -12,7 +12,7 @@ import {
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
@@ -23,13 +23,9 @@ import type { DataBlock, PeopleRow } from "../../model/blocks";
 import { CARD_FRAME } from "../cardFrame";
 import { BarChart, DonutChart, LineChart } from "./AnswerCharts";
 import { PEOPLE_SHOWN, useAnswerWords, type AnswerWords } from "./useAnswerWords";
-import { initialsOf } from "@/models/user/personName";
 
 export const Face: React.FC<{ name: string; url?: string | null; className?: string }> = ({ name, url, className }) => (
-  <Avatar className={cn("size-8 shrink-0", className)}>
-    {url && <AvatarImage src={url} alt="" />}
-    <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-  </Avatar>
+  <PersonAvatar name={name} avatarUrl={url} size={32} className={className} />
 );
 
 /**

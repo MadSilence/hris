@@ -11,7 +11,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/desact/table";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
@@ -29,7 +28,8 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { cn } from "@/lib/cn";
 import type { Messages } from "@/i18n/messages";
 import { Illustration } from "@/components/illustrations";
-import { displayName, initialsOf } from "@/models/user/personName";
+import { displayName } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 /** A column's title, from `access` → `audience.peoplePicker.columns`. */
 export type PeopleColumnHeaderKey = keyof Messages["access"]["audience"]["peoplePicker"]["columns"];
@@ -321,10 +321,7 @@ export const PeoplePicker: React.FC<PeoplePickerProps> = ({
 
                   <TableCell>
                     <div className="flex items-center gap-2.5">
-                      <Avatar className="h-7 w-7 shrink-0">
-                        {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt={fullName(u)} /> : null}
-                        <AvatarFallback name={displayName(u) || u.email}>{initialsOf(displayName(u) || u.email)}</AvatarFallback>
-                      </Avatar>
+                      <PersonAvatar name={displayName(u) || u.email} avatarUrl={u.avatarUrl} size={28} />
                       <span className="min-w-0">
                         <span className="block truncate text-body font-medium">{fullName(u)}</span>
                         <span className="block truncate text-hint text-tertiary">

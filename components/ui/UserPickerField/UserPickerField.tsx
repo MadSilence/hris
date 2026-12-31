@@ -6,7 +6,6 @@ import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, Search01Icon, Tick02Icon 
 import { useFieldDescription } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
@@ -16,8 +15,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { NodRing } from "@/components/desact/nod";
 import { Illustration } from "@/components/illustrations";
-import { displayName, initialsOf } from "@/models/user/personName";
+import { displayName } from "@/models/user/personName";
 import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { selfFirst } from "./selfFirst";
 
 export type PickedUser = {
@@ -215,10 +215,7 @@ export function UserPickerField({
               {ariaLabel && <span id={`${listId}-label`} className="sr-only">{ariaLabel}</span>}
               {value ? (
                 <span className="flex min-w-0 items-center gap-2">
-                  <Avatar className={cn("shrink-0", tall ? "size-6" : "size-5")}>
-                    {value.avatarUrl ? <AvatarImage src={value.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={displayName(value) || value.email}>{initialsOf(displayName(value) || value.email)}</AvatarFallback>
-                  </Avatar>
+                  <PersonAvatar name={displayName(value) || value.email} avatarUrl={value.avatarUrl} size={tall ? 24 : 20} />
                   <span id={`${listId}-value`} className="truncate text-primary">{fullName(value)}</span>
                 </span>
               ) : (
@@ -277,10 +274,7 @@ export function UserPickerField({
                     isSelected ? "font-medium text-accent-text" : "text-primary",
                   )}
                 >
-                  <Avatar className="h-6 w-6 shrink-0">
-                    {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={displayName(u) || u.email}>{initialsOf(displayName(u) || u.email)}</AvatarFallback>
-                  </Avatar>
+                  <PersonAvatar name={displayName(u) || u.email} avatarUrl={u.avatarUrl} size={24} />
                   <span className="flex min-w-0 flex-1 items-baseline gap-1">
                     <span className={cn("min-w-0 truncate", withJob && "font-medium")}>{u.id === selfId ? t("userPicker.you", { name }) : name}</span>
                     {withJob && jobOf(u) ? <span className="min-w-0 truncate font-normal text-tertiary">{jobOf(u)}</span> : null}

@@ -2,10 +2,9 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
-import { initialsOf } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 type Count = { matching: number; people: { id: string | null; name: string | null }[] };
 
@@ -21,11 +20,7 @@ export const MatchCount: React.FC<{ count: Count }> = ({ count }) => {
       {faces.length > 0 && (
         <div className="flex shrink-0 -space-x-2" aria-hidden>
           {faces.map((p, i) => (
-            <Avatar key={p.id ?? i} className="size-7 ring-2 ring-accent-subtle">
-              <AvatarFallback name={p.name ?? ""}>
-                {initialsOf(p.name)}
-              </AvatarFallback>
-            </Avatar>
+            <PersonAvatar key={p.id ?? i} name={p.name ?? ""} size={28} className="ring-2 ring-accent-subtle" />
           ))}
         </div>
       )}
@@ -43,9 +38,7 @@ export const MatchCount: React.FC<{ count: Count }> = ({ count }) => {
             <ul className="flex flex-col">
               {count.people.map((p, i) => (
                 <li key={p.id ?? i} className="flex items-center gap-2 rounded-control px-2 py-1.5 text-body">
-                  <Avatar className="size-6">
-                    <AvatarFallback name={p.name}>{initialsOf(p.name)}</AvatarFallback>
-                  </Avatar>
+                  <PersonAvatar name={p.name} size={24} />
                   <span className="truncate">{p.name ?? t("conditions.aPerson")}</span>
                 </li>
               ))}

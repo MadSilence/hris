@@ -1,11 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { cn } from "@/lib/cn";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { personHref } from "@/components/ui/PersonName";
-import { initialsOf } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 export interface UserChipProps {
   id?: string | null;
@@ -28,10 +27,7 @@ export default function UserChip({
 }: UserChipProps) {
   const inner = (
     <>
-      <Avatar className="h-6 w-6 shrink-0">
-        {avatarUrl ? <AvatarImage src={avatarUrl} alt={name}/> : null}
-        <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-      </Avatar>
+      <PersonAvatar name={name} avatarUrl={avatarUrl} size={24} />
       {/* Cut with … only when there is no room, and then whole in a light tooltip. */}
       <TruncatedText
         text={name}

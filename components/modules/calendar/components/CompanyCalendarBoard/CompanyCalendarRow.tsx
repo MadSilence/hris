@@ -1,7 +1,6 @@
 "use client";
 
 import { FC, useEffect, useMemo, useRef, useState, type ComponentProps, type ReactElement } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Skeleton } from "@/components/desact/skeleton";
 import { PersonName } from "@/components/ui/PersonName";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
@@ -25,6 +24,7 @@ import type { LeaveApproval } from "@/components/modules/timeOff/lib/useApproveL
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useDescribeDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { displayName, useBoard } from "@/components/modules/calendar/components/CompanyCalendarBoard/boardContext";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 /**
  * One leave on a row, cut to the loaded days and given a lane. Two leaves of one person that overlap — a request and
@@ -201,10 +201,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
     >
       {/* The board is full-bleed: the name starts at the page's own left edge, the padding in from the sidebar. */}
       <div className="sticky left-0 z-20 flex shrink-0 items-center gap-2.5 bg-card pr-3 pl-(--page-padding-narrow) group-hover/row:bg-row-hover xl:pl-(--page-padding)" style={{ width: NAME_COL }}>
-        <Avatar className="size-7">
-          {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
-          <AvatarFallback name={name} />
-        </Avatar>
+        <PersonAvatar name={name} avatarUrl={u.avatarUrl} size={28} />
         {/* Name and job both cut with … and whole in the tooltip. */}
         <Tooltip>
           <TooltipTrigger asChild>

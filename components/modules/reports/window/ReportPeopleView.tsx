@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowLeft01Icon } from "@hugeicons/core-free-icons";
 import type { ReportDefinition, ReportDrilldownDTO, ReportDrilldownRequest, ReportResult } from "@/api/modules/reports/dto";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -13,6 +12,7 @@ import { peopleTableHref } from "@/components/modules/organization/components/Pe
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { useDateFormatter } from "@/lib/date";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useReportDrilldown, useReportRunPages } from "../hooks";
 
 /** `linked` is false for somebody whose data was erased: they are counted and have no page. */
@@ -152,9 +152,7 @@ export const PeopleBehindNumber: React.FC<PeopleBehindNumberProps> = ({
                         <TruncatedText text={p.name} className="text-body text-secondary" />
                       ) : (
                         <Link href={`/organization/people/${encodeURIComponent(p.id)}`} className="flex min-w-0 items-center gap-2.5 no-underline">
-                          <Avatar className="size-6">
-                            <AvatarFallback name={p.name} />
-                          </Avatar>
+                          <PersonAvatar name={p.name} size={24} />
                           <TruncatedText text={p.name} className="text-body font-semibold text-primary" />
                         </Link>
                       )}

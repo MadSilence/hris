@@ -4,7 +4,6 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowDown01Icon, InformationCircleIcon, Search01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Icon } from "@/components/desact/icon";
 import { fieldClasses } from "@/components/desact/input";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -17,7 +16,7 @@ import {
 } from "@/components/desact/dropdown-menu";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
-import { initialsOf } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 export type ShareGranteeKind = "PERSON" | "TEAM" | "DEPARTMENT" | "ROLE";
 export type ShareRole = "VIEW" | "EDIT";
@@ -52,10 +51,7 @@ const MIN_QUERY = 2;
 const SKELETON_AFTER_MS = 2000;
 
 const GranteeAvatar: React.FC<{ name: string; avatarUrl?: string | null }> = ({ name, avatarUrl }) => (
-  <Avatar className="size-8">
-    {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
-    <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-  </Avatar>
+  <PersonAvatar name={name} avatarUrl={avatarUrl} size={32} />
 );
 
 /** The field is its own search: picking adds the row at once, as "Can view". */

@@ -4,7 +4,6 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useSegmentResolve } from "@/components/audience/hooks/useSegmentResolve";
@@ -17,7 +16,7 @@ import { useScrollFade } from "@/components/ui/ScrollFade";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { ListError, ListLoading } from "./listStates";
 import { addRecipient, recipientKey, removeRecipient, roleChoices, splitMatch, includesRecipient } from "./recipients";
-import { displayName, initialsOf } from "@/models/user/personName";
+import { displayName } from "@/models/user/personName";
 
 export type PeoplePickerProps = {
   value: RecipientSpec[];
@@ -79,10 +78,7 @@ export const PersonOptionBody: React.FC<{ person: UserRefDTO; query?: string }> 
   const place = placeOf(person);
   return (
     <>
-      <Avatar className="size-7 shrink-0">
-        {person.avatarUrl ? <AvatarImage src={person.avatarUrl} alt="" /> : null}
-        <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-      </Avatar>
+      <PersonAvatar name={name} avatarUrl={person.avatarUrl} size={28} />
       <span className="flex min-w-0 flex-col">
         <span className="truncate">
           <Bolded text={name} query={query} />

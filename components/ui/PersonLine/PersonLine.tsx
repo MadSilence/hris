@@ -1,20 +1,13 @@
 import * as React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
-import { displayName, initialsOf, type NameParts } from "@/models/user/personName";
+import { displayName, type NameParts } from "@/models/user/personName";
 
 export type LinePerson = NameParts & { id: string; avatarUrl?: string | null };
 
-const Face: React.FC<{ name: string; avatarUrl?: string | null; className?: string }> = ({ name, avatarUrl, className }) => (
-  <Avatar className={cn("size-6 shrink-0", className)}>
-    {avatarUrl ? <AvatarImage src={avatarUrl} alt="" /> : null}
-    <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-  </Avatar>
-);
-
 /** A person's picture, or their initials. */
 export const PersonFace: React.FC<{ person: LinePerson; className?: string }> = ({ person, className }) => (
-  <Face name={displayName(person)} avatarUrl={person.avatarUrl} className={className} />
+  <PersonAvatar name={displayName(person)} avatarUrl={person.avatarUrl} size={24} className={className} />
 );
 
 const FACES = 4;
@@ -31,10 +24,11 @@ export const PeopleFaces: React.FC<{
   return (
     <span aria-hidden className="flex shrink-0">
       {shown.map((one, index) => (
-        <Face
+        <PersonAvatar
           key={one.id}
           name={one.name}
           avatarUrl={one.avatarUrl}
+          size={24}
           className={cn(index > 0 && "-ml-1", isRinged(one) ? "relative z-1 ring-2 ring-accent" : "ring-2 ring-card")}
         />
       ))}

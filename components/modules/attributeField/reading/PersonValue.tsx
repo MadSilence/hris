@@ -1,24 +1,11 @@
 "use client";
 
 import * as React from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { TruncatedText } from "@/components/ui/DataTable";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { PersonName } from "@/components/ui/PersonName";
 import { cn } from "@/lib/cn";
 import type { PersonRefDTO } from "@/models/user/fields";
-import { initialsOf } from "@/models/user/personName";
-
-/** A face: the photo, or the initials on the name's tag colour. 28 in Name, 20 in Manager. */
-export const PersonAvatar: React.FC<{ name: string; avatarUrl?: string | null; size: "row" | "ref" }> = ({
-  name,
-  avatarUrl,
-  size,
-}) => (
-  <Avatar className={size === "row" ? "size-7" : "size-5"}>
-    {avatarUrl ? <AvatarImage src={avatarUrl} alt={name} /> : null}
-    <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-  </Avatar>
-);
 
 /** "—" in tertiary: a cell with nothing in it, said rather than left blank (Manager). */
 const Nobody: React.FC = () => <span className="text-tertiary">—</span>;
@@ -32,7 +19,7 @@ export const PersonValue: React.FC<{ value?: PersonRefDTO | null; raw?: unknown 
   if (value) {
     return (
       <span className="flex min-w-0 items-center gap-2">
-        <PersonAvatar name={value.name} avatarUrl={value.avatarUrl} size="ref" />
+        <PersonAvatar name={value.name} avatarUrl={value.avatarUrl} size={20} />
         <PersonName id={value.id} className="min-w-0">
           <TruncatedText text={value.name} />
         </PersonName>

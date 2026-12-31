@@ -2,12 +2,11 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { CHART_SIZES, type ChartSize, type ChartTable } from "./chartModel";
-import { initialsOf } from "@/models/user/personName";
 
 /**
  * A list of people, or numbers better read than drawn: the person (avatar 24 + name) first, then the columns. A card
@@ -55,9 +54,7 @@ export const ReportTable: React.FC<{ table: ChartTable; size?: ChartSize; classN
               {row.name !== null ? (
                 <td className="px-3">
                   <span className="flex min-w-0 items-center gap-2.5">
-                    <Avatar className="size-6">
-                      <AvatarFallback name={row.name}>{initialsOf(row.name)}</AvatarFallback>
-                    </Avatar>
+                    <PersonAvatar name={row.name} size={24} />
                     <TruncatedText text={row.name} className="text-body font-semibold text-primary" />
                   </span>
                 </td>
