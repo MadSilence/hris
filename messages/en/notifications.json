@@ -268,7 +268,7 @@
       "title": "Login security changed",
       "scimBlockRefused": "The identity provider tried to block {whom}. A System owner is never blocked that way.",
       "mfaReset": "{who} reset {whom}'s two-step login.",
-      "mfaPolicyChanged": "{who} changed who must use two-step login.",
+      "mfaPolicyChanged": "{who} changed how people log in.",
       "identityConnectionUpdated": "{who} changed single sign-on.",
       "scimTokenIssued": "{who} issued a provisioning token.",
       "idpGroupRolesChanged": "{who} changed the roles an identity provider group grants.",
