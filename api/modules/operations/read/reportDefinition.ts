@@ -1,4 +1,10 @@
-import type { ReportDataset, ReportDefinition, ReportMeasure } from "@/api/modules/reports/dto";
+import {
+  REPORT_RELATIVE_DATES,
+  type ReportDataset,
+  type ReportDateRef,
+  type ReportDefinition,
+  type ReportMeasure,
+} from "@/api/modules/reports/dto";
 import type { FilterDTO } from "@/models/user/fields";
 import type { PropertySchema } from "../operation";
 import { REPORT_DATASETS } from "./listReportFields";
@@ -36,6 +42,29 @@ export const POPULATION_SCHEMA: Record<string, PropertySchema> = {
   },
   includeInactive: { type: "boolean", description: "Count people who have left as well." },
 };
+
+const DATE_REF = /^(\d{4}-\d{2}-\d{2}|[A-Z_]+)\s*([+-]\s*P(?:\d+Y)?(?:\d+M)?(?:\d+W)?(?:\d+D)?)?$/;
+
+/** A date as a filter writes it: a day, or an anchor with an offset — `TODAY-P29D`. Null when it is neither. */
+export const parseDateRef = (text: string): ReportDateRef | null => {
+  const [, day, shift] = DATE_REF.exec(text.trim()) ?? [];
+  if (!day || shift?.endsWith("P")) return null;
+  const offset = shift ? { offset: shift.replace(/\s/g, "").replace(/^\+/, "") } : {};
+  if (/^\d/.test(day)) return { date: day, ...offset };
+  const relative = REPORT_RELATIVE_DATES.find((r) => r === day);
+  return relative ? { relative, ...offset } : null;
+};
+
+/** A date back in the words {@link parseDateRef} reads. */
+export const dateRefText = (ref: ReportDateRef | null | undefined): string | undefined => {
+  const day = ref?.date ?? ref?.relative;
+  if (!day) return undefined;
+  const offset = ref?.offset;
+  return offset ? `${day}${/^[+-]/.test(offset) ? "" : "+"}${offset}` : day;
+};
+
+/** Said of every date a report takes, so one that should keep moving is not given as today's day. */
+export const DATE_REF_WORDS = `YYYY-MM-DD, or a date that moves with the day the report is read: ${REPORT_RELATIVE_DATES.join(", ")}, each with an offset if needed, as TODAY-P29D or TODAY+P8W.`;
 
 export const toMeasure = (m: MeasureArg): ReportMeasure => ({ id: m.id, field: m.field ?? null });
 

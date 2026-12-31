@@ -1190,13 +1190,13 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
       "additionalProperties": false,
       "properties": {
         "asOf": {
-          "description": "Run on this past date instead of today.",
-          "format": "date",
+          "description": "Run on this past date instead of today: YYYY-MM-DD, or a date that moves with the day the report is read: TODAY, START_OF_THIS_MONTH, START_OF_THIS_QUARTER, START_OF_THIS_YEAR, START_OF_LAST_MONTH, START_OF_LAST_QUARTER, START_OF_LAST_YEAR, END_OF_LAST_MONTH, END_OF_LAST_QUARTER, END_OF_LAST_YEAR, SAME_DATE_LAST_MONTH, SAME_DATE_LAST_QUARTER, SAME_DATE_LAST_YEAR, each with an offset if needed, as TODAY-P29D or TODAY+P8W.",
+          "maxLength": 40,
           "type": "string",
         },
         "compareTo": {
-          "description": "A second date shown beside each figure.",
-          "format": "date",
+          "description": "A second date shown beside each figure, written as asOf is.",
+          "maxLength": 40,
           "type": "string",
         },
         "dataset": {
@@ -1222,7 +1222,8 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "array",
         },
         "from": {
-          "format": "date",
+          "description": "The first day of a range, written as asOf is.",
+          "maxLength": 40,
           "type": "string",
         },
         "groupBy": {
@@ -1300,7 +1301,8 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "string",
         },
         "to": {
-          "format": "date",
+          "description": "Its last day, written as asOf is.",
+          "maxLength": 40,
           "type": "string",
         },
       },
@@ -2822,7 +2824,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "propose_attendance_entry",
   },
   {
-    "description": "Proposes saving a report under a name, and shows it as a card with a few of its figures. The person opens it in the report editor and saves it there — never say Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first.",
+    "description": "Proposes saving a report under a name, and shows it as a card with a few of its figures. The person opens it in the report editor and saves it there — never say Apply. The definition is the one run_report takes — measures and fields from list_report_fields — so run it with run_report first. A saved report is read again later: give "the last 30 days" or "this year" as moving dates (from TODAY-P29D, from START_OF_THIS_YEAR, to TODAY), and days of the calendar only when the person named them.",
     "doors": [
       "panel",
       "mcp",
@@ -2832,13 +2834,13 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
       "additionalProperties": false,
       "properties": {
         "asOf": {
-          "description": "Run on this past date instead of today.",
-          "format": "date",
+          "description": "Run on this past date instead of today: YYYY-MM-DD, or a date that moves with the day the report is read: TODAY, START_OF_THIS_MONTH, START_OF_THIS_QUARTER, START_OF_THIS_YEAR, START_OF_LAST_MONTH, START_OF_LAST_QUARTER, START_OF_LAST_YEAR, END_OF_LAST_MONTH, END_OF_LAST_QUARTER, END_OF_LAST_YEAR, SAME_DATE_LAST_MONTH, SAME_DATE_LAST_QUARTER, SAME_DATE_LAST_YEAR, each with an offset if needed, as TODAY-P29D or TODAY+P8W.",
+          "maxLength": 40,
           "type": "string",
         },
         "compareTo": {
-          "description": "A second date shown beside each figure.",
-          "format": "date",
+          "description": "A second date shown beside each figure, written as asOf is.",
+          "maxLength": 40,
           "type": "string",
         },
         "dataset": {
@@ -2868,7 +2870,8 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "array",
         },
         "from": {
-          "format": "date",
+          "description": "The first day of a range, written as asOf is.",
+          "maxLength": 40,
           "type": "string",
         },
         "groupBy": {
@@ -2950,7 +2953,8 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
           "type": "string",
         },
         "to": {
-          "format": "date",
+          "description": "Its last day, written as asOf is.",
+          "maxLength": 40,
           "type": "string",
         },
       },

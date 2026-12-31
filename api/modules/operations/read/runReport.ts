@@ -5,6 +5,7 @@ import { toActionError } from "@/lib/errors/withActionError";
 import type {
   ReportBucket,
   ReportDataset,
+  ReportDateRef,
   ReportDefinition,
   ReportMeasureValue,
   ReportResult,
@@ -18,6 +19,8 @@ import { NOT_VISIBLE, type Operation, type PropertySchema } from "../operation";
 import {
   MEASURE_SCHEMA,
   POPULATION_SCHEMA,
+  DATE_REF_WORDS,
+  parseDateRef,
   toMeasure,
   toPopulation,
   unreadableFilter,
@@ -48,13 +51,26 @@ export type ReportArgs = PopulationArgs & {
 
 const invalid = (message: string) => ({ error: { code: "INVALID_ARGUMENTS", message } });
 
+const DATES = ["asOf", "from", "to", "compareTo"] as const;
+
+/** How a change to an open report says its comparison goes. */
+export const NO_COMPARISON = "NONE";
+
 const timeOf = (args: ReportArgs): ReportTime | string => {
   const range = args.from !== undefined || args.to !== undefined;
   if (range && args.asOf) return "Give a date or a range, not both.";
   if (range && (!args.from || !args.to)) return "A range needs both from and to.";
-  const compareTo = args.compareTo ? { date: args.compareTo } : null;
-  if (range) return { mode: "RANGE", range: { from: { date: args.from }, to: { date: args.to }, step: args.step ?? null }, compareTo };
-  if (args.asOf) return { mode: "AS_OF", asOf: { date: args.asOf }, compareTo };
+  const read: Partial<Record<(typeof DATES)[number], ReportDateRef>> = {};
+  for (const key of DATES) {
+    const text = args[key];
+    if (!text || (key === "compareTo" && text === NO_COMPARISON)) continue;
+    const ref = parseDateRef(text);
+    if (!ref) return `The date "${text}" cannot be read. Give ${DATE_REF_WORDS}`;
+    read[key] = ref;
+  }
+  const compareTo = read.compareTo ?? null;
+  if (range) return { mode: "RANGE", range: { from: read.from, to: read.to, step: args.step ?? null }, compareTo };
+  if (read.asOf) return { mode: "AS_OF", asOf: read.asOf, compareTo };
   return { mode: "LIVE", compareTo };
 };
 
@@ -118,11 +134,11 @@ export const REPORT_PROPERTIES: Record<string, PropertySchema> = {
       additionalProperties: false,
     },
   },
-  asOf: { type: "string", format: "date", description: "Run on this past date instead of today." },
-  from: { type: "string", format: "date" },
-  to: { type: "string", format: "date" },
+  asOf: { type: "string", maxLength: 40, description: `Run on this past date instead of today: ${DATE_REF_WORDS}` },
+  from: { type: "string", maxLength: 40, description: "The first day of a range, written as asOf is." },
+  to: { type: "string", maxLength: 40, description: "Its last day, written as asOf is." },
   step: { type: "string", enum: STEPS },
-  compareTo: { type: "string", format: "date", description: "A second date shown beside each figure." },
+  compareTo: { type: "string", maxLength: 40, description: "A second date shown beside each figure, written as asOf is." },
 };
 
 /** The definition these arguments compose, or the sentence that says why they compose none. */
