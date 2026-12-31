@@ -106,12 +106,14 @@ const ArchiveRole: React.FC<Props> = ({ role, onClose }) => {
   const archive = useArchiveRoleAction();
   const impact = useRoleDeleteImpact(role.id);
   const consequences = useArchiveImpact("roles", role.id);
-  const count = role.userCount ?? 0;
+  const count = impact.data?.peopleCount ?? 0;
   return (
     <ConfirmActionModal
       isOpen
       title={t("roles.table.archiveTitle", { name: role.name })}
-      description={count > 0 ? t("roles.table.archiveHeld", { count }) : t("roles.table.archiveNobody")}
+      description={
+        impact.isLoading ? t("roles.delete.checking") : count > 0 ? t("roles.table.archiveHeld", { count }) : t("roles.table.archiveNobody")
+      }
       confirmLabel={tCommon("actions.archive")}
       isLoading={archive.isPending}
       confirmDisabled={impact.isLoading || consequences.isLoading}
@@ -143,7 +145,7 @@ const RestoreRole: React.FC<Props> = ({ role, onClose }) => {
   const tCommon = useTranslations("common");
   const archive = useArchiveRoleAction();
   const impact = useRestoreImpact("roles", role.id);
-  const count = impact.data?.peopleCount ?? role.userCount ?? 0;
+  const count = impact.data?.peopleCount ?? 0;
   const holders = impact.data?.holders ?? [];
   const unnamed = count - holders.length;
   return (
@@ -151,7 +153,7 @@ const RestoreRole: React.FC<Props> = ({ role, onClose }) => {
       isOpen
       title={t("roles.table.restoreTitle", { name: role.name })}
       description={
-        impact.isError ? t("roles.table.restoreUnknown") : count > 0 ? t("roles.table.restoreHeld", { count }) : t("roles.table.restoreNobody")
+        impact.isLoading ? t("roles.delete.checking") : impact.isError ? t("roles.table.restoreUnknown") : count > 0 ? t("roles.table.restoreHeld", { count }) : t("roles.table.restoreNobody")
       }
       confirmLabel={t("roles.table.unarchive")}
       isLoading={archive.isPending}
