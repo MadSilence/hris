@@ -16,7 +16,7 @@ import { useInvalidateTasks } from "./useTasksQueries";
 const TICK_SEEN_MS = 950;
 
 /**
- * What a card, a row and the task window do: done is held on the server with Undo (`TASK_COMPLETE`), so the card
+ * What a card, a row and the task window do: done is held on the server with Undo (`TASK_COMPLETE`), as a delete is, so the card
  * leaves its column as soon as the tick has been seen; an admin's tick on somebody else's task takes the on-behalf path on the server. Moving a
  * date is direct.
  */
@@ -80,5 +80,9 @@ export const useTaskActions = (today: string | undefined) => {
     }
   };
 
-  return { complete, move, busy, ticked, invalidate };
+  /** From the task's own window, which says a refusal itself. */
+  const remove = (task: Task): Promise<boolean> =>
+    holdWithUndo({ kind: "TASK_DELETE", targetId: task.id, message: t("toast.deleted"), invalidate, quietRefusal: true });
+
+  return { complete, move, remove, busy, ticked, invalidate };
 };

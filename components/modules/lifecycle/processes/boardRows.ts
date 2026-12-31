@@ -62,12 +62,15 @@ export const boardRows = (process: Pick<Process, "type" | "anchorDate" | "tasks"
 export const isOverdue = (task: Task, today: string): boolean =>
   task.status === "OPEN" && Boolean(task.dueDate) && (task.dueDate ?? "") < today;
 
-/** "{done} of {total} done": a canceled task is not counted either way. */
-export const progressOf = (tasks: Task[], today: string) => {
+/**
+ * "{done} of {total} done": a canceled task is not counted either way. A canceled process keeps the number it had, since
+ * canceling it canceled what was open.
+ */
+export const progressOf = ({ tasks, canceledOfTasks }: Pick<Process, "tasks" | "canceledOfTasks">, today: string) => {
   const counted = tasks.filter((task) => task.status !== "CANCELLED");
   return {
     done: counted.filter((task) => task.status === "DONE").length,
-    total: counted.length,
+    total: canceledOfTasks ?? counted.length,
     overdue: tasks.filter((task) => isOverdue(task, today)).length,
   };
 };

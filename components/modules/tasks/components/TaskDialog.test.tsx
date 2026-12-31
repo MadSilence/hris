@@ -51,6 +51,30 @@ const open = (task: Task, props: Partial<React.ComponentProps<typeof TaskDialog>
   return handlers;
 };
 
+describe("deleting a task added by hand", () => {
+  const byHand = () => aTask({ kind: "TODO", canDelete: true });
+
+  it("is offered only on a task that may be deleted, where the page can do it", () => {
+    open(aTask({ kind: "TODO", canDelete: false }), { onDelete: jest.fn() });
+    expect(screen.queryByRole("button", { name: "Delete" })).not.toBeInTheDocument();
+  });
+
+  it("asks nothing and closes the window", async () => {
+    const onDelete = jest.fn().mockResolvedValue(true);
+    const { onClose } = open(byHand(), { onDelete });
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ canDelete: true }));
+  });
+
+  it("keeps the window and says so when it could not be deleted", async () => {
+    const { onClose } = open(byHand(), { onDelete: jest.fn().mockResolvedValue(false) });
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+    expect(await screen.findByText("We couldn’t delete it. Nothing is lost. Try again.")).toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+});
+
 describe("TaskDialog", () => {
   beforeEach(() => {
     mockResult = undefined;

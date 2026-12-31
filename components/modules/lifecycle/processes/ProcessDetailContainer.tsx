@@ -118,7 +118,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
   const onboarding = process.type === "ONBOARDING";
   const name = process.target.name ?? "";
   const firstName = firstNameOf(process.target);
-  const progress = progressOf(process.tasks, today);
+  const progress = progressOf(process, today);
   const task = taskId ? process.tasks.find((each) => each.id === taskId) ?? null : null;
   const openCount = process.tasks.filter((each) => each.status === "OPEN" || each.status === "WAITING").length;
 
