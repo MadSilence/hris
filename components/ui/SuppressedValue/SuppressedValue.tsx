@@ -36,6 +36,3 @@ export const SuppressedHint: React.FC<{ answered?: boolean; className?: string }
     </span>
   );
 };
-
-/** The figure a hidden one reads as on Home, where `SuppressedHint` carries the reason. */
-export const SUPPRESSED_FIGURE = DASH;

@@ -372,16 +372,3 @@ export const RESOURCE_DEFINITIONS: Record<ResourceCode, ResourceDefinition> =
       resource,
     ]),
   ) as Record<ResourceCode, ResourceDefinition>;
-
-// True only for a resource/action/scope combination the backend actually supports.
-// Use this to prevent the UI from ever assembling a permission payload the backend
-// would reject (422 RA00001/RA00002/RA00003).
-export function isSupportedPermission(
-  resource: ResourceCode,
-  action: AccessAction,
-  scope: AccessScope,
-): boolean {
-  const definition = RESOURCE_DEFINITIONS[resource];
-  if (!definition) return false;
-  return definition.supportedActions.includes(action) && definition.supportedScopes.includes(scope);
-}

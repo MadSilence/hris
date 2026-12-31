@@ -35,9 +35,3 @@ export function TagChip({
     </span>
   );
 }
-
-/** "+2" after the third tag. */
-export function TagOverflow({ count, className }: { count: number; className?: string }) {
-  if (count <= 0) return null;
-  return <span className={cn("inline-flex h-6 items-center rounded-tag bg-mist px-2 text-hint font-medium text-secondary", className)}>+{count}</span>;
-}
