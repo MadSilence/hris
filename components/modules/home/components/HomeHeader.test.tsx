@@ -7,7 +7,7 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }))
 const allowed = new Set<string>();
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (resource: string) => allowed.has(resource) }));
 let attendanceTracked = true;
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: { attendanceTracked } }) }));
+jest.mock("@/components/modules/userSettings/hooks", () => ({ useUserSettings: () => ({ data: { attendanceTracked } }) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ user: { firstName: "Ann", lastName: "Lee" }, userId: "u1" }),
 }));

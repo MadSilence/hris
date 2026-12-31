@@ -1,6 +1,6 @@
 import type { NextResponse } from "next/server";
 
-import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
+import { clearEmailCodeCookie, setEmailCodeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 import { readRememberedCompany, rememberCompany } from "@/api/modules/companyAddress";
 
 type CookieOptions = {
@@ -50,6 +50,23 @@ describe("session cookies", () => {
     written.forEach((cookie) => expect(cookie).toMatchObject({ secure: true, path: "/" }));
     expect(written.find((c) => c.name === "__Host-refresh_token")).toMatchObject({ sameSite: "strict" });
     expect(written.find((c) => c.name === "__Host-access_token")).toMatchObject({ sameSite: "lax" });
+  });
+
+  it("keep an emailed code to the browser that asked for ten minutes, Lax unless told otherwise", () => {
+    const { res, written } = responseCapturingCookies();
+
+    setEmailCodeCookie(res, "browser");
+    setEmailCodeCookie(res, "browser", { sameSite: "strict" });
+    clearEmailCodeCookie(res);
+    clearEmailCodeCookie(res, { sameSite: "strict" });
+
+    const code = { name: "__Host-code", httpOnly: true, secure: true, path: "/" };
+    expect(written).toEqual([
+      { ...code, value: "browser", sameSite: "lax", maxAge: 600 },
+      { ...code, value: "browser", sameSite: "strict", maxAge: 600 },
+      { ...code, value: "", sameSite: "lax", maxAge: 0 },
+      { ...code, value: "", sameSite: "strict", maxAge: 0 },
+    ]);
   });
 
   it("remember the company on the parent domain, because the root is the one that reads it", () => {

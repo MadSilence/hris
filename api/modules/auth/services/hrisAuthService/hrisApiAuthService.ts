@@ -4,8 +4,6 @@ import {
   CompanyAddressReminderRequest,
   ForgotPasswordRequest,
   InvitePeekResponse,
-  LoginRequest,
-  LoginResponse,
   PasswordResetPeekResponse,
   EmailChangePeekResponse,
   EmailChangeConfirmResponse,
@@ -13,10 +11,6 @@ import {
 } from "@/api/modules/auth/dto";
 
 export class HrisApiAuthService {
-  public async login(payload: LoginRequest): Promise<LoginResponse> {
-    return await hrisApiAuthClient.login(payload);
-  }
-
   public async peekInvite(token: string): Promise<InvitePeekResponse> {
     return hrisApiAuthClient.peekInvite(token);
   }

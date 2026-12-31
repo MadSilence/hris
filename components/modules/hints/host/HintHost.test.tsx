@@ -1,8 +1,8 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { partialMock } from "@/test/types";
 import type { HintId } from "../catalogue";
 import { leadTo, noteReportOpened } from "../store";

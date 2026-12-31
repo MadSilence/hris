@@ -1,3 +1,5 @@
+import type { SharedProvider } from "@/models/identity";
+
 /** Settings → Login & SSO. */
 export type IdentityConnectionDTO = {
   configured: boolean;
@@ -31,7 +33,7 @@ export type IdentityConnectionDTO = {
   hostedDomain: string | null;
   tenantId: string | null;
   /** Which of Google and Microsoft a domain can be connected through on this installation. */
-  domainProviders: ("GOOGLE" | "MICROSOFT")[];
+  domainProviders: SharedProvider[];
   /** What a tile in the provider's dashboard opens: our own sign-in. */
   tileUrl: string;
   /** An owner believes this provider's email without `email_verified`. */

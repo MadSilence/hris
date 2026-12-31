@@ -99,14 +99,32 @@ describe("renewing an expired access token inside a server call", () => {
     expect(setCalls.filter((c) => c.name === REFRESH_COOKIE).map((c) => c.value)).toEqual(["refresh-2", "refresh-2"]);
   });
 
-  it("a renewal refused leaves the browser's token as another tab may have just written it", async () => {
+  it("a renewal lost to another one says so, and leaves the browser's token as that one wrote it", async () => {
     jar.set(REFRESH_COOKIE, "refresh-raced");
     fetchMock
       .mockResolvedValueOnce(json(401, { code: "TOKEN_INVALID" }))
       .mockResolvedValueOnce(json(401, { code: "REFRESH_RACE" }));
 
-    await expect(hrisApiClient.get("/users/me")).rejects.toMatchObject({ status: 401 });
+    await expect(hrisApiClient.get("/users/me")).rejects.toMatchObject({ status: 401, code: "REFRESH_RACE" });
     expect(setCalls.filter((c) => c.name === ACCESS_COOKIE)).toEqual([]);
+  });
+
+  it("a server that fails to renew is a failure, not the end of the session", async () => {
+    jar.set(REFRESH_COOKIE, "refresh-broken");
+    fetchMock
+      .mockResolvedValueOnce(json(401, { code: "TOKEN_INVALID" }))
+      .mockResolvedValueOnce(json(500, { code: "E00000" }));
+
+    await expect(hrisApiClient.get("/users/me")).rejects.toMatchObject({ status: 500 });
+  });
+
+  it("a renewal refused for good answers the first refusal", async () => {
+    jar.set(REFRESH_COOKIE, "refresh-dead");
+    fetchMock
+      .mockResolvedValueOnce(json(401, { code: "TOKEN_INVALID" }))
+      .mockResolvedValueOnce(json(401, { code: "REFRESH_INVALID" }));
+
+    await expect(hrisApiClient.get("/users/me")).rejects.toMatchObject({ status: 401, code: "TOKEN_INVALID" });
   });
 
   it("where cookies cannot be written, trades nothing and answers the 401", async () => {

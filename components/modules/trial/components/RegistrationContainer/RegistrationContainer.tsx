@@ -3,7 +3,7 @@
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Mail01Icon, CheckmarkCircle02Icon, Clock01Icon } from "@hugeicons/core-free-icons";
+import { CheckmarkCircle02Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
@@ -13,16 +13,17 @@ import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
 import { ApiError } from "@/components/clients/exceptions";
-import { AuthAlert, AuthBack, AuthFirstExperience, AuthHeading, AuthOr, CodeInput, ProviderButton } from "@/components/modules/auth/layout";
+import { AuthAlert, AuthBack, AuthFirstExperience, AuthHeading, AuthOr, ProviderButton } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
-import { CodeErrorMessage, ResendLine, codeErrorOf, type CodeError } from "@/components/modules/auth/components/ResendLine";
+import { EmailCodeStep } from "@/components/modules/auth/components/EmailCodeStep";
+import { EmailForm, useEmailForm } from "@/components/modules/auth/components/EmailForm";
 import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { useTrialService } from "@/components/modules/trial/hooks/useTrialService";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { isEmail } from "@/lib/email";
 import type { ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { initialsOf } from "@/models/user/personName";
 import { CompanyFields, useCompanyFields } from "./CompanyFields";
+import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
 /*
  * Registering a company. Email first; names, the company and a password come after the address is proved by a code
@@ -36,74 +37,35 @@ type Step =
   | { kind: "details"; email: string }
   | { kind: "provider"; draft: ProviderDraft };
 
-
-export type Provider = "GOOGLE" | "MICROSOFT";
-
 function EmailStep({ providers, failedProvider, onSent }: {
-  providers: Provider[];
-  failedProvider: Provider | null;
+  providers: SharedProvider[];
+  failedProvider: SharedProvider | null;
   onSent: (email: string) => void;
 }) {
   const t = useTranslations("auth");
   const service = useTrialService();
-  const [email, setEmail] = React.useState("");
-  const [fieldError, setFieldError] = React.useState<string | null>(null);
-  const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
+  const form = useEmailForm({
+    send: (address) => service.sendCode(address).then(() => null, messageForError),
+    onSent,
+  });
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    const address = email.trim();
-    if (!address) return setFieldError(t("fields.emailRequired"));
-    if (!isEmail(address)) return setFieldError(t("fields.emailInvalid"));
-    setBusy(true);
-    setError(null);
-    try {
-      await service.sendCode(address);
-      onSent(address);
-    } catch (err) {
-      setError(messageForError(err));
-      setBusy(false);
-    }
-  };
-
-  const label = (p: Provider) => (p === "GOOGLE" ? "Google" : "Microsoft");
   return (
     <>
       <h1 className="text-auth-display text-primary">{t.rich("registration.title", { em: (c) => <em>{c}</em> })}</h1>
-      {failedProvider && <AuthAlert>{t("registration.providerFailed", { provider: label(failedProvider) })}</AuthAlert>}
+      {failedProvider && <AuthAlert>{t("registration.providerFailed", { provider: SHARED_PROVIDER_NAME[failedProvider] })}</AuthAlert>}
       {providers.length > 0 && (
         <>
           <div className="flex flex-col gap-3">
             {providers.map((p) => (
               <ProviderButton key={p} provider={p} href={`/api/auth/provider/start?purpose=SIGNUP&provider=${p}`}
-                              label={t("company.continueWith", { provider: label(p) })} />
+                              label={t("company.continueWith", { provider: SHARED_PROVIDER_NAME[p] })} />
             ))}
           </div>
           <AuthOr />
         </>
       )}
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <label htmlFor="trial-email" className="text-label text-primary">{t("registration.businessEmail")}</label>
-          <Input
-            id="trial-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => { setEmail(e.currentTarget.value); setFieldError(null); }}
-            aria-invalid={Boolean(fieldError)}
-            className="h-11"
-            autoFocus
-          />
-          <FieldError>{fieldError}</FieldError>
-        </div>
-        <FormError message={error} />
-        <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("busy.sending")}>
-          {t("registration.continueWithEmail")}
-        </Button>
-      </form>
+      <EmailForm form={form} id="trial-email" submitLabel={t("registration.continueWithEmail")}
+                 label={<label htmlFor="trial-email" className="text-label text-primary">{t("registration.businessEmail")}</label>} />
       {/* The Terms and the Privacy policy have no pages yet: plain words until they do. */}
       <p className="text-hint text-tertiary">{t.rich("registration.terms", { terms: (c) => <span>{c}</span>, privacy: (c) => <span>{c}</span> })}</p>
       <p className="flex flex-wrap items-baseline gap-x-2 text-label font-normal text-tertiary">
@@ -118,71 +80,36 @@ function EmailStep({ providers, failedProvider, onSent }: {
 function CodeStep({ email, onVerified }: { email: string; onVerified: () => void }) {
   const t = useTranslations("auth");
   const service = useTrialService();
-  const [code, setCode] = React.useState("");
-  const [error, setError] = React.useState<CodeError>(null);
-  // The code was spent by wrong tries: until a new one is sent, it is never called "expired".
-  const usedUp = React.useRef(false);
-  const [busy, setBusy] = React.useState(false);
-
-  const verify = async (value: string = code) => {
-    if (busy) return;
-    if (value.length < 6) return setError({ kind: "text", message: t("fields.codeRequired") });
-    setBusy(true);
-    setError(null);
-    try {
-      await service.verifyCode(email, value);
-      onVerified();
-    } catch (err) {
-      // A wrong code reads its sentence; an expired one offers "Send a new one".
-      const refusal = codeErrorOf(err, usedUp.current);
-      if (refusal?.kind === "tooMany") usedUp.current = true;
-      setError(refusal);
-      setBusy(false);
-    }
-  };
-
-  const sendAgain = async (): Promise<string | null> => {
-    try {
-      await service.sendCode(email);
-      usedUp.current = false;
-      return null;
-    } catch (err) {
-      return messageForError(err);
-    }
-  };
-
   return (
-    <>
-      <AuthHeading
-        icon={Mail01Icon}
-        tone="accent"
-        title={t("registration.codeTitle")}
-        lead={t.rich("registration.codeLead", { email, b: (c) => <b className="font-medium text-primary [overflow-wrap:anywhere]">{c}</b> })}
-      />
-      <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
-        <div className="flex flex-col gap-2">
-          <CodeInput label={t("fields.code")} value={code} onChange={(v) => { setCode(v); setError(null); }}
-                     onComplete={(v) => void verify(v)} invalid={Boolean(error)} disabled={busy} autoFocus />
-          <FieldError>
-            {error && (
-              <CodeErrorMessage error={error} onSend={sendAgain}
-                                onSent={(refused) => { setCode(""); setError(refused ? { kind: "text", message: refused } : null); }} />
-            )}
-          </FieldError>
-        </div>
-        <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("registration.checking")}>
-          {t("registration.continue")}
-        </Button>
-      </form>
-      <ResendLine kind="code" onResend={sendAgain} onSent={() => { setCode(""); setError(null); }} />
-    </>
+    <EmailCodeStep
+      email={email}
+      title={t("registration.codeTitle")}
+      lead={(tags) => t.rich("registration.codeLead", tags)}
+      submitLabel={t("registration.continue")}
+      busyLabel={t("registration.checking")}
+      verify={async (code) => {
+        await service.verifyCode(email, code);
+        onVerified();
+      }}
+      send={() => service.sendCode(email)}
+    />
   );
 }
 
-function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDomain: string; onExpired: () => void }) {
+type Details = { firstName: string; lastName: string; companyName: string; subdomain: string };
+
+/** The names and the company, under a header that says who is registering; a password only where no provider vouches for them. */
+function DetailsForm({ header, names = {}, withPassword = false, rootDomain, complete, onExpired }: {
+  header: React.ReactNode;
+  names?: { firstName?: string | null; lastName?: string | null };
+  withPassword?: boolean;
+  rootDomain: string;
+  /** Creates the company and answers where it lives. */
+  complete: (details: Details, password: string) => Promise<{ next: string }>;
+  onExpired: () => void;
+}) {
   const t = useTranslations("auth");
-  const service = useTrialService();
-  const [values, setValues] = React.useState({ firstName: "", lastName: "", password: "" });
+  const [values, setValues] = React.useState({ firstName: names.firstName ?? "", lastName: names.lastName ?? "", password: "" });
   const company = useCompanyFields();
   const [errors, setErrors] = React.useState<Partial<Record<keyof typeof values, string>>>({});
   const [error, setError] = React.useState<string | null>(null);
@@ -199,7 +126,7 @@ function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDoma
     const next: typeof errors = {};
     if (!values.firstName.trim()) next.firstName = t("registration.firstNameRequired");
     if (!values.lastName.trim()) next.lastName = t("registration.lastNameRequired");
-    next.password = newPasswordError(t, values.password) ?? undefined;
+    if (withPassword) next.password = newPasswordError(t, values.password) ?? undefined;
     setErrors(next);
     const named = company.read();
     if (!named || Object.values(next).some(Boolean)) return;
@@ -207,12 +134,7 @@ function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDoma
     setBusy(true);
     setError(null);
     try {
-      const { next: to } = await service.complete({
-        firstName: values.firstName.trim(),
-        lastName: values.lastName.trim(),
-        ...named,
-        password: values.password,
-      });
+      const { next: to } = await complete({ firstName: values.firstName.trim(), lastName: values.lastName.trim(), ...named }, values.password);
       window.location.assign(to);
     } catch (err) {
       setBusy(false);
@@ -234,19 +156,17 @@ function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDoma
 
   return (
     <>
-      <AuthHeading title={t("registration.detailsTitle")} />
-      <p className="flex items-center gap-2 text-body text-secondary">
-        <Icon icon={CheckmarkCircle02Icon} size="sm" className="text-status-approved-icon" />
-        <span>{t.rich("registration.confirmed", { email, b: (c) => <b className="font-medium text-primary [overflow-wrap:anywhere]">{c}</b> })}</span>
-      </p>
+      {header}
       <form onSubmit={submit} noValidate className="flex flex-col gap-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {field("firstName", "given-name")}
           {field("lastName", "family-name")}
         </div>
         <CompanyFields company={company} rootDomain={rootDomain} />
-        <PasswordField id="trial-password" label={t("fields.password")} value={values.password} onChange={set("password")}
-                       error={errors.password} hint={t("fields.passwordHint")} autoComplete="new-password" required />
+        {withPassword && (
+          <PasswordField id="trial-password" label={t("fields.password")} value={values.password} onChange={set("password")}
+                         error={errors.password} hint={t("fields.passwordHint")} autoComplete="new-password" required />
+        )}
         <FormError message={error} />
         <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("registration.creating")}>
           {t("registration.create")}
@@ -256,86 +176,56 @@ function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDoma
   );
 }
 
+function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDomain: string; onExpired: () => void }) {
+  const t = useTranslations("auth");
+  const service = useTrialService();
+  return (
+    <DetailsForm
+      withPassword
+      rootDomain={rootDomain}
+      onExpired={onExpired}
+      complete={(details, password) => service.complete({ ...details, password })}
+      header={
+        <>
+          <AuthHeading title={t("registration.detailsTitle")} />
+          <p className="flex items-center gap-2 text-body text-secondary">
+            <Icon icon={CheckmarkCircle02Icon} size="sm" className="text-status-approved-icon" />
+            <span>{t.rich("registration.confirmed", { email, b: (c) => <b className="font-medium text-primary [overflow-wrap:anywhere]">{c}</b> })}</span>
+          </p>
+        </>
+      }
+    />
+  );
+}
+
 /** Back from Google or Microsoft: who they are (read-only, with *Not you?*), names pre-filled, the company. */
 function ProviderDetailsStep({ draft, rootDomain, onExpired }: { draft: ProviderDraft; rootDomain: string; onExpired: () => void }) {
   const t = useTranslations("auth");
   const service = useTrialService();
-  const [values, setValues] = React.useState({
-    firstName: draft.firstName ?? "",
-    lastName: draft.lastName ?? "",
-  });
-  const company = useCompanyFields();
-  const [errors, setErrors] = React.useState<Partial<Record<keyof typeof values, string>>>({});
-  const [error, setError] = React.useState<string | null>(null);
-  const [busy, setBusy] = React.useState(false);
-  const providerName = draft.provider === "GOOGLE" ? "Google" : "Microsoft";
+  const providerName = SHARED_PROVIDER_NAME[draft.provider];
   const fullName = [draft.firstName, draft.lastName].filter(Boolean).join(" ");
   const initials = initialsOf(fullName || draft.email);
 
-  const set = (name: keyof typeof values) => (value: string) => {
-    setValues((v) => ({ ...v, [name]: value }));
-    setErrors((x) => ({ ...x, [name]: undefined }));
-  };
-
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (busy) return;
-    const next: typeof errors = {};
-    if (!values.firstName.trim()) next.firstName = t("registration.firstNameRequired");
-    if (!values.lastName.trim()) next.lastName = t("registration.lastNameRequired");
-    setErrors(next);
-    const named = company.read();
-    if (!named || Object.values(next).some(Boolean)) return;
-
-    setBusy(true);
-    setError(null);
-    try {
-      const { next: to } = await service.completeWithProvider({
-        firstName: values.firstName.trim(),
-        lastName: values.lastName.trim(),
-        ...named,
-      });
-      window.location.assign(to);
-    } catch (err) {
-      setBusy(false);
-      if (err instanceof ApiError && err.code === errorCodes.auth.SIGNUP_DRAFT_EXPIRED) return onExpired();
-      if (company.refuse(err)) return;
-      setError(messageForError(err));
-    }
-  };
-
-  const field = (name: keyof typeof values, autoComplete: string) => (
-    <div className="flex flex-col gap-2">
-      <RequiredLabel htmlFor={`trial-${name}`} required>{t(`registration.${name}`)}</RequiredLabel>
-      <Input id={`trial-${name}`} maxLength={255} autoComplete={autoComplete} value={values[name]} onChange={(e) => set(name)(e.currentTarget.value)}
-             aria-invalid={Boolean(errors[name])} className="h-11" />
-      <FieldError>{errors[name]}</FieldError>
-    </div>
-  );
-
   return (
-    <>
-      <AuthHeading title={t("registration.detailsTitle")} lead={t("registration.continuingWith", { provider: providerName })} />
-      <div className="flex items-center gap-3 rounded-control border border-field px-3 py-2.5">
-        <Avatar className="size-8"><AvatarFallback name={fullName || draft.email}>{initials}</AvatarFallback></Avatar>
-        <div className="flex min-w-0 flex-1 flex-col">
-          {fullName && <span className="text-body font-medium text-primary [overflow-wrap:anywhere]">{fullName}</span>}
-          <span className="text-hint text-tertiary [overflow-wrap:anywhere]">{draft.email}</span>
-        </div>
-        <a href="/api/auth/register/provider-forget" className="shrink-0 text-body text-accent hover:underline">{t("registration.notYou")}</a>
-      </div>
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {field("firstName", "given-name")}
-          {field("lastName", "family-name")}
-        </div>
-        <CompanyFields company={company} rootDomain={rootDomain} />
-        <FormError message={error} />
-        <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("registration.creating")}>
-          {t("registration.create")}
-        </Button>
-      </form>
-    </>
+    <DetailsForm
+      names={draft}
+      rootDomain={rootDomain}
+      onExpired={onExpired}
+      complete={(details) => service.completeWithProvider(details)}
+      header={
+        <>
+          <AuthHeading title={t("registration.detailsTitle")} lead={t("registration.continuingWith", { provider: providerName })} />
+          <div className="flex items-center gap-3 rounded-control border border-field px-3 py-2.5">
+            <Avatar className="size-8"><AvatarFallback name={fullName || draft.email}>{initials}</AvatarFallback></Avatar>
+            <div className="flex min-w-0 flex-1 flex-col">
+              {fullName && <span className="text-body font-medium text-primary [overflow-wrap:anywhere]">{fullName}</span>}
+              <span className="text-hint text-tertiary [overflow-wrap:anywhere]">{draft.email}</span>
+            </div>
+            <a href="/api/auth/register/provider-forget" className="shrink-0 text-body text-accent hover:underline">{t("registration.notYou")}</a>
+          </div>
+        </>
+      }
+    />
   );
 }
 
@@ -354,8 +244,8 @@ export function ExpiredStep() {
 export function RegistrationContainer({ rootDomain, providers = [], failedProvider = null, providerDraft = null }: {
   /** What every company's address ends with. */
   rootDomain: string;
-  providers?: Provider[];
-  failedProvider?: Provider | null;
+  providers?: SharedProvider[];
+  failedProvider?: SharedProvider | null;
   /** Back from Google or Microsoft: the company step, or its expired form when the draft has run out. */
   providerDraft?: ProviderDraft | "expired" | null;
 }) {

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { clearMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
-import { rememberCompany } from "@/api/modules/companyAddress";
+import { endSignIn } from "@/api/modules/auth/services/endSignIn";
+import { clearMfaChallengeCookie } from "@/api/modules/auth/services/sessionCookies";
 import { MFA_CHALLENGE_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest } from "@/lib/companyAddress";
 
@@ -18,9 +18,11 @@ export const POST = withErrorMiddleware(async (req) => {
     typeof payload?.code === "string" ? payload.code : "",
     subdomain,
   );
-  const res = NextResponse.json({ ok: true, backupCodes: verified.backupCodes ?? [] }, { status: 200 });
-  setSessionCookies(res, verified.tokens);
+  const res = endSignIn({ kind: "session", tokens: verified.tokens }, {
+    company: subdomain,
+    returnTo: null,
+    answer: () => NextResponse.json({ ok: true, backupCodes: verified.backupCodes ?? [] }),
+  });
   clearMfaChallengeCookie(res);
-  rememberCompany(res, subdomain);
   return res;
 });

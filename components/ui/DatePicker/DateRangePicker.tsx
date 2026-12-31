@@ -1,15 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useRef, useState, type FC } from "react";
-import { Calendar04Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
-import { Icon } from "@/components/desact/icon";
+import { useState, type FC } from "react";
 
 import { dateToISO, isoToDate, useDateFormatter, useDateParser } from "@/lib/date";
 import { Calendar, type CalendarRange } from "@/components/desact/calendar";
-import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
-import { cn } from "@/lib/cn";
-import { dateFieldClasses } from "./DatePicker";
+import { CalendarField } from "./CalendarField";
 
 export type IsoRange = { start: string; end: string };
 
@@ -72,8 +68,6 @@ export const DateRangePicker: FC<Props> = ({
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   const typedRange = (() => {
     if (typed === null) return null;
@@ -127,114 +121,47 @@ export const DateRangePicker: FC<Props> = ({
   const fieldText = typed ?? (draft ? `${format(draft, { style: "medium" })}${singleDay ? "" : " – "}` : value ? label(value) : "");
 
   return (
-    <Popover
-      open={open && !disabled}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) {
-          setDraft(null);
-          settle();
-        }
+    <CalendarField
+      open={open}
+      setOpen={setOpen}
+      id={id}
+      disabled={disabled}
+      invalid={invalid}
+      ariaLabel={ariaLabel}
+      placeholder={placeholder ?? t("datePicker.pickRange")}
+      className={className}
+      text={fieldText}
+      onType={(next) => {
+        setDraft(null);
+        setTyped(next);
       }}
+      settle={settle}
+      forget={() => {
+        setTyped(null);
+        setDraft(null);
+      }}
+      onClosed={() => {
+        setDraft(null);
+        settle();
+      }}
+      onClear={clearable && value ? () => commit(null) : undefined}
+      clearLabel={t("datePicker.clearRange")}
     >
-      <PopoverAnchor asChild>
-        <div
-          ref={anchorRef}
-          onMouseDown={(e) => {
-            if (disabled || e.target === inputRef.current) return;
-            e.preventDefault();
-            inputRef.current?.focus();
-            setOpen((o) => !o);
-          }}
-          className={cn(dateFieldClasses(invalid, className), disabled && "cursor-not-allowed bg-subtle text-disabled")}
-        >
-          <Icon icon={Calendar04Icon} size="sm" className="shrink-0 text-tertiary" />
-          <input
-            ref={inputRef}
-            id={id}
-            type="text"
-            autoComplete="off"
-            spellCheck={false}
-            disabled={disabled}
-            aria-label={ariaLabel}
-            aria-invalid={invalid || undefined}
-            aria-haspopup="dialog"
-            value={fieldText}
-            placeholder={placeholder ?? t("datePicker.pickRange")}
-            onChange={(e) => {
-              setDraft(null);
-              setTyped(e.target.value);
-              if (!open) setOpen(true);
-            }}
-            onClick={() => !open && setOpen(true)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                settle();
-                setOpen(false);
-              } else if (e.key === "Escape" && open) {
-                e.preventDefault();
-                e.stopPropagation();
-                setTyped(null);
-                setDraft(null);
-                setOpen(false);
-              } else if (e.key === "ArrowDown" && !open) {
-                e.preventDefault();
-                setOpen(true);
-              } else if (e.key === "Tab") {
-                settle();
-                setOpen(false);
-              }
-            }}
-            className="h-full min-w-0 flex-1 truncate bg-transparent text-primary outline-none placeholder:text-tertiary disabled:cursor-not-allowed"
-          />
-          {clearable && value && !disabled && (
-            <button
-              type="button"
-              tabIndex={-1}
-              aria-label={t("datePicker.clearRange")}
-              onMouseDown={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-              }}
-              onClick={(event) => {
-                event.stopPropagation();
-                commit(null);
-              }}
-              className="shrink-0 rounded-control p-0.5 text-tertiary hover:bg-mist hover:text-secondary"
-            >
-              <Icon icon={Cancel01Icon} size="sm" />
-            </button>
-          )}
-        </div>
-      </PopoverAnchor>
-
-      <PopoverContent
-        className="w-auto p-0"
-        align="start"
-        sideOffset={4}
-        onOpenAutoFocus={(e) => e.preventDefault()}
-        onCloseAutoFocus={(e) => e.preventDefault()}
-        onInteractOutside={(e) => {
-          if (e.target instanceof Node && anchorRef.current?.contains(e.target)) e.preventDefault();
+      <Calendar
+        mode="range"
+        selected={shown}
+        defaultMonth={shown?.from ?? (openOnYear && openOnYear !== new Date().getFullYear() ? new Date(openOnYear, 0, 1) : undefined)}
+        onSelect={pick}
+        isDisabled={isDisabled}
+        onToday={() => {
+          // A range has no "today" to pick: Today shows this month, and starts the range on today.
+          pick(new Date());
         }}
-      >
-        <Calendar
-          mode="range"
-          selected={shown}
-          defaultMonth={shown?.from ?? (openOnYear && openOnYear !== new Date().getFullYear() ? new Date(openOnYear, 0, 1) : undefined)}
-          onSelect={pick}
-          isDisabled={isDisabled}
-          onToday={() => {
-            // A range has no "today" to pick: Today shows this month, and starts the range on today.
-            pick(new Date());
-          }}
-          onClear={clearable ? () => {
-            commit(null);
-            setOpen(false);
-          } : undefined}
-        />
-      </PopoverContent>
-    </Popover>
+        onClear={clearable ? () => {
+          commit(null);
+          setOpen(false);
+        } : undefined}
+      />
+    </CalendarField>
   );
 };

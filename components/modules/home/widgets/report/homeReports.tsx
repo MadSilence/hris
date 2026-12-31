@@ -6,7 +6,7 @@ import { reasonOf } from "@/lib/errors/errorMessages";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAccess } from "@/components/auth/useAccess";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { canAccess, type EffectiveAccess } from "@/models/access";
 import type { HomeWidgetPlacement, HomeWidgetSize } from "@/models/home";
 import { addAt, arrangeHome, removeWidget, toPlacements } from "@/components/modules/home/layout";

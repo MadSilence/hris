@@ -2,9 +2,8 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { sessionNavigation } from "@/components/clients/apiClient/internalApiClient";
+import { refreshSession, sessionNavigation } from "@/components/clients/apiClient/internalApiClient";
 
-const REFRESH_PATH = "/api/auth/refresh";
 const LAST_RENEWAL_KEY = "noddo.serverRenderRenewedAt";
 /** A second 401 this soon after a renewal is not an expired token any more — it is a session that is gone. */
 const RETRY_WINDOW_MS = 15_000;
@@ -40,18 +39,15 @@ export function RenewSession() {
       sessionNavigation.redirectToLogin();
       return;
     }
-    fetch(REFRESH_PATH, { method: "POST", credentials: "same-origin", cache: "no-store" })
-      .then((response) => response.ok)
-      .catch(() => false)
-      .then((renewed) => {
-        if (cancelled) return;
-        if (!renewed) {
-          sessionNavigation.redirectToLogin();
-          return;
-        }
-        markRenewed();
-        router.refresh();
-      });
+    void refreshSession().then((renewed) => {
+      if (cancelled) return;
+      if (!renewed) {
+        sessionNavigation.redirectToLogin();
+        return;
+      }
+      markRenewed();
+      router.refresh();
+    });
     return () => {
       cancelled = true;
     };

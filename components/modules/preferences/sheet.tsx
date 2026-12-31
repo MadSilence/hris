@@ -8,9 +8,9 @@ import type { IconSvgElement } from "@hugeicons/react";
 
 import { Icon } from "@/components/desact/icon";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
-import type { UpdateUserSettingsRequest, UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
+import type { UpdateUserSettingsRequest, UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { cn } from "@/lib/cn";
 import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
 import type { ActionResult } from "@/lib/errors/withActionError";

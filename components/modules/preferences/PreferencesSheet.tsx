@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import BackLink from "@/components/layout/BackLink/BackLink";
 import PageTitle from "@/components/layout/PageTitle/PageTitle";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { ConnectIdentityProvider, SignInMethodsSection, type ProviderReturn } from "@/components/modules/identity/components";
 import { TwoStepSection } from "@/components/modules/mfa/components";
 import { MySessionsSection } from "@/components/modules/sessions/components";

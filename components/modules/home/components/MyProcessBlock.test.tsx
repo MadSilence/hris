@@ -5,7 +5,7 @@ import type { MyProcess } from "@/models/lifecycle";
 import { partialMock } from "@/test/types";
 
 jest.mock("@/components/modules/lifecycle/hooks", () => ({ useMyProcess: jest.fn() }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: {} }) }));
+jest.mock("@/components/modules/userSettings/hooks", () => ({ useUserSettings: () => ({ data: {} }) }));
 jest.mock("@/components/modules/tasks", () => ({ TaskDialog: () => null, useTasksPage: () => ({ data: undefined }) }));
 jest.mock("@/components/modules/tasks/hooks/useTaskActions", () => ({ useTaskActions: () => ({}) }));
 jest.mock("@/components/providers/CurrentUserProvider", () => ({ useCurrentUser: () => ({ user: null }) }));

@@ -13,6 +13,7 @@ import { PasswordField } from "@/components/modules/auth/components/PasswordFiel
 import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { messageForError } from "@/lib/errors/errorMessages";
+import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
 /*
  * Joining a company from an invitation: Google and Microsoft first when the company allows them, then a password.
@@ -20,8 +21,6 @@ import { messageForError } from "@/lib/errors/errorMessages";
  * session — or the second step when the company requires one — and the welcome follows.
  */
 
-export type SharedProvider = "GOOGLE" | "MICROSOFT";
-const PROVIDER_LABEL: Record<SharedProvider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
 
 type Props = {
   brand: Extract<AuthBrand, { kind: "company" }>;
@@ -84,8 +83,8 @@ export function InviteAcceptContainer({ brand, token, firstName, email, ssoProvi
       {failure && (
         <InlineAlert tone="declined">
           {failure.usedElsewhere
-            ? t("invite.usedElsewhere", { provider: PROVIDER_LABEL[failure.provider], company })
-            : t("invite.providerFailed", { provider: PROVIDER_LABEL[failure.provider] })}
+            ? t("invite.usedElsewhere", { provider: SHARED_PROVIDER_NAME[failure.provider], company })
+            : t("invite.providerFailed", { provider: SHARED_PROVIDER_NAME[failure.provider] })}
         </InlineAlert>
       )}
 
@@ -103,7 +102,7 @@ export function InviteAcceptContainer({ brand, token, firstName, email, ssoProvi
                     key={p}
                     provider={p}
                     href={`/api/auth/provider/start?purpose=INVITE&provider=${p}&invite=${encodeURIComponent(token)}`}
-                    label={t("company.continueWith", { provider: PROVIDER_LABEL[p] })}
+                    label={t("company.continueWith", { provider: SHARED_PROVIDER_NAME[p] })}
                   />
                 ))}
               </div>

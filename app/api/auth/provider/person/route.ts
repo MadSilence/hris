@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
-import { isPersonPurpose, isSharedProvider, keepCookie, providerService } from "@/api/modules/provider";
+import { isPersonPurpose, keepCookie, providerService } from "@/api/modules/provider";
+import { isSharedProvider } from "@/models/identity";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/sessionCookieNames";
 import { safeReturnPath } from "@/lib/companyAddress";
 

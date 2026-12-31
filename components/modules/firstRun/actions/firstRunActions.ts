@@ -4,12 +4,7 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisFirstRunService } from "@/api/modules/firstRun/services";
-import type {
-  CompanySetupDTO,
-  CompanySetupSubmitRequest,
-  UpdateUserSettingsRequest,
-  UserSettingsDTO,
-} from "@/api/modules/firstRun/dto";
+import type { CompanySetupDTO, CompanySetupSubmitRequest } from "@/api/modules/firstRun/dto";
 import { runAction, toActionError, type ActionResult } from "@/lib/errors/withActionError";
 
 /**
@@ -23,34 +18,6 @@ export async function submitCompanySetupAction(
     return { status: ActionStatus.SUCCESS, data: await hrisFirstRunService.submitCompanySetup(payload) };
   } catch (error) {
     return toActionError(error, "submitCompanySetupAction");
-  }
-}
-
-export async function updateUserSettingsAction(
-  payload: UpdateUserSettingsRequest,
-): Promise<ActionResult<UserSettingsDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisFirstRunService.updateUserSettings(payload) };
-  } catch (error) {
-    return toActionError(error, "updateUserSettingsAction");
-  }
-}
-
-/** Closes one page hint for this person, on every device. */
-export async function dismissHintAction(hintId: string): Promise<ActionResult<UserSettingsDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisFirstRunService.dismissHint(hintId) };
-  } catch (error) {
-    return toActionError(error, "dismissHintAction");
-  }
-}
-
-/** Shows one page hint again. */
-export async function restoreHintAction(hintId: string): Promise<ActionResult<UserSettingsDTO>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisFirstRunService.restoreHint(hintId) };
-  } catch (error) {
-    return toActionError(error, "restoreHintAction");
   }
 }
 

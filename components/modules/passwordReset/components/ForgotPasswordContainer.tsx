@@ -1,19 +1,16 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Mail01Icon } from "@hugeicons/core-free-icons";
 
-import { Button, buttonVariants } from "@/components/desact/button";
-import { Input } from "@/components/desact/input";
+import { buttonVariants } from "@/components/desact/button";
 import { Label } from "@/components/desact/label";
-import { FieldError } from "@/components/desact/field-error";
-import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AuthBack, AuthHeading, AuthSplit, type AuthBrand } from "@/components/modules/auth/layout";
+import { EmailForm, useEmailForm } from "@/components/modules/auth/components/EmailForm";
 import { ResendLine } from "@/components/modules/auth/components/ResendLine";
 import { forgotPasswordAction } from "@/components/modules/passwordReset/actions/passwordResetActions";
-import { isEmail } from "@/lib/email";
 
 /** Asks for a reset link for `address`; null when it went, else the refusal to show. */
 export async function sendPasswordResetLink(address: string): Promise<string | null> {
@@ -47,27 +44,8 @@ export function ForgotPasswordSent({ email }: { email: string }) {
  */
 export function ForgotPasswordContainer({ brand }: { brand: AuthBrand }) {
   const t = useTranslations("auth");
-  const [email, setEmail] = useState("");
-  const [fieldError, setFieldError] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-
-  const send = sendPasswordResetLink;
-
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (busy) return;
-    const address = email.trim();
-    if (!address) return setFieldError(t("fields.emailRequired"));
-    if (!isEmail(address)) return setFieldError(t("fields.emailInvalid"));
-    setBusy(true);
-    setError(null);
-    const refused = await send(address);
-    setBusy(false);
-    if (refused) setError(refused);
-    else setSentTo(address);
-  };
+  const form = useEmailForm({ send: sendPasswordResetLink, onSent: setSentTo });
 
   if (sentTo) {
     return (
@@ -80,26 +58,7 @@ export function ForgotPasswordContainer({ brand }: { brand: AuthBrand }) {
   return (
     <AuthSplit brand={brand} back={<AuthBack href="/login" />}>
       <AuthHeading title={t("forgot.title")} lead={t("forgot.lead")} />
-      <form onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="forgot-email">{t("fields.email")}</Label>
-          <Input
-            id="forgot-email"
-            type="email"
-            autoComplete="email"
-            value={email}
-            onChange={(e) => { setEmail(e.currentTarget.value); setFieldError(null); }}
-            aria-invalid={Boolean(fieldError)}
-            className="h-11"
-            autoFocus
-          />
-          <FieldError>{fieldError}</FieldError>
-        </div>
-        <FormError message={error} />
-        <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("busy.sending")}>
-          {t("forgot.submit")}
-        </Button>
-      </form>
+      <EmailForm form={form} id="forgot-email" label={<Label htmlFor="forgot-email">{t("fields.email")}</Label>} submitLabel={t("forgot.submit")} />
     </AuthSplit>
   );
 }

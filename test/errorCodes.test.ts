@@ -16,7 +16,7 @@ const besideBackend = fs.existsSync(ENUMS);
 const OWN = ["fallback", "E00503"];
 
 /** Written by the sign-in controller itself, outside the enums. */
-const FROM_CONTROLLER = ["IMPERSONATION_FORBIDDEN", "ALREADY_IMPERSONATING", "SELF_IMPERSONATION_FORBIDDEN"];
+const FROM_CONTROLLER = ["IMPERSONATION_FORBIDDEN", "ALREADY_IMPERSONATING", "SELF_IMPERSONATION_FORBIDDEN", "REFRESH_RACE"];
 
 const backendCodes = (): Map<string, { name: string; params: number }> => {
   const out = new Map<string, { name: string; params: number }>();

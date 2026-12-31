@@ -2,11 +2,10 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { UnauthorizedError } from "@/components/clients/exceptions";
-import {
-  hrisAuthSessionService,
-  REFRESH_COOKIE,
-} from "@/api/modules/auth/services/hrisAuthSessionService";
+import { REFRESH_RACE } from "@/api/clients/hrisApiClient/sharedRenewal";
+import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { clearSessionCookies, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
+import { REFRESH_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
  * Trades the refresh token for a new pair; the backend rotates it on every call, so the new one is written back.
@@ -30,7 +29,7 @@ export const POST = withErrorMiddleware(async () => {
     return res;
   } catch (error) {
     if (error instanceof UnauthorizedError) {
-      if (error.code === "REFRESH_RACE") {
+      if (error.code === REFRESH_RACE) {
         return NextResponse.json({ ok: true, raced: true }, { status: 200 });
       }
       const res = NextResponse.json({ ok: false }, { status: 401 });

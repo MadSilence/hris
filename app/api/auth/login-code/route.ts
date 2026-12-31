@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { setEmailCodeCookie } from "@/api/modules/auth/services/sessionCookies";
 import { EMAIL_CODE_COOKIE, LOGIN_NEXT_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest, safeReturnPath } from "@/lib/companyAddress";
 
@@ -17,7 +18,7 @@ export const POST = withErrorMiddleware(async (req) => {
   const browserToken = store.get(EMAIL_CODE_COOKIE)?.value ?? randomBytes(32).toString("base64url");
   await hrisAuthSessionService.loginCodeSend(company ?? "", String(payload?.email ?? ""), browserToken);
   const res = NextResponse.json({ ok: true }, { status: 200 });
-  res.cookies.set({ name: EMAIL_CODE_COOKIE, value: browserToken, httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
+  setEmailCodeCookie(res, browserToken);
   const next = safeReturnPath(typeof payload?.next === "string" ? payload.next : null);
   res.cookies.set({ name: LOGIN_NEXT_COOKIE, value: next, httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
   return res;

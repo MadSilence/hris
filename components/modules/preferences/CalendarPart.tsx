@@ -12,7 +12,7 @@ import { useCalendarFeedLink } from "@/components/modules/calendarFeeds/hooks/us
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { CalendarFeedKind } from "@/api/modules/calendarFeeds/dto";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDateFormatter } from "@/lib/date";

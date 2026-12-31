@@ -1,9 +1,7 @@
 import { LoginRequest } from "@/api/modules/auth/dto";
 import { BadRequestError } from "@/components/clients/exceptions";
-import {
-  hrisAuthSessionService,
-  type SignInResult,
-} from "@/api/modules/auth/services/hrisAuthSessionService";
+import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
+import type { SignInResult } from "@/api/modules/auth/services/sessionTokens";
 
 export class AuthRoutes {
   /**

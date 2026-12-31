@@ -5,6 +5,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { personalSignInService } from "@/api/modules/identity/services";
 import { runAction, toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import type { SharedProvider } from "@/models/identity";
 
 export async function setFirstPasswordAction(password: string): Promise<ActionResult<void>> {
   try {
@@ -22,7 +23,7 @@ export async function removePasswordAction(): Promise<ActionResult<void>> {
   }
 }
 
-export async function disconnectAccountAction(provider: "GOOGLE" | "MICROSOFT"): Promise<ActionResult<void>> {
+export async function disconnectAccountAction(provider: SharedProvider): Promise<ActionResult<void>> {
   try {
     return { status: ActionStatus.SUCCESS, data: await personalSignInService.disconnect(provider) };
   } catch (error) {

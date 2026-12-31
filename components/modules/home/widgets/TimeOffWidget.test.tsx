@@ -10,7 +10,7 @@ let mockBalances: unknown[] = [];
 
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_: string, action: string) => mockRights.has(action) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
-jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: { companyTimeZone: "Europe/Warsaw" } }) }));
+jest.mock("@/components/modules/userSettings/hooks", () => ({ useUserSettings: () => ({ data: { companyTimeZone: "Europe/Warsaw" } }) }));
 jest.mock("@/components/modules/home/components/HomeRequestTimeOff", () => ({ useRequestTimeOff: () => null }));
 jest.mock("@/components/modules/timeOff/lib/useLeaveRequestHref", () => ({ useLeaveRequestHref: () => () => "/r" }));
 jest.mock("@/components/modules/timeOff/AssignTimeOffPolicyModal", () => ({

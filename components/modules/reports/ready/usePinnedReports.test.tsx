@@ -1,18 +1,18 @@
 import * as React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError } from "@/lib/errors/errorToast";
 import { partialMock } from "@/test/types";
 import { usePinnedReports } from "./usePinnedReports";
 
-jest.mock("@/components/modules/firstRun/actions", () => ({ updateUserSettingsAction: jest.fn() }));
+jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: jest.fn() }));
-jest.mock("@/components/modules/firstRun/hooks", () => {
+jest.mock("@/components/modules/userSettings/hooks", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { useQuery } = require("@tanstack/react-query");
   return {

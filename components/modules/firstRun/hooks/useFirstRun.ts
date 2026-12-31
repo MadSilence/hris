@@ -5,13 +5,11 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
   CompanySetupDTO,
   SetupCountryDTO,
-  UserSettingsDTO,
   WelcomeDTO,
 } from "@/api/modules/firstRun/dto";
 
 export const COMPANY_SETUP_QK = ["COMPANY_SETUP"];
 export const SETUP_COUNTRIES_QK = ["SETUP_COUNTRIES"];
-export const USER_SETTINGS_QK = ["USER_SETTINGS"];
 export const WELCOME_QK = ["WELCOME"];
 
 /**
@@ -35,17 +33,6 @@ export const useSetupCountries = () => {
     queryKey: SETUP_COUNTRIES_QK,
     queryFn: () => internalApiClient.get<SetupCountryDTO[]>("/company-setup/countries"),
     staleTime: Infinity,
-  });
-};
-
-/** The signed-in person's own preferences. */
-export const useUserSettings = () => {
-  const { internalApiClient } = useAppDataContext();
-
-  return useQuery<UserSettingsDTO>({
-    queryKey: USER_SETTINGS_QK,
-    queryFn: () => internalApiClient.get<UserSettingsDTO>("/me/settings"),
-    staleTime: 5 * 60 * 1000,
   });
 };
 

@@ -1,18 +1,14 @@
-import { BackendUnavailableError, errorForStatus, RequestTimeoutError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, errorForStatus, RequestTimeoutError, ServerError, UnauthorizedError } from "@/components/clients/exceptions";
 import { scopedBearer } from "./bearerScope";
 import { PROPOSAL_HEADER, scopedProposal } from "./proposalScope";
 import { cookies, headers as nextHeaders } from "next/headers";
 import publicConfig from "@/config/publicConfig";
 import { isPublicBackendPath } from "@/config/security/publicBackendPaths";
-import { ACCESS_COOKIE, REFRESH_COOKIE, SESSION_MARKER_COOKIE } from "@/config/security/sessionCookieNames";
-import type { SessionTokens } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
-
-/**
- * One renewal per refresh token at a time: the backend rotates it on every use, so two calls meeting the same expired
- * token must share one renewal.
- */
-const renewals = new Map<string, Promise<SessionTokens | null>>();
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "@/config/security/sessionCookieNames";
+import type { LoginResponse } from "@/api/modules/auth/dto";
+import { setSessionCookies, setSessionMarker } from "@/api/modules/auth/services/sessionCookies";
+import { sessionTokensOf, type SessionTokens } from "@/api/modules/auth/services/sessionTokens";
+import { REFRESH_RACE, shareRenewal } from "./sharedRenewal";
 
 /**
  * The 401s a renewal answers: an expired token, and one minted before the person's own access changed — a role edit or
@@ -24,14 +20,6 @@ const RENEWABLE = new Set(["TOKEN_INVALID", "PERM_HASH_MISMATCH", "PERM_HASH_LEG
 const ANSWER_TIMEOUT_MS = 60_000;
 /** A file is built or read whole before the first byte of its answer. */
 const FILE_ANSWER_TIMEOUT_MS = 180_000;
-
-/** One cookie's value out of a `Set-Cookie` header — the refresh token the backend hands back. */
-const setCookieValue = (response: Response, name: string): string | undefined => {
-  const header = response.headers.get("set-cookie");
-  if (!header) return undefined;
-  const match = new RegExp(`(?:^|,\\s*)${name.replace(/[-]/g, "\\-")}=([^;]*)`).exec(header);
-  return match?.[1] || undefined;
-};
 
 type HeaderReader = { get(name: string): string | null };
 
@@ -261,13 +249,30 @@ export class HrisApiClient {
     if (!token) return null;
     const expiresAt = tokenExpiry(token);
     if (expiresAt !== null && expiresAt - Date.now() / 1000 > minValidSeconds) return token;
-    return (await this.renewSession()) ?? token;
+    try {
+      return (await this.renewSession()) ?? token;
+    } catch (error) {
+      if (error instanceof BackendUnavailableError) throw error;
+      return token;
+    }
+  }
+
+  /** A new pair for a refresh token; everybody holding the same one shares the trade. */
+  public async renewTokens(refreshToken: string): Promise<SessionTokens> {
+    return shareRenewal(refreshToken, async () => {
+      const { data, response } = await this.postWithResponse<LoginResponse>("/auth/refresh", undefined, {
+        Cookie: `${REFRESH_COOKIE}=${refreshToken}`,
+      });
+      if (!data.accessToken) throw new ServerError("A renewal came back without an access token", { status: 500 });
+      return sessionTokensOf(data, response);
+    });
   }
 
   /**
    * Trades the refresh cookie for a new pair and writes it back — **only where cookies can be written** (a server
    * action, a route handler). In a server component the write throws, and nothing is traded: renewing there would spend
-   * the refresh token the browser still holds, and its next request would be refused. Null when it could not renew.
+   * the refresh token the browser still holds, and its next request would be refused. Null when the session is over; a
+   * token somebody else traded first, or a server that did not answer, is thrown: neither says the session is gone.
    */
   private async renewSession(): Promise<string | null> {
     // A client's token is its client's to refresh, never through the browser's cookies.
@@ -283,32 +288,20 @@ export class HrisApiClient {
     try {
       // Whether this context may write cookies at all, asked with the one that always says the same: the access token
       // written back would undo a renewal that reached the browser first.
-      store.set({ name: SESSION_MARKER_COOKIE, value: "1", httpOnly: false, sameSite: "lax", secure: true, path: "/", maxAge: 30 * 24 * 60 * 60 });
+      setSessionMarker({ cookies: store });
     } catch {
       return null;
     }
-    const tokens = await (renewals.get(refreshToken) ?? this.trade(refreshToken));
-    // Every call that shared the renewal writes it: any of their answers may be the last to reach the browser.
-    if (tokens) setSessionCookies({ cookies: store }, tokens);
-    return tokens?.accessToken ?? null;
-  }
-
-  private async trade(refreshToken: string): Promise<SessionTokens | null> {
-    const renewal = (async () => {
-      const headers = new Headers({ Accept: "application/json", Cookie: `${REFRESH_COOKIE}=${refreshToken}` });
-      for (const [name, value] of Object.entries(callerHeaders(await incomingHeaders()))) headers.set(name, value);
-      const res = await this.reach("/auth/refresh", { method: "POST", headers, cache: "no-store" });
-      if (!res.ok) return null;
-      const data = (await res.json().catch(() => ({}))) as { accessToken?: string };
-      if (!data.accessToken) return null;
-      return { accessToken: data.accessToken, refreshToken: setCookieValue(res, REFRESH_COOKIE) };
-    })();
-    renewals.set(refreshToken, renewal);
+    let tokens: SessionTokens;
     try {
-      return await renewal;
-    } finally {
-      setTimeout(() => renewals.delete(refreshToken), 5_000);
+      tokens = await this.renewTokens(refreshToken);
+    } catch (error) {
+      if (error instanceof UnauthorizedError && error.code !== REFRESH_RACE) return null;
+      throw error;
     }
+    // Every call that shared the renewal writes it: any of their answers may be the last to reach the browser.
+    setSessionCookies({ cookies: store }, tokens);
+    return tokens.accessToken;
   }
 
   private async request<T, B = unknown>(

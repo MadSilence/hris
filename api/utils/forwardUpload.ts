@@ -2,9 +2,10 @@ import { errorCodes } from "@/lib/errors/codes";
 import type { NextRequest } from "next/server";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { ValidationError } from "@/components/clients/exceptions";
+import { UPLOAD_CEILING_MB, megabytes } from "@/config/uploadCeiling";
 
 /** Under this a broken body is a dropped connection; above it, the proxy's ceiling. */
-const PROXY_CEILING_BYTES = 26 * 1024 * 1024;
+const PROXY_CEILING_BYTES = megabytes(UPLOAD_CEILING_MB);
 
 const codeForBroken = (req: NextRequest): string =>
   Number(req.headers.get("content-length") ?? 0) > PROXY_CEILING_BYTES ? errorCodes.common.UPLOAD_TOO_LARGE : errorCodes.common.UPLOAD_UNREADABLE;

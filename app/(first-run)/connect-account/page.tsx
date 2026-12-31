@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { personalSignInService } from "@/api/modules/identity/services";
-import { isSharedProvider } from "@/api/modules/provider";
+import { isSharedProvider } from "@/models/identity";
 import { ConnectOffer } from "@/components/modules/identity/components/ConnectOffer";
 import { APP_HOME } from "@/lib/companyAddress";
 

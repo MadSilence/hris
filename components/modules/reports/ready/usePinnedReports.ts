@@ -2,9 +2,9 @@
 
 import { useCallback, useEffect, useMemo } from "react";
 import { useQueryClient, type QueryClient } from "@tanstack/react-query";
-import type { UserSettingsDTO } from "@/api/modules/firstRun/dto";
-import { updateUserSettingsAction } from "@/components/modules/firstRun/actions";
-import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/firstRun/hooks";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
+import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
+import { USER_SETTINGS_QK, useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showActionError } from "@/lib/errors/errorToast";

@@ -2,7 +2,9 @@
  * @jest-environment node
  */
 import { hrisApiFirstRunClient } from "@/api/modules/firstRun/clients";
-import type { CompanySetupDTO, UserSettingsDTO } from "@/api/modules/firstRun/dto";
+import type { CompanySetupDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
+import { hrisUserSettingsService } from "@/api/modules/userSettings/services";
 import { personalSignInService } from "@/api/modules/identity/services";
 import { partialMock } from "@/test/types";
 import { hrisFirstRunService } from "./hrisFirstRunService";
@@ -16,7 +18,7 @@ describe("whether this login owes the offer to connect an account", () => {
   const offer = jest.spyOn(personalSignInService, "connectOffer");
   const waiting = (connectOfferWaiting: boolean) => {
     jest.spyOn(hrisApiFirstRunClient, "getCompanySetup").mockResolvedValue(partialMock<CompanySetupDTO>({ status: "COMPLETED" }));
-    jest.spyOn(hrisApiFirstRunClient, "getUserSettings").mockResolvedValue(
+    jest.spyOn(hrisUserSettingsService, "getUserSettings").mockResolvedValue(
       partialMock<UserSettingsDTO>({ welcomeCompletedAt: "2026-01-01T00:00:00Z", connectOfferWaiting }));
   };
   const owed = async () => (await hrisFirstRunService.getFirstRunState()).connectOfferNeeded;

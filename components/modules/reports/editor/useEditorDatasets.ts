@@ -3,7 +3,7 @@
 import { useQueries } from "@tanstack/react-query";
 import type { ReportDataset, ReportDatasetDTO } from "@/api/modules/reports/dto";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { reportQueryKeys } from "../hooks";
 import type { EditorDataset } from "./editorCatalogue";
 

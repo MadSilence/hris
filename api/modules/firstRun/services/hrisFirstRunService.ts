@@ -7,9 +7,8 @@ import type {
   CompanySetupDTO,
   CompanySetupSubmitRequest,
   SetupCountryDTO,
-  UpdateUserSettingsRequest,
-  UserSettingsDTO,
 } from "@/api/modules/firstRun/dto";
+import { hrisUserSettingsService } from "@/api/modules/userSettings/services";
 import { ACCESS_COOKIE } from "@/config/security/sessionCookieNames";
 
 /** Whether this session still owes the product an answer, and which one. */
@@ -54,27 +53,6 @@ export class HrisFirstRunService {
     return hrisApiFirstRunClient.getWelcome();
   }
 
-  public async getUserSettings(): Promise<UserSettingsDTO> {
-    return hrisApiFirstRunClient.getUserSettings();
-  }
-
-  public async updateUserSettings(body: UpdateUserSettingsRequest): Promise<UserSettingsDTO> {
-    return hrisApiFirstRunClient.updateUserSettings(body);
-  }
-
-  /** One id at a time, so two tabs closing different hints cannot undo each other. */
-  public async dismissHint(hintId: string): Promise<UserSettingsDTO> {
-    return hrisApiFirstRunClient.dismissHint(hintId);
-  }
-
-  public async reportOpened(report: string): Promise<UserSettingsDTO> {
-    return hrisApiFirstRunClient.reportOpened(report);
-  }
-
-  public async restoreHint(hintId: string): Promise<UserSettingsDTO> {
-    return hrisApiFirstRunClient.restoreHint(hintId);
-  }
-
   public async resolveAvatarUploadToken(token: string): Promise<{ firstName: string | null; lastName: string | null }> {
     return hrisApiFirstRunClient.resolveAvatarUploadToken(token);
   }
@@ -99,7 +77,7 @@ export class HrisFirstRunService {
   public async getFirstRunState(): Promise<FirstRunState> {
     const [setup, settings] = await Promise.allSettled([
       hrisApiFirstRunClient.getCompanySetup(),
-      hrisApiFirstRunClient.getUserSettings(),
+      hrisUserSettingsService.getUserSettings(),
     ]);
     const impersonating = await isImpersonatingSession();
     const connectOfferNeeded =

@@ -11,7 +11,7 @@ import { Switch } from "@/components/desact/switch";
 import { Textarea } from "@/components/desact/textarea";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { CharCount } from "@/components/ui/CharCount";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { EditPill } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/EditPills";

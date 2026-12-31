@@ -3,7 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setLogsHoursAction, type SetLogsHoursInput } from "@/components/modules/attendance/actions";
 import { mutate } from "swr";
-import { USER_SETTINGS_QK } from "@/components/modules/firstRun/hooks";
+import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { salaryQueryKeys } from "@/components/modules/salary/hooks/salaryQueryKeys";
 import { attendanceQueryKeys } from "./attendanceQueryKeys";
 import { unwrapAction } from "@/lib/errors/unwrapAction";

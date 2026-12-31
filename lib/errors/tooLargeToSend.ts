@@ -1,8 +1,8 @@
+import { MAX_FILE_MB, megabytes } from "@/config/uploadCeiling";
 import { errorCodes } from "@/lib/errors/codes";
 import { messageForCode } from "@/lib/errors/errorMessages";
 
-/** The most any upload takes. The form around the file has one more megabyte before the server cuts the body. */
-export const MAX_SENT_FILE_BYTES = 25 * 1024 * 1024;
+export const MAX_SENT_FILE_BYTES = megabytes(MAX_FILE_MB);
 
 /**
  * Why a file cannot go through a server action, or null. A body over the server's limit is cut before the action

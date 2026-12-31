@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import type { UserSettingsDTO, WelcomeDTO } from "@/api/modules/firstRun/dto";
+import type { WelcomeDTO } from "@/api/modules/firstRun/dto";
+import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AttributeType, type Attribute } from "@/models/attribute";
 import { partialMock } from "@/test/types";
@@ -23,8 +24,10 @@ jest.mock("qrcode", () => ({ toDataURL: async (url: string) => `data:${url}` }))
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/components/modules/firstRun/actions", () => ({
   completeWelcomeAction: () => completeWelcomeAction(),
-  updateUserSettingsAction: (...args: unknown[]) => updateUserSettingsAction(...args),
   issueAvatarUploadTokenAction: () => issueAvatarUploadTokenAction(),
+}));
+jest.mock("@/components/modules/userSettings/actions", () => ({
+  updateUserSettingsAction: (...args: unknown[]) => updateUserSettingsAction(...args),
 }));
 jest.mock("@/components/modules/organization/modules/profile/actions/uploadUserAvatarAction", () => ({
   uploadUserAvatarAction: (...args: unknown[]) => uploadUserAvatarAction(...args),
@@ -40,10 +43,12 @@ jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup
 }));
 jest.mock("@/components/modules/firstRun/hooks", () => ({
   WELCOME_QK: ["WELCOME"],
-  USER_SETTINGS_QK: ["USER_SETTINGS"],
   useClock: () => new Date("2026-12-30T16:26:00Z"),
   useWideScreen: () => mockWide,
   useWelcome: () => ({ data: mockPerson, isLoading: false, error: null }),
+}));
+jest.mock("@/components/modules/userSettings/hooks", () => ({
+  USER_SETTINGS_QK: ["USER_SETTINGS"],
   useUserSettings: () => ({ data: mockSettings, isLoading: false }),
 }));
 jest.mock("@tanstack/react-query", () => ({
