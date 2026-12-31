@@ -78,6 +78,8 @@ export const WaitingOnYou: FC<{ userId: string; firstName: string }> = ({ userId
           details: t("profile.waiting.timeOff", {
             name: firstName,
             range,
+            // Somebody else's private policy is not in the reader's list.
+            hasPolicy: policyName.has(r.policyId) ? "yes" : "no",
             policy: policyName.get(r.policyId) ?? "",
             amount: formatDayAmount(r.requestedAmount),
             count: r.requestedAmount,

@@ -14,6 +14,7 @@ jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({
 }));
 
 let mockShort = false;
+let mockPolicies: { id: string; name: string }[] = [];
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
   ...jest.requireActual("@/components/modules/timeOff/lib/requestQuery"),
   useLeaveRequestContext: () => ({ data: { shortBalance: mockShort } }),
@@ -37,7 +38,7 @@ jest.mock("@/components/hooks/useWaitingOnMe", () => ({
   }),
 }));
 jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
-  useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual Leave" }] }),
+  useTimeOffPolicies: () => ({ data: mockPolicies }),
 }));
 jest.mock("@/components/modules/reviews/hooks", () => ({ useMyReviews: () => ({ data: { toWrite: [] } }) }));
 
@@ -60,6 +61,7 @@ describe("WaitingOnYou", () => {
     jest.mocked(holdWithUndo).mockReset().mockResolvedValue(true);
     window.sessionStorage.clear();
     mockShort = false;
+    mockPolicies = [{ id: "p1", name: "Annual Leave" }];
   });
   afterEach(() => jest.useRealTimers());
 
@@ -72,6 +74,15 @@ describe("WaitingOnYou", () => {
 
     await user.click(screen.getByRole("button", { name: "Not now" }));
     expect(screen.getByRole("heading", { name: /Waiting on you\s*2/ })).toBeInTheDocument();
+  });
+
+  it("names the policy, and leaves no gap where the reader may not know it", () => {
+    const { unmount } = renderBar();
+    expect(screen.getByText(/Anna asked for/).closest("p")).toHaveTextContent(/off · Annual Leave, 2 days/);
+    unmount();
+    mockPolicies = [];
+    renderBar();
+    expect(screen.getByText(/Anna asked for/).closest("p")).toHaveTextContent(/off · 2 days/);
   });
 
   it("says Overdue once the first day has come", () => {

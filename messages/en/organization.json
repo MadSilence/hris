@@ -191,7 +191,7 @@
       "pickFile": "Choose an image to upload."
     },
     "waiting": {
-      "timeOff": "{name} asked for {range} off · {policy}, {amount} {count, plural, one {day} other {days}}",
+      "timeOff": "{name} asked for {range} off · {hasPolicy, select, yes {{policy}, } other {}}{amount} {count, plural, one {day} other {days}}",
       "review": "{name}'s {cycle} · due {due}",
       "reviewNoDue": "{name}'s {cycle}",
       "notNow": "Not now",
