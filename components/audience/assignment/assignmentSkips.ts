@@ -5,7 +5,7 @@ import type {
 import type { AccessTranslator } from "@/components/audience/accessTranslator";
 import { displayName } from "@/models/user/personName";
 
-const REASON_KEY = {
+export const REASON_KEY = {
   DUPLICATE: "duplicate",
   USER_ARCHIVED: "userArchived",
   USER_NOT_FOUND: "userNotFound",

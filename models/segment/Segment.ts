@@ -37,7 +37,8 @@ export type UserRoleRefDTO = {
 
 // Identity projection returned by the resolver, plus `extras` requested via `include` (keyed like filters):
 //   "roles"       -> UserRoleRefDTO[]
-//   "attr:<uuid>" -> string | string[] (only when the caller can view the attribute)
+//   "job" | "office" | "legalEntity" | "department" -> { id, name }; "team" | "calendar" -> a list of them
+//   "hireDate"    -> string
 // Only what was requested and permitted comes back — no other field values leak.
 export type UserRefDTO = {
   id: string;

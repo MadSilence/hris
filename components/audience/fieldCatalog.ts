@@ -2,7 +2,6 @@ import { isReadCompanyWide, isReferenceField, type FieldDTO, type FilterDTO, typ
 import type { ResourceCode } from "@/models/access";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { isManagedCatalogType } from "@/models/attribute/managedCatalogs";
-import type { AccessTranslator } from "@/components/audience/accessTranslator";
 import { compareNames } from "@/lib/compareNames";
 
 export type AudienceOperator = FilterDTO["op"];
@@ -87,8 +86,14 @@ export const fieldsByUse = <T extends { key: string; label: string }>(fields: T[
 /** The references whose units nest, so "including sub-units" means something. */
 const NESTED_SOURCES: ReadonlySet<string> = new Set(["departments"]);
 
-// Operators allowed for a catalogue field, aligned 1:1 with what the backend segment engine
-// (UserRepositoryImpl.appendAttrPredicate / appendSegmentPredicates) actually resolves.
+/** What the server answers and no control here asks: a list of numbers or days, "has all of". */
+const UNDRAWN: Partial<Record<AttributeType, readonly string[]>> = {
+  NUMBER: ["in", "not_in"],
+  DATE: ["in", "not_in"],
+  MULTI_SELECT: ["has_all"],
+};
+
+// A company's own field brings its operators from the server; a built-in one's are chosen here by its type.
 export function operatorsForField(field: FieldDTO, options: AudienceFieldOptions = {}): AudienceOperator[] {
   const ops = valueOperatorsForField(field, options);
   return NEVER_EMPTY.has(field.id) ? ops : [...ops, "is_empty", "is_not_empty"];
@@ -110,25 +115,9 @@ function valueOperatorsForField(field: FieldDTO, options: AudienceFieldOptions):
       : ops;
   }
 
-  if (!field.isSystem) {
-    switch (field.type) {
-      case "NUMBER":
-        return ["eq", "neq", "gt", "gte", "lt", "lte", "between"];
-      case "DATE":
-        return ["eq", "neq", "before", "after", "between"];
-      case "SELECT":
-        return ["eq", "neq", "in", "not_in"];
-      case "MULTI_SELECT":
-        return ["has_any", "not_has_any"];
-      // Picked from a catalogue, so "contains" / "starts with" make no sense.
-      case "COUNTRY":
-      case "LANGUAGE":
-      case "TIMEZONE":
-      case "CURRENCY":
-        return ["eq", "neq", "in", "not_in"];
-      default:
-        return ["eq", "neq", "contains", "starts_with", "in", "not_in"];
-    }
+  if (field.operators) {
+    const undrawn = UNDRAWN[field.type] ?? [];
+    return (field.operators as AudienceOperator[]).filter((op) => !isValuelessOperator(op) && !undrawn.includes(op));
   }
 
   switch (field.type) {
@@ -144,8 +133,7 @@ function valueOperatorsForField(field: FieldDTO, options: AudienceFieldOptions):
 }
 
 // Operator labels live in `access` → `audience.operators.<op>`; `in` (single value is one of) and `has_any`
-// (multi-valued, has at least one of) are worded differently on purpose. Takes the caller's translator so a
-// sentence built outside a component can use it.
+// (multi-valued, has at least one of) are worded differently on purpose.
 /** The words of an operator on this field: "including sub-units" is said of people as "is or is under". */
 export const operatorWordKey = (op: AudienceOperator, field: string) =>
   op === "in_subtree" && field === "sys:manager" ? ("under_person" as const) : op;
@@ -156,24 +144,14 @@ export const personOf = (operand: { value?: string | null; values?: string[] | n
 
 export const personOperand = (op: AudienceOperator, id: string) => (isListOperator(op) ? { values: id ? [id] : [] } : { value: id });
 
-export const operatorLabel = (t: AccessTranslator, op: AudienceOperator): string => t(`audience.operators.${op}`);
+/** Types a company's own field may have and nothing here picks a value for: a person, a file, a yes or no. */
+const WITHOUT_PICKER: ReadonlySet<string> = new Set(["PERSON", "DOCUMENT", "CHECKBOX"]);
 
-// Custom CHECKBOX/PERSON attributes have no meaningful segment predicate yet, so they are
-// dropped from the builder rather than offered as a filter that returns nothing.
 function isFilterableField(field: FieldDTO): boolean {
   if (isReferenceField(field)) return true;
-  // A custom PERSON attribute has no people-picker of its own; the filter would need a raw UUID.
-  if (field.type === "PERSON" || field.type === "DOCUMENT") return false;
-  if (field.isSystem) return true;
-  // LONG_TEXT lives in multiline_value and OBJECT is a repeatable record set — neither is read by the
-  // segment engine's attr filter, so they're not filterable.
-  return (
-    field.type !== "CHECKBOX" &&
-    field.type !== "LONG_TEXT" &&
-    field.type !== "OBJECT" &&
-    field.type !== "ADDRESS" &&
-    field.type !== "MONEY"
-  );
+  if (field.isSystem) return field.type !== "PERSON" && field.type !== "DOCUMENT";
+  // Text kept as paragraphs and records of parts have nothing to compare, only "is empty".
+  return !WITHOUT_PICKER.has(field.type) && valueOperatorsForField(field, {}).length > 0;
 }
 
 function valueSourceForField(field: FieldDTO): AudienceValueSource {

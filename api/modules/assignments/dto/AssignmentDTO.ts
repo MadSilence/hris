@@ -47,9 +47,6 @@ export type AssignmentSkipReason =
   /** They lead the team they would be taken out of. */
   | "LEADS_IT";
 
-/** Whose decision an assignment record is: a person's, or a live rule's. */
-export type AssignmentOrigin = "HAND" | "RULE";
-
 export type AssignmentSummary = {
   total: number;
   created: number;
@@ -93,20 +90,4 @@ export type AssignmentApplyDTO = {
   skipped: AssignmentSkippedUser[];
   failed: AssignmentFailedUser[];
   summary: AssignmentSummary;
-};
-
-// One person × one target, as the engine recorded it. A hand apply records origin HAND; a live rule
-// records RULE and its automation rule.
-export type AssignmentRecordDTO = {
-  id: string;
-  ruleId?: string | null;
-  assignableType: string;
-  assignableId: string;
-  userId: string;
-  status: "CREATED" | "SCHEDULED" | "SKIPPED" | "FAILED" | "REMOVED";
-  skipReason?: AssignmentSkipReason | null;
-  errorDetail?: string | null;
-  createdAt: string;
-  origin?: AssignmentOrigin | null;
-  automationRuleId?: string | null;
 };

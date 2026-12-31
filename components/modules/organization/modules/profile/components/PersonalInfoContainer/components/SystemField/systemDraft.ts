@@ -9,7 +9,7 @@ import { PROBATION_STATUS, SYSTEM_FIELDS, type EditedField, type SystemDraft, ty
 const EDITED: [string, EditedField][] = Object.entries(SYSTEM_FIELDS).flatMap(([id, { edit }]) => (edit ? [[id, edit] as [string, EditedField]] : []));
 
 /** The built-in fields whose change can wait for approval, as the person's record holds them. */
-const CAN_WAIT = {
+export const CAN_WAIT = {
   "sys:first_name": "firstName",
   "sys:last_name": "lastName",
   "sys:gender": "gender",
