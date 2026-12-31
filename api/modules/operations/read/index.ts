@@ -25,6 +25,7 @@ export { listPersonReviews } from "./listPersonReviews";
 export { listForms } from "./listForms";
 export { listFormSendings } from "./listFormSendings";
 export { getFilesRetention } from "./getFilesRetention";
+export { listTrash } from "./listTrash";
 export { getFormAnswers } from "./getFormAnswers";
 export { listRequestsAwaitingMe } from "./listRequestsAwaitingMe";
 export { listTimeOffPolicies } from "./listTimeOffPolicies";

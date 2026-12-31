@@ -3,7 +3,7 @@ slug: archive-and-trash
 title: Archive, delete and the trash
 summary: Where each thing is archived, unarchived or deleted, which things wait in a trash for 30 days, and how long the files of people who left are kept.
 audience: [employee, manager, admin]
-routes: ["/settings/people/data-privacy"]
+routes: ["/settings/people/data-privacy", "/documents"]
 keywords: [archive, unarchive, archived, delete, deleted, trash, restore, bring back, retention, erase, data and privacy, sample people]
 updated: 2026-12-31
 ---
@@ -27,7 +27,9 @@ People are not archived. When somebody leaves, end the employment on their profi
 
 ## The two trashes
 
-**Documents.** Open the person’s profile, go to **Documents** and press **Trash**. **Restore** puts a file back where it was, or at the top level when its folder is gone. When a profile is deleted, its documents go to the trash too.
+**Documents.** Everybody’s deleted files are in [Documents › Trash](/documents?view=trash), if your role lets you manage people’s documents. It shows whose each file is, where it was and how many days it has left. The files of one person are also on their profile: go to **Documents** and press **Trash**. **Restore** puts a file back where it was, or at the top level when its folder is gone.
+
+When a profile is deleted, its documents go to the same trash, marked **Deleted profile**. Whoever manages documents for the whole company can still download them, but not restore them: there is no profile to go back to.
 
 **Company hub.** Deleted posts and pages are at the end of the [Handbook](/hub/handbook), under **Trash**, for whoever may write there. **Restore** brings one back. You see the ones you may change.
 

@@ -705,6 +705,27 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "get_files_retention",
   },
   {
+    "description": "Lists what is in the two trashes and can still be restored, newest first: deleted documents of the people whose documents you manage, and deleted posts and pages of the company hub you may change. Each has its name, when it was deleted and the days left. Use it for "restore the page X", "is X in the trash?", "what did we delete?". A document with canRestore false is of a deleted profile: it can only be downloaded. It restores nothing: name the link.",
+    "doors": [
+      "panel",
+      "mcp",
+    ],
+    "health": "unread",
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "description": "Part of the name of what was deleted.",
+          "maxLength": 200,
+          "type": "string",
+        },
+      },
+      "type": "object",
+    },
+    "kind": "read",
+    "name": "list_trash",
+  },
+  {
     "description": "Lists the changes already scheduled for a person, each with the day it takes effect.",
     "doors": [
       "panel",
