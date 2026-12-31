@@ -2,8 +2,11 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { PencilEdit02Icon, SentIcon, ViewIcon } from "@hugeicons/core-free-icons";
+import { useCanAccess } from "@/components/auth/useAccess";
+import { useMayChange } from "@/components/auth/useMayChange";
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
@@ -12,6 +15,7 @@ import { useAppFrame } from "@/components/layout/AppFrame";
 import type { Form } from "@/models/forms";
 import { useForm } from "../hooks";
 import { SendFormDialog } from "../send";
+import { emptyQuestions, emptyQuestionsHref } from "../shared";
 import { FormFill, type FillContent } from "./FormFill";
 import { FormFillSkeleton } from "./FormFillSkeleton";
 import { FormPageBar } from "./FormPageBar";
@@ -31,6 +35,15 @@ export function FormPreviewPage({ formId }: { formId: string }) {
   const tForms = useTranslations("forms");
   const { data: form, error, isLoading, refetch } = useForm(formId);
   const [sending, setSending] = useState(false);
+  const router = useRouter();
+
+  const mayChange = useMayChange("FORMS.FORM");
+  const edits = useCanAccess("FORMS.FORM", "EDIT");
+  const send = () => {
+    const canFix = form && (form.usedBy ? edits : mayChange(form.createdBy));
+    if (canFix && emptyQuestions(form.questions).length > 0) router.push(emptyQuestionsHref(form.id));
+    else setSending(true);
+  };
 
   const editLink = (
     <Button asChild variant="secondary">
@@ -60,7 +73,7 @@ export function FormPreviewPage({ formId }: { formId: string }) {
           form && (
             <>
               <span className="hidden sm:inline-flex">{editLink}</span>
-              <Button type="button" onClick={() => setSending(true)}>
+              <Button type="button" onClick={send}>
                 <Icon icon={SentIcon} size="sm" />
                 {tForms("send")}
               </Button>

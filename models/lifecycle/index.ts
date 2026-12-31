@@ -317,6 +317,8 @@ export type Task = {
   canComplete?: boolean;
   /** The reader may move its due date. */
   canMoveDue?: boolean;
+  /** The reader may delete it: open, of no process, added by hand or from a note. */
+  canDelete?: boolean;
   /** The fields of its description with no value; each is still `{office}` in the text. */
   emptyFields?: EmptyTaskField[] | null;
   /** The day its offset gave, when that was a day off for its assignee and it moved to the working day before. */
@@ -538,6 +540,8 @@ export type Process = {
   /** What the reader may do to it; all false for somebody who only follows it. */
   capabilities: ProcessCapabilities;
   tasks: Task[];
+  /** A canceled process: how many tasks it had when it was canceled, which marked the open ones canceled too. */
+  canceledOfTasks?: number | null;
   closedAt: string | null;
   createdAt: string;
   /** The joiner's link page; null once the person has an account. */

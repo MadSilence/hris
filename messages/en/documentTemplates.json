@@ -18,7 +18,7 @@
     "problems": "{count, plural, one {# problem} other {# problems}}",
     "unarchive": "Unarchive",
     "unarchiveNamed": "Unarchive {name}",
-    "unarchived": "{name} unarchived",
+    "allArchivedTitle": "No active templates",
     "draftBlanks": "Draft · {count, plural, one {# blank} other {# blanks}}",
     "reading": "Reading…",
     "notRead": "Couldn’t read it",

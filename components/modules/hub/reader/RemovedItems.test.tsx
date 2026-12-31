@@ -2,11 +2,15 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { RemovedItem, RemovedItems as Removed } from "@/models/hub";
-import { restoreHubPageAction, restoreHubPostAction } from "../actions";
+import { showSuccess } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
+import { deleteHubPageAction, restoreHubPageAction, restoreHubPostAction } from "../actions";
 import { RemovedItems } from "./RemovedItems";
 
 let removed: Removed;
-jest.mock("../actions", () => ({ restoreHubPageAction: jest.fn(), restoreHubPostAction: jest.fn() }));
+jest.mock("@/lib/errors/errorToast", () => ({ ...jest.requireActual<object>("@/lib/errors/errorToast"), showSuccess: jest.fn() }));
+jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
+jest.mock("../actions", () => ({ deleteHubPageAction: jest.fn(), restoreHubPageAction: jest.fn(), restoreHubPostAction: jest.fn() }));
 jest.mock("../hooks", () => ({
   useInvalidateHub: () => jest.fn(),
   useRemovedItems: () => ({ data: removed }),
@@ -42,6 +46,12 @@ describe("RemovedItems", () => {
     expect(screen.getByRole("link", { name: "Who agreed: Travel rules" })).toHaveAttribute("href", "/hub/manage/pages/x/agreed");
     await userEvent.click(screen.getByRole("button", { name: "Unarchive: Travel rules" }));
     expect(restoreHubPageAction).toHaveBeenCalledWith({ id: "x", sectionId: null });
+
+    // Its undo puts it back where it was: a page with agreements is archived by a delete.
+    expect(showUndoToast).toHaveBeenCalledWith(expect.objectContaining({ message: "Travel rules unarchived" }));
+    (deleteHubPageAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+    await jest.mocked(showUndoToast).mock.calls[0][0].onUndo();
+    expect(deleteHubPageAction).toHaveBeenCalledWith("x");
   });
 
   it("restores a post, and says who deleted it only when that is known", async () => {
@@ -55,6 +65,7 @@ describe("RemovedItems", () => {
     expect(screen.getByText("Old policies · deleted 18 Dec · 1 day left")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Restore: Winter party" }));
     expect(restoreHubPostAction).toHaveBeenCalledWith("n");
+    expect(showSuccess).toHaveBeenCalledWith("Winter party restored");
   });
 
   it("asks for a section when the page's own was deleted", async () => {

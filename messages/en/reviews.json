@@ -267,6 +267,9 @@
     "due": "due {date}",
     "anonymous": "Your name is not shown with this review, to anybody.",
     "draftSaved": "Draft saved",
+    "draftNotSaved": "Not saved",
+    "opensOn": "This review opens on {date}. You can write it then.",
+    "notOpenYet": "This review is not open yet.",
     "savedAsYouType": "Saved as you type",
     "decline": "Decline",
     "updateAndShareAgain": "Update and share again",
@@ -349,6 +352,7 @@
       "notYet": "{label}: not yet"
     },
     "writeYourReview": "Write your review",
+    "opensOn": "Yours opens on {date}",
     "reviewAndShare": "Review and share"
   },
   "overview": {
@@ -461,7 +465,7 @@
       "unarchive": "Unarchive"
     },
     "duplicateDialog": {
-      "title": "Duplicate “{name}”?",
+      "title": "Duplicate {name}?",
       "body": "The copy has the same questions. No review uses it yet."
     },
     "deleteDialog": {
@@ -621,7 +625,8 @@
       "upward": "Upward {count}",
       "peers": "Peers {count}/{min}–{max}",
       "actions": "Person actions",
-      "reviewActions": "Review actions"
+      "reviewActions": "Review actions",
+      "reviewerLeft": "Left the company, hand it to someone else"
     },
     "choosePeers": "Choose peers",
     "handOn": "Hand to someone else",

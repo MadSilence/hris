@@ -24,21 +24,34 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 export const peopleImportQueryKeys = {
   current: ["PEOPLE_IMPORT", "current"] as const,
+  unfinished: ["PEOPLE_IMPORT", "unfinished"] as const,
   kinds: ["PEOPLE_IMPORT", "kinds"] as const,
   rows: (id: string, errorsOnly: boolean) => ["PEOPLE_IMPORT", id, "rows", errorsOnly] as const,
 };
 
 /**
- * The import the page shows — the newest one that is not over, or the last report. While it is being
- * applied the page asks every second and a half: the job has nothing to push its progress with.
+ * The import the page shows — the caller's own unfinished one, else the newest — or the one they chose to go on
+ * with. While it is being applied the page asks every second and a half: the job has nothing to push its progress with.
  */
-export const useCurrentPeopleImport = () => {
+export const useCurrentPeopleImport = (resumedId: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<PeopleImportDTO | null>({
     queryKey: peopleImportQueryKeys.current,
-    queryFn: async () => (await internalApiClient.get<PeopleImportDTO | undefined>("/people-imports/current")) ?? null,
+    queryFn: async () =>
+      (await internalApiClient.get<PeopleImportDTO | undefined>(`/people-imports/${resumedId ?? "current"}`)) ?? null,
     refetchInterval: (query) => (query.state.data?.status === "APPLYING" ? 1500 : false),
     refetchIntervalInBackground: true,
+  });
+};
+
+/** An import left unfinished, offered beside the upload; never served from a cache drawn before a step. */
+export const useUnfinishedPeopleImport = () => {
+  const { internalApiClient } = useAppDataContext();
+  return useQuery<PeopleImportDTO | null>({
+    queryKey: peopleImportQueryKeys.unfinished,
+    queryFn: async () => (await internalApiClient.get<PeopleImportDTO | undefined>("/people-imports/unfinished")) ?? null,
+    staleTime: 0,
+    gcTime: 0,
   });
 };
 
@@ -64,8 +77,10 @@ export const usePeopleImportRows = (id: string | undefined, errorsOnly: boolean,
 
 /**
  * Every step answers the whole import; it becomes the page's state at once, and its rows are re-read. A step
- * refused as stale reloads the import, so the change can be made again on what is there now.
+ * refused as stale, or because the check run again found errors, reloads the import: the page shows what is there now.
  */
+const RELOADS: readonly string[] = [errorCodes.peopleImport.IMPORT_CHANGED, errorCodes.peopleImport.IMPORT_NOT_CHECKED];
+
 const useStepMutation = <V,>(run: (variables: V) => Promise<ActionResult<PeopleImportDTO>>) => {
   const queryClient = useQueryClient();
   return useMutation<PeopleImportDTO, Error, V>({
@@ -75,7 +90,7 @@ const useStepMutation = <V,>(run: (variables: V) => Promise<ActionResult<PeopleI
       void queryClient.invalidateQueries({ queryKey: ["PEOPLE_IMPORT", dto.id] });
     },
     onError: (error) => {
-      if (error instanceof ActionError && error.code === errorCodes.peopleImport.IMPORT_CHANGED) {
+      if (error instanceof ActionError && error.code && RELOADS.includes(error.code)) {
         void queryClient.invalidateQueries({ queryKey: ["PEOPLE_IMPORT"] });
       }
     },
@@ -86,7 +101,7 @@ const useStepMutation = <V,>(run: (variables: V) => Promise<ActionResult<PeopleI
  * The upload — through the route handler rather than an action (the action body limit), and through
  * `InternalApiClient.fetch` so a refusal is typed and a stale session is renewed like everywhere else.
  */
-export const useUploadPeopleImport = () => {
+export const useUploadPeopleImport = (onUploaded?: () => void) => {
   const { internalApiClient } = useAppDataContext();
   const queryClient = useQueryClient();
   return useMutation<PeopleImportDTO, Error, { file: File; kind: PeopleImportKind }>({
@@ -97,6 +112,7 @@ export const useUploadPeopleImport = () => {
       return (await response.json()) as PeopleImportDTO;
     },
     onSuccess: (dto) => {
+      onUploaded?.();
       queryClient.setQueryData(peopleImportQueryKeys.current, dto);
     },
   });
@@ -107,7 +123,8 @@ export const useUpdatePeopleImport = () =>
 
 export const useCheckPeopleImport = () => useStepMutation((id: string) => checkPeopleImportAction(id));
 
-export const useApplyPeopleImport = () => useStepMutation((id: string) => applyPeopleImportAction(id));
+export const useApplyPeopleImport = () => 
+  useStepMutation((input: { id: string; version: number }) => applyPeopleImportAction(input));
 
 export const useInvitePeopleImport = () => useStepMutation((id: string) => invitePeopleImportAction(id));
 

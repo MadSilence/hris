@@ -39,6 +39,13 @@ describe("progressOf", () => {
       aTask({ id: "c", status: "OPEN", dueDate: "2026-12-30" }),
     ];
 
-    expect(progressOf(tasks, "2026-12-21").overdue).toBe(1);
+    expect(progressOf({ tasks }, "2026-12-21").overdue).toBe(1);
+  });
+
+  it("keeps the count a canceled process had, not what canceling it left", () => {
+    const tasks = [aTask({ id: "a", status: "DONE" }), aTask({ id: "b", status: "CANCELLED" }), aTask({ id: "c", status: "CANCELLED" })];
+
+    expect(progressOf({ tasks, canceledOfTasks: 3 }, "2026-12-21")).toMatchObject({ done: 1, total: 3 });
+    expect(progressOf({ tasks, canceledOfTasks: null }, "2026-12-21")).toMatchObject({ done: 1, total: 1 });
   });
 });

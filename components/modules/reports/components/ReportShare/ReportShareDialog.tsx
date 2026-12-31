@@ -304,11 +304,12 @@ const ReadyPublicLink: React.FC<{ definition: ReportDefinition; busy: boolean; o
 /** Who of the people reached will not see which field — the engine's own count, before anyone opens the report. */
 const SharePreviewNote: React.FC<{ preview: ReturnType<typeof useReportSharePreview>["data"] }> = ({ preview }) => {
   const t = useTranslations("share");
-  if (!preview || (preview.hiddenFields.length === 0 && preview.noAccessCount === 0)) return null;
+  if (!preview || (preview.hiddenFields.length === 0 && preview.noAccessCount === 0 && preview.noDatasetCount === 0)) return null;
   return (
     <InlineAlert tone="info" title={t("preview.title")} className="mt-2">
       <ul className="flex flex-col text-secondary">
         {preview.noAccessCount > 0 ? <li>{t("preview.noAccess", { count: preview.noAccessCount })}</li> : null}
+        {preview.noDatasetCount > 0 ? <li>{t("preview.noDataset", { count: preview.noDatasetCount })}</li> : null}
         {preview.hiddenFields.map((f) => (
           <li key={f.fieldId}>{t("preview.hidden", { count: f.peopleCount, field: f.label })}</li>
         ))}

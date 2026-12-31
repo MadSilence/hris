@@ -25,7 +25,6 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useDisplayLocale } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showActionError, showError, showSuccess } from "@/lib/errors/errorToast";
-import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { DocumentTemplate, TemplateImpact, TemplateProblem, TemplateVersion } from "@/models/documentTemplates";
 import { deleteTemplateAction, duplicateTemplateAction, publishTemplateAction, restoreTemplateVersionAction, unarchiveTemplateAction } from "../actions";
 import {
@@ -451,10 +450,9 @@ const OpenTemplate: React.FC<{ loaded: DocumentTemplate }> = ({ loaded }) => {
       if (result.status !== ActionStatus.SUCCESS || !result.data) return result;
       draft.reopen(result.data);
       void invalidate();
-      const { name } = result.data;
-      showUndoToast({ message: t("list.unarchived", { name }), onUndo: () => archive({ id, name }) });
       return result;
     },
+    undo: archive,
   });
   const onDuplicate = async () => {
     await draft.saveNow();

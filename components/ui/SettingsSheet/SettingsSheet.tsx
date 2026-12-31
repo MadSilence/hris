@@ -119,10 +119,12 @@ export const SettingsField: React.FC<{
   hint?: React.ReactNode;
   error?: string | null;
   required?: boolean;
+  /** A window's one field, whose name is greyer than its title. */
+  quietLabel?: boolean;
   children: React.ReactNode;
-}> = ({ label, htmlFor, labelId, hint, error, required, children }) => (
+}> = ({ label, htmlFor, labelId, hint, error, required, quietLabel, children }) => (
   <div className="flex min-w-0 flex-col gap-2">
-    <label htmlFor={htmlFor} id={labelId} className="text-label text-primary">
+    <label htmlFor={htmlFor} id={labelId} className={cn("text-label", quietLabel ? "text-secondary" : "text-primary")}>
       {label}
       {required !== undefined && <FieldMark required={required} />}
     </label>

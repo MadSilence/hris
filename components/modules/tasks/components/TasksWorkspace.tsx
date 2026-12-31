@@ -48,6 +48,7 @@ export const TasksWorkspace: React.FC<{
         onChanged={actions.invalidate}
         onOpenTask={(id) => tasks.some((task) => task.id === id) && setOpenId(id)}
         onMoveDue={actions.move}
+        onDelete={actions.remove}
       />
     </>
   );

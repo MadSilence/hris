@@ -8,6 +8,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { ActionError } from "@/lib/errors/ActionError";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
+import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { PausedRule, RestoreConsequences } from "@/models/archive";
 import { PausedRulesNotice } from "./PausedRulesNotice";
@@ -29,6 +30,8 @@ type Params = {
   resource: RestorableResource;
   /** Restores it. A refusal may be a rejection or an action's ERROR envelope. */
   restore: (id: string) => Promise<unknown>;
+  /** Archives it again. Given, the restore is said on a card with Undo. */
+  undo?: (target: Target) => Promise<unknown>;
 };
 
 const isRefusal = (result: unknown): result is ActionResult<never> =>
@@ -36,18 +39,30 @@ const isRefusal = (result: unknown): result is ActionResult<never> =>
 
 /**
  * Restores at once, unless flows stay paused after it: then it names them first. An impact that could not be read
- * is something to say too. Without the dialog a refusal is the sliding card; with it, it stays inside.
+ * is something to say too. Undo, when there is one, is a second act: on a page its reader goes on working with what came
+ * back, which a hold would not let them. Without the dialog a refusal is the sliding card; with it, it stays inside.
  */
-export const useRestoreAsking = ({ resource, restore }: Params) => {
+export const useRestoreAsking = ({ resource, restore, undo }: Params) => {
   const t = useTranslations("common.archiveImpact");
+  const tCommon = useTranslations("common");
   const [asked, setAsked] = React.useState<{ target: Target; rules: PausedRule[] | null } | null>(null);
   const [isPending, setIsPending] = React.useState(false);
   const [refusal, setRefusal] = React.useState<string | null>(null);
   const running = React.useRef(false);
 
-  const run = async (id: string) => {
-    const result = await restore(id);
+  const send = async (sent: Promise<unknown>) => {
+    const result = await sent;
     if (isRefusal(result)) throw new ActionError(result);
+  };
+
+  const run = async (target: Target, rules: PausedRule[] | null) => {
+    await send(restore(target.id));
+    if (!undo) return;
+    showUndoToast({
+      message: tCommon("unarchivedToast", { name: target.name, parents: "none", flows: rules?.length ?? -1 }),
+      name: target.name,
+      onUndo: () => send(undo(target)),
+    });
   };
 
   const start = async (target: Target) => {
@@ -61,7 +76,7 @@ export const useRestoreAsking = ({ resource, restore }: Params) => {
       } catch {
         rules = null;
       }
-      if (rules?.length === 0) await run(target.id);
+      if (rules?.length === 0) await run(target, rules);
       else {
         setRefusal(null);
         setAsked({ target, rules });
@@ -79,7 +94,7 @@ export const useRestoreAsking = ({ resource, restore }: Params) => {
     setIsPending(true);
     setRefusal(null);
     try {
-      await run(asked.target.id);
+      await run(asked.target, asked.rules);
       setAsked(null);
     } catch (error) {
       setRefusal(messageForError(error));

@@ -12,7 +12,8 @@ import { useRetryWhatFailed } from "./useRetryWhatFailed";
 
 /**
  * A fetch that failed, shown where the data was going to be — a read failure belongs to the region that could not
- * load, not to the whole page. `compact` is for a panel or a modal body.
+ * load, not to the whole page. `compact` is for a panel or a modal body,
+ * where another button leads; on a page Try again is the one thing to do.
  */
 export const ErrorState: React.FC<{
   error: unknown;

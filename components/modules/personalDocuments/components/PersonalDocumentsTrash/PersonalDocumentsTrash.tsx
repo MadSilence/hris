@@ -1,5 +1,6 @@
 "use client";
 
+import { showSuccess } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { Checkbox } from "@/components/desact/checkbox";
 import { SelectionBar } from "@/components/ui/SelectionBar";
@@ -78,21 +79,27 @@ export const PersonalDocumentsTrash: FC<{
   const refresh = () => refreshDocuments.filesAndTasks(userId);
 
   const restore = useMutation({
-    mutationFn: async (documentId: string) => {
-      const result = await restoreDocumentAction({ userId, documentId });
+    mutationFn: async ({ id }: DocumentDTO) => {
+      const result = await restoreDocumentAction({ userId, documentId: id });
       unwrapAction(result);
       return result;
     },
-    onSuccess: refresh,
+    onSuccess: (_, { name }) => {
+      showSuccess(t("documents.trash.restored", { name }));
+      refresh();
+    },
   });
 
   const purge = useMutation({
-    mutationFn: async (documentId: string) => {
-      const result = await purgeDocumentAction({ userId, documentId });
+    mutationFn: async ({ id }: DocumentDTO) => {
+      const result = await purgeDocumentAction({ userId, documentId: id });
       unwrapAction(result);
       return result;
     },
-    onSuccess: refresh,
+    onSuccess: (_, { name }) => {
+      showSuccess(tCommon("deletedToast", { name }));
+      refresh();
+    },
   });
 
   // Purging is irreversible, so it is confirmed — and its failure belongs in the dialog that asked,
@@ -123,6 +130,10 @@ export const PersonalDocumentsTrash: FC<{
     }
     setBatchError(null);
     clearPicked();
+    const [only] = documents.length === 1 ? documents : [];
+    const back = operation === "restore";
+    if (only) showSuccess(back ? t("documents.trash.restored", { name: only.name }) : tCommon("deletedToast", { name: only.name }));
+    else showSuccess(t(back ? "documents.trash.manyRestored" : "documents.trash.manyDeleted", { count: documents.length }));
     refresh();
     return true;
   };
@@ -254,7 +265,7 @@ export const PersonalDocumentsTrash: FC<{
                         size="sm"
                         className="opacity-0 focus-visible:opacity-100 group-hover/row:opacity-100 touch:opacity-100"
                         disabled={isBusy}
-                        onClick={() => restore.mutate(document.id)}
+                        onClick={() => restore.mutate(document)}
                       >
                         {tCommon("actions.restore")}
                       </Button>
@@ -308,7 +319,7 @@ export const PersonalDocumentsTrash: FC<{
         }}
         onConfirmAction={() => {
           if (!pendingPurge) return;
-          purge.mutate(pendingPurge.id, { onSuccess: () => setPendingPurge(null) });
+          purge.mutate(pendingPurge, { onSuccess: () => setPendingPurge(null) });
         }}
       />
     </div>

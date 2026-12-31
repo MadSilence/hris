@@ -41,7 +41,9 @@ jest.mock("@/components/modules/publicHolidays/CalendarField", () => ({
 jest.mock("@/components/modules/publicHolidays/CalendarMark", () => ({ CalendarMark: () => null }));
 // The page around the details — its tabs, people and menu — reads through react-query and has its own test.
 jest.mock("@/components/modules/settings/modules/places/PlacePage", () => ({
-  PlacePage: ({ mark, children }: { mark: React.ReactNode; children: React.ReactNode }) => <>{mark}{children}</>,
+  PlacePage: ({ mark, archiveNote, children }: { mark: React.ReactNode; archiveNote: string; children: React.ReactNode }) => (
+    <>{mark}<p data-test="archive-note">{archiveNote}</p>{children}</>
+  ),
 }));
 jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({
   UserPickerField: ({ id, value, onChange }: { id: string; value: { id: string } | null; onChange: (v: null) => void }) => (
@@ -115,6 +117,16 @@ describe("Settings › an office", () => {
     way = { ...way, way: "BY_OFFICE" };
     render(<OfficeDetailsContainer officeId="vno" />);
     expect(screen.getByText(/Everyone in this office gets it/)).toBeInTheDocument();
+  });
+
+  it("warns about the office's holidays only when it has a calendar of its own", () => {
+    const { unmount } = render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.getByTestId("archive-note")).toHaveTextContent(/holiday/i);
+    unmount();
+
+    way = { ...way, offices: [row({ choice: { kind: "COMPANY_CALENDAR" } })] };
+    render(<OfficeDetailsContainer officeId="vno" />);
+    expect(screen.getByTestId("archive-note")).toBeEmptyDOMElement();
   });
 
   it("holds the version it was opened with when a colleague saves in between", async () => {

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: forms-send-empty-question
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -47,3 +47,8 @@ None.
 Drawn at 1710 × 1112. Every element is measured. Measurements win over the picture; this spec wins over the export. The sidebar, the AI tab and the page around the change are the approved ones and are not part of it.
 
 - `FX1-EmptyQuestionShown`: picture `images/FX1-EmptyQuestionShown.png` (2×: `../../renders-2x/forms-send-empty-question/FX1-EmptyQuestionShown@2x.png`), page `export/FX1-EmptyQuestionShown.html`, values `../../measurements/forms-send-empty-question/FX1-EmptyQuestionShown.md`.
+
+## Built
+- **Where to see it:** a form with an empty question › Send, in the editor, on the Forms list and in the preview. Code: `components/modules/forms/shared/emptyQuestions.ts`, `components/modules/forms/editor/FormEditorContainer.tsx`.
+- **Differs from the design:** Send in the preview does the same. A reader who may send the form and not change it still gets the Send window, which says what is wrong: they could not fix the question.
+- **Images of the real screen:** none yet.

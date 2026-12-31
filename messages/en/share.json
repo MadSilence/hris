@@ -28,7 +28,8 @@
   "preview": {
     "title": "Not everyone will see everything",
     "hidden": "{count, plural, one {# person} other {# people}} will not see {field}",
-    "noAccess": "{count, plural, one {# person} other {# people}} cannot open reports at all"
+    "noAccess": "{count, plural, one {# person} other {# people}} cannot open reports at all",
+    "noDataset": "{count, plural, one {# person} other {# people}} cannot open this report: they have no access to what it counts"
   },
   "publicLink": {
     "off": "Public link",
@@ -58,7 +59,7 @@
   "publicPage": {
     "asOf": "Numbers as of {date}",
     "until": "Link works until {date}",
-    "smallGroups": "Groups of fewer than 5 people are not shown.",
+    "smallGroups": "Groups of fewer than 5 people are not shown. A larger group may be hidden with them, so that nobody’s numbers can be worked out.",
     "madeWith": "Made with",
     "expiredTitle": "This link has expired",
     "expiredBody": "Ask the person who sent it for a new link.",

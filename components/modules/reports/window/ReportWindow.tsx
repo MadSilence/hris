@@ -46,6 +46,7 @@ import {
   applyView,
   engineNotes,
   isViewChanged,
+  opensPeople,
   quickChanges,
   resultInCurrency,
   runPlan,
@@ -296,8 +297,8 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
 
   const drillRequest: ReportDrilldownRequest | null = drill
     ? opened?.saved && !changed
-      ? { reportId, key: drill.key }
-      : { definition: effective, key: drill.key }
+      ? { reportId, key: drill.key, measure: measure?.key }
+      : { definition: effective, key: drill.key, measure: measure?.key }
     : null;
 
   return (
@@ -314,7 +315,7 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
         notes={engineNotes(result, fieldLabel)}
         body={body}
         measure={measureId && measure ? { id: measureId, name: measure.label } : null}
-        onDrill={(target) => setDrill(target)}
+        onDrill={opensPeople(effective, result) ? (target) => setDrill(target) : undefined}
         chartRef={chartRef}
         people={
           drill && drillRequest ? (

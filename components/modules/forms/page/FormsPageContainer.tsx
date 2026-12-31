@@ -19,10 +19,10 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { freeCopyName } from "@/lib/copyName";
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
-import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
-import { deleteFormAction, duplicateFormAction, unarchiveFormAction } from "../actions";
+import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
+import { deleteFormAction, duplicateFormAction } from "../actions";
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
-import { useFormTitle } from "../shared";
+import { useFormTitle, useQuestionsFirst } from "../shared";
 import { SendFormDialog } from "../send";
 import { FormCard } from "./FormCard";
 import { FormInUseDialog } from "./FormInUseDialog";
@@ -69,24 +69,21 @@ export function FormsPageContainer() {
   const canEdit = useCanAccess("FORMS.FORM", "EDIT");
   const mayChange = useMayChange("FORMS.FORM");
 
-  const all = useMemo(() => data ?? [], [data]);
+  const unarchive = useUnarchiveWithUndo({ kind: "FORM_UNARCHIVE", resource: "forms", invalidate });
+  const { back } = unarchive;
+  const gone = useMemo(() => (archive.data ?? []).filter((f) => !back.has(f.id)), [archive.data, back]);
+  const all = useMemo(
+    // One on its way back is already among the forms in use, which the server has not moved it to yet.
+    () => (showArchived ? gone : [...(data ?? []), ...(archive.data ?? []).filter((f) => back.has(f.id) && !data?.some((d) => d.id === f.id)).map((f) => ({ ...f, archivedAt: null }))]),
+    [showArchived, gone, data, archive.data, back],
+  );
   const groups = useMemo(() => (showArchived ? [] : groupForms(all, query, category)), [all, query, category, showArchived]);
   const archivedShown = useMemo(() => (showArchived ? archivedForms(all, query, category) : []), [all, query, category, showArchived]);
   const titleOf = useFormTitle();
   const allNames = useMemo(() => [...(active.data ?? []), ...(archive.data ?? [])].map((x) => x.name), [active.data, archive.data]);
   const copyName = (f: FormSummary) => freeCopyName(t("page.copyName", { name: titleOf(f.name) }), allNames);
 
-  const restoreFlow = useRestoreAsking({
-    resource: "forms",
-    restore: async (id) => {
-      const res = await unarchiveFormAction(id);
-      if (res.status !== ActionStatus.SUCCESS) return res;
-      await invalidate();
-      toast.success(t("page.archive.unarchived"));
-      return res;
-    },
-  });
-
+  const questionsFirst = useQuestionsFirst();
   const archiveNow = useArchiveWithUndo("FORM_ARCHIVE", invalidate);
 
   const closeConfirm = () => {
@@ -109,7 +106,7 @@ export function FormsPageContainer() {
     }
     closeConfirm();
     await invalidate();
-    if (kind === "delete") toast.success(t("page.delete.done"));
+    if (kind === "delete") toast.success(t("page.delete.done", { name: titleOf(form.name) }));
     else if (kind === "duplicate" && res.data && "id" in res.data) router.push(formEditorHref(res.data.id));
   };
 
@@ -126,21 +123,23 @@ export function FormsPageContainer() {
           </FilterChip>
         ))}
       </div>
-      <ArchivedToggle count={archive.data?.length ?? 0} showingArchived={showArchived} onChange={setShowArchived} />
+      <ArchivedToggle count={gone.length} showingArchived={showArchived} onChange={setShowArchived} />
     </div>
   );
 
+  const mayEdit = (f: FormSummary) => (f.usedBy ? canEdit : mayChange(f.createdBy));
   const card = (f: FormSummary) => (
     <FormCard
       key={f.id}
       form={f}
       canEdit={canEdit}
-      canChange={f.usedBy ? canEdit : mayChange(f.createdBy)}
+      canChange={mayEdit(f)}
       onOpen={() => router.push(formEditorHref(f.id))}
-      onSend={() => setSending(f)}
+      // Whoever may not change the form cannot fix it either: they are told in the window.
+      onSend={() => (mayEdit(f) ? void questionsFirst.start(f.id, () => setSending(f)) : setSending(f))}
       onDuplicate={() => setConfirm({ kind: "duplicate", form: f })}
-      onArchive={() => (f.usedBy ? setInUse({ kind: "archive", form: f }) : void archiveNow(f))}
-      onUnarchive={() => void restoreFlow.start(f)}
+      onArchive={() => (f.usedBy ? setInUse({ kind: "archive", form: f }) : void archiveNow({ id: f.id, name: titleOf(f.name) }))}
+      onUnarchive={() => void unarchive.start({ id: f.id, name: titleOf(f.name) })}
       onDelete={() => (f.usedBy ? setInUse({ kind: "delete", form: f }) : setConfirm({ kind: "delete", form: f }))}
     />
   );
@@ -187,7 +186,7 @@ export function FormsPageContainer() {
             scene="forms"
             title={t("page.empty.title")}
             description={t("page.empty.description")}
-            allArchived={archive.data?.length ? { title: t("page.empty.allArchivedTitle") } : undefined}
+            allArchived={gone.length ? { title: t("page.empty.allArchivedTitle") } : undefined}
             onCreate={() => router.push(newFormHref(category))}
             createLabel={t("addForm")}
             createAccess={{ resource: "FORMS.FORM", action: "EDIT" }}
@@ -226,8 +225,7 @@ export function FormsPageContainer() {
       <ConfirmActionModal
         isOpen={confirm?.kind === "delete"}
         title={confirm ? t("page.delete.title", { name: titleOf(confirm.form.name) }) : ""}
-        description={t("page.delete.description")}
-        cancelLabel={t("page.delete.keep")}
+        description={t(confirm?.form.timesSent ? "page.delete.description" : "page.delete.neverSent")}
         confirmLabel={t("page.delete.confirm")}
         destructive
         isLoading={busy}
@@ -247,7 +245,6 @@ export function FormsPageContainer() {
         onCancelAction={closeConfirm}
       />
       {inUse && <FormInUseDialog form={inUse.form} action={inUse.kind} onClose={() => setInUse(null)} />}
-      {restoreFlow.dialog}
       <SendFormDialog
         open={sending !== null}
         onOpenChange={(open) => !open && setSending(null)}

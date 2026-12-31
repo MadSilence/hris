@@ -134,7 +134,7 @@
     "delete": {
       "title": "Delete {name}?",
       "lead": "This can’t be undone. These go with the profile:",
-      "leadAlone": "This can’t be undone.",
+      "leadAlone": "This can’t be undone",
       "checking": "Checking what is attached to this profile…",
       "checkFailed": "What is attached to this profile could not be checked",
       "timeOff": "{count, plural, one {# time off request} other {# time off requests}}",
@@ -187,7 +187,7 @@
       "removeDescription": "<b>{name}</b>’s profile shows initials instead.",
       "thisUser": "this user",
       "warning": "Warning",
-      "warningText": "The current photo is deleted and can’t be undone.",
+      "warningText": "The current photo is deleted and can’t be undone",
       "pickFile": "Choose an image to upload."
     },
     "waiting": {
@@ -662,7 +662,7 @@
       "unstar": "Unstar",
       "actions": "Document actions",
       "move": "Move",
-      "movedToTrash": "<cut>{name}</cut> moved to trash",
+      "movedToTrash": "{name} moved to trash",
       "selectAll": "Select all",
       "select": "Select {name}",
       "batchFailed": "Could not do that to the selection.",
@@ -684,7 +684,10 @@
       "deleteForever": "Delete",
       "hint": "Restore puts a file back where it was. Delete takes it out of the trash, and that can’t be undone.",
       "wasIn": "Was in",
-      "movedToTrash": "Moved to trash"
+      "movedToTrash": "Moved to trash",
+      "restored": "{name} restored",
+      "manyRestored": "{count, plural, one {# document} other {# documents}} restored",
+      "manyDeleted": "{count, plural, one {# document} other {# documents}} deleted"
     },
     "folderForm": {
       "label": "Folder name",
@@ -749,9 +752,7 @@
     },
     "purge": {
       "title": "Delete {name}?",
-      "description": "{many, select, true {They’re} other {It’s}} deleted and can’t be undone.",
-      "noTrashTitle": "There is no trash after this",
-      "noTrashBody": "Leaving the document where it is deletes it automatically once the retention period ends."
+      "description": "{many, select, true {They’re} other {It’s}} deleted and can’t be undone"
     },
     "renameDocument": {
       "title": "Rename document",

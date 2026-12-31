@@ -7,9 +7,10 @@ import { AiMagicIcon, Alert02Icon, FileAddIcon, PencilEdit02Icon, Upload04Icon }
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
+import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { Illustration } from "@/components/illustrations";
-import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
+import { useUnarchiveWithUndo } from "@/components/modules/archive";
 import { useAssistant, useAssistantShown, type AttachedFile } from "@/components/modules/assistant";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import { SettingsCell, SettingsList, SettingsPage, SettingsRow, SettingsSheet } from "@/components/ui/SettingsSheet";
@@ -18,10 +19,9 @@ import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { messageForCode, messageForError } from "@/lib/errors/errorMessages";
 import { showActionError, showError } from "@/lib/errors/errorToast";
-import { showUndoToast } from "@/lib/feedback/undoToast";
 import { useShortDates } from "@/lib/date";
 import type { DocumentTemplate, TemplateImport } from "@/models/documentTemplates";
-import { createTemplateAction, draftTemplateWithAiAction, retryImportAction, unarchiveTemplateAction } from "../actions";
+import { createTemplateAction, draftTemplateWithAiAction, retryImportAction } from "../actions";
 import { useDocumentTemplates, useInvalidateTemplates, useTemplateImports, useWhoSigns } from "../hooks";
 import { freeTemplateName, importedName, keepWriting, takeFailedDescription, templateHref, templateMark } from "../shared";
 import { AddTemplateWindow } from "./AddTemplateWindow";
@@ -78,11 +78,11 @@ const Way: React.FC<{ icon: IconSvgElement; title: string; hint: string; busy?: 
 
 export const DocumentTemplatesContainer: React.FC = () => {
   const t = useTranslations("documentTemplates");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const dates = useShortDates();
   const invalidate = useInvalidateTemplates();
   const whoSigns = useWhoSigns();
-  const archive = useArchiveWithUndo("DOCUMENT_TEMPLATE_ARCHIVE", invalidate);
   const [query, setQuery] = React.useState("");
   const [showingArchived, setShowingArchived] = React.useState(false);
   const [creating, setCreating] = React.useState(false);
@@ -157,17 +157,7 @@ export const DocumentTemplatesContainer: React.FC = () => {
     }
   };
 
-  const restore = useRestoreAsking({
-    resource: "documents/templates",
-    restore: async (id) => {
-      const result = await unarchiveTemplateAction(id);
-      if (result.status !== ActionStatus.SUCCESS || !result.data) return result;
-      await invalidate();
-      const { name } = result.data;
-      showUndoToast({ message: t("list.unarchived", { name }), onUndo: () => archive({ id, name }) });
-      return result;
-    },
-  });
+  const unarchive = useUnarchiveWithUndo({ kind: "DOCUMENT_TEMPLATE_UNARCHIVE", resource: "documents/templates", invalidate });
 
   const add = (
     <Button type="button" glyph="add" onClick={() => setAdding({ description: "", failed: false })}>
@@ -205,9 +195,12 @@ export const DocumentTemplatesContainer: React.FC = () => {
     );
   }
 
-  const archivedCount = archived.data?.length ?? 0;
+  // One on its way back is already in use, which the server has not moved it to yet.
+  const gone = (archived.data ?? []).filter((one) => !unarchive.back.has(one.id));
+  const inUse = [...(live.data ?? []), ...(archived.data ?? []).filter((one) => unarchive.back.has(one.id) && !live.data?.some((other) => other.id === one.id))];
+  const archivedCount = gone.length;
   const open = imports.data ?? [];
-  if (live.data?.length === 0 && archivedCount === 0 && !archived.isLoading && open.length === 0) {
+  if (live.data && inUse.length === 0 && archivedCount === 0 && !archived.isLoading && open.length === 0) {
     return (
       <SettingsPage title={t("title")}>
         <SettingsSheet className="max-w-[1100px] px-[34px] pt-8 pb-[34px]">
@@ -229,7 +222,7 @@ export const DocumentTemplatesContainer: React.FC = () => {
     );
   }
 
-  const shown = [...((showingArchived ? archived.data : live.data) ?? [])].filter(matches(query)).sort(byName);
+  const shown = (showingArchived ? gone : inUse).filter(matches(query)).sort(byName);
   const q = query.trim().toLocaleLowerCase();
   const reading = showingArchived ? [] : open.filter((one) => !q || one.fileName.toLocaleLowerCase().includes(q));
   const rows: ({ name: string } & ({ template: DocumentTemplate } | { read: TemplateImport }))[] = [
@@ -262,6 +255,13 @@ export const DocumentTemplatesContainer: React.FC = () => {
         loading={showingArchived ? archived.isLoading : live.isLoading}
         endWidth={showingArchived ? "96px" : undefined}
         nothingFound={nothing}
+        empty={!showingArchived && archivedCount > 0 && inUse.length === 0 && open.length === 0
+          ? (
+              <div className="border-t border-divider py-12">
+                <EmptyState scene="documents" title={t("list.allArchivedTitle")} description={tCommon("emptyState.allArchived")} />
+              </div>
+            )
+          : undefined}
         nothingTitle={t("list.notFound")}
         nothingHint={t("list.notFoundHint")}
       >
@@ -279,8 +279,8 @@ export const DocumentTemplatesContainer: React.FC = () => {
                   variant="secondary"
                   size="sm"
                   aria-label={t("list.unarchiveNamed", { name: template.name })}
-                  disabled={restore.isPending}
-                  onClick={() => void restore.start(template)}
+                  disabled={unarchive.busy}
+                  onClick={() => void unarchive.start(template)}
                 >
                   {t("list.unarchive")}
                 </Button>
@@ -302,7 +302,6 @@ export const DocumentTemplatesContainer: React.FC = () => {
           );
         })}
       </SettingsList>
-      {restore.dialog}
       {windows}
     </SettingsPage>
   );

@@ -11,6 +11,7 @@ import {
   TextAlignLeftIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
+import { FieldError } from "@/components/desact/field-error";
 import { Switch } from "@/components/desact/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
@@ -48,9 +49,20 @@ const Grip = ({ handle, visible }: { handle?: DragHandle; visible: boolean }) =>
   );
 };
 
-function QuestionText({ question, className }: { question: FormQuestion; className?: string }) {
+const UNSAID_CARD = "border-danger ring-3 ring-status-declined-bg";
+
+/** Under a question Send found with no text. */
+const TextNeeded = () => {
+  const t = useTranslations("formsEditor");
+  return <FieldError className="mt-0">{t("question.textNeeded")}</FieldError>;
+};
+
+function QuestionText({ question, unsaid, className }: { question: FormQuestion; unsaid?: boolean; className?: string }) {
   const t = useTranslations("formsEditor");
   const text = question.label.trim();
+  if (unsaid) {
+    return <p className="border-b border-divider pb-3.25 text-card-title text-disabled">{t("question.placeholder")}</p>;
+  }
   return (
     <p className={cn("text-card-title break-words", text ? "text-primary" : "text-tertiary", className)}>
       {text || t("question.untitled")}
@@ -81,15 +93,18 @@ type CardProps = {
   questions: FormQuestion[];
   handle?: DragHandle;
   dragging?: boolean;
+  /** Send found it with no text. */
+  unsaid?: boolean;
 };
 
 /** A question not being edited: its text, its description and a quiet preview; a click opens it. */
 export const FoldedQuestionCard = forwardRef<HTMLDivElement, CardProps & { onOpen?: () => void; className?: string }>(
-  function FoldedQuestionCard({ question, questions, handle, dragging, onOpen, className }, ref) {
+  function FoldedQuestionCard({ question, questions, handle, dragging, unsaid, onOpen, className }, ref) {
     const t = useTranslations("formsEditor");
     return (
       <div
         ref={ref}
+        data-question={question.id}
         role={onOpen ? "button" : undefined}
         tabIndex={onOpen ? 0 : undefined}
         aria-label={onOpen ? t("question.edit", { label: question.label.trim() || t("question.untitled") }) : undefined}
@@ -106,16 +121,18 @@ export const FoldedQuestionCard = forwardRef<HTMLDivElement, CardProps & { onOpe
           onOpen && "cursor-pointer hover:border-strong focus-visible:shadow-focus",
           dragging && "opacity-40",
           !handle && "pt-6",
+          unsaid && [UNSAID_CARD, "hover:border-danger"],
           className,
         )}
       >
         <Grip handle={handle} visible={false} />
         <ConditionChip question={question} questions={questions} />
         <div className="flex flex-col gap-1">
-          <QuestionText question={question} />
+          <QuestionText question={question} unsaid={unsaid} />
           {question.description?.trim() && <p className="text-body break-words whitespace-pre-line text-secondary">{question.description}</p>}
         </div>
         <AnswerPreview question={question} />
+        {unsaid && <TextNeeded />}
       </div>
     );
   },
@@ -177,6 +194,7 @@ export function OpenQuestionCard({
   questions,
   handle,
   dragging,
+  unsaid,
   fields,
   focusOnMount,
   update,
@@ -256,7 +274,10 @@ export function OpenQuestionCard({
   );
 
   return (
-    <div className={cn(CARD, "group/card flex flex-col gap-3 border-accent px-6 pt-2 shadow-focus", dragging && "opacity-40", !handle && "pt-6")}>
+    <div
+      data-question={question.id}
+      className={cn(CARD, "group/card flex flex-col gap-3 border-accent px-6 pt-2 shadow-focus", dragging && "opacity-40", !handle && "pt-6")}
+    >
       <Grip handle={handle} visible />
       <AutoText
         autoFocus={focusOnMount}
@@ -264,12 +285,14 @@ export function OpenQuestionCard({
         maxLength={LIMITS.label}
         placeholder={t("question.placeholder")}
         aria-label={t("question.label")}
+        aria-invalid={unsaid || undefined}
         onChange={(e) => {
           const label = e.currentTarget.value.replace(/\n/g, " ");
           patch((q) => ({ ...q, label }));
         }}
-        className="rounded-control border border-accent px-3 py-3 text-body font-medium text-primary shadow-focus"
+        className={cn("rounded-control border px-3 py-3 text-body font-medium text-primary", unsaid ? UNSAID_CARD : "border-accent shadow-focus")}
       />
+      {unsaid && <TextNeeded />}
       {hasDescription && (
         <AutoText
           autoFocus={focusDescription}

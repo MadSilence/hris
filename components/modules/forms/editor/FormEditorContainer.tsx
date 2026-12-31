@@ -4,7 +4,6 @@ import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
@@ -14,10 +13,10 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useMayChange } from "@/components/auth/useMayChange";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useRestoreAsking } from "@/components/modules/archive";
-import { createFormAction, unarchiveFormAction, updateFormAction } from "@/components/modules/forms/actions";
+import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { createFormAction, updateFormAction } from "@/components/modules/forms/actions";
 import { formsQueryKeys, useForm, useProfileFields } from "@/components/modules/forms/hooks";
-import { announceNewForm, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
+import { announceNewForm, asksForEmptyQuestions, emptyQuestions, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
 import { SendFormDialog } from "@/components/modules/forms/send";
 import { showActionError } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
@@ -102,6 +101,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
       category: categoryOf(params.get("category")),
       fromChat: params.get("from") === "chat",
       pickFor: params.get(PICK_FOR),
+      showEmpty: asksForEmptyQuestions(params),
       handed: !initialId && handed ? takeFormDraft(handed) : null,
     };
   });
@@ -120,6 +120,8 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   const [adding, setAdding] = useState(false);
   const [sendOpen, setSendOpen] = useState(false);
   const [nameError, setNameError] = useState<string | null>(null);
+  /** The questions Send found with no text. */
+  const [unsaid, setUnsaid] = useState<readonly string[]>([]);
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
   const draftRef = useRef(draft);
@@ -128,7 +130,6 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   const idRef = useRef(formId);
   const versionRef = useRef<number | null>(null);
   const inFlight = useRef<Promise<boolean> | null>(null);
-  const [archived, setArchived] = useState(false);
 
   // The server's copy is taken once; a later refetch would overwrite what is being typed.
   useEffect(() => {
@@ -138,20 +139,32 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
     persistedRef.current = loaded;
     setPersisted(loaded);
     setDraft(loaded);
-    setArchived(form.data.archivedAt !== null);
-  }, [draft, form.data]);
+    if (opened.showEmpty) setUnsaid(emptyQuestions(loaded.questions));
+  }, [draft, form.data, opened.showEmpty]);
 
-  const restoreFlow = useRestoreAsking({
+  // A question loses its mark once it has text, and does not take it back when that is cleared again.
+  useEffect(() => {
+    if (!draft) return;
+    const still = emptyQuestions(draft.questions);
+    setUnsaid((ids) => (ids.every((id) => still.includes(id)) ? ids : ids.filter((id) => still.includes(id))));
+  }, [draft]);
+
+  const [showing, setShowing] = useState(opened.showEmpty);
+  const firstUnsaid = unsaid[0];
+  useEffect(() => {
+    if (!showing || !firstUnsaid) return;
+    setShowing(false);
+    const card = document.querySelector<HTMLElement>(`[data-question=${JSON.stringify(firstUnsaid)}]`);
+    card?.scrollIntoView({ block: "center" });
+    (card?.querySelector("textarea") ?? card)?.focus({ preventScroll: true });
+  }, [showing, firstUnsaid]);
+
+  const unarchive = useUnarchiveWithUndo({
+    kind: "FORM_UNARCHIVE",
     resource: "forms",
-    restore: async (id) => {
-      const res = await unarchiveFormAction(id);
-      if (res.status !== ActionStatus.SUCCESS) return res;
-      setArchived(false);
-      void queryClient.invalidateQueries({ queryKey: formsQueryKeys.root });
-      toast.success(tForms("page.archive.unarchived"));
-      return res;
-    },
+    invalidate: () => queryClient.invalidateQueries({ queryKey: formsQueryKeys.root }),
   });
+  const archived = Boolean(form.data?.archivedAt) && !(formId && unarchive.back.has(formId));
 
   /**
    * Sends what is on screen and not yet on the server; true once the server holds it. One at a time: a save asked for
@@ -254,6 +267,12 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
       titleRef.current?.focus();
       return;
     }
+    const empty = emptyQuestions(draft.questions);
+    if (empty.length > 0) {
+      setUnsaid(empty);
+      setShowing(true);
+      return;
+    }
     setLeaving(true);
     try {
       if (await saveRef.current(true)) setSendOpen(true);
@@ -334,7 +353,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
         archived={archived}
         onCategory={(category) => patch({ category })}
         onUnarchive={() => {
-          if (idRef.current) void restoreFlow.start({ id: idRef.current, name: draft.name });
+          if (idRef.current) void unarchive.start({ id: idRef.current, name: draft.name || tForms("untitled") });
         }}
         saveState={saveState}
         canEdit={canEdit}
@@ -385,6 +404,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
                   dragging={dragging}
                   fields={fields.data}
                   focusOnMount={focusId === q.id}
+                  unsaid={unsaid.includes(q.id)}
                   update={updateQuestions}
                   onDuplicate={() => duplicate(q.id)}
                   onDelete={() => remove(q.id)}
@@ -395,6 +415,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
                   questions={questions}
                   handle={handle}
                   dragging={dragging}
+                  unsaid={unsaid.includes(q.id)}
                   onOpen={() => {
                     setOpenId(q.id);
                     setFocusId(null);
@@ -408,7 +429,6 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
         {canEdit && questions.length > 0 && !full &&
           (adding ? <TypeGrid first={false} onPick={add} onClose={() => setAdding(false)} /> : <AddQuestionButton onClick={() => setAdding(true)} />)}
       </TintedPage>
-      {restoreFlow.dialog}
       {formId && (
         <SendFormDialog
           open={sendOpen}

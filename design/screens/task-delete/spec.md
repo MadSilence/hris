@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: task-delete
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -71,3 +71,9 @@ Drawn at 1710 × 1112. Every element is measured. Measurements win over the pict
 - `TD1-DeleteTask`: picture `images/TD1-DeleteTask.png` (2×: `../../renders-2x/task-delete/TD1-DeleteTask@2x.png`), page `export/TD1-DeleteTask.html`, values `../../measurements/task-delete/TD1-DeleteTask.md`.
 - `TD2-DeleteTheirs`: picture `images/TD2-DeleteTheirs.png` (2×: `../../renders-2x/task-delete/TD2-DeleteTheirs@2x.png`), page `export/TD2-DeleteTheirs.html`, values `../../measurements/task-delete/TD2-DeleteTheirs.md`.
 - `TD3-Deleted`: picture `images/TD3-Deleted.png` (2×: `../../renders-2x/task-delete/TD3-Deleted@2x.png`), page `export/TD3-Deleted.html`, values `../../measurements/task-delete/TD3-Deleted.md`.
+
+## Built
+- **Where to see it:** Tasks or Profile › Tasks › a task added by hand. Code: `components/modules/tasks/components/TaskDialog.tsx`; the server's `TaskDeleteHandler`.
+- **Differs from the design:** the delete is held for the 5 seconds instead of being sent and reversed: the task leaves every list and count at once, and reminders, notifications and the note's link go when the time is up. So the log has one line, "deleted a task", and Undo leaves none.
+- Home's own task window shows only tasks of a process, which have no Delete.
+- **Images of the real screen:** none yet.

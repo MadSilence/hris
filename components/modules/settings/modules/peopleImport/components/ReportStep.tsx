@@ -9,8 +9,30 @@ import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PeopleImportDTO } from "@/api/modules/peopleImport/dto";
 import { useInvitePeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
+import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { CheckErrors } from "./CheckErrors";
 import { IMPORT_KINDS } from "./importKinds";
+
+/** The rows that wrote nothing, as a file to fix and upload: the whole file again would refuse every row that is in. */
+const NotImportedRows: React.FC<{ anImport: PeopleImportDTO }> = ({ anImport }) => {
+  const t = useTranslations("peopleImport");
+  if (anImport.createdCount + anImport.unchangedCount >= anImport.rowCount) return null;
+  return (
+    <div>
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        onClick={() =>
+          void triggerExportDownload(`/api/people-imports/${anImport.id}/error-file`, "xlsx", { notImported: "true" })
+            .catch(() => undefined)
+        }
+      >
+        {t("report.downloadNotImported")}
+      </Button>
+    </div>
+  );
+};
 
 type Props = {
   anImport: PeopleImportDTO;
@@ -33,6 +55,7 @@ export const ReportStep: React.FC<Props> = ({ anImport, onStartAnother }) => {
         <p className="text-body font-medium text-primary">{t("report.stopped", { fileName: anImport.fileName })}</p>
         {anImport.errorDetail && <p className="text-body text-tertiary">{anImport.errorDetail}</p>}
         {anImport.kind !== "PEOPLE_CREATE" && <CheckErrors anImport={anImport} />}
+        <NotImportedRows anImport={anImport} />
         <p className="text-body text-tertiary">
           {anImport.kind === "PEOPLE_CREATE"
             ? t("report.stoppedPeople", { count: anImport.createdCount })
@@ -99,7 +122,12 @@ export const ReportStep: React.FC<Props> = ({ anImport, onStartAnother }) => {
         </div>
       )}
 
-      {anImport.status === "COMPLETED_WITH_FAILURES" && <CheckErrors anImport={anImport} />}
+      {anImport.status === "COMPLETED_WITH_FAILURES" && (
+        <>
+          <CheckErrors anImport={anImport} />
+          <NotImportedRows anImport={anImport} />
+        </>
+      )}
 
       <div><Button type="button" onClick={onStartAnother}>{t("report.importAnother")}</Button></div>
     </div>

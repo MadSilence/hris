@@ -5,7 +5,7 @@ import { daysBetween } from "@/lib/date";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon, Cancel01Icon, Delete02Icon } from "@hugeicons/core-free-icons";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
@@ -58,6 +58,8 @@ type Props = {
   onReassign?: (task: Task, person: PickedUser) => Promise<boolean>;
   /** Cancels it — the red button on the left when `can.cancel`. */
   onCancelTask?: (task: Task) => Promise<boolean>;
+  /** Deletes one added by hand: held with Undo; resolves false when refused. */
+  onDelete?: (task: Task) => Promise<boolean>;
   can?: TaskWindowCan;
 };
 
@@ -77,7 +79,7 @@ export const TaskDialog: React.FC<Props> = (props) => (
 );
 
 const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
-  task, today, viewerId, onClose, onComplete, onChanged, onOpenTask, onMoveDue, onReassign, onCancelTask, can,
+  task, today, viewerId, onClose, onComplete, onChanged, onOpenTask, onMoveDue, onReassign, onCancelTask, onDelete, can,
 }) => {
   const t = useTranslations("tasks");
   const tLifecycle = useTranslations("lifecycle");
@@ -102,20 +104,21 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
   // Nobody signs for somebody else.
   const mayReassign = live && task.kind !== "SIGN" && allowed.reassign && Boolean(onReassign);
   const mayCancel = live && allowed.cancel && Boolean(onCancelTask);
+  const mayDelete = Boolean(task.canDelete) && Boolean(onDelete);
   const mineToDo = Boolean(task.canComplete) && !waiting && task.status === "OPEN";
   const own = Boolean(viewerId) && task.assignee?.id === viewerId;
   const left = Boolean(task.assignee?.left);
   const leftOn = task.assignee?.leftOn ?? null;
   const blocked = Boolean(task.assignee?.blocked);
 
-  const run = async (body: () => Promise<boolean | void>) => {
+  const run = async (body: () => Promise<boolean | void>, failed = t("window.failed")) => {
     setWorking(true);
     setError(null);
     try {
       const ok = await body();
-      if (ok === false) setError(t("window.failed"));
+      if (ok === false) setError(failed);
     } catch (e) {
-      setError(messageForError(e) || t("window.failed"));
+      setError(messageForError(e) || failed);
     } finally {
       setWorking(false);
     }
@@ -439,8 +442,27 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
       )}
       {body && <div className="mt-6">{body}</div>}
       <FormError message={error} className="mt-4" />
-      {(primary || mayCancel) && (
+      {(primary || mayCancel || mayDelete) && (
         <div className="mt-8 flex items-center gap-2">
+          {mayDelete && onDelete && (
+            <Button
+              type="button"
+              variant="ghost"
+              // Its icon stands under the first letter of the text above.
+              className="-ml-3 px-3 text-danger-text"
+              disabled={working}
+              onClick={() =>
+                void run(async () => {
+                  const ok = await onDelete(task);
+                  if (ok) onClose();
+                  return ok;
+                }, t("window.deleteFailed"))
+              }
+            >
+              <Icon icon={Delete02Icon} size="sm" />
+              {t("window.delete")}
+            </Button>
+          )}
           {mayCancel && onCancelTask && (
             <Button
               type="button"

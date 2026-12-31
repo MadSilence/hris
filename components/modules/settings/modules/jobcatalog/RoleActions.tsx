@@ -24,7 +24,12 @@ export const RoleActions: React.FC<{ role: JobRole }> = ({ role }) => {
   const canEdit = canAccess({ access, resource: "JOBS.TITLE", action: "EDIT" });
   const canDelete = canAccess({ access, resource: "JOBS.TITLE", action: "MANAGE" });
   const activate = useActivateJobRole(role.id);
-  const restore = useRestoreAsking({ resource: "job-roles", restore: () => activate.mutateAsync() });
+  const archive = useArchiveUnit("job-roles");
+  const restore = useRestoreAsking({
+    resource: "job-roles",
+    restore: () => activate.mutateAsync(),
+    undo: ({ id }) => archive.mutateAsync({ id }),
+  });
   const [ending, setEnding] = React.useState<"archive" | "delete" | null>(null);
   const archivable = canEdit && !role.archived;
   if (!canEdit && !canDelete) return null;

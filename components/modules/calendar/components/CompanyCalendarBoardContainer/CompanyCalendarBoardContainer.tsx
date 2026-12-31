@@ -74,7 +74,7 @@ import {
 } from "@/components/modules/calendar/lib/calendarUrlState";
 import { MY_TEAM_FILTER, splitMyTeam } from "@/components/modules/calendar/lib/myTeam";
 import PageTitle from "@/components/layout/PageTitle";
-import { useHint } from "@/components/modules/hints";
+import { useHint, useStood } from "@/components/modules/hints";
 
 /** Any grant on leave that reaches past oneself. */
 const OTHERS_LEAVE: AccessCheck[] = ACCESS_SCOPES.filter((scope) => scope !== "SELF").map(
@@ -340,7 +340,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   const shareHint = useHint(
     "share-calendar",
-    filters.length > 0 || (activeView !== null && activeView !== BUILT_IN_VIEWS.everyone) || visible.first > todayISO || visible.last < todayISO,
+    useStood(filters.length > 0 || (activeView !== null && activeView !== BUILT_IN_VIEWS.everyone) || visible.first > todayISO || visible.last < todayISO),
   );
   const personField = usePersonField();
   const myTeamField = useMyTeamField();

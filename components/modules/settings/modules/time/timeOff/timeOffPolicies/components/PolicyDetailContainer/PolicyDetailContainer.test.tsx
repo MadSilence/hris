@@ -30,7 +30,10 @@ let mockLawChanges: object[] = [];
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (_resource: string, action: string) => mockRights.includes(action) }));
-jest.mock("@/components/modules/archive", () => ({ useRestoreAsking: () => ({ start: jest.fn(), dialog: null }) }));
+jest.mock("@/components/modules/archive", () => ({
+  useArchiveWithUndo: () => jest.fn(),
+  useRestoreAsking: () => ({ start: jest.fn(), dialog: null }),
+}));
 jest.mock("@/components/modules/settings/shared/AssignmentRulesNotice", () => ({
   AssignmentRulesNotice: () => null,
   useAssignmentRulesImpact: () => ({ isLoading: false }),

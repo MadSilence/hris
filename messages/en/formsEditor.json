@@ -63,6 +63,7 @@
   },
   "question": {
     "placeholder": "Type the question",
+    "textNeeded": "Add the question text, or delete this question",
     "label": "Question",
     "descriptionPlaceholder": "Description",
     "type": "Kind of answer",

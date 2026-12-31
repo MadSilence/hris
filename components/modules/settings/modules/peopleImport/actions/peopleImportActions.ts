@@ -31,9 +31,12 @@ export async function checkPeopleImportAction(id: string): Promise<ActionResult<
   }
 }
 
-export async function applyPeopleImportAction(id: string): Promise<ActionResult<PeopleImportDTO>> {
+export async function applyPeopleImportAction(input: {
+  id: string;
+  version: number;
+}): Promise<ActionResult<PeopleImportDTO>> {
   try {
-    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.apply(id) };
+    return { status: ActionStatus.SUCCESS, data: await hrisPeopleImportService.apply(input.id, input.version) };
   } catch (error) {
     return toActionError(error, "applyPeopleImportAction");
   }

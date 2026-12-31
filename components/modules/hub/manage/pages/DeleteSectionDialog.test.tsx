@@ -56,11 +56,27 @@ describe("DeleteSectionDialog", () => {
     answered({ pages: 2 });
     const { unmount } = open([]);
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    expect(screen.getByText("The pages go to the trash for 30 days")).toBeInTheDocument();
     unmount();
     answered({ pages: 0 });
     open();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     expect(screen.getByText("It has no pages.")).toBeInTheDocument();
+  });
+
+  it.each([
+    [{ pages: 1 }, "The page goes to the trash for 30 days"],
+    [{ pages: 2, agreedPages: 1, firstAgreedPage: "Days off" }, "The page goes to the trash for 30 days"],
+  ])("says where the pages of the only section go: %j", (impact, line) => {
+    answered(impact);
+    open([]);
+    expect(screen.getByText(line)).toBeInTheDocument();
+  });
+
+  it("does not promise the trash to a page that is archived", () => {
+    answered({ pages: 1, agreedPages: 1, firstAgreedPage: "Days off" });
+    open([]);
+    expect(screen.queryByText(/to the trash/)).not.toBeInTheDocument();
   });
 
   it("stays open with the reason when the delete is refused", async () => {

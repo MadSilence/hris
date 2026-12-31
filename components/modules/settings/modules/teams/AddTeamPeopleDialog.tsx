@@ -87,7 +87,7 @@ export const AddTeamPeopleDialog: React.FC<{ team: Team; onClose: () => void }> 
         </div>
         <div className="h-[312px] overflow-y-auto">
           {people.error ? (
-            <ErrorState error={people.error} onRetry={() => void people.refetch()} />
+            <ErrorState compact error={people.error} onRetry={() => void people.refetch()} />
           ) : !people.data ? (
             <div className="flex h-full items-center justify-center"><NodRing size="md" /></div>
           ) : shown.length === 0 ? (

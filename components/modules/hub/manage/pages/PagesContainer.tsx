@@ -421,9 +421,9 @@ export const PagesContainer: React.FC = () => {
           destructive={pending.kind === "deletePage" && !pending.page.everAgreed}
           title={
             pending.kind === "duplicate"
-              ? t("manage.confirm.duplicateTitle", { title: pending.page.title })
+              ? t("manage.confirm.duplicateTitle", { title: pending.page.title || t("manage.untitled") })
               : t(pending.page.everAgreed ? "manage.confirm.archiveTitle" : "manage.confirm.deleteTitle", {
-                  title: pending.page.title,
+                  title: pending.page.title || t("manage.untitled"),
                 })
           }
           description={

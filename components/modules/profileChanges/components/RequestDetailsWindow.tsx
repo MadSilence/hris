@@ -121,7 +121,7 @@ export function RequestDetailsWindow({ userIds, person, onCloseAction }: {
           {tooMany ? (
             <p className="text-body text-secondary">{t("request.tooMany", { max: DETAILS_REQUEST_MAX_PEOPLE })}</p>
           ) : fetched.error ? (
-            <ErrorState error={fetched.error} onRetry={() => void fetched.refetch()} />
+            <ErrorState compact error={fetched.error} onRetry={() => void fetched.refetch()} />
           ) : fetched.data && choices.length === 0 ? (
             <p className="text-body text-secondary">{t("request.nothing")}</p>
           ) : (

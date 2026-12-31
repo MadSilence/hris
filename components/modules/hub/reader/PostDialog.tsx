@@ -205,7 +205,7 @@ const PostError: React.FC<{ error: unknown; onRetry: () => void; onClose: () => 
       line={t("news.postErrorLine")}
       className="min-h-[420px] px-10 py-10"
       action={
-        <Button type="button" variant="secondary" onClick={onRetry}>
+        <Button type="button" onClick={onRetry}>
           {tc("actions.retry")}
         </Button>
       }

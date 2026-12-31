@@ -109,9 +109,8 @@
     "ownerChanged": "{name} owns it now",
     "duplicated": "Flow duplicated",
     "turnedOff": "Flow turned off",
-    "unarchived": "Flow unarchived",
     "youOwn": "You’re the owner now",
-    "deleted": "Flow deleted"
+    "deleted": "{name} deleted"
   },
   "empty": {
     "title": "No agents or flows yet",

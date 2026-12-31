@@ -8,12 +8,31 @@ import { Icon } from "@/components/desact/icon";
 import { showError, toastText } from "@/lib/errors/errorToast";
 
 /**
+ * One line that names a thing: when it is too long the name is cut, never what happened to it. The words may stand on
+ * either side of the name.
+ */
+export const NamedLine: React.FC<{ message: string; name: string }> = ({ message, name }) => {
+  const at = name ? message.indexOf(name) : -1;
+  if (at < 0) return <span className="block truncate">{message}</span>;
+  const before = message.slice(0, at);
+  const after = message.slice(at + name.length);
+  return (
+    <span className="flex min-w-0" title={message}>
+      {before && <span className="max-w-full shrink-0 truncate whitespace-pre">{before}</span>}
+      <span className="min-w-8 shrink-[999] truncate">{name}</span>
+      {after && <span className="min-w-0 truncate whitespace-pre">{after}</span>}
+    </span>
+  );
+};
+
+/**
  * "Done — undo?" for five seconds: the act is already sent; Undo calls its inverse. Only for an already reversible
  * act — never a replacement for a confirmation dialog. An answer that journals, notifies or triggers uses
  * `holdWithUndo`. Nothing is held in the browser.
  */
 export const showUndoToast = ({
   message,
+  name,
   onUndo,
 }: {
   /**
@@ -21,6 +40,8 @@ export const showUndoToast = ({
    * name is cut, the verb kept.
    */
   message: React.ReactNode;
+  /** The thing a plain message names: it is cut before the rest of the line. */
+  name?: string;
   /** Puts it back. Its failure is surfaced as an ordinary error card. */
   onUndo: () => void | Promise<unknown>;
 }) => {
@@ -33,6 +54,7 @@ export const showUndoToast = ({
           if (!settled) show(on ? Infinity : UNDO_WINDOW_MS, toastId);
         }}
         message={typeof message === "string" ? toastText(message) : message}
+        name={name}
         onUndo={async () => {
           // Dismiss first: the undo is what the reader asked for, and leaving the card up while it
           // runs invites a second press against a window that is already closing.
@@ -106,12 +128,14 @@ export const UNDO_WINDOW_MS = 5000;
  */
 export const UndoCard: React.FC<{
   message: React.ReactNode;
+  /** The thing a plain message names. */
+  name?: string;
   onUndo: () => void;
   /** A second text action before Undo — "View page" after a publish. */
   action?: { label: string; onClick: () => void };
   /** The keyboard reached the card, or left it: five seconds are too few to find a button without a mouse. */
   onKeyboardFocus?: (on: boolean) => void;
-}> = ({ message, onUndo, action, onKeyboardFocus }) => {
+}> = ({ message, name, onUndo, action, onKeyboardFocus }) => {
   const t = useTranslations("common");
   const card = React.useRef<HTMLDivElement>(null);
   const undo = React.useRef<HTMLButtonElement>(null);
@@ -148,7 +172,9 @@ export const UndoCard: React.FC<{
     // Sonner draws the card around a custom toast too; a second border and shadow here would nest one card in another.
     <div ref={card} role="status" className="flex min-w-0 flex-1 items-center gap-3">
       <Icon icon={CheckmarkCircle02Icon} className="flex-none text-status-approved-icon" />
-      <p className="min-w-0 flex-1 truncate">{message}</p>
+      <p className="min-w-0 flex-1 truncate">
+        {typeof message === "string" && name ? <NamedLine message={message} name={name} /> : message}
+      </p>
       {action && (
         <button
           type="button"

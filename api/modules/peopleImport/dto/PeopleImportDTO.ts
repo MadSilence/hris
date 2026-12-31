@@ -25,16 +25,10 @@ export type PeopleImportFieldDTO = {
   required: boolean;
 };
 
-export type PeopleImportFileErrorDTO = {
-  code: string;
-  params: string[];
-  rows: number[];
-};
-
 export type PeopleImportDTO = {
   id: string;
   kind: PeopleImportKind;
-  /** Sent back with every edit of the preview; a stale one is refused (IMP00113). */
+  /** Sent back with every edit and with Import; a stale one is refused (IMP00113). */
   version: number;
   fileName: string;
   fileFormat: "CSV" | "XLSX";
@@ -57,7 +51,6 @@ export type PeopleImportDTO = {
   unchangedCount: number;
   /** The Confirm step's numbers only this kind has: `departments`, `teams`; `toSet`, `unchanged`. */
   summary: Record<string, number>;
-  fileErrors: PeopleImportFileErrorDTO[];
   errorDetail: string | null;
   /** What this caller may map a column to, in template order. */
   fields: PeopleImportFieldDTO[];

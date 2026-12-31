@@ -95,4 +95,6 @@ export type ReportResult = {
   narrowedBy?: ReportNarrowing[];
   /** Fields of the definition this reader may not use, left out of the result. */
   droppedFields?: string[];
+  /** Groups counted in the total but past the limit, so not among the rows. */
+  groupsNotShown?: number;
 };

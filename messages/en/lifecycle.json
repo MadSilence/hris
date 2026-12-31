@@ -546,7 +546,7 @@
       "emptyTitle": "No templates yet",
       "emptyDescription": "Describe one to noddo AI or start from a noddo template.",
       "duplicated": "Template duplicated",
-      "duplicateTitle": "Duplicate “{name}”?",
+      "duplicateTitle": "Duplicate {name}?",
       "duplicateBody": "The copy has the same tasks. No process uses it yet.",
       "noneArchived": "No archived templates",
       "allArchived": "No active templates",

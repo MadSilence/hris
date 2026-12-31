@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { DocumentFolderDTO } from "@/api/modules/documents/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { updateFolderLookAction } from "../../actions/documentsFolder/updateFolderLookAction";
 import type { usePersonalDocuments } from "../../hooks/document/usePersonalDocuments";
 import { useDocumentsFolderDeleteImpact } from "../../hooks/documentsFolder/useDocumentsFolderDeleteImpact";
@@ -27,6 +28,7 @@ type FolderWindowsProps = {
 /** The windows a folder opens, one at a time. */
 export const FolderWindows: React.FC<FolderWindowsProps> = ({ userId, docs, isOwnSpace, ownerName, open, onClose }) => {
   const t = useTranslations("organization");
+  const tCommon = useTranslations("common");
   const refresh = useRefreshDocuments();
   const folderIn = (kind: FolderWindow["kind"]) => (open && open.kind !== "create" && open.kind === kind ? open.folder : null);
   const renaming = folderIn("rename");
@@ -103,6 +105,7 @@ export const FolderWindows: React.FC<FolderWindowsProps> = ({ userId, docs, isOw
           if (!deleting) return;
 
           void runAndClose(docs.deleteFolder(deleting.id, strategy), () => {
+            showSuccess(tCommon("deletedToast", { name: deleting.name }));
             onClose();
             docs.resetDeleteFolder();
           });

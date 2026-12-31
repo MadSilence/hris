@@ -232,8 +232,10 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     await invalidate();
   };
 
+  const archiveAgain = useArchiveWithUndo("PROCESS_TEMPLATE_ARCHIVE", reload);
   const restoreFlow = useRestoreAsking({
     resource: "lifecycle/templates",
+    undo: archiveAgain,
     restore: async (id) => {
       const result = await unarchiveTemplateAction(id);
       if (result.status === ActionStatus.SUCCESS) await reload();

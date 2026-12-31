@@ -94,7 +94,7 @@ export const PersonDelegateDialog: React.FC<Props> = ({ open, userId, firstName,
           </DialogHeader>
 
           {current.isError ? (
-            <ErrorState error={current.error} />
+            <ErrorState compact error={current.error} />
           ) : !data ? (
             <Skeleton className="h-9 w-full" />
           ) : (
