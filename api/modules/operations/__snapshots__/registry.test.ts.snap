@@ -1158,7 +1158,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_report_fields",
   },
   {
-    "description": "Runs a report: measures (from list_report_fields) over a dataset, grouped by up to two fields, live, on a past date (asOf) or over a range (from, to; a SERIES needs a step). A FLOW report takes flow measures over a range. Returns at most 50 cells with the total row and column counts; narrowedBy names fields that limited the report to the people you may see them on, coverage where a field's history starts — say both aloud.",
+    "description": "Runs a report: measures (from list_report_fields) over a dataset, grouped by up to two fields, live, on a past date (asOf) or over a range (from, to; a SERIES needs a step). A FLOW report takes flow measures over a range. Returns at most 50 cells with the total row and column counts; groupsNotShown counts groups the report itself left out, though the totals include them; narrowedBy names fields that limited the report to the people you may see them on, coverage where a field's history starts — say both aloud.",
     "doors": [
       "panel",
       "mcp",

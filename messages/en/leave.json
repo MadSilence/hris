@@ -366,6 +366,8 @@
     "cancelRequest": "Cancel request",
     "hasNote": "Has a note",
     "empty": "No time off requests yet",
+    "beforeNoddo": "Before noddo",
+    "beforeNoddoAbout": "From your old tool. It counts in no balance.",
     "emptyFiltered": "No requests match these filters",
     "loadFailed": "We couldn’t load the requests"
   },

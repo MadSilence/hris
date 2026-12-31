@@ -19,6 +19,7 @@ import { useCancelOwnRequest } from "@/components/modules/timeOff/lib/useCancelO
 import { lengthOf, requestUnitOf, takenWords } from "@/components/modules/timeOff/lib/leaveWords";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
+import { PastLeaves, usePastLeaves } from "./PastLeaves";
 import { compareNames } from "@/lib/compareNames";
 
 const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending]);
@@ -49,6 +50,7 @@ export const AllRequestsDialog: FC<{
   const own = me === userId;
   const [policyFilter, setPolicyFilter] = useState(ANY);
   const [statusFilter, setStatusFilter] = useState(ANY);
+  const pastLeaves = usePastLeaves(userId);
   const cancelOwnRequest = useCancelOwnRequest();
   const [confirming, setConfirming] = useState<TimeOffRequest | null>(null);
 
@@ -156,7 +158,7 @@ export const AllRequestsDialog: FC<{
           </div>
 
           <ScrollFade className="max-h-[520px] min-h-0 pb-6">
-            {filtered.length === 0 ? (
+            {filtered.length === 0 && (filteredOut || !pastLeaves.data?.length) ? (
               <p className="py-6 text-center text-body text-tertiary">{filteredOut ? t("all.emptyFiltered") : t("all.empty")}</p>
             ) : null}
             {comingUp.length > 0 ? (
@@ -174,6 +176,8 @@ export const AllRequestsDialog: FC<{
                 {rows.map(row)}
               </section>
             ))}
+            {/* It has no policy of ours and no status to match. */}
+            {filteredOut ? null : <PastLeaves leaves={pastLeaves} />}
           </ScrollFade>
         </DialogContent>
       </Dialog>

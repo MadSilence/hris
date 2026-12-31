@@ -74,6 +74,7 @@
     "empty": "—",
     "notAdded": "Not added",
     "today": "Today",
+    "todayAt": "Today, {time}",
     "todayLower": "today",
     "unknown": "Unknown",
     "notSet": "Not set",

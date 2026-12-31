@@ -3,6 +3,8 @@
 import * as React from "react";
 import type { ChartPoint } from "../../model/blocks";
 import { cn } from "@/lib/cn";
+import { useDisplayLocale } from "@/lib/date";
+import { formatPercent } from "@/lib/formatPercent";
 
 /**
  * Small charts inside an answer: grey marks with the one that matters in the company's first series colour, values in
@@ -102,6 +104,7 @@ export const DonutChart: React.FC<{
   other?: number | null;
   words: { other: string; people: string; share: string };
 }> = ({ points, other, words }) => {
+  const locale = useDisplayLocale();
   const parts = (other ? [...points, { label: words.other, value: other }] : points).slice(0, 3);
   const total = parts.reduce((s, p) => s + p.value, 0) || 1;
   const r = 36;
@@ -147,7 +150,7 @@ export const DonutChart: React.FC<{
                 </span>
               </td>
               <td className="py-1 text-right text-primary tabular-nums">{p.value}</td>
-              <td className="py-1 text-right text-secondary tabular-nums">{Math.round((p.value / total) * 100)}%</td>
+              <td className="py-1 text-right text-secondary tabular-nums">{formatPercent((p.value / total) * 100, locale)}</td>
             </tr>
           ))}
         </tbody>

@@ -6,6 +6,8 @@ export type PeopleImportStatus =
   | "UPLOADED"
   | "MAPPED"
   | "CHECKED"
+  /** Waiting for the files before it in its batch. */
+  | "QUEUED"
   | "APPLYING"
   | "COMPLETED"
   | "COMPLETED_WITH_FAILURES"
@@ -13,7 +15,7 @@ export type PeopleImportStatus =
   | "DISCARDED";
 
 /** What the file brings in. */
-export type PeopleImportKind = "PEOPLE_CREATE" | "ORG_STRUCTURE" | "LEAVE_BALANCES";
+export type PeopleImportKind = "PEOPLE_CREATE" | "ORG_STRUCTURE" | "LEAVE_BALANCES" | "PAST_LEAVES";
 
 export type PeopleImportDateFormat = "ISO" | "DMY_DOT" | "DMY_SLASH" | "MDY_SLASH";
 
@@ -25,8 +27,38 @@ export type PeopleImportFieldDTO = {
   required: boolean;
 };
 
+/** What only this kind of file knows after its check; empty before it. */
+export type PeopleImportSummary = {
+  departments?: number;
+  teams?: number;
+  toSet?: number;
+  toAdd?: number;
+  unchanged?: number;
+  /** Kinds of leave with balances and no policy to put them in; a null `choice` is still to be made. */
+  policies?: PeopleImportPolicyNeed[];
+  policyOptions?: { id: string; name: string }[];
+};
+
+/** Makes a policy instead of using one the company has. */
+export const NEW_POLICY = "NEW";
+
+export type PeopleImportPolicyNeed = {
+  key: string;
+  leaveType: string;
+  policy: string;
+  newLeaveType: boolean;
+  people: number;
+  yearlyDays: string | null;
+  mayMake: boolean;
+  /** A policy's id, `NEW_POLICY`, or null when the caller may do neither. */
+  suggested: string | null;
+  choice: string | null;
+};
+
 export type PeopleImportDTO = {
   id: string;
+  /** The files brought in together share it. */
+  batchId: string;
   kind: PeopleImportKind;
   /** Sent back with every edit and with Import; a stale one is refused (IMP00113). */
   version: number;
@@ -49,8 +81,7 @@ export type PeopleImportDTO = {
   processedCount: number;
   /** Balances already at their target when the file was applied. */
   unchangedCount: number;
-  /** The Confirm step's numbers only this kind has: `departments`, `teams`; `toSet`, `unchanged`. */
-  summary: Record<string, number>;
+  summary: PeopleImportSummary;
   errorDetail: string | null;
   /** What this caller may map a column to, in template order. */
   fields: PeopleImportFieldDTO[];
@@ -94,6 +125,16 @@ export type PeopleImportUpdateRequest = {
   dateFormat?: PeopleImportDateFormat;
   decimalSeparator?: PeopleImportDecimalSeparator;
   inviteAfter?: boolean;
+  /** Balances only: a need's `key` → a policy's id or `NEW_POLICY`. */
+  policyChoices?: Record<string, string>;
+};
+
+/** One file of an upload: the import it became, or the business code of why it did not. An archive answers with several. */
+export type PeopleImportFileResultDTO = {
+  fileName: string;
+  file: PeopleImportDTO | null;
+  code: string | null;
+  params: string[] | null;
 };
 
 /** `POST /people-imports/{id}/rows` — the preview editor. */

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-import
 owner: Ulia
 updated: 2026-12-31
@@ -85,4 +85,16 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Where to see it: Settings › Import and export › Import.
+
+Built without noddo AI: files are recognised by their columns, one file of each kind at a time, or a ZIP of them.
+
+What differs from the frames:
+- Not built, since they need the AI to read a document: the "Leave policy, handbook" chip, time off policies read from a file (MN8, MN8b, MN8c) and the AI panel (MN15).
+- A file whose columns are not recognised asks "What is in it?"; a required column that was not found asks to match the columns. "Match columns" is also on every table.
+- The tabs of people are Main, Job, Personal and Other: the company's own fields do not say whether they are contacts. A tab with no column is not shown.
+- Past leaves have First day and Last day as two columns, so each is typed in its own cell. Departments have a column for the one they sit in.
+- How many people a department has is counted only when a people file is dropped with it.
+- Under what was found: how many people start later or have no email, and the checkbox that invites everybody. "Start over" asks first.
+- A window keeps its Cancel button, as every other window does now.
+- When something did not come in, the end says so instead of "Your company is in", with the reasons and the rows to download.
