@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { failedPage, isSharedProvider, keepCookie, providerService } from "@/api/modules/provider";
+import { failedPage, keepCookie, providerService } from "@/api/modules/provider";
+import { isSharedProvider } from "@/models/identity";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";

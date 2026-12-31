@@ -14,6 +14,7 @@ import { AuthHeading, AuthSplit, CodeInput, type AuthBrand } from "@/components/
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
 import { resetPasswordAction } from "@/components/modules/passwordReset/actions/passwordResetActions";
+import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
 /**
  * "Set a password" from the emailed link. One title for everybody — somebody who never had a password included — one
@@ -21,14 +22,13 @@ import { resetPasswordAction } from "@/components/modules/passwordReset/actions/
  * code of a locked account with a factor. The link is used only on
  * submit, so a mail scanner opening it burns nothing.
  */
-const PROVIDER_LABEL = { GOOGLE: "Google", MICROSOFT: "Microsoft" } as const;
 
 type Props = {
   brand: AuthBrand;
   token: string;
   email: string | null;
   codeRequired: boolean;
-  connectedProviders: Array<keyof typeof PROVIDER_LABEL>;
+  connectedProviders: SharedProvider[];
 };
 
 export function ResetPasswordContainer({ brand, token, email, codeRequired, connectedProviders }: Props) {
@@ -80,7 +80,7 @@ export function ResetPasswordContainer({ brand, token, email, codeRequired, conn
       />
       {provider && (
         <InlineAlert tone="pending">
-          {t("reset.disconnects", { provider: PROVIDER_LABEL[provider] })}
+          {t("reset.disconnects", { provider: SHARED_PROVIDER_NAME[provider] })}
           <br />
           {t("reset.disconnectsHint")}
         </InlineAlert>

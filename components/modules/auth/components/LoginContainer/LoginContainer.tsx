@@ -9,9 +9,8 @@ import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
 import { InlineAlert } from "@/components/desact/alert";
-import { Mail01Icon } from "@hugeicons/core-free-icons";
-import { AuthAlert, AuthBack, AuthHeading, AuthOr, AuthSplit, CodeInput, ProviderButton, ProviderMark, type AuthBrand } from "@/components/modules/auth/layout";
-import { CodeErrorMessage, ResendLine, codeErrorOf, type CodeError } from "@/components/modules/auth/components/ResendLine";
+import { AuthAlert, AuthBack, AuthHeading, AuthOr, AuthSplit, ProviderButton, ProviderMark, type AuthBrand } from "@/components/modules/auth/layout";
+import { EmailCodeStep } from "@/components/modules/auth/components/EmailCodeStep";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { useLoginAction } from "@/components/modules/auth/hooks/useLoginAction";
@@ -21,13 +20,12 @@ import { ForgotPasswordSent, sendPasswordResetLink } from "@/components/modules/
 import { isEmail } from "@/lib/email";
 import { APP_HOME, secondStepPath } from "@/lib/companyAddress";
 import type { PublicSso } from "@/api/modules/sso/ssoService";
+import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
 /*
  * The company's login: which ways in it shows follows Login & SSO settings (the server enforces the same; a hidden
  * button is not the control). A second step does not open here: the browser goes to its own route.
  */
-
-export type SharedProvider = "GOOGLE" | "MICROSOFT";
 
 type Props = {
   brand: Extract<AuthBrand, { kind: "company" }>;
@@ -43,8 +41,6 @@ type Props = {
   /** Prefilled after a password change. */
   email?: string;
 };
-
-const PROVIDER_LABEL: Record<SharedProvider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
 
 /** The company's own provider by name; Entra reads as "your company account", so it is not confused with Microsoft. */
 function useCompanySsoLabel(sso: PublicSso | null) {
@@ -62,64 +58,16 @@ function useCompanySsoLabel(sso: PublicSso | null) {
 export function LoginCodeStep({ email, returnTo }: { email: string; returnTo: string }) {
   const t = useTranslations("auth");
   const auth = useAuthService();
-  const [code, setCode] = React.useState("");
-  const [error, setError] = React.useState<CodeError>(null);
-  // The code was spent by wrong tries: until a new one is sent, it is never called "expired".
-  const usedUp = React.useRef(false);
-  const [busy, setBusy] = React.useState(false);
-
-  const verify = async (value: string = code) => {
-    if (busy) return;
-    if (value.length < 6) return setError({ kind: "text", message: t("fields.codeRequired") });
-    setBusy(true);
-    setError(null);
-    try {
-      const res = await auth.loginCodeVerify(email, value, returnTo);
-      window.location.assign(res.next);
-    } catch (err) {
-      const refusal = codeErrorOf(err, usedUp.current);
-      if (refusal?.kind === "tooMany") usedUp.current = true;
-      setError(refusal);
-      setBusy(false);
-    }
-  };
-
-  const sendAgain = async (): Promise<string | null> => {
-    try {
-      await auth.loginCodeSend(email, returnTo);
-      usedUp.current = false;
-      return null;
-    } catch (err) {
-      return messageForError(err);
-    }
-  };
-
   return (
-    <>
-      <AuthHeading
-        icon={Mail01Icon}
-        tone="accent"
-        title={t("company.codeTitle")}
-        lead={t.rich("company.codeLead", { email, b: (c) => <b className="font-medium text-primary [overflow-wrap:anywhere]">{c}</b> })}
-      />
-      <form noValidate className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
-        <div className="flex flex-col gap-2">
-          <CodeInput label={t("fields.code")} value={code} onChange={(v) => { setCode(v); setError(null); }}
-                     onComplete={(v) => void verify(v)} invalid={Boolean(error)} disabled={busy} autoFocus />
-          <FieldError>
-            {error && (
-              <CodeErrorMessage error={error} onSend={sendAgain}
-                                onSent={(refused) => { setCode(""); setError(refused ? { kind: "text", message: refused } : null); }} />
-            )}
-          </FieldError>
-        </div>
-        <Button type="submit" size="lg" className="w-full" loading={busy} loadingLabel={t("busy.loggingIn")}>
-          {t("company.submit")}
-        </Button>
-      </form>
-      {/* Resending clears the refusal and empties the boxes. */}
-      <ResendLine kind="code" onResend={sendAgain} onSent={() => { setCode(""); setError(null); }} />
-    </>
+    <EmailCodeStep
+      email={email}
+      title={t("company.codeTitle")}
+      lead={(tags) => t.rich("company.codeLead", tags)}
+      submitLabel={t("company.submit")}
+      busyLabel={t("busy.loggingIn")}
+      verify={async (code) => window.location.assign((await auth.loginCodeVerify(email, code, returnTo)).next)}
+      send={() => auth.loginCodeSend(email, returnTo)}
+    />
   );
 }
 
@@ -314,7 +262,7 @@ export default function LoginContainer({
 
   const failureText =
     failure?.kind === "provider"
-      ? t("company.providerFailed", { provider: PROVIDER_LABEL[failure.provider] })
+      ? t("company.providerFailed", { provider: SHARED_PROVIDER_NAME[failure.provider] })
       : failure?.kind === "sso"
         ? t("company.ssoFailed", { provider: ssoLabel?.name ?? t("company.singleSignOn") })
         : null;
@@ -382,7 +330,7 @@ export default function LoginContainer({
           key={p}
           provider={p}
           href={`/api/auth/provider/start?purpose=SIGN_IN&provider=${p}&next=${encodeURIComponent(returnTo)}`}
-          label={t("company.continueWith", { provider: PROVIDER_LABEL[p] })}
+          label={t("company.continueWith", { provider: SHARED_PROVIDER_NAME[p] })}
         />
       ))}
     </>

@@ -1,3 +1,5 @@
+import type { SharedProvider } from "@/models/identity";
+
 /** Asking for a reset link. The backend answers 204 whether or not the address has an account. */
 export type ForgotPasswordRequest = {
   email: string;
@@ -16,7 +18,7 @@ export type PasswordResetPeekResponse = {
   /** The address the link is for. */
   email: string | null;
   /** The person's own Google / Microsoft accounts this reset disconnects. */
-  connectedProviders?: Array<"GOOGLE" | "MICROSOFT">;
+  connectedProviders?: SharedProvider[];
   /** The account is locked and has a second factor: the page asks for a code too. */
   codeRequired?: boolean;
 };

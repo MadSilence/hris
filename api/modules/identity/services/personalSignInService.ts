@@ -1,8 +1,9 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import type { SharedProvider } from "@/models/identity";
 
 /** One Google or Microsoft account a person connected. */
 export type ConnectedAccountDTO = {
-  provider: "GOOGLE" | "MICROSOFT";
+  provider: SharedProvider;
   email: string | null;
   connectedAt: string;
   lastUsedAt: string | null;
@@ -15,13 +16,13 @@ export type ConnectedAccountDTO = {
 export type SignInOverviewDTO = {
   hasPassword: boolean;
   accounts: ConnectedAccountDTO[];
-  offered: ("GOOGLE" | "MICROSOFT")[];
-  shown: ("GOOGLE" | "MICROSOFT")[];
+  offered: SharedProvider[];
+  shown: SharedProvider[];
   passwordRemovable: boolean;
 };
 
 /** "Log in faster next time": whether this login has yet to see it, and what it offers — empty when nothing. */
-export type ConnectOfferDTO = { due: boolean; providers: ("GOOGLE" | "MICROSOFT")[] };
+export type ConnectOfferDTO = { due: boolean; providers: SharedProvider[] };
 
 /** `/me/sign-in` — Java decides what may go. */
 class PersonalSignInService {
@@ -50,7 +51,7 @@ class PersonalSignInService {
     await hrisApiClient.post<void>("/me/sign-in/password/remove");
   }
 
-  public async disconnect(provider: "GOOGLE" | "MICROSOFT"): Promise<void> {
+  public async disconnect(provider: SharedProvider): Promise<void> {
     await hrisApiClient.delete<void>(`/me/sign-in/accounts/${provider}`);
   }
 }

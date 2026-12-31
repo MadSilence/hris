@@ -1,6 +1,7 @@
 import type { AuthBrand } from "@/components/modules/auth/layout";
-import LoginContainer, { type SharedProvider } from "@/components/modules/auth/components/LoginContainer";
+import LoginContainer from "@/components/modules/auth/components/LoginContainer";
 import type { PublicSso } from "@/api/modules/sso/ssoService";
+import type { SharedProvider } from "@/models/identity";
 
 /**
  * A company's own login page in the company's look — colour, logo, name — with the ways in its settings allow.

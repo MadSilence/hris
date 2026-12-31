@@ -2,6 +2,7 @@ import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type { LoginRequest, LoginResponse } from "@/api/modules/auth/dto";
 import { cookieFrom, sessionTokensOf, signInResultOf, type SessionTokens, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import { REFRESH_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
+import type { SharedProvider } from "@/models/identity";
 
 /** A challenge answered: the session, a remembered device if one was asked for, what the screen should say. */
 export type MfaVerified = {
@@ -15,7 +16,7 @@ export type MfaVerified = {
 export type Registered = { subdomain: string; handoffToken: string };
 
 /** What a provider said about the person registering. */
-export type ProviderDraft = { provider: "GOOGLE" | "MICROSOFT"; email: string; firstName: string | null; lastName: string | null };
+export type ProviderDraft = { provider: SharedProvider; email: string; firstName: string | null; lastName: string | null };
 
 class HrisAuthSessionService {
   /** A six-digit code to the address. `browserToken` is the `__Host-code` cookie. */

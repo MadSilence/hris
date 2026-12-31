@@ -1,12 +1,7 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { signInResultOf, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import type { LoginResponse } from "@/api/modules/auth/dto";
-
-/** Google and Microsoft: our own applications, one for every company. */
-export type SharedProvider = "GOOGLE" | "MICROSOFT";
-
-export const isSharedProvider = (value: string | null | undefined): value is SharedProvider =>
-  value === "GOOGLE" || value === "MICROSOFT";
+import { isSharedProvider, type SharedProvider } from "@/models/identity";
 
 /** What a signed-in person starts a round trip for; a DOMAIN_CONNECT is the System owner's, checked by Java. */
 export type PersonPurpose = "CONNECT" | "DOMAIN_CONNECT";

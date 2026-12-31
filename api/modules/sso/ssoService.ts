@@ -1,7 +1,7 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { signInResultOf, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import type { LoginResponse } from "@/api/modules/auth/dto";
-import { isSharedProvider, type SharedProvider } from "@/api/modules/provider/providerService";
+import { isSharedProvider, type SharedProvider } from "@/models/identity";
 
 /**
  * Whether a company's login page offers its identity provider, and under whose name — and which of Google and Microsoft

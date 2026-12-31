@@ -6,7 +6,7 @@ import type { InvitePeekResponse } from "@/api/modules/auth/dto";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
 import { isRefusal } from "@/lib/errors/isRefusal";
-import { isSharedProvider } from "@/api/modules/provider";
+import { isSharedProvider } from "@/models/identity";
 import { ssoService } from "@/api/modules/sso";
 import { InviteAcceptContainer } from "@/components/modules/invitation";
 import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";

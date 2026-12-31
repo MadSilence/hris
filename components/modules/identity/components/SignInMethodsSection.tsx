@@ -23,9 +23,8 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { disconnectAccountAction, setFirstPasswordAction } from "../actions/personalSignInActions";
 import { SIGN_IN_OVERVIEW_QK, useSignInOverview } from "../hooks";
 import { RemovePasswordDialog } from "./RemovePasswordDialog";
+import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
-type Provider = "GOOGLE" | "MICROSOFT";
-const LABEL: Record<Provider, string> = { GOOGLE: "Google", MICROSOFT: "Microsoft" };
 
 /** What the page was opened with after a provider's round trip (`?provider=…`, `&inUse=1`). */
 export type ProviderReturn = "connected" | "failed" | "inUse" | null;
@@ -46,12 +45,12 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   const [setting, setSetting] = React.useState(false);
   const [changing, setChanging] = React.useState(false);
   const [removing, setRemoving] = React.useState(false);
-  const [leaving, setLeaving] = React.useState<Provider | null>(null);
+  const [leaving, setLeaving] = React.useState<SharedProvider | null>(null);
   const [leaveError, setLeaveError] = React.useState<string | null>(null);
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: SIGN_IN_OVERVIEW_QK });
 
-  const connect = async (provider: Provider) => {
+  const connect = async (provider: SharedProvider) => {
     setBusy(provider);
     setError(null);
     try {
@@ -67,7 +66,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
   if (isImpersonating) return <p className="text-body text-tertiary">{t("signIn.hiddenWhileActing")}</p>;
   if (!overview.data) return null;
   const data = overview.data;
-  const providers = Array.from(new Set<Provider>([...data.shown, ...data.accounts.map((a) => a.provider)]));
+  const providers = Array.from(new Set<SharedProvider>([...data.shown, ...data.accounts.map((a) => a.provider)]));
 
   const onlyWay = !data.hasPassword && data.accounts.length === 1;
   // The way in that stays once the password goes: a connected account the company offers, else its single sign-on.
@@ -83,7 +82,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
     if (res.status !== ActionStatus.SUCCESS) return setLeaveError(res.errorMessage ?? null);
     setLeaving(null);
     await refresh();
-    showSuccess(t("signIn.disconnected", { provider: LABEL[provider] }));
+    showSuccess(t("signIn.disconnected", { provider: SHARED_PROVIDER_NAME[provider] }));
   };
 
   return (
@@ -129,7 +128,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
               {/* eslint-disable-next-line @next/next/no-img-element -- a fixed brand mark, served as is */}
               <img src={`/brand/providers/${provider.toLowerCase()}.png`} alt="" width={20} height={20} className="shrink-0" />
               <div className="min-w-0">
-                <p className="text-body font-medium text-primary">{LABEL[provider]}</p>
+                <p className="text-body font-medium text-primary">{SHARED_PROVIDER_NAME[provider]}</p>
                 <p className="text-label font-normal text-tertiary [overflow-wrap:anywhere]">
                   {account
                     ? onlyWay ? t("signIn.onlyWay", { email: account.email ?? "" }) : account.email
@@ -164,7 +163,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
       <RemovePasswordDialog open={removing} provider={remaining} onClose={() => setRemoving(false)} onDone={refresh} />
       <ConfirmActionModal
         isOpen={leaving !== null}
-        title={t("signIn.disconnectTitle", { provider: leaving ? LABEL[leaving] : "" })}
+        title={t("signIn.disconnectTitle", { provider: leaving ? SHARED_PROVIDER_NAME[leaving] : "" })}
         description={t("signIn.disconnectBody", {
           email: data.accounts.find((a) => a.provider === leaving)?.email ?? "",
           hasPassword: data.hasPassword ? "yes" : "no",

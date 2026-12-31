@@ -12,6 +12,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { explain } from "@/lib/feedback/explainToast";
 import { ConnectionForm } from "./ConnectionForm";
 import { ProviderLogo } from "./provider";
+import type { SharedProvider } from "@/models/identity";
 
 const SSO_TAB = "/settings/tech/login-and-sso?tab=sso";
 
@@ -31,7 +32,7 @@ export const ConnectCards: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   );
   const locked = !c.mayChangeProvider;
 
-  const leaveFor = async (provider: "GOOGLE" | "MICROSOFT") => {
+  const leaveFor = async (provider: SharedProvider) => {
     setOther(false);
     setLeaving(true);
     setError(null);

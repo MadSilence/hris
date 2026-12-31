@@ -1,7 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
-import LoginContainer, { type SharedProvider } from "./LoginContainer";
+import type { SharedProvider } from "@/models/identity";
+import LoginContainer from "./LoginContainer";
 import { useLoginAction } from "@/components/modules/auth/hooks/useLoginAction";
 import { partialMock } from "@/test/types";
 import { ApiError } from "@/components/clients/exceptions";
