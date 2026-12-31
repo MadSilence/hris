@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-people-moved
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -43,3 +43,8 @@ None.
 Drawn at 1710 × 1112. Every element is measured. Measurements win over the picture; this spec wins over the export. The sidebar, the AI tab and the page around the change are the approved ones and are not part of it.
 
 - `MV1-MovedToast`: picture `images/MV1-MovedToast.png` (2×: `../../renders-2x/settings-people-moved/MV1-MovedToast@2x.png`), page `export/MV1-MovedToast.html`, values `../../measurements/settings-people-moved/MV1-MovedToast.md`.
+
+## Built
+- **Where to see it:** Settings › a department, team, office, legal entity or job with people › Archive or Delete › Move people. Code: `components/modules/settings/shared/EndPlace/`.
+- **Differs from the design:** nothing.
+- **Images of the real screen:** none yet.

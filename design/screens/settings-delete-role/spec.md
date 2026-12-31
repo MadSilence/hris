@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-delete-role
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -50,3 +50,8 @@ None.
 Drawn at 1710 × 1112. Every element is measured. Measurements win over the picture; this spec wins over the export. The sidebar, the AI tab and the page around the change are the approved ones and are not part of it.
 
 - `RL1-DeleteRole`: picture `images/RL1-DeleteRole.png` (2×: `../../renders-2x/settings-delete-role/RL1-DeleteRole@2x.png`), page `export/RL1-DeleteRole.html`, values `../../measurements/settings-delete-role/RL1-DeleteRole.md`.
+
+## Built
+- **Where to see it:** Settings › Roles and access › a role's ⋯ › Delete role. Code: `components/modules/settings/modules/roles/dialogs/DeleteRoleModal/`.
+- **Differs from the design:** the window keeps today's width (the new sizes wait for an answer). The assignment-rules line shows while a rule gives the role, since whether it goes waits for an answer. One line this spec does not name also stays: groups of an identity provider that give the role.
+- **Images of the real screen:** none yet.
