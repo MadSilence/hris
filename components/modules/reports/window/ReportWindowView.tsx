@@ -3,12 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Calendar03Icon, Cancel01Icon, SquareLock02Icon } from "@hugeicons/core-free-icons";
+import { Calendar03Icon, Cancel01Icon, InformationCircleIcon, SquareLock02Icon } from "@hugeicons/core-free-icons";
 import type { ReportResult } from "@/api/modules/reports/dto";
 import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
-import { Icon } from "@/components/desact/icon";
+import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
@@ -65,6 +65,12 @@ export const ReportWindowDialog: React.FC<{
   </Dialog>
 );
 
+/** The lock is for what the reader's rights left out; the rest says what it is about. */
+const NOTE_ICONS: Partial<Record<EngineNote["kind"], IconSvgElement>> = {
+  NO_HISTORY: Calendar03Icon,
+  GROUPS_NOT_SHOWN: InformationCircleIcon,
+};
+
 const EngineLine: React.FC<{ note: EngineNote }> = ({ note }) => {
   const t = useTranslations("reports.window.notes");
   const formatDate = useDateFormatter();
@@ -77,10 +83,12 @@ const EngineLine: React.FC<{ note: EngineNote }> = ({ note }) => {
         ? t("leftOut", { field: note.field })
         : note.kind === "LEFT_OUT_UNNAMED"
         ? t("leftOutUnnamed", { count: note.count })
+        : note.kind === "GROUPS_NOT_SHOWN"
+        ? t("groupsNotShown", { count: note.count })
           : t("noHistory", { field: note.field, date: formatDate(note.from, { style: "medium" }) });
   return (
     <p data-slot="report-engine-note" className="flex items-center gap-2 rounded-popover bg-mist px-3.5 py-2.5 text-label font-normal text-secondary">
-      <Icon icon={note.kind === "NO_HISTORY" ? Calendar03Icon : SquareLock02Icon} size="sm" className="shrink-0 text-tertiary" />
+      <Icon icon={NOTE_ICONS[note.kind] ?? SquareLock02Icon} size="sm" className="shrink-0 text-tertiary" />
       {text}
     </p>
   );

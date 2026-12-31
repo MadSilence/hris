@@ -1,4 +1,4 @@
-import { fireEvent, render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { headcountByDepartment } from "@/test/fixtures/reportResults";
 import { buildChart } from "../charts";
 import { ReportTableColumns, ReportWindowTable, ReportWindowTotal } from "./ReportWindowTable";
@@ -32,6 +32,13 @@ describe("the report's table and its pinned total", () => {
     const cols = Array.from(container.querySelectorAll<HTMLElement>("[data-slot='report-total'] col"));
     expect(heads.reduce((sum, th) => sum + parseFloat(th.style.width), 0)).toBeCloseTo(FRAME);
     expect(cols.map((c) => c.style.width)).toEqual(heads.map((th) => th.style.width));
+  });
+
+  it("counts the groups past the limit in the total's name", () => {
+    const result = { ...headcountByDepartment(), groupsNotShown: 6 };
+    const chart = buildChart({}, result, "window");
+    render(<ReportWindowTotal result={result} chart={chart} />);
+    expect(screen.getByText("Total · 10 groups")).toBeInTheDocument();
   });
 
   it("moves the total sideways with the table", () => {
