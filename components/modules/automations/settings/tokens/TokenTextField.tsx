@@ -36,7 +36,8 @@ export type TokenTextFieldProps = {
   autoFocus?: boolean;
 };
 
-const KNOWN = [
+/** The placeholders with a name in words: a person's, an event's, a holiday's and a waiting document's. */
+export const KNOWN_PLACEHOLDERS = [
   "firstName",
   "lastName",
   "fullName",
@@ -58,13 +59,13 @@ const KNOWN = [
   "holidayDate",
   "document",
 ] as const;
-type Known = (typeof KNOWN)[number];
+type Known = (typeof KNOWN_PLACEHOLDERS)[number];
 
 /** A placeholder's name in words; one the catalogue does not know reads as its key. */
 export const usePlaceholderLabel = () => {
   const tA = useTranslations("automations");
   return React.useCallback(
-    (name: string) => ((KNOWN as readonly string[]).includes(name) ? tA(`placeholder.${name as Known}`) : name),
+    (name: string) => ((KNOWN_PLACEHOLDERS as readonly string[]).includes(name) ? tA(`placeholder.${name as Known}`) : name),
     [tA],
   );
 };

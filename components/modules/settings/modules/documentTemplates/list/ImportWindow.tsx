@@ -23,7 +23,7 @@ import { importGoogleDocumentAction } from "../actions";
 import { documentTemplateKeys } from "../hooks";
 import { importedName } from "../shared";
 
-const MAX_BYTES = 20 * 1024 * 1024;
+export const MAX_BYTES = 20 * 1024 * 1024;
 
 /** A document from Google Docs or files: the window closes at once and the reading goes on in the list. */
 export const ImportWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => {
