@@ -9,8 +9,6 @@ import type {
   ReportDefinition,
   ReportDrilldownDTO,
   ReportDrilldownRequest,
-  ReportDriversDTO,
-  ReportDriversRequest,
   ReportDTO,
   ReportOverviewDTO,
   ReportPublicationDTO,
@@ -124,16 +122,6 @@ export const useReportDrilldown = (request: ReportDrilldownRequest | null) => {
   return useQuery<ReportDrilldownDTO>({
     queryKey: reportQueryKeys.drilldown(request ?? { key: [] }),
     queryFn: () => internalApiClient.query<ReportDrilldownDTO>("/reports/drilldown", { ...request }),
-    enabled: request !== null,
-  });
-};
-
-/** A measure's change between two dates broken down by every dimension the caller may use. */
-export const useReportDrivers = (request: ReportDriversRequest | null) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<ReportDriversDTO>({
-    queryKey: reportQueryKeys.drivers(request ?? { from: "", to: "" }),
-    queryFn: () => internalApiClient.query<ReportDriversDTO>("/reports/drivers", { ...request }),
     enabled: request !== null,
   });
 };

@@ -259,12 +259,14 @@ describe("Share a report — people", () => {
     state.preview = {
       recipientCount: 6,
       noAccessCount: 1,
+      noDatasetCount: 2,
       hiddenFields: [{ fieldId: "salary", label: "Salary", peopleCount: 4, sampleNames: [] }],
     };
     renderDialog();
     expect(screen.getByText("Not everyone will see everything")).toBeInTheDocument();
     expect(screen.getByText("4 people will not see Salary")).toBeInTheDocument();
     expect(screen.getByText("1 person cannot open reports at all")).toBeInTheDocument();
+    expect(screen.getByText("2 people cannot open this report: they have no access to what it counts")).toBeInTheDocument();
   });
 
   it("says under a person who sees less that they see the numbers, not the people, and nothing under a team", () => {

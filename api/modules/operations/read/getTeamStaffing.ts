@@ -42,6 +42,7 @@ export const getTeamStaffing: Operation<Args> = {
     `with the person's name, the policy and the dates. teamId from list_org_units. The window is at most ${MAX_STAFFING_DAYS} days.`,
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {

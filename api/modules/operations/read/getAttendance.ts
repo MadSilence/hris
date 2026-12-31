@@ -26,6 +26,7 @@ export const getAttendance: Operation<Args> = {
     "Says how one person's hours stand in a period: hours logged and owed, overtime, and the days with something to say — worked, missing, on leave, a public holiday. Days off with nothing logged are left out. All amounts are hours. At most 62 days.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" }, ...PERIOD_PROPERTIES },

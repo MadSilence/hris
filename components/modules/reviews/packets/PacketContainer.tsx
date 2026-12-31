@@ -128,14 +128,14 @@ export function PacketContainer({ participantId }: { participantId: string }) {
           <h2 className="text-body font-medium text-tertiary">
             {isSubject ? t("packet.peerHeading") : t("packet.peerHeadingHidden", { name: firstName })}
           </h2>
-          {p.peers.map((b) => <AnswersView key={b.assignmentId} block={b} scale={p.scale} mentions={p.mentions} />)}
+          {p.peers.map((b, i) => <AnswersView key={b.assignmentId ?? i} block={b} scale={p.scale} mentions={p.mentions} />)}
           <HeldBackNote count={p.peersHeldBack} threshold={p.anonymityThreshold} />
         </div>
       )}
       {(p.upward.length > 0 || p.upwardHeldBack > 0) && (
         <div className="space-y-3">
           <h2 className="text-body font-medium text-tertiary">{t("packet.upwardHeading")}</h2>
-          {p.upward.map((b) => <AnswersView key={b.assignmentId} block={b} scale={p.scale} mentions={p.mentions} />)}
+          {p.upward.map((b, i) => <AnswersView key={b.assignmentId ?? i} block={b} scale={p.scale} mentions={p.mentions} />)}
           <HeldBackNote count={p.upwardHeldBack} threshold={p.upwardThreshold} kind="upward" />
         </div>
       )}

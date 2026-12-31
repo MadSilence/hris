@@ -70,6 +70,8 @@ export type ReportDrilldownRequest = {
   reportId?: string | null;
   definition?: ReportDefinition | null;
   key: (string | number | boolean | null)[];
+  /** The measure whose number was opened: the leavers of a group are not its hires. */
+  measure?: string | null;
 };
 
 /**
@@ -187,14 +189,17 @@ export type ReportOverviewNumber =
   | "PEOPLE_AWAY_TODAY"
   | "AVERAGE_TENURE";
 
-/** One number on Overview; `unavailable` is `NO_ACCESS` when the reader may not count it, and then has no values. */
+/**
+ * One number on Overview. `unavailable` says why it has no values: `NO_ACCESS` when the reader may not count it,
+ * `NOT_COUNTED` when counting it failed this time.
+ */
 export type ReportOverviewFigure = {
   id: ReportOverviewNumber;
   /** By measure key: `headcount`; `hires` and `leavers`; `turnover_rate`; `absence_rate`; `people_away`; `avg_tenure`. */
   values?: Record<string, unknown> | null;
   from?: string | null;
   to?: string | null;
-  unavailable?: "NO_ACCESS" | null;
+  unavailable?: "NO_ACCESS" | "NOT_COUNTED" | null;
   /** The same measures on the same date a year earlier; null where history does not reach or a rate had no base. */
   previous?: Record<string, unknown> | null;
   /** The ready report (`report.<slug>`) the number opens; null when there is none the reader can open. */

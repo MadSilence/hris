@@ -4,6 +4,7 @@ import { proposing } from "./proposing";
 const id = { type: "string", format: "uuid" } as const;
 
 export const proposeProcessStart = proposing(processStartKind, {
+  health: "none",
   description:
     "Proposes starting an onboarding or an offboarding for one person from a Lifecycle template, and shows it as a card. Nothing starts until the person presses Apply. Call it with what is known: when something is missing — the template, a start date, an email, who runs it, the mentor, who does a task — it says what to ask. Ask the person; never fill it in yourself. An offboarding needs the last working day recorded on the profile first.",
   inputSchema: {

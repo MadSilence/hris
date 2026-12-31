@@ -57,6 +57,8 @@ export type ReportSharePreviewDTO = {
   recipientCount: number;
   /** Recipients who cannot open reports, or people, at all. */
   noAccessCount: number;
+  /** Recipients who may open reports but not what this one counts: leave, pay, hours. */
+  noDatasetCount: number;
   hiddenFields: ReportShareHiddenFieldDTO[];
 };
 

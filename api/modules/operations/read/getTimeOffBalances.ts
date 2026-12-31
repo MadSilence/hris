@@ -14,6 +14,7 @@ export const getTimeOffBalances: Operation<{ personId: string }> = {
     "Reads a person's time-off balances per policy: what is left, what pending requests reserve, and what remains after them.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" } },

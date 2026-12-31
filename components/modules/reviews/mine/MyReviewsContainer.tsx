@@ -177,7 +177,7 @@ function AssignmentLine({ a }: { a: MyAssignment }) {
 function TeamLine({ r }: { r: TeamRow }) {
   const t = useTranslations("reviews");
   const tCommon = useTranslations("common");
-  const ready = r.managerStatus === "SUBMITTED" && !r.shared && r.sharingMode === "MANAGER_SHARES" && r.cycleStatus === "ACTIVE";
+  const formatDisplayDate = useDateFormatter();
   return (
     <li className="flex flex-wrap items-center gap-3 rounded-card border border-divider bg-card px-5 py-3">
       <span className="font-medium text-primary">{r.subject.name}</span>
@@ -191,11 +191,14 @@ function TeamLine({ r }: { r: TeamRow }) {
       </span>
       <PacketStatusBadge status={r.packetStatus} />
       <div className="ml-auto flex items-center gap-3 text-body">
-        {r.managerStatus === "OPEN" && r.managerAssignmentId && (
+        {r.managerOpensOn && (
+          <span className="text-tertiary">{t("mine.opensOn", { date: formatDisplayDate(r.managerOpensOn, { style: "medium" }) })}</span>
+        )}
+        {r.managerStatus === "OPEN" && r.managerAssignmentId && !r.managerOpensOn && (
           <Link href={`/reviews/write/${r.managerAssignmentId}`} className="text-accent-text underline-offset-4 hover:underline">{t("mine.writeYourReview")}</Link>
         )}
         <Link href={`/reviews/packets/${r.participantId}`} className="text-accent-text underline-offset-4 hover:underline">
-          {ready ? t("mine.reviewAndShare") : tCommon("actions.open")}
+          {r.canShare ? t("mine.reviewAndShare") : tCommon("actions.open")}
         </Link>
       </div>
     </li>

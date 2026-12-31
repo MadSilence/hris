@@ -5,14 +5,14 @@ summary: How roles decide what each person can open and change, over whom, and w
 audience: [admin]
 routes: ["/settings/people/roles", "/settings/people/roles/*"]
 keywords: [roles, permissions, access, scope, field access, compare roles, admin, system owner, rights]
-updated: 2026-12-22
+updated: 2026-12-31
 ---
 
 Everything a person can do in noddo comes from the roles they have. If somebody has several roles, they add up. You manage roles in Settings under **Roles and access**, or go straight to [Roles and access](/settings/people/roles).
 
 ## The roles every company has
 
-Four roles always exist and cannot be renamed, archived or deleted:
+Five roles always exist and cannot be renamed, archived or deleted:
 
 - **System owner** can do everything. That cannot be changed, and the last owner cannot be removed. Only a System owner can give or take this role. Billing and going live stay the owner's alone: no other role can be given them.
 - **Admin** runs the company day to day. You can change what it allows. It does not open [Logs](/help/logs) unless a System owner gives it that right.
@@ -63,12 +63,12 @@ You can give a role to the people you manage profiles for, and only to them. A f
 
 You can also ask the assistant: "give Maria the Payroll role", "who may see salaries?", "why can't Tom see time off?". It answers from the roles and shows any change as a card you apply yourself. Anybody may ask it why they cannot see something themselves; only a System owner or an Admin is told about somebody else.
 
-## Archiving, restoring and deleting a role
+## Archiving, unarchiving and deleting a role
 
 Before you archive or delete a role, the confirmation lists everyone who has it, the flows that give it and the leave policies that ask it. Nobody is notified.
 
 - **Archiving** leaves the role with its people but it stops giving them anything. Their profiles show it as archived. Nobody new can get it, starts planned for later are canceled, and the flows that give it are turned off. A leave policy that asked this role when nobody in its chain could answer asks Admin from then on.
-- **Restoring** gives everyone who still has the role its access back at once: the confirmation says how many people that is. You can restore a role only if it allows nothing you cannot do yourself. Its flows stay off: the confirmation shows, for each, who it would give the role to today, or why it cannot be turned on yet. Turn each one on yourself when it is right.
-- **Deleting** takes the role from everyone, and cannot be undone.
+- **Unarchiving** gives everyone who still has the role its access back at once: the confirmation says how many people that is. You can unarchive a role only if it allows nothing you cannot do yourself. Its flows stay off: the confirmation shows, for each, who it would give the role to today, or why it cannot be turned on yet. Turn each one on yourself when it is right.
+- **Deleting** takes the role from everyone, and cannot be undone. A deleted role can’t be brought back.
 
 Related: [Custom attributes](/help/custom-attributes), [Logs](/help/logs).

@@ -13,6 +13,7 @@ export const listExpiringDocuments: Operation<{ personId?: string }> = {
     "state (EXPIRING or EXPIRED) and the day a replacement was asked for, if one was.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid", description: "Only this person's documents." } },

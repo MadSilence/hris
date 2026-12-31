@@ -13,6 +13,7 @@ export const getFormAnswers: Operation<{ sendingId: string }> = {
     "When fewer people answered than the anonymity minimum, the answers are held back and heldBack is true.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { sendingId: { type: "string", format: "uuid" } },

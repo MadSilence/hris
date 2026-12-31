@@ -335,6 +335,8 @@ export type AssignmentRow = {
   overdue: boolean;
   submittedAt: string | null;
   nudgedAt: string | null;
+  /** Still open, and its writer no longer works here: it waits to be handed on. */
+  reviewerLeft: boolean;
 };
 
 export type PersonRow = {
@@ -361,6 +363,10 @@ export type PersonRow = {
   approvedAt: string | null;
   /** A calibration session changed the final rating; for result readers only. */
   calibrated: boolean;
+  /** This reader may read the packet now. */
+  canOpen: boolean;
+  /** This reader may share it now on the manager's behalf. */
+  canShare: boolean;
 };
 
 export type ReviewerRow = {
@@ -398,9 +404,9 @@ export type AnswerInput = { questionId: string; value: AnswerValue; comment?: st
 export type Answer = { questionId: string; label: string; type: ReviewQuestionType; value: AnswerValue; comment: string | null };
 
 export type AnswersBlock = {
-  assignmentId: string;
+  /** Null for an anonymous review, as its author and time are: any of them would name who wrote it. */
+  assignmentId: string | null;
   kind: ReviewKind;
-  /** Null for an anonymous peer review — nobody sees its author. */
   author: PersonRef | null;
   submittedAt: string | null;
   previous: boolean;
@@ -448,6 +454,9 @@ export type TeamRow = {
   shared: boolean;
   sharingMode: ReviewSharingMode;
   releaseDate: string | null;
+  /** The day the manager's own review opens, while it has not. */
+  managerOpensOn: string | null;
+  canShare: boolean;
 };
 
 /** A step of a review waiting for me — the open task of nominating peers, approving them, approving a review. */
@@ -525,6 +534,8 @@ export type Writing = {
   upwardThreshold: number | null;
   /** A manager review its approver sent back: what should change. */
   sentBackComment: string | null;
+  /** False until the day its kind opens: nothing can be written yet. */
+  opened: boolean;
 };
 
 export type Packet = {

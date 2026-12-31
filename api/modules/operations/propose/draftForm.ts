@@ -123,6 +123,7 @@ export const draftForm: Operation<DraftFormArgs> = {
     "Drafts a form — a questionnaire or survey people fill in (\"make a welcome survey for new joiners\", \"a feedback form after the offsite\"). Use it when the person asks for a form, questionnaire, survey or checklist of questions to send to people. Shown as a card the person opens in the form editor; nothing is saved until they save it there. Write every text in the person's language, short and plain: name (a few words), category, an optional description of one sentence, and the questions in order. Each question: label (the question as the person filling it in reads it), type, options for SINGLE_CHOICE and MULTIPLE_CHOICE (at least two), required (true unless the person said optional), an optional description (a short hint), and for SCALE a style (NUMBERS from 1 to 5 with optional end labels, or STARS). A draft asks for no files: when the person wants an attachment, tell them to add a file question in the editor. Answers that belong in the profile (an office, a T-shirt size) are asked as ordinary questions; the person links them to profile fields in the editor.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

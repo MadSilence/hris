@@ -210,6 +210,11 @@ export type AnswerBlock =
   | { kind: "cannotDo"; text: string; link?: { label: string; href: string } }
   /** The calm failure: the question is kept, Try again. */
   | { kind: "error" }
+  /**
+   * The answer ended before it was whole: it broke, or the person stopped it. `fileGone`: the question's file was read
+   * in the browser and is no longer held, so asking again needs it attached again.
+   */
+  | { kind: "unfinished"; why: "failed" | "stopped" | "fileGone" }
   /** The assistant is not connected yet in this environment. */
   | { kind: "notConnected" };
 

@@ -2,7 +2,8 @@ import { withDepartmentBranches } from "./departmentBranches";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import { LIST_LIMIT, type Operation } from "../operation";
-import { personField, type Sight } from "./personFields";
+import { leaveNameWithheld } from "./names";
+import { personField, POLICY, type Sight } from "./personFields";
 import { displayName } from "@/models/user/personName";
 
 type Args = {
@@ -26,6 +27,7 @@ export const searchPeople: Operation<Args> = {
     "Searches people by name and by field filters (keys from list_people_fields). Returns at most 25 people with the total count.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {
@@ -81,10 +83,11 @@ export const searchPeople: Operation<Args> = {
     const sight = new Map<string, Sight>(
       catalogue.map((f) => [f.id, f.level === "NONE" ? "withheld" : f.viewScopes?.includes("COMPANY") ? "yes" : "unknown"]),
     );
+    const withheld = selected.includes(POLICY) ? await leaveNameWithheld() : undefined;
     const people = page.items.slice(0, LIST_LIMIT).map((item) => {
       const row = item as unknown as Record<string, unknown> & { custom?: Record<string, unknown> };
       const values: Record<string, unknown> = {};
-      for (const key of selected) values[key] = personField(row, key, sight.get(key) ?? "withheld");
+      for (const key of selected) values[key] = personField(row, key, sight.get(key) ?? "withheld", withheld);
       // The face is for the drawn answer; the loop keeps it from the model.
       return { id: item.id, name: displayName(item), avatarUrl: item.avatarUrl ?? null, ...values };
     });

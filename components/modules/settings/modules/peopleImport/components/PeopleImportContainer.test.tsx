@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { PeopleImportDTO, PeopleImportKind, PeopleImportRowDTO } from "@/api/modules/peopleImport/dto";
 import { partialMock } from "@/test/types";
 import { ForbiddenError } from "@/components/clients/exceptions";
+import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { PeopleImportContainer } from "./PeopleImportContainer";
 
 let current: { data: PeopleImportDTO | null; isLoading: boolean; error: unknown } = {
@@ -16,17 +17,28 @@ const idle = () => ({ mutate: jest.fn(), mutateAsync: jest.fn(), isPending: fals
 let rows: PeopleImportRowDTO[] = [];
 let kinds: PeopleImportKind[] = ["ORG_STRUCTURE", "PEOPLE_CREATE", "LEAVE_BALANCES"];
 const edit = idle();
+const apply = idle();
+let unfinished: PeopleImportDTO | null = null;
+let askedFor: string | null = null;
+const setQueryData = jest.fn();
+
+jest.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ setQueryData }) }));
 
 jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
 jest.mock("@/components/modules/settings/modules/peopleImport/hooks", () => ({
-  useCurrentPeopleImport: () => ({ ...current, refetch: jest.fn() }),
+  peopleImportQueryKeys: { current: ["PEOPLE_IMPORT", "current"] },
+  useCurrentPeopleImport: (resumedId: string | null) => {
+    askedFor = resumedId;
+    return { ...current, refetch: jest.fn() };
+  },
+  useUnfinishedPeopleImport: () => ({ data: unfinished }),
   usePeopleImportRows: () => ({ data: rows, isLoading: false, error: null, refetch: jest.fn() }),
   useImportKinds: () => ({ data: kinds, isLoading: false, error: null, refetch: jest.fn() }),
   useEditPeopleImportRows: () => edit,
   useUploadPeopleImport: () => idle(),
   useUpdatePeopleImport: () => idle(),
   useCheckPeopleImport: () => idle(),
-  useApplyPeopleImport: () => idle(),
+  useApplyPeopleImport: () => apply,
   useInvitePeopleImport: () => idle(),
   useDiscardPeopleImport: () => idle(),
 }));
@@ -63,7 +75,6 @@ const anImport = (overrides: Partial<PeopleImportDTO>): PeopleImportDTO =>
     failedCount: 0,
     invitedCount: 0,
     processedCount: 0,
-    fileErrors: [],
     errorDetail: null,
     fields: [
       { id: "sys:first_name", header: "First name", required: true },
@@ -147,6 +158,38 @@ describe("PeopleImportContainer", () => {
     expect(screen.getByText(/2 people have a start date after today/i)).toBeInTheDocument();
     expect(screen.getByText(/1 person has no email/i)).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: /invite everybody with an email/i })).toBeInTheDocument();
+  });
+
+  it("imports what the page shows: the version it was drawn from goes with it", () => {
+    show(anImport({ status: "CHECKED", version: 7 }));
+    fireEvent.click(screen.getByRole("button", { name: "Import 12 people" }));
+    expect(apply.mutate).toHaveBeenCalledWith({ id: "imp-1", version: 7 }, expect.anything());
+  });
+
+  it("says that people are told of a balance that changes", () => {
+    show(anImport({ kind: "LEAVE_BALANCES", status: "CHECKED", summary: { toSet: 2, unchanged: 0 } }));
+    expect(screen.getByText("People whose balance changes are notified, except draft profiles.")).toBeInTheDocument();
+  });
+
+  it("offers an unfinished import beside the upload, behind a report too", () => {
+    unfinished = anImport({ id: "imp-2", fileName: "left.csv", status: "MAPPED" });
+    show(anImport({ status: "COMPLETED", createdCount: 12 }));
+    fireEvent.click(screen.getByRole("button", { name: "Import another file" }));
+    expect(screen.getByText("The import of left.csv is not finished.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Continue" }));
+    expect(setQueryData).toHaveBeenCalledWith(["PEOPLE_IMPORT", "current"], unfinished);
+    expect(askedFor).toBe("imp-2");
+    unfinished = null;
+  });
+
+  it("offers the rows that are not in as a file, and only when there are some", () => {
+    (triggerExportDownload as jest.Mock).mockResolvedValue(undefined);
+    const { unmount } = show(anImport({ status: "COMPLETED_WITH_FAILURES", createdCount: 11, failedCount: 1 }));
+    fireEvent.click(screen.getByRole("button", { name: "Download the rows not imported" }));
+    expect(triggerExportDownload).toHaveBeenCalledWith("/api/people-imports/imp-1/error-file", "xlsx", { notImported: "true" });
+    unmount();
+    show(anImport({ status: "COMPLETED", createdCount: 12 }));
+    expect(screen.queryByRole("button", { name: "Download the rows not imported" })).not.toBeInTheDocument();
   });
 
   it("offers the invitations only to somebody who may send them", () => {

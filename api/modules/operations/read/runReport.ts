@@ -13,6 +13,7 @@ import type {
   ReportStep,
   ReportTime,
 } from "@/api/modules/reports/dto";
+import { healthRefusal } from "./reportHealth";
 import { NOT_VISIBLE, type Operation, type PropertySchema } from "../operation";
 import {
   MEASURE_SCHEMA,
@@ -149,6 +150,7 @@ export const runReport: Operation<ReportArgs> = {
     "coverage where a field's history starts — say both aloud.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: REPORT_PROPERTIES,
@@ -156,6 +158,8 @@ export const runReport: Operation<ReportArgs> = {
     additionalProperties: false,
   },
   handler: async (args) => {
+    const refusal = healthRefusal(args);
+    if (refusal) return refusal;
     const built = reportDefinitionOf(args);
     if ("problem" in built) return invalid(built.problem);
     try {

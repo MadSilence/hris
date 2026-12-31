@@ -52,9 +52,9 @@ const PARTIAL_MAX = 200;
 
 const PAGES = [
   "people", "orgChart", "calendar", "myTimeOff", "tasks", "inbox", "reports", "documents", "agents", "hub",
-  "attendance", "salary", "processes", "reviews", "forms", "person", "roles", "role", "settings", "setting",
+  "handbook", "hubPosts", "attendance", "salary", "processes", "reviews", "forms", "person", "roles", "role", "settings", "setting",
 ] as const;
-const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear", "compare", "profileFields", "people"] as const;
+const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear", "compare", "profileFields", "people", "documents"] as const;
 
 /** The pages of Settings that are built, each by its key in the menu. */
 const SETTINGS = new Map(
@@ -70,7 +70,8 @@ export const SHOW_TOOL: Tool = {
     "it, with ids to show only some rows (a person, request, task, unit or article id, or a holiday's date) and, for " +
     "run_report, the chart to draw. page: the place in noddo the answer is about, drawn as a button that opens it: every \"where\", \"how\", \"open\" and \"take me to\" answer carries one. " +
     "Its id is the role's (page role) or the person's (page person), read with a tool in this answer; setting names a page of Settings (page setting). " +
-    "view opens the page at one part: compare (page roles), profileFields or people (page role), byTeam or byDepartment (orgChart), joinedThisYear or leftThisYear (page people). " +
+    "view opens the page at one part: compare (page roles), profileFields or people (page role), byTeam or byDepartment (orgChart), joinedThisYear or leftThisYear (page people), documents (page person). "
+    + "handbook is the company hub's handbook, where its trash and archived pages are; hubPosts is the list of posts under Manage hub. " +
     "choices: two or three short answers the person can press when you need to ask back. " +
     "partial: one plain sentence on what could not be checked and why, in the person's words, shown under the answer.",
   input_schema: {
@@ -655,7 +656,10 @@ const pageBlock = (asked: NonNullable<ShowInput["page"]>, runs: ToolRun[], ctx: 
   }
   if (page === "person") {
     const name = id && (id === ctx.personId ? null : knownPeople(runs).get(id)?.name);
-    if (id && name) return { kind: "page", page, view: null, name, href: profileHref(id) };
+    if (id && name) {
+      const documents = asked.view === "documents";
+      return { kind: "page", page, view: documents ? "documents" : null, name, href: `${profileHref(id)}${documents ? "/documents" : ""}` };
+    }
     page = "people";
   }
   if (page === "setting") {
@@ -695,6 +699,10 @@ const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext):
       return "/automations";
     case "hub":
       return "/hub";
+    case "handbook":
+      return "/hub/handbook";
+    case "hubPosts":
+      return "/hub/manage/posts";
     case "attendance":
       return "/attendance";
     case "salary":

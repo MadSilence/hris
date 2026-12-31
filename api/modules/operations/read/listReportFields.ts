@@ -16,6 +16,7 @@ export const listReportFields: Operation<{ dataset?: ReportDataset }> = {
     "is a stock (a value on a date) or a flow (events in a range). Call it before run_report. PEOPLE when no dataset is given.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { dataset: { type: "string", enum: REPORT_DATASETS } },

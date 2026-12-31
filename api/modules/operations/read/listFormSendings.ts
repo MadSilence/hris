@@ -10,6 +10,7 @@ export const listFormSendings: Operation<{ formId?: string; open?: boolean }> = 
     "form with formId, or to the ones still taking answers with open: true.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: { formId: { type: "string", format: "uuid" }, open: { type: "boolean" } },

@@ -12,6 +12,7 @@ export const listPersonReviews: Operation<{ personId: string }> = {
     "was shared with the person and acknowledged, and the final rating with its label. A rating you may not see yet is null.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: { personId: { type: "string", format: "uuid" } },

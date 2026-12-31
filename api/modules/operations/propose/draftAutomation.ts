@@ -20,6 +20,7 @@ export const draftAutomation: Operation<Record<string, never>> = {
     "Drafts a flow (a rule that reacts to an event and notifies people or creates tasks) from what the person asked in their latest message, and shows it as a card. Nothing is created until they press Apply, and it is created switched off. Takes no arguments: the drafting reads the person's own words.",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const turn = currentTurn();

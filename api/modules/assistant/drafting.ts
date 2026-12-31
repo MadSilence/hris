@@ -3,7 +3,7 @@ import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
 import { hrisApiAutomationsService } from "@/api/modules/automations/services";
 import { helpArticle } from "@/content/help";
 import type { AutomationCheck, AutomationDefinition } from "@/models/automations";
-import { assistantTurns, type ModelUsage } from "./turns";
+import { meteredCall, streamed } from "./modelCall";
 
 /** The drafting model's whole answer, as structured output. */
 type DraftAnswer = { outcome: "draft" | "cantDo"; name: string; message: string; definitionJson: string };
@@ -68,15 +68,6 @@ export const cachedSystem = (text: string) => [{ type: "text" as const, text, ca
 
 export const todayLine = (today: string | undefined): string => (today ? `Today is ${today}.\n\n` : "");
 
-export const tokens = (value: unknown): number => Math.ceil(JSON.stringify(value ?? "").length / 4);
-
-export const usageOf = (u: Anthropic.Usage): ModelUsage => ({
-  inputTokens: u.input_tokens,
-  outputTokens: u.output_tokens,
-  cacheReadTokens: u.cache_read_input_tokens ?? 0,
-  cacheWriteTokens: u.cache_creation_input_tokens ?? 0,
-});
-
 const answerOf = (message: Anthropic.Message): DraftAnswer | null => {
   const text = message.content.map((b) => (b.type === "text" ? b.text : "")).join("");
   try {
@@ -121,20 +112,13 @@ export const draftDefinition = async (
   ];
   let draft: Draft | null = null;
   for (let attempt = 0; attempt < 2; attempt++) {
-    await assistantTurns.reserve(call.turnId, {
-      model: call.model,
-      inputTokens: tokens(system) + tokens(messages),
-      outputTokens: call.maxTokens,
-      append: [],
-    });
-    const reply = await call.client.messages.create({
+    const reply = await meteredCall(call.turnId, {
       model: call.model,
       max_tokens: call.maxTokens,
       system: cachedSystem(system),
       messages,
       output_config: { format: { type: "json_schema", schema: ANSWER_SCHEMA } },
-    });
-    await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
+    }, streamed(call.client));
     if (reply.stop_reason === "refusal") return gaveUp("the model refused", null);
     // Any other stop leaves an answer the schema does not vouch for, even when it parses.
     const answer = reply.stop_reason === "end_turn" ? answerOf(reply) : null;

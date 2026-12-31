@@ -9,6 +9,13 @@ export type Door = "panel" | "mcp";
 /** `read` changes nothing; `propose` leaves a proposal its person applies in noddo. */
 export type OperationKind = "read" | "propose";
 
+/**
+ * Whether an answer can say somebody was ill. `none`: nothing in it could. `switched`: it could, and the handler asks
+ * `healthScope` and leaves that out while the company has not allowed it. `unread`: it carries text or files people
+ * wrote, whose subject noddo cannot tell, so only the reader's own rights hold it.
+ */
+export type HealthCarry = "none" | "switched" | "unread";
+
 /** The JSON Schema subset an operation's input is written in: strict objects, no references. */
 export type PropertySchema =
   | { type: "string"; description?: string; format?: "uuid" | "date"; enum?: readonly string[]; maxLength?: number }
@@ -35,6 +42,7 @@ export type Operation<A = Record<string, unknown>> = {
   description: string;
   kind: OperationKind;
   doors: readonly Door[];
+  health: HealthCarry;
   inputSchema: InputSchema;
   handler: (args: A) => Promise<unknown>;
 };

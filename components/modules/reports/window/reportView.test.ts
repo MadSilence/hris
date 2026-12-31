@@ -1,6 +1,6 @@
 import type { ReportDatasetDTO, ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
 import { headcountByDepartment } from "@/test/fixtures/reportResults";
-import { applyView, engineNotes, isViewChanged, quickChanges, resultInCurrency, runPlan } from "./reportView";
+import { applyView, engineNotes, isViewChanged, opensPeople, quickChanges, resultInCurrency, runPlan } from "./reportView";
 
 const byDepartment: ReportDefinition = {
   dataset: "PEOPLE",
@@ -162,5 +162,21 @@ describe("the engine's own lines", () => {
       narrowedBy: [{ field: "dataset:TIME_OFF", includedCount: 7, excludedCount: 48 }],
     };
     expect(engineNotes(result, (f) => f)).toEqual([{ kind: "NARROWED_DATASET", dataset: "TIME_OFF", count: 7 }]);
+  });
+});
+
+describe("groups past the limit, and numbers that open people", () => {
+  const result: ReportResult = { shape: "AGGREGATE", columns: [], rows: [] };
+
+  it("says how many groups are only in the total", () => {
+    expect(engineNotes({ ...result, groupsNotShown: 7 }, (f) => f)).toEqual([{ kind: "GROUPS_NOT_SHOWN", count: 7 }]);
+    expect(engineNotes(result, (f) => f)).toEqual([]);
+  });
+
+  it("opens people where the engine can name them", () => {
+    expect(opensPeople(byDepartment, result)).toBe(true);
+    expect(opensPeople(byDepartment, { ...result, shape: "FLOW" })).toBe(true);
+    expect(opensPeople(byDepartment, { ...result, shape: "SERIES" })).toBe(false);
+    expect(opensPeople({ ...byDepartment, dataset: "PUBLIC_HOLIDAYS" }, result)).toBe(false);
   });
 });

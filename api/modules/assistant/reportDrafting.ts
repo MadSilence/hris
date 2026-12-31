@@ -9,8 +9,8 @@ import { REPORT_DATASETS } from "@/api/modules/operations/read/listReportFields"
 import { reportDefinitionOf, type ReportArgs } from "@/api/modules/operations/read/runReport";
 import { validateArgs } from "@/api/modules/operations/validate";
 import { reportKind } from "@/api/modules/proposals/kinds";
-import { cachedSystem, todayLine, tokens, usageOf, type DraftCall } from "./drafting";
-import { assistantTurns } from "./turns";
+import { cachedSystem, todayLine, type DraftCall } from "./drafting";
+import { meteredCall, streamed } from "./modelCall";
 
 /** The drafting model's whole answer, as structured output. */
 type ReportDraftAnswer = { outcome: "draft" | "cantDo"; name: string; message: string; reportJson: string };
@@ -140,20 +140,13 @@ export const draftReport = async (
     },
   ];
   for (let attempt = 0; attempt < 2; attempt++) {
-    await assistantTurns.reserve(call.turnId, {
-      model: call.model,
-      inputTokens: tokens(system) + tokens(messages),
-      outputTokens: call.maxTokens,
-      append: [],
-    });
-    const reply = await call.client.messages.create({
+    const reply = await meteredCall(call.turnId, {
       model: call.model,
       max_tokens: call.maxTokens,
       system: cachedSystem(system),
       messages,
       output_config: { format: { type: "json_schema", schema: ANSWER_SCHEMA } },
-    });
-    await assistantTurns.settle(call.turnId, { model: call.model, usage: usageOf(reply.usage), answer: null });
+    }, streamed(call.client));
     if (reply.stop_reason === "refusal") return null;
     // Any other stop leaves an answer the schema does not vouch for, even when it parses.
     const answer = reply.stop_reason === "end_turn" ? answerOf(reply) : null;

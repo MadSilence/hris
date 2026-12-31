@@ -10,25 +10,31 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
-import type { PeopleImportKind } from "@/api/modules/peopleImport/dto";
+import type { PeopleImportDTO, PeopleImportKind } from "@/api/modules/peopleImport/dto";
 import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
-import { useImportKinds, useUploadPeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
+import { useImportKinds, useUnfinishedPeopleImport, useUploadPeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
 import { IMPORT_KINDS, KIND_ORDER } from "./importKinds";
 import { InlineAlert } from "@/components/desact/alert";
 import { useIsDemo } from "@/components/modules/demo";
 
 const MAX_MB = 5;
 
+type Props = {
+  onContinue: (unfinished: PeopleImportDTO) => void;
+  onUploaded: () => void;
+};
+
 /**
  * Step 1: what is being imported, its template, the
  * upload. Only the kinds this caller may run are offered — in move-in order, because the people file
  * finds its departments only once the structure is in, and a balance needs its person.
  */
-export const UploadStep: React.FC = () => {
+export const UploadStep: React.FC<Props> = ({ onContinue, onUploaded }) => {
   const t = useTranslations("peopleImport");
   const input = useRef<HTMLInputElement>(null);
   const kinds = useImportKinds();
-  const upload = useUploadPeopleImport();
+  const upload = useUploadPeopleImport(onUploaded);
+  const unfinished = useUnfinishedPeopleImport();
   const [chosen, setChosen] = useState<PeopleImportKind | null>(null);
   const [error, setError] = useState<string | null>(null);
   const tDemo = useTranslations("demo.limits");
@@ -65,6 +71,15 @@ export const UploadStep: React.FC = () => {
 
   return (
     <div className="flex max-w-3xl flex-col gap-6">
+      {unfinished.data && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-divider p-4 text-body">
+          <span className="text-secondary">{t("upload.unfinished", { fileName: unfinished.data.fileName })}</span>
+          <Button type="button" variant="secondary" size="sm" onClick={() => unfinished.data && onContinue(unfinished.data)}>
+            {t("upload.continueUnfinished")}
+          </Button>
+        </div>
+      )}
+
       <div className="space-y-2 text-body text-secondary">
         <p>{t.rich("upload.intro", { b: (chunks) => <strong>{chunks}</strong> })}</p>
       </div>

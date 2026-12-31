@@ -231,7 +231,7 @@ const FlowDraftCard = React.lazy(() => import("./FlowDraftCard").then((m) => ({ 
 const DocumentDraftCard = React.lazy(() => import("./DocumentDraftCard").then((m) => ({ default: m.DocumentDraftCard })));
 
 /** Copy · Ask again, under an answer. Nothing rates an answer: no rating would be kept anywhere. */
-export const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> = ({ text, onAskAgain }) => {
+export const AnswerActions: React.FC<{ text: string; onAskAgain?: () => void }> = ({ text, onAskAgain }) => {
   const t = useTranslations("assistant.message");
   const action = (label: string, icon: Parameters<typeof Icon>[0]["icon"], onClick: () => void) => (
     <Tooltip>
@@ -253,7 +253,7 @@ export const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> =
       {action(t("copy"), Copy01Icon, () => {
         void navigator.clipboard?.writeText(text).then(() => toast(t("copied")));
       })}
-      {action(t("askAgain"), ArrowReloadHorizontalIcon, onAskAgain)}
+      {onAskAgain && action(t("askAgain"), ArrowReloadHorizontalIcon, onAskAgain)}
     </div>
   );
 };
@@ -323,6 +323,8 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
     .filter(Boolean)
     .join("\n\n");
   const answered = message.blocks.some((b) => b.kind === "text" || b.kind === "people" || b.kind === "data" || b.kind === "partial");
+  // The line that says an answer is not whole has its own Ask again.
+  const unfinished = message.blocks.some((b) => b.kind === "unfinished");
   const place = placeOf(message.blocks);
   const listPlace = firstPlace(message.blocks);
   const lastData = data.length ? message.blocks.findLastIndex((b) => b.kind === "data" && !isEchoOf(b.block, listPlace)) : -1;
@@ -436,6 +438,17 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
                   </Button>
                 </div>
               );
+            case "unfinished":
+              return (
+                <div key={i} className="flex flex-col items-start gap-2">
+                  <QuietLine icon={AlertCircleIcon} text={t(`answer.unfinished.${block.why}`)} />
+                  {block.why !== "fileGone" && (
+                    <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+                      {t("message.askAgain")}
+                    </Button>
+                  )}
+                </div>
+              );
             case "notConnected":
               return <QuietLine key={i} icon={AlertCircleIcon} text={t("answer.notConnected")} />;
             default: {
@@ -445,7 +458,7 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
             }
           }
         })}
-        {answered && <AnswerActions text={plain} onAskAgain={onRetry} />}
+        {answered && <AnswerActions text={plain} onAskAgain={unfinished ? undefined : onRetry} />}
       </div>
       {help && <HelpArticleDialog slug={help} onClose={() => setHelp(null)} onHelp={setHelp} />}
     </div>

@@ -15,6 +15,7 @@ export const draftAgent: Operation<DraftAgentArgs> = {
     "Drafts an agent: it watches something for the person and tells them when it happens (\"tell me when someone's contract is about to end\"). Use it when the person wants to be told; use draft_automation when they want something done (tasks, messages to others). Shown as a card; nothing runs until the person turns it on. Write the fields in the person's language, short: name (a few words), watches (what it looks at), tellsWhen (the moment it speaks up), tellsIn (where — inbox unless they named email or chat).",
   kind: "propose",
   doors: ["panel"],
+  health: "none",
   inputSchema: {
     type: "object",
     properties: {

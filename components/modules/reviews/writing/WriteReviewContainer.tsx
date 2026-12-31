@@ -11,9 +11,11 @@ import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsP
 import { StickyPageBar } from "@/components/layout/StickyPageBar";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
+import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { FormMarks, RequiredLabel } from "@/components/ui/RequiredLabel";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -62,13 +64,15 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   const [touched, setTouched] = useState(false);
   const [amending, setAmending] = useState(false);
   const [showMissing, setShowMissing] = useState(false);
-  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "waiting">("idle");
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "waiting" | "refused">("idle");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Saves what is typed and not on its way yet; null when there is nothing. Answers whether it was kept. */
+  const pending = useRef<(() => Promise<boolean>) | null>(null);
 
   const w = review.data;
   useEffect(() => {
@@ -79,7 +83,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
     }
   }, [w, loaded]);
 
-  const writable = Boolean(w && w.cycleStatus === "ACTIVE" && (w.status === "OPEN" || (amending && w.canAmend)));
+  const writable = Boolean(w && w.opened && w.cycleStatus === "ACTIVE" && (w.status === "OPEN" || (amending && w.canAmend)));
   const asks = useMemo(() => (w?.form?.questions ?? []).filter((q) => q.type !== "SECTION"), [w]);
   const missing = asks.filter((q) => q.required && empty(answers[q.id]?.value)).map((q) => q.id);
   const answered = asks.filter((q) => !empty(answers[q.id]?.value)).length;
@@ -90,24 +94,52 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   useEffect(() => {
     if (!w || !touched || w.status !== "OPEN" || !writable) return;
     if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(async () => {
+    const answersNow = payload();
+    const save = async () => {
+      if (pending.current === save) pending.current = null;
       setSaveState("saving");
-      const answersNow = payload();
+      // Refused: it stays to be sent again, unless something newer took its place.
+      const settle = (kept: boolean) => {
+        setSaveState(kept ? "saved" : "refused");
+        if (!kept) pending.current ??= save;
+        return kept;
+      };
       const send = async () => {
         const answer = await saveReviewDraftAction({ id: w.id, answers: answersNow });
-        setSaveState(answer.status === ActionStatus.SUCCESS ? "saved" : "idle");
+        settle(answer.status === ActionStatus.SUCCESS);
         return answer;
       };
-      const res = await keepSaving(`review:${w.id}`, send, {
-        offline: t("write.connection.offline"),
-        back: t("write.connection.back"),
-      });
-      if (res === null) setSaveState("waiting");
-    }, AUTOSAVE_MS);
+      try {
+        const res = await keepSaving(`review:${w.id}`, send, {
+          offline: t("write.connection.offline"),
+          back: t("write.connection.back"),
+        });
+        if (res === null) setSaveState("waiting");
+        return res === null || res.status === ActionStatus.SUCCESS;
+      } catch {
+        return settle(false);
+      }
+    };
+    pending.current = save;
+    timer.current = setTimeout(() => void save(), AUTOSAVE_MS);
     return () => { if (timer.current) clearTimeout(timer.current); };
     // payload reads answers; answers is what drives the save.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [answers, touched]);
+
+  // Leaving within the moment after the last keystroke must not lose it.
+  useEffect(() => {
+    const flush = () => void pending.current?.();
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, []);
+
+  // A draft saves itself, so only one the server refused is at risk; an update is nowhere until it is sent.
+  const amended = amending && touched;
+  const guard = useUnsavedChangesGuard(amended || (writable && saveState === "refused"));
 
   if (review.error) return <div className="max-w-3xl"><ErrorState error={review.error} /></div>;
   if (!w) return <Skeleton className="h-96 w-full max-w-3xl rounded-popover" aria-busy="true" />;
@@ -120,8 +152,11 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
       const res = await submitReviewAction({ id: w.id, answers: payload() });
       if (res.status !== ActionStatus.SUCCESS) {
         setError(res.errorMessage ?? t("error.generic"));
+        void pending.current?.();
         return;
       }
+      pending.current = null;
+      setTouched(false);
       forgetSaving(`review:${w.id}`);
       setConfirmSubmit(false);
       setAmending(false);
@@ -148,7 +183,13 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
           <SettingsPageHeader title={t(REVIEW_KIND_KEYS[w.kind])} backHref="/reviews/me" className="min-w-0 flex-1" />
           <AssignmentStatusBadge status={w.status} />
           <div className="flex flex-wrap items-center gap-2">
-            {writable && w.status === "OPEN" && saveState !== "waiting" && (
+            {writable && saveState === "refused" && (
+              <span className="flex items-center gap-2 text-hint text-danger-text" role="alert">
+                {t("write.draftNotSaved")}
+                <Button type="button" variant="ghost" onClick={() => void pending.current?.()}>{tCommon("actions.retry")}</Button>
+              </span>
+            )}
+            {writable && w.status === "OPEN" && saveState !== "waiting" && saveState !== "refused" && (
               <span className="text-hint text-tertiary" aria-live="polite">
                 {saveState === "saving" ? tCommon("actions.saving") : saveState === "saved" ? t("write.draftSaved") : t("write.savedAsYouType")}
               </span>
@@ -255,7 +296,10 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
                 </>
               ) : (
                 <p className="text-body text-tertiary">
-                  {w.cycleStatus !== "ACTIVE" ? t("write.cycleClosed") : t("write.notYours")}
+                  {w.cycleStatus !== "ACTIVE" ? t("write.cycleClosed")
+                    : w.opened ? t("write.notYours")
+                    : w.opensOn ? t("write.opensOn", { date: formatDisplayDate(w.opensOn, { style: "medium" }) })
+                    : t("write.notOpenYet")}
                 </p>
               )}
             </section>
@@ -266,12 +310,20 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
         {hasContext && (
           <aside className="space-y-4">
             <h2 className="text-body font-medium text-tertiary">{t("write.alreadyIn")}</h2>
-            {w.context.map((b) => <AnswersView key={b.assignmentId} block={b} scale={w.scale} mentions={w.mentions} />)}
+            {w.context.map((b, i) => <AnswersView key={b.assignmentId ?? i} block={b} scale={w.scale} mentions={w.mentions} />)}
             <HeldBackNote count={w.peersHeldBack} threshold={w.anonymityThreshold} />
             <HeldBackNote count={w.upwardHeldBack} threshold={w.upwardThreshold} kind="upward" />
           </aside>
         )}
       </div>
+
+      <ConfirmCancelModal
+        isOpen={guard.pendingHref !== null}
+        onCancelAction={guard.stay}
+        onConfirmAction={() => { pending.current = null; guard.leave(); }}
+        // An update is shared again as it is sent, so it is not sent from here.
+        onSaveAction={amended ? undefined : () => pending.current?.() ?? Promise.resolve(true)}
+      />
 
       <ConfirmActionModal
         isOpen={confirmSubmit}

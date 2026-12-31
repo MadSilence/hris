@@ -2,6 +2,7 @@ import { taskKind } from "@/api/modules/proposals/kinds";
 import { proposing } from "./proposing";
 
 export const proposeTask = proposing(taskKind, {
+  health: "none",
   description:
     "Proposes a to-do about one person — for the reader or for someone they name — with a due date, and shows it as a card. Nothing is created until the person presses Apply. personId is whom the task is about, from search_people (or the reader's own id); assigneeId is who does it, the reader when left out.",
   inputSchema: {

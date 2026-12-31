@@ -15,18 +15,16 @@ import { modelClient } from "./client";
 import { SYSTEM_PROMPT, attachedFile, openTemplateOf, turnContext, type AskedOn } from "./prompt";
 import { blocksFor, partialOf, SHOW_TOOL, SHOW_TOOL_NAME, type ShowInput, type ToolRun } from "./answerBlocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
-import type { AgentCard } from "@/api/modules/operations/propose/draftAgent";
 import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
-import { documentDraftOf, templateEditOf, type DocumentDraftCard, type TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
-import { formDraftOf, type FormDraftCard } from "@/api/modules/operations/propose/draftForm";
-import { hubDraftOf, type HubDraftCard } from "@/api/modules/operations/propose/draftHub";
-import { roleDraftOf, type RoleDraft } from "@/api/modules/operations/propose/draftRole";
-import { policyDraftOf, type PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
-import { templateDraftOf, type TemplateDraftCard } from "@/api/modules/operations/propose/draftTemplate";
+import { documentDraftOf, templateEditOf, type TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
+import { hubDraftOf } from "@/api/modules/operations/propose/draftHub";
+import type { DraftEvent } from "@/components/modules/assistant/model/draftKinds";
 import type { DataBlock } from "@/components/modules/assistant/model/blocks";
+import { draftsIn } from "./drafts";
+import { meteredCall, refusedByProvider } from "./modelCall";
 import { withTurn } from "./turnScope";
 import { replayable, withoutThinking } from "./history";
-import { assistantTurns, type ModelUsage, type StoredMessage, type TurnOutcome, type TurnStart } from "./turns";
+import { assistantTurns, type StoredMessage, type TurnOutcome, type TurnStart } from "./turns";
 import { withoutFaces } from "./answerOnly";
 
 /** Why an answer ended before the model finished it — the panel says each in its own words. */
@@ -59,21 +57,9 @@ export type ChatEvent =
   /** What the answer could not check, in one plain line under it. */
   | { type: "partial"; text: string }
   | { type: "proposal"; proposal: ProposalEvent }
-  | { type: "agent"; agent: AgentCard }
-  /** A drafted form: saved only from the form editor the card opens. */
-  | { type: "formDraft"; form: FormDraftCard }
-  /** A drafted Lifecycle template: created only when the card opens it in the template editor. */
-  | { type: "templateDraft"; template: TemplateDraftCard }
-  /** A hub post or handbook page: published only by the person, in the hub's own editor. */
-  | { type: "hubDraft"; hub: HubDraftCard }
-  /** A document template: created only when the card opens it in the editor. */
-  | { type: "documentDraft"; document: DocumentDraftCard }
+  | DraftEvent
   /** Changes to the template open in the editor: nothing is in its text until the person keeps them there. */
   | { type: "templateEdit"; edit: TemplateEditEvent }
-  /** A leave policy: stored only when the person saves it in the policy window. */
-  | { type: "policyDraft"; policy: PolicyDraftCard }
-  /** A role: stored only when the person saves it on the new role's page. */
-  | { type: "roleDraft"; role: RoleDraft }
   | { type: "stopped"; reason: StopReason }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -88,8 +74,6 @@ type Emit = (event: ChatEvent) => void;
 
 /** Cards one answer may leave: more is a list to review elsewhere, not a chat. */
 export const MAX_PROPOSALS = 10;
-
-const tokens = (value: unknown): number => Math.ceil(JSON.stringify(value ?? "").length / 4);
 
 /** The registry as the model reads it, then `show`; the last tool marked so the whole frozen prefix is cached with it. */
 const panelTools = (): Tool[] => {
@@ -112,13 +96,6 @@ const textOf = (content: ContentBlock[]): string =>
 
 const SYSTEM = [{ type: "text" as const, text: SYSTEM_PROMPT, cache_control: { type: "ephemeral" as const } }];
 
-const usageOf = (u: Anthropic.Usage): ModelUsage => ({
-  inputTokens: u.input_tokens,
-  outputTokens: u.output_tokens,
-  cacheReadTokens: u.cache_read_input_tokens ?? 0,
-  cacheWriteTokens: u.cache_creation_input_tokens ?? 0,
-});
-
 /** A tool's result as the model reads it: cut to the limit, with the cut said, so it does not read a part as all. */
 const resultText = (value: unknown, limit: number): string => {
   const text = JSON.stringify(value ?? null);
@@ -134,15 +111,6 @@ const proposalIn = (value: unknown): { id: string; summary: unknown; edit?: Prop
   const p = (value as { proposal?: ProposalResult }).proposal;
   if (!p || typeof p.id !== "string") return null;
   return { id: p.id, summary: p.card ?? p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}), ...(p.flow ? { flow: p.flow } : {}) };
-};
-
-/** An agent a draft tool returned: drawn as its card, stored nowhere until the person turns it on. */
-const agentIn = (value: unknown): AgentCard | null => {
-  if (typeof value !== "object" || value === null || !("agent" in value)) return null;
-  const a = (value as { agent?: Partial<AgentCard> }).agent;
-  return a && typeof a.name === "string" && typeof a.watches === "string" && typeof a.tellsWhen === "string" && Array.isArray(a.tellsIn)
-    ? { name: a.name, watches: a.watches, tellsWhen: a.tellsWhen, tellsIn: a.tellsIn }
-    : null;
 };
 
 /** The model reads a proposal in English words; the card's keys and the edit are the panel's. */
@@ -231,27 +199,9 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
         messages,
         output_config: { effort: "low" },
       };
-      try {
-        await assistantTurns.reserve(start.turnId, {
-          model,
-          inputTokens: tokens(messages) + tokens(SYSTEM) + tokens(tools),
-          outputTokens: start.limits.maxTokens,
-          append: unstored,
-        });
-        unstored = [];
-      } catch (error) {
-        const refused = refusedBy(error);
-        if (refused?.code === errorCodes.assistant.TURN_SPENT) end("turnSpent");
-        else if (refused) {
-          emit({ type: "refused", ...refused });
-          end("turnSpent");
-        } else throw error;
-        break;
-      }
-
       let message: Anthropic.Message;
-      const ask = () => {
-        const stream = client.messages.stream(request, { signal });
+      const ask = (asked: MessageCreateParamsBase) => {
+        const stream = client.messages.stream(asked, { signal });
         stream.on("streamEvent", (event) => {
           if (
             event.type === "content_block_start" &&
@@ -263,41 +213,40 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
         });
         return stream.finalMessage();
       };
-      try {
+      const send = async (asked: MessageCreateParamsBase) => {
         try {
-          message = await ask();
+          return await ask(asked);
         } catch (error) {
           // Reasoning written under an earlier prompt or tool list is refused after a release; asked once more without it.
           const bare = error instanceof Anthropic.BadRequestError ? withoutThinking(messages) : null;
           if (!bare?.changed) throw error;
           messages.splice(0, messages.length, ...bare.messages);
-          message = await ask();
+          return ask(asked);
         }
+      };
+      try {
+        message = await meteredCall(start.turnId, request, send, {
+          append: unstored,
+          onReserved: () => {
+            unstored = [];
+          },
+          // An empty answer (a refusal) is not kept: the API refuses an empty message in the history.
+          answer: (reply) => (reply.content.length > 0 ? { role: "assistant", content: reply.content } : null),
+        });
       } catch (error) {
-        // The provider refused the call before answering: nothing was billed. A broken stream may have been, and stays
-        // reserved until the finish counts it.
-        if (error instanceof Anthropic.APIError && typeof error.status === "number") {
+        const refused = refusedBy(error);
+        if (refused?.code === errorCodes.assistant.TURN_SPENT) end("turnSpent");
+        else if (refused) {
+          emit({ type: "refused", ...refused });
+          end("turnSpent");
+        } else if (refusedByProvider(error)) {
           // A 400 is ours — a conversation the provider will refuse on every try — not the provider being busy.
           console.error(`assistant: the provider refused the call, ${error.status}: ${error.message}`);
-          await assistantTurns.settle(start.turnId, {
-            model,
-            usage: { inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheWriteTokens: 0 },
-            answer: null,
-          });
           end("unavailable", "FAILED");
-          break;
-        }
-        throw error;
+        } else throw error;
+        break;
       }
-
-      // An empty answer (a refusal) is not kept: the API refuses an empty message in the history.
-      const kept = message.content.length > 0;
-      await assistantTurns.settle(start.turnId, {
-        model,
-        usage: usageOf(message.usage),
-        answer: kept ? { role: "assistant", content: message.content } : null,
-      });
-      if (kept) messages.push({ role: "assistant", content: message.content as MessageParam["content"] });
+      if (message.content.length > 0) messages.push({ role: "assistant", content: message.content as MessageParam["content"] });
 
       // A refusal's content is not an answer; it is read before anything else.
       if (message.stop_reason === "refusal") {
@@ -376,43 +325,12 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
             withHealthData(start.context.sensitiveData, () => runOperation("panel", call.name, call.input), start.context.personId),
           );
           runs.push({ name: call.name, input: call.input, value });
-          const agent = agentIn(value);
-          if (agent) {
+          for (const draft of draftsIn(value)) {
             proposals++;
-            emit({ type: "agent", agent });
-          }
-          const form = formDraftOf(value);
-          if (form) {
-            proposals++;
-            emit({ type: "formDraft", form });
-          }
-          const template = templateDraftOf(value);
-          if (template) {
-            proposals++;
-            emit({ type: "templateDraft", template });
-          }
-          const hub = hubDraftOf(value);
-          if (hub) {
-            proposals++;
-            emit({ type: "hubDraft", hub });
-          }
-          const document = documentDraftOf(value);
-          if (document) {
-            proposals++;
-            emit({ type: "documentDraft", document });
+            emit(draft);
           }
           const edit = templateEditOf(value);
           if (edit) emit({ type: "templateEdit", edit });
-          const policy = policyDraftOf(value);
-          if (policy) {
-            proposals++;
-            emit({ type: "policyDraft", policy });
-          }
-          const role = roleDraftOf(value);
-          if (role) {
-            proposals++;
-            emit({ type: "roleDraft", role });
-          }
           const proposal = proposalIn(value);
           if (proposal) {
             proposals++;
@@ -478,9 +396,7 @@ const titleFor = async (client: Anthropic, start: TurnStart, question: string): 
       content: `Write a title of at most six words for a chat that starts with the question below, in its language. Answer with the title only.\n\n<question>${question.slice(0, 1000)}</question>`,
     },
   ];
-  await assistantTurns.reserve(start.turnId, { model, inputTokens: tokens(messages), outputTokens: 30, append: [] });
-  const reply = await client.messages.create({ model, max_tokens: 30, messages });
-  await assistantTurns.settle(start.turnId, { model, usage: usageOf(reply.usage), answer: null });
+  const reply = await meteredCall(start.turnId, { model, max_tokens: 30, messages }, (asked) => client.messages.create({ ...asked, stream: false }));
   const text = reply.content
     .filter((b) => b.type === "text")
     .map((b) => (b as { text: string }).text)

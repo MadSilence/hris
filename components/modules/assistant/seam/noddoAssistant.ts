@@ -3,8 +3,9 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
-import type { AgentDraft, AnswerBlock, DocumentDraft, FormDraft, HubDraft, PolicyDraft, RoleDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
+import { draftCard, introOf, type DraftEvent, type IntroWord } from "../model/draftKinds";
 import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
 import { asWords } from "@/models/proposals/proposalWords";
@@ -47,30 +48,16 @@ export type LiveWords = {
   unreadable: (name: string, why: NonNullable<AttachedFile["unreadable"]>) => string;
   /** The question sent when the person attached a file and wrote nothing. */
   aboutFiles: (names: string) => string;
-  /** What the answer says over a drafted agent, whatever the model wrote. */
-  agentIntro: string;
-  /** The same over a drafted flow. */
-  flowIntro: string;
-  /** The same over a drafted form. */
-  formIntro: string;
-  /** The same over a drafted Lifecycle template. */
-  templateIntro: string;
-  /** The same over a drafted document template. */
-  documentIntro: string;
   /** What the answer says over changes marked in the open template. */
   templateChanged: (count: number) => string;
-  /** The same over a drafted hub post or handbook page. */
-  hubIntro: string;
-  /** The same over a drafted leave policy. */
-  policyIntro: string;
-  roleIntro: string;
-};
+} & Record<IntroWord, string>;
 
 const TOPICS: Record<string, WorkingTopic> = {
   list_people_fields: "people",
   search_people: "people",
   get_person: "people",
   get_person_duties: "people",
+  get_files_retention: "people",
   list_org_units: "people",
   get_scheduled_changes: "people",
   list_scheduled_changes: "people",
@@ -114,14 +101,8 @@ type ServerEvent =
   | { type: "blocks"; blocks: DataBlock[] }
   | { type: "partial"; text: string }
   | { type: "proposal"; proposal: ProposalEventIn }
-  | { type: "agent"; agent: AgentDraft }
-  | { type: "formDraft"; form: FormDraft }
-  | { type: "templateDraft"; template: TemplateDraft }
-  | { type: "documentDraft"; document: DocumentDraft }
+  | DraftEvent
   | { type: "templateEdit"; edit: TemplateEditEvent }
-  | { type: "hubDraft"; hub: HubDraft }
-  | { type: "policyDraft"; policy: PolicyDraft }
-  | { type: "roleDraft"; role: RoleDraft }
   | { type: "stopped"; reason: StopWhy }
   | { type: "refused"; code: string; params?: string[] }
   | { type: "failed"; requestId?: string }
@@ -271,9 +252,27 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
   const partial: AnswerBlock[] = [];
   const notes: AnswerBlock[] = [];
   let changed = 0;
+  let ended = false;
   let failed = false;
+  let stopped = false;
   let conversation = input.conversationId;
-  for await (const event of lines(response.body)) {
+  const events = lines(response.body);
+  for (;;) {
+    let next: IteratorResult<ServerEvent>;
+    try {
+      next = await events.next();
+    } catch (error) {
+      // What had arrived is still an answer, said to be a part of one.
+      if (input.signal.aborted) stopped = true;
+      else {
+        console.error("The answer broke off", error);
+        failed = true;
+      }
+      break;
+    }
+    if (next.done) break;
+    const event = next.value;
+    if (event.type === "done" || event.type === "stopped" || event.type === "refused" || event.type === "failed") ended = true;
     switch (event.type) {
       case "conversation":
         conversation = event.id;
@@ -309,30 +308,12 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
             : withConversation(proposalBlock(event.proposal), conversation),
         );
         break;
-      case "agent":
-        cards.push({ kind: "agent", id: id(), version: 1, state: "draft", agent: event.agent });
-        break;
-      case "formDraft":
-        cards.push({ kind: "formDraft", id: id(), state: "draft", form: event.form });
-        break;
-      case "templateDraft":
-        cards.push({ kind: "templateDraft", id: id(), state: "draft", template: event.template });
-        break;
-      case "documentDraft":
-        cards.push({ kind: "documentDraft", id: id(), state: "draft", draft: event.document });
+      case "draft":
+        cards.push(draftCard(id(), event));
         break;
       case "templateEdit":
         changed += event.edit.changes.length;
         yield { type: "templateEdit", edit: event.edit };
-        break;
-      case "hubDraft":
-        cards.push({ kind: "hubDraft", id: id(), state: "draft", draft: event.hub });
-        break;
-      case "policyDraft":
-        cards.push({ kind: "policyDraft", id: id(), state: "draft", draft: event.policy });
-        break;
-      case "roleDraft":
-        cards.push({ kind: "roleDraft", id: id(), state: "draft", draft: event.role });
         break;
       case "stopped":
         notes.push({ kind: "cannotDo", text: words.stopped(event.reason) });
@@ -347,26 +328,11 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         break;
     }
   }
-  // A drafted agent, flow, form, template, hub text, policy or role is introduced in the product's own sentence: the card under it says the rest.
-  const said = cards.some((c) => c.kind === "agent")
-    ? words.agentIntro
-    : cards.some((c) => c.kind === "flowDraft")
-      ? words.flowIntro
-      : cards.some((c) => c.kind === "formDraft")
-        ? words.formIntro
-        : cards.some((c) => c.kind === "templateDraft")
-          ? words.templateIntro
-          : cards.some((c) => c.kind === "hubDraft")
-            ? words.hubIntro
-            : cards.some((c) => c.kind === "policyDraft")
-              ? words.policyIntro
-              : cards.some((c) => c.kind === "roleDraft")
-                ? words.roleIntro
-                : cards.some((c) => c.kind === "documentDraft")
-                  ? words.documentIntro
-                  : changed > 0
-                    ? words.templateChanged(changed)
-                    : text.trim();
+  // A connection closed without the server's last line is an answer cut short too.
+  if (!ended && !stopped) failed = true;
+  // A drafted card is introduced in the product's own sentence: the card under it says the rest.
+  const intro = introOf(cards);
+  const said = intro ? words[intro] : changed > 0 ? words.templateChanged(changed) : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
     ...(said ? [{ kind: "text" as const, text: said }] : []),
@@ -375,7 +341,10 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
     ...partial,
     ...notes,
   ];
-  yield { type: "answer", blocks: failed && blocks.length === 0 ? [{ kind: "error" }] : blocks.length > 0 ? blocks : [{ kind: "error" }] };
+  const nothing: AnswerBlock[] = blocks.length === unread.length && !stopped ? [{ kind: "error" }] : [];
+  if (stopped) blocks.push({ kind: "unfinished", why: "stopped" });
+  else if (failed && nothing.length === 0) blocks.push({ kind: "unfinished", why: "failed" });
+  yield { type: "answer", blocks: [...blocks, ...nothing] };
 }
 
 /** The words a preview answer is made of — sample data, read from the catalogue so nothing is typed into code. */

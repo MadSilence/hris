@@ -8,6 +8,7 @@ export const listPeopleFields: Operation = {
     "Lists the people fields you may filter and sort by, with their type and, for choice fields, their options. Call it before search_people.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "none",
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const fields = await hrisApiUsersService.getFields();

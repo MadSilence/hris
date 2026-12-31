@@ -40,6 +40,7 @@ export const getOnboardingStatus: Operation<Args> = {
     "Says how onboardings and offboardings are going, as the Lifecycle page lists them: who, the start day or the last working day, how many tasks there are, are open and are overdue, and who runs it. Give personId for one person's: each still running then also lists its open tasks with who does each, when it is due and what it waits for. The running ones unless finished is true.",
   kind: "read",
   doors: ["panel", "mcp"],
+  health: "unread",
   inputSchema: {
     type: "object",
     properties: {
