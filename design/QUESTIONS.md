@@ -78,3 +78,21 @@ Waiting for your screens:
 - Settings: Login and SSO, Working hours, Pay periods, Document categories, Data and privacy (`screens/data-retention` is a draft), Import.
 - The Logs page, how a deleted person shows in it included.
 - Archive as a list on the other Settings pages, and the selection bar in People (your next fixes package).
+
+## Q-167 — Your Settings package of 31 Dec: what is not drawn · from code · 2026-12-31
+1. **MOVE-TO-NODDO-2026-12-30.md**, which the import spec cites, is neither in the package nor in the repository. Please send it.
+2. **Import:** matching columns, choosing who is invited, and an import where some rows failed exist today and have no frame. They stay as they are, inside the new look.
+3. **MW-1:** how wide may a wide page grow? There is no number.
+4. **A system category** has a frame (DC2), but no category in the product is a system one. Which one is meant?
+5. **View only** for Login and SSO and for Categories: nobody can reach it, the right there is to manage or nothing.
+6. **Add category** has no plus in the frames, and the rule asks for one. Default: with a plus.
+7. **"Everyone works the company’s day" and "Everyone logs hours"** (Working hours): in noddo hours are counted only for a person with a schedule of their own. What should the two lines say?
+8. **OV3** says a day for every 8 hours, the spec says the person’s own day. Default: the spec.
+
+**Blocks:** 1 the import with noddo AI; 7 those two lines
+
+## Q-168 — No *Cancel* in windows · from code · 2026-12-31
+Your Settings package asks for × only (WX-1), and the package on deletion of the same day draws *Cancel* in its windows. It touches every window of the product, so it waits for Petr. Until then
+windows keep *Cancel*.
+
+**Blocks:** WX-1

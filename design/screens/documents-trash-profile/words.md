@@ -1,0 +1,74 @@
+# documents-trash-profile: every string on the frames
+
+Names, dates and numbers are sample data. The strings to build, with their variants, are in spec.md § Words.
+
+## TR1-DaysColumn
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Search in documents
+- Trash
+- 3 files
+- Deleted files stay here for 30 days, then they’re gone
+- Name
+- Was in
+- Moved to trash
+- Days left
+- Old passport.pdf
+- Identity
+- 22 Dec
+- 21 days
+- Restore
+- Draft offer letter.docx
+- Contracts
+- 9 Dec
+- 8 days
+- Scan 0031.jpg
+- —
+- 3 Dec
+- 2 days
+
+## TR3-Empty
+- KW
+- Kate Wilson
+- Product designer
+- MJ
+- Manager
+- Mary Johnson
+- Team
+- Design
+- With us
+- 3y 5m
+- Active
+- Public profile
+- Personal info
+- Documents
+- Time off
+- Salary
+- Attendance
+- Forms
+- Reviews
+- Tasks
+- Notes
+- Trash
+- Nothing in the trash
+- Deleted files stay here for 30 days, then they’re gone
+- Back to Documents

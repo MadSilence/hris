@@ -1,0 +1,52 @@
+# settings-delete-role: every string on the frames
+
+Names, dates and numbers are sample data. The strings to build, with their variants, are in spec.md § Words.
+
+## RL1-DeleteRole
+- Settings
+- Roles and access
+- Recruiter
+- Add people
+- Hires people and runs interviews
+- Access
+- Profile fields
+- People
+- 6
+- Find something
+- What Recruiter can do
+- Everything
+- Own
+- Direct reports
+- Same team
+- Same department
+- Whole company
+- Other
+- Profiles
+- Changes
+- Sees
+- Documents
+- Notes
+- About a person, on their profile
+- Writes
+- Time off
+- Everyone requests their own
+- Requests
+- Requests · Vilnius
+- Company calendar
+- Who is away, public holidays
+- Attendance
+- Timesheets
+- Logs time
+- Processes
+- Onboarding and offboarding
+- Reports
+- What a report shows still follows access to people
+- Creates
+- Company settings
+- Company profile, appearance
+- Time off policies
+- 10 of 37 things. Everything else: no access.
+- Delete Recruiter?
+- 6 people lose this role and what it lets them do. This can’t be undone.
+- Cancel
+- Delete role

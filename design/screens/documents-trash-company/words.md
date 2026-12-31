@@ -1,0 +1,255 @@
+# documents-trash-company: every string on the frames
+
+Names, dates and numbers are sample data. The strings to build, with their variants, are in spec.md § Words.
+
+## DP0-DocumentsTrashLink
+- Documents
+- Everything you can see, from every profile
+- All documents
+- 1,284
+- Expiring
+- 12
+- Out for signature
+- 5
+- Requests
+- 8
+- Search documents or people
+- Person
+- Category
+- Trash
+- Request
+- Name
+- Expires
+- Who can see
+- Uploaded
+- Employment contract 2026 (signed).pdf
+- EB
+- Emma Brown
+- Contracts
+- —
+- Visible
+- 18 Nov 2026
+- Passport.pdf
+- TP
+- Tom Parker
+- Identity
+- 26 Nov 2026
+- 3 Feb 2024
+- Residence permit.pdf
+- AS
+- Alice Smith
+- 2 Nov 2026
+- 11 Nov 2024
+- Offer letter.docx
+- DO
+- Daniel Owen
+- Equipment handover.xlsx
+- JK
+- John King
+- Hidden
+- 30 Oct 2026
+- First aid certificate.pdf
+- SN
+- Sophie North
+- Certificates
+- 8 Sep 2027
+- 9 Sep 2025
+- Confirmation of completed onboarding training — information security and data protection 2026.pdf
+- RB
+- Ryan Bell
+- Training
+- 20 Oct 2026
+- Driver license.jpg
+- EH
+- Ella Hall
+- 14 Mar 2031
+- Salary change 2026.pdf
+- LK
+- Laura Kent
+- 1 Oct 2026
+- Work permit.pdf
+- 9 Dec 2026
+- 2 Jan 2025
+- Payslip October 2026.pdf
+- Payslips
+- 31 Oct 2026
+
+## DP1-CompanyTrash
+- Documents
+- Everything you can see, from every profile
+- Search in documents
+- Trash
+- 5 files
+- Deleted files stay here for 30 days, then they’re gone
+- Name
+- Person
+- Was in
+- Moved to trash
+- Days left
+- Employment contract.pdf
+- Deleted profile
+- Contracts
+- 22 Dec
+- 21 days
+- Passport.pdf
+- Identity
+- Offer letter.docx
+- —
+- Old passport.pdf
+- AM
+- Anna Miller
+- 9 Dec
+- 8 days
+- Scan 0031.jpg
+- PC
+- Peter Clark
+- 3 Dec
+- 2 days
+
+## DP3-TrashEmpty
+- Documents
+- Everything you can see, from every profile
+- Trash
+- Nothing in the trash
+- Deleted files stay here for 30 days, then they’re gone
+- Back to Documents
+
+## DP4-TrashNoResults
+- Documents
+- Everything you can see, from every profile
+- contrakt
+- Trash
+- 5 files
+- Deleted files stay here for 30 days, then they’re gone
+- Nothing called “contrakt”
+- Try a different word
+
+## DP5-TrashLoading
+- Documents
+- Everything you can see, from every profile
+- Search in documents
+- Trash
+- Deleted files stay here for 30 days, then they’re gone
+- Name
+- Person
+- Was in
+- Moved to trash
+- Days left
+
+## DP6-TrashError
+- Documents
+- Everything you can see, from every profile
+- Trash
+- We couldn’t load the trash
+- Nothing is lost. Try again in a moment.
+- Try again
+
+## DP7-TrashSelected
+- Documents
+- Everything you can see, from every profile
+- Search in documents
+- Trash
+- 5 files
+- Deleted files stay here for 30 days, then they’re gone
+- 2 selected
+- Select all 5
+- Download
+- Delete
+- Name
+- Person
+- Was in
+- Moved to trash
+- Days left
+- Employment contract.pdf
+- Deleted profile
+- Contracts
+- 22 Dec
+- 21 days
+- Passport.pdf
+- Identity
+- Confirmation of completed onboarding training, information security and data protection 2026.pdf
+- —
+- Old passport.pdf
+- AM
+- Anna Miller
+- 9 Dec
+- 8 days
+- Scan 0031.jpg
+- PC
+- Peter Clark
+- 3 Dec
+- 2 days
+
+## DP8-TrashWithAI
+- Documents
+- Everything you can see, from every profile
+- Search in documents
+- Trash
+- 5 files
+- Deleted files stay here for 30 days, then they’re gone
+- Name
+- Person
+- Was in
+- Moved to trash
+- Days left
+- Employment contract.pdf
+- Deleted profile
+- Contracts
+- 22 Dec
+- 21 days
+- Passport.pdf
+- Identity
+- Offer letter.docx
+- —
+- Old passport.pdf
+- AM
+- Anna Miller
+- 9 Dec
+- 8 days
+- Scan 0031.jpg
+- PC
+- Peter Clark
+- 3 Dec
+- 2 days
+- Deleted documents
+- How long do deleted documents stay in the trash?
+- , then they’re gone.
+- 30 days
+- About: Documents
+- Ask, search or tell noddo what to do
+
+## DP9-TrashDelete
+- Documents
+- Everything you can see, from every profile
+- Search in documents
+- Trash
+- 5 files
+- Deleted files stay here for 30 days, then they’re gone
+- Name
+- Person
+- Was in
+- Moved to trash
+- Days left
+- Employment contract.pdf
+- Deleted profile
+- Contracts
+- 22 Dec
+- 21 days
+- Passport.pdf
+- Identity
+- Offer letter.docx
+- —
+- Old passport.pdf
+- AM
+- Anna Miller
+- 9 Dec
+- 8 days
+- Scan 0031.jpg
+- PC
+- Peter Clark
+- 3 Dec
+- 2 days
+- Delete Passport.pdf?
+- It’s deleted and can’t be undone
+- Cancel
+- Delete

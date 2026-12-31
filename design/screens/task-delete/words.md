@@ -1,0 +1,186 @@
+# task-delete: every string on the frames
+
+Names, dates and numbers are sample data. The strings to build, with their variants, are in spec.md § Words.
+
+## TD1-DeleteTask
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Welcome meeting
+- ·
+- AM
+- Anna Miller
+- Tue, 24 Nov
+- Record the right to work
+- Collect the laptop
+- DC
+- David Clark
+- Mon, 23 Nov
+- Today
+- 2
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- Tomorrow
+- 1
+- Thu 26
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- MJ
+- Mary Johnson
+- Coming up
+- 4
+- Next week · 30 Nov – 6 Dec
+- Turn off David’s accounts
+- Offboarding
+- Mon 30 Nov
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- Renew the work permit
+- Documents
+- JT
+- John Taylor
+- Mon 21 Dec
+- The same one the rest of the design team has.
+- Due About
+- Fri, 27 Nov
+- Delete
+- Mark done
+
+## TD2-DeleteTheirs
+- Tasks
+- My tasks
+- 12
+- All tasks
+- 31
+- Person:
+- Everyone
+- Assignee:
+- Completed
+- Add task
+- Overdue
+- 5
+- AM
+- Complete your profile
+- ·
+- Anna Miller
+- Tue, 24 Nov
+- Welcome meeting
+- Record the right to work
+- Collect the laptop
+- David Clark
+- Mon, 23 Nov
+- DC
+- Return the access card
+- Today
+- 3
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- MJ
+- Sign the contract change
+- Mary Johnson
+- Tomorrow
+- 2
+- Thu 26
+- Read the employee handbook
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Order a second monitor
+- Write the handover notes
+- Coming up
+- Next week · 30 Nov – 6 Dec
+- Sign the employment contract
+- Signing
+- Mon 30 Nov
+- Turn off David’s accounts
+- Offboarding
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- JT
+- Renew the work permit
+- Documents
+- John Taylor
+- Mon 21 Dec
+- What is in progress, who to ask, where the files are.
+- Due Who does it
+- Fri, 27 Nov
+- Delete
+
+## TD3-Deleted
+- Tasks
+- My tasks
+- 11
+- All tasks
+- 30
+- Person:
+- Everyone
+- Completed
+- Add task
+- Overdue
+- 3
+- Welcome meeting
+- ·
+- AM
+- Anna Miller
+- Tue, 24 Nov
+- Record the right to work
+- Collect the laptop
+- DC
+- David Clark
+- Mon, 23 Nov
+- Today
+- 2
+- Wed 25
+- Send the welcome pack
+- Plan the handover
+- Tomorrow
+- 1
+- Thu 26
+- Book the exit interview
+- This week
+- to Sun 29
+- End-of-first-week check-in
+- · after Welcome meeting
+- Coming up
+- 4
+- Next week · 30 Nov – 6 Dec
+- Turn off David’s accounts
+- Offboarding
+- Mon 30 Nov
+- Say goodbye to the team
+- Fri 4 Dec
+- December
+- Plan the 30-day check-in
+- Onboarding
+- Fri 18 Dec
+- Renew the work permit
+- Documents
+- JT
+- John Taylor
+- Mon 21 Dec
+- Task deleted
+- Undo

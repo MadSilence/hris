@@ -1,0 +1,65 @@
+# settings-document-categories / DC16-NoneTicked
+
+Board frame: Nothing ticked — no button; Add category at the top still works
+
+Rendered at 1710×1112 (the board frame size). x/y in page pixels from the frame's top-left; the sidebar is left out. Colours as rgb + the token they resolve to. Pictures: screens/settings-document-categories/images/DC16-NoneTicked.png (1×), renders-2x/settings-document-categories/DC16-NoneTicked@2x.png.
+
+| # | element | text | x,y | w×h | font | colour | background | border | radius | padding | gap | shadow |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | `main.ip > nav.trl > a` | Settings | 288,28 | 51×18 | Inter 13px/18px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 2 | `nav.trl > span.sep > svg` (icon: ArrowRightIcon) |  | 345,30 | 14×14 |  | rgb(107, 107, 112) (--text-tertiary) stroke 2 |  |  |  |  |  |  |
+| 3 | `main.ip > nav.trl > b` | Document categories | 365,28 | 133×18 | Inter 13px/18px 500 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 4 | `main.ip > div.ph1 > h1` | Document categories | 777,66 | 396×48 | Inter Tight 40px/48px 600 ls -1px | rgb(110, 22, 48) (--accent) |  |  |  |  |  |  |
+| 5 | `div.ph1 > div.act > button.btn.pri` | Add category | 1541,74 | 121×36 | Inter 14px/20px 500 | rgb(255, 255, 255) (--text-inverse) | rgb(110, 22, 48) (--accent) | 1px solid rgba(0, 0, 0, 0) | 8px | 0px 14px | 8px |  |
+| 6 | `main.ip > div.iw > div.ish.lsh` |  | 425,134 | 1100×588 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 24px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
+| 7 | `div.iw > div.ish.lsh > div.sgh` |  | 426,135 | 1098×97 |  |  |  | T 0 | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 0 |  | 24px 34px | 20px |  |
+| 8 | `div.sgh > div > strong` | No categories yet | 460,159 | 233×26 | Inter Tight 18px/26px 600 ls -0.18px | rgb(11, 11, 12) (--text-primary) |  |  |  |  |  |  |
+| 9 | `div.sgh > div > span` | Start with the ones most teams use | 460,187 | 233×20 | Inter 14px/20px 400 | rgb(69, 69, 74) (--text-secondary) |  |  |  |  |  |  |
+| 10 | `div.ish.lsh > div.ch.sg > span` | Name | 496,246 | 300×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 11 | `div.ch.sg > div.vals > span` | Expiry date | 844,246 | 187×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 12 | `div.ch.sg > div.vals > span` | Reminder | 1051,246 | 187×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 13 | `div.ch.sg > div.vals > span` | New files | 1259,246 | 187×16 | Inter 12px/16px 400 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 14 | `div.iw > div.ish.lsh > section.cs.sg.off` |  | 426,276 | 1098×89 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 24px 34px | 16px |  |
+| 15 | `div.ish.lsh > section.cs.sg.off > span.ck` |  | 460,311 | 20×20 |  |  |  | 1px solid rgb(180, 180, 186) (--border-strong) | 6px |  |  |  |
+| 16 | `section.cs.sg.off > div.sn > span.rt` |  | 496,301 | 40×40 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  opacity 0.5 |
+| 17 | `div.sn > span.rt > svg` (icon: FileIcon) |  | 506,311 | 20×20 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 18 | `section.cs.sg.off > div.sn > h2.sh2` | Contract | 548,308 | 74×26 | Inter Tight 18px/26px 600 ls -0.18px | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 19 | `div.vals > div > b` | Optional | 844,312 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 20 | `div.vals > div > b` | 30 days before | 1051,312 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 21 | `div.vals > div > b` | Hidden from the person | 1259,312 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 22 | `div.iw > div.ish.lsh > section.cs.sg.off` |  | 426,365 | 1098×89 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 24px 34px | 16px |  |
+| 23 | `div.ish.lsh > section.cs.sg.off > span.ck` |  | 460,400 | 20×20 |  |  |  | 1px solid rgb(180, 180, 186) (--border-strong) | 6px |  |  |  |
+| 24 | `section.cs.sg.off > div.sn > span.rt` |  | 496,390 | 40×40 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  opacity 0.5 |
+| 25 | `div.sn > span.rt > svg` (icon: FileIcon) |  | 506,400 | 20×20 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 26 | `section.cs.sg.off > div.sn > h2.sh2` | ID | 548,397 | 18×26 | Inter Tight 18px/26px 600 ls -0.18px | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 27 | `div.vals > div > b` | Required | 844,401 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 28 | `div.vals > div > b` | 60 days before | 1051,401 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 29 | `div.vals > div > b` | Hidden from the person | 1259,401 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 30 | `div.iw > div.ish.lsh > section.cs.sg.off` |  | 426,454 | 1098×89 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 24px 34px | 16px |  |
+| 31 | `div.ish.lsh > section.cs.sg.off > span.ck` |  | 460,489 | 20×20 |  |  |  | 1px solid rgb(180, 180, 186) (--border-strong) | 6px |  |  |  |
+| 32 | `section.cs.sg.off > div.sn > span.rt` |  | 496,479 | 40×40 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  opacity 0.5 |
+| 33 | `div.sn > span.rt > svg` (icon: FileIcon) |  | 506,489 | 20×20 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 34 | `section.cs.sg.off > div.sn > h2.sh2` | Payslip | 548,486 | 61×26 | Inter Tight 18px/26px 600 ls -0.18px | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 35 | `div.vals > div > b` | None | 844,490 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 36 | `div.vals > div > b` | None | 1051,490 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 37 | `div.vals > div > b` | Visible to the person | 1259,490 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 38 | `div.iw > div.ish.lsh > section.cs.sg.off` |  | 426,543 | 1098×89 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 24px 34px | 16px |  |
+| 39 | `div.ish.lsh > section.cs.sg.off > span.ck` |  | 460,578 | 20×20 |  |  |  | 1px solid rgb(180, 180, 186) (--border-strong) | 6px |  |  |  |
+| 40 | `section.cs.sg.off > div.sn > span.rt` |  | 496,568 | 40×40 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  opacity 0.5 |
+| 41 | `div.sn > span.rt > svg` (icon: FileIcon) |  | 506,578 | 20×20 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 42 | `section.cs.sg.off > div.sn > h2.sh2` | Sick note | 548,575 | 79×26 | Inter Tight 18px/26px 600 ls -0.18px | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 43 | `div.vals > div > b` | None | 844,579 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 44 | `div.vals > div > b` | None | 1051,579 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 45 | `div.vals > div > b` | Visible to the person | 1259,579 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 46 | `div.iw > div.ish.lsh > section.cs.sg.off` |  | 426,632 | 1098×89 |  |  |  | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 0 | L 0 |  | 24px 34px | 16px |  |
+| 47 | `div.ish.lsh > section.cs.sg.off > span.ck` |  | 460,667 | 20×20 |  |  |  | 1px solid rgb(180, 180, 186) (--border-strong) | 6px |  |  |  |
+| 48 | `section.cs.sg.off > div.sn > span.rt` |  | 496,657 | 40×40 |  |  | color(srgb 0.965882 0.945176 0.951294) (--accent-subtle) |  | 50% |  |  |  opacity 0.5 |
+| 49 | `div.sn > span.rt > svg` (icon: FileIcon) |  | 506,667 | 20×20 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 50 | `section.cs.sg.off > div.sn > h2.sh2` | Other | 548,664 | 48×26 | Inter Tight 18px/26px 600 ls -0.18px | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 51 | `div.vals > div > b` | None | 844,668 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 52 | `div.vals > div > b` | None | 1051,668 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 53 | `div.vals > div > b` | Uploader decides | 1259,668 | 187×20 | Inter 14px/20px 500 | rgb(107, 107, 112) (--text-tertiary) |  |  |  |  |  |  |
+| 54 | `button.ap-ear` |  | 1680,516 | 30×80 |  |  | rgb(255, 255, 255) (--surface-page) | T 1px solid rgb(234, 234, 236) (--border-divider) | R 0 | B 1px solid rgb(234, 234, 236) (--border-divider) | L 1px solid rgb(234, 234, 236) (--border-divider) | 40px 0px 0px 40px |  |  | rgba(11, 11, 12, 0.06) -4px 0px 12px 0px |
+| 55 | `button.ap-ear > svg` (icon: custom) |  | 1687,547 | 18×18 |  | rgb(110, 22, 48) (--accent) stroke 1.75 |  |  |  |  |  |  |
+| 56 | `button.ap-sup` |  | 1642,1044 | 44×44 |  |  | rgb(255, 255, 255) (--surface-page) | 1px solid rgb(234, 234, 236) (--border-divider) | 999px |  |  | rgba(11, 11, 12, 0.06) 0px 1px 2px 0px, rgba(11, 11, 12, 0.08) 0px 4px 12px 0px |
+| 57 | `button.ap-sup > svg` (icon: custom) |  | 1654,1056 | 20×20 |  | rgb(69, 69, 74) (--text-secondary) stroke 1.75 |  |  |  |  |  |  |

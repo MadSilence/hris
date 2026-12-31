@@ -1,0 +1,114 @@
+# Words — Settings — home (item changes of 31 Dec)
+
+Every string on the frames, in order of first appearance (English, sentence case, as drawn). Sample data (names, dates, numbers) is sample data.
+
+## N01-Home
+- Settings
+- Find a setting
+- Company
+- Appearance
+- Offices and legal entities
+- Subscription
+- Organization
+- Departments
+- Teams
+- Job catalog
+- Profile fields
+- Security
+- Roles and access
+- Login and SSO
+- Data and privacy
+- Logs
+- Data
+- Import and export
+- Integrations
+- Soon
+- API
+- Calendar
+- Time off
+- Public holidays
+- Attendance
+- Working hours
+- Overtime
+- Salary
+- Pay periods
+- Documents
+- Document templates
+- Categories
+- Folders
+- Company hub
+- Who can post
+- Must-read pages
+- Lifecycle
+- Process templates
+- What’s new
+- Lifecycle is here
+- · Wed, 16 Dec
+- 3 more
+
+## N03-WhatsNew
+- Hide
+- Wed, 16 Dec
+- Preboarding, onboarding and offboarding in one place, with ready templates.
+- Tue, 15 Dec
+- Forms
+- Send a form to anyone and watch the answers come in.
+- Fri, 11 Dec
+- Attendance by pay period
+- Everyone’s hours in one calm grid, and a Missing hours tab.
+- Thu, 10 Dec
+- Reports are here
+- Ready-made reports open with your real numbers.
+
+## N09-AIPanel
+- Working days
+- Where do I change our working days?
+- Working days are set on the Company page.
+- Open Company
+- About: Settings
+- Ask, search or tell noddo what to do
+
+## LK3-ProcessTemplates
+- Add template
+- Ongoing
+- 6
+- Templates
+- 4
+- Search
+- Archived
+- 2
+- Onboarding
+- 3
+- Standard onboarding
+- The first month for any new teammate: paperwork, equipment, a buddy and a check-in.
+- 8 tasks
+- 10 days before to day 30
+- The new person, the manager, Peter Clark, Emma Brown
+- Used in 2 ongoing
+- Updated Wed, 9 Dec
+- Edit
+- Duplicate
+- Archive
+- Engineer onboarding
+- Three months for engineers: dev setup, first tasks, reviews at day 30 and 90.
+- 14 tasks
+- 1 week before to day 90
+- The new person, the manager, Peter Clark
+- Names somebody who cannot take a task
+- Not used yet
+- Updated Mon, 30 Nov
+- Sales onboarding
+- Two months for sales: product training, shadowing calls, the first own deals.
+- 12 tasks
+- Start to day 60
+- The new person, the manager
+- Used in 1 ongoing
+- Updated Thu, 12 Nov
+- Offboarding
+- 1
+- Standard offboarding
+- Handover, equipment back, the exit interview and access closed.
+- 7 tasks
+- 2 weeks before the last day
+- The leaver, the manager, Peter Clark
+- Updated Mon, 7 Dec
