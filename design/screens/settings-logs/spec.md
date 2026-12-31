@@ -79,4 +79,4 @@ Build with the product's real sidebar and its current order.
   - **"Done by"** also has the system and integrations.
   - **The second line of a name** stays where something acted for the person: the assistant, an integration, support.
   - Names in the lines are not links.
-- Not laid over its frames in a browser yet.
+- Walked in a browser at 1440 wide, not laid over its frames.

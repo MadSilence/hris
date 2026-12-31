@@ -163,7 +163,7 @@ hides the order: with a green company colour "done" and "now" would both be gree
 
 ### Illustrations: no scene without an `-s` cut under 160
 
-From the designers' hub fixes S, for the whole product: **a scene without its own `-s` file is never
+**A scene without its own `-s` file is never
 shown smaller than M 160.** SPEC § 10 allows S 96 only for the `-s` cuts, drawn without the thin support lines; an
 uncut scene at 96 drops its 3-unit lines to 1.2 px, under the 2 px minimum. `<Illustration size="s">` enforces it:
 it draws the scene's `-s` cut when one exists, and otherwise the scene itself at 160. **Home's widgets are the one
@@ -172,7 +172,7 @@ its free area, horizontally and vertically.
 
 ### Avatars: one rule for initials
 
-From the designers' widgets fixes A1 and hub A9: without a photo, a person's initials sit on a tag tint
+Without a photo, a person's initials sit on a tag tint
 picked by their name and always the same for them — berry, ocean, indigo, teal, sand (`bronze`) or plum
 (`avatarColor`, `lib/theme/tags.ts`), never gray — in **600 at about a third of the avatar** (22 → 8, 24 → 9, 28 → 10,
 32 → 11, 36 → 12, 44 → 14, 48 → 15, 64 → 20). `AvatarFallback` draws it with the `text-initials` role, measured
@@ -184,9 +184,10 @@ overlap, a 2 px ring in the card's colour (`ring-2 ring-card`; `PersonAvatar rin
 `test/designSystemGuard.test.ts` reads every source file and fails on anything outside the system: the
 old palette and Tailwind's colours, white/black, shadcn's colour names, Tailwind's type sizes, forbidden
 weights and styles, Tailwind's radii and shadows, spinners and the old animation plugin, a raw HEX outside
-the brand and accent files, the old theme's variables, another icon set, the old product name, a
+the brand and accent files, colours written as numbers, a type size in a style, a line height written as a number, a layer number of its own, a
+placeholder in the disabled colour, the old theme's variables, another icon set, the old product name, a
 hand-painted status panel, a hand-made error line, a button's height set by class, and three dots. Each
-exception names its file and its reason. eslint's `RAW_HUE` rule says the first of these in the editor.
+exception names its file and its reason.
 
 ## 7. The owner's exceptions to SPEC
 

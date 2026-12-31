@@ -25,7 +25,7 @@ These have few pages of their own. Walk them as situations.
 | **Deletion and archive** | The archive, delete and *Move people* windows; every "Archived {n}" and Trash; Settings › Data and privacy with *Due for deletion*; *Delete profile* | What a list shows before anything is archived → its module |
 | **Error handling** | "Could not load", refusals, field errors, *Save your changes?*, "Somebody else saved this page", the not-found pages | — |
 | **Undo** | The card with *Undo*: its words, its five seconds, several at once, the keyboard | — |
-| **Audit log** | Settings › Logs: the list, filters, an opened line, export. The page is not drawn yet | A thing's own history (balance, salary, job) → its module |
+| **Audit log** | Settings › Logs: the list, filters, an opened line, export | A thing's own history (balance, salary, job) → its module |
 
 ## 2 · Getting in
 
@@ -76,7 +76,7 @@ These have few pages of their own. Walk them as situations.
 | Module | What is in it | Not here |
 |---|---|---|
 | **Import** | Settings › Import and export › Import: structure, people, leave balances — the file, the columns, the check, the result | Word templates → Documents |
-| **Export** | The *Export* window on every list and what the file looks like. The Export page in Settings is not drawn yet | A report's file → Reports |
+| **Export** | The *Export* window on every list and what the file looks like. Settings › Export: the list of exports and its window | A report's file → Reports |
 | **Reports and analytics** | Overview, categories, a report, the editor, Mine and Shared, sharing, the public link a **guest** opens, a report on Home | — |
 | **Performance reviews** | Reviews: forms, a cycle, writing, nominating, calibration, *My reviews*, profile › Reviews. **To be redrawn** (`briefs/REVIEWS_BRIEF.md`): review it as input for the drawing | — |
 
@@ -154,55 +154,34 @@ For every module, also review what a person can ask noddo about it. The table is
 Not answered yet; answer them with the module's review, or all at once. "As recommended" is enough. **Nothing here stops the work except where it says so in
 bold:** the rest is built the recommended way, and an answer changes a word or a detail. "—" means we only ask whether it is right as it is.
 
-`Q-…` is a question of `QUESTIONS.md`; `§ …` is one of `NEED_TO_DISCUSS.md` on the code side, and *both* means you decide it together with Petr. When
+`Q-…` is a question of `QUESTIONS.md`. When
 one is answered, it goes from here and from there. What only waits for a drawing is `QUESTIONS.md` § "Still to draw".
 
 | Module | # | Question | Recommended | Ulia's answer |
 |---|---|---|---|---|
-| **Signing in** | Q-158 | The screens say "at least 12 characters". The server also refuses passwords from public lists of stolen ones, one character repeated or counted up, and those made of the person's email, the company's name or "noddo"; the line under the field then says why. | keep | |
-|  | Q-159.4 | An account picked in "Log in faster next time" belongs to a colleague: "Already used by someone else here" (our words). | — | |
-| **First run** | Q-159.5 | The hint under the preferred name on the welcome: "What your colleagues call you." (your drawing of 30 Dec) or "Your first name only, the way you want colleagues to see it…" (29 Dec)? | the longer one, as on the profile | |
-| **Person profile** | Q-159.1 | A declined value is not kept, so the line says who declined it and why, without the crossed-out value you drew. | keep | |
-|  | Q-159.2 | The email "No longer waiting", when HR changes the field first or the right to ask is taken away, is not in your package. Read our words. | — | |
-|  | Q-159.3 | IBAN and tax ID on the approver's Home card show the last four characters; the whole value is on the profile. | keep | |
-|  | Q-165.1 | noddo will check an IBAN's two check digits. The words: "This IBAN has a mistake in it. Check the number". | — | |
-| **Time Off** | Q-149.2 | The note of a waiting request on the balance: "Already taken off". | — | |
-|  | Q-163.8 | Assign a policy: "Keep both or switch?" sits inside the policy's row, with "Choose one" under it when nothing is chosen (ours). Two policies of one type may be given at once. | — | |
-| **Company calendar** | Q-165.2 | A calendar link for a whole team, beside a person's own link, which can already carry their team's time off? | no | |
-| **Automations and live rules** | Q-160 | A flow stops because its owner is blocked, though they still work here. It says "{name} left the company, so it can’t run". | a second line: "{name}’s account is blocked, so it can’t run" | |
-| **Documents** | Q-162.1 | **The six ready templates have no text.** Send the texts, or say that noddo starts with none. *This one holds the ready templates.* | — | |
-|  | Q-162.2 | Words we added: the row and column menu of a table; "New page"; "Draft dismissed"; "Changed one paragraph"; "Writing the document: …"; the import window without noddo AI. | — | |
-|  | Q-162.3 | The tile's colour in the list is the accent's tint, not a tag colour. | keep | |
-|  | Q-162.4 | While noddo writes a template there is no "⋯": nothing in it works yet. | — | |
-|  | Q-162.5 | Archiving a template says how many flows are paused and does not name them; from the editor you land on the list. | name up to three | |
-|  | Q-162.6 | Struck-out words from Word stay as plain words and are named under "Left out". | — | |
-|  | Q-162.7 | A wrong file type and an empty file have one sentence. | two | |
-|  | Q-162.8 | The template's name does not follow the title written in the document. | keep | |
-|  | Q-162.9 | A *To fill in* put in before any signature has no signer until one is chosen, and the template cannot be published. | ask at once | |
-|  | Q-162.10 | *Draft with AI* pressed with nothing written does nothing. | the button off until there is a word. *Against the rule that no button is drawn disabled: your call* | |
-|  | Q-163.1 | "Make from a template" on an empty Documents tab is ours; without it nobody could make the first document. | — | |
-|  | Q-163.2 | The window for guests: "They sign from a link we email" for one person (ours), "Signs every copy" for many. | — | |
-|  | Q-163.3 | A guest signer for many people is named once and signs every copy. May a guest correct their own email? Today they may not. | — | |
-|  | Q-163.4 | Which profile field fills a phone or an address: the author picks it, or nobody does. Only the email fills itself. | — | |
-|  | Q-163.5 | Why somebody was left out: "They have no manager to sign it" and a signer with no email are our sentences. The status is "—" when nobody got it. | — | |
-|  | Q-163.6 | A later signer sees what the earlier ones typed. | keep: they sign for the whole document | |
-|  | Q-163.7 | There is no *Change* button on a filled value: a click opens it again. | — | |
-|  | Q-165.3 | The window with the history of a signing is built and nothing opens it. Where does it open? | without a place it goes | |
-| **Notifications** | Q-161.1 | The number counts ordinary tasks too, the same on Home, in the sidebar and in the inbox. Failed runs of flows are updates and left Home's cards. | — | |
-|  | Q-161.2 | Two updates you drew are not there: a payslip, and "finished a task". noddo has no such events yet. | — | |
-|  | Q-161.3 | *Emails sent* shows the state alone, not why an email was not sent. The words for *Waiting*, *Failed*, *Reported as spam* are ours. | the reason on hover | |
-|  | Q-161.4 | The daily email's areas named by us: Tasks, Roles and access, Agents & flows, Reports, Other. | — | |
-|  | Q-161.5 | The company's postal address in the footer of an email, as in your frame? Today there is none. | none until the lawyer asks | |
-|  | Q-161.6 | Test items are deleted after a question, as every delete. | — | |
-|  | Q-161.7 | **The stack of cards on a phone** (frame 25) waits for your drawing; a phone shows the list. | — | |
-|  | § 121 | Your own recommendation of 21 Dec, not built: one notification per page. Still wanted? | — | |
-| **Home and search** | Q-149.3 | The phone's bar on pages outside the menu: "My profile", "My preferences", else the company's name. | — | |
-| **Performance reviews** | § 121 | Frames for review cycles, from your recommendations of 21 Dec: part of `briefs/REVIEWS_BRIEF.md` now? | yes | |
-| **The assistant** | Q-149.1 | The request card in the chat writes the days as every screen does; a colleague who is off is named with their team. | keep | |
-| **Company settings** | Q-119 | **Overtime** has no page behind it and shows as *Soon* until you draw one. | — | |
-| **Integrations** | § 42 · both | noddo inside the person's own AI: any client, with Claude, ChatGPT and Copilot the ones we check and name, or only those three? | any | |
-| **Every module** | Q-164.1 | SPEC § 13.5 says nothing of the weight of a name. Write 600 for the first column of a table into it, headers 500 as they are? | yes | |
-|  | Q-164.2 | Cards of review cycles and forms, and lists that start with a date, kept their weight. | leave them | |
+| **Access and permissions** | Q-166.2–8 | The roles pages: *All employees* in a person's roles, "+ below", the New role window's chips, a role's name, titles 20/28, × beside *Cancel*, Unarchive without a question. | as each default says | |
+|  | Q-169.1 | Delete role: the line about groups of the identity provider. | keep | |
+| **Deletion and archive** | Q-169.4 | *Erase*: accent or red? | red in the window that asks | |
+|  | Q-169.7 | The number due for erasure is seen only by who may erase. | keep | |
+|  | Q-169.10 | The last lines of the Erase window read oddly. | "So…" under *Kept without a name* | |
+| **Identity, sessions and isolation** | Q-169.6 | *Who logs in with two-step login* has a third choice, *Nobody*. | keep | |
+| **Person profile** | Q-166.10 | An IBAN that is too short: a line of its own, or your words for both? | your words | |
+| **Time Off** | Q-166.9 | "Waiting for approval" under a request that already starts with it. | the note goes | |
+| **Attendance** | Q-167.7, 8 | The two lines about whose hours count; a day for every 8 hours. **The two lines are not on the page until you answer.** | — ; the person's own day | |
+| **Tasks** | Q-169.3 | An undone delete of a task leaves no line in Logs. | right | |
+| **Forms** | Q-169.2 | "Delete Untitled form?" | keep | |
+| **Documents** | Q-165 | The window with the history of a signing is built and nothing opens it. Where does it open? | without a place it goes | |
+|  | Q-167.4, 6 | Which category is a system one; a plus on *Add category*. | — ; with a plus | |
+|  | Q-169.8 | *Folders* in the Settings menu: *Soon* or hidden? | hidden | |
+| **Notifications** | Q-166.1 | "One notification per page": what is a page here? | — | |
+| **Company hub** | Q-167.3 | How wide may a wide page grow? | — | |
+| **Import** | Q-167.1, 2 | The file `MOVE-TO-NODDO-2026-12-30.md`; matching columns, invitations and failed rows have no frame. **The first holds the import with noddo AI.** | — | |
+| **Reports and analytics** | Q-169.9 | The longer sentence about small groups on a public report. | keep | |
+| **The assistant** | Q-166.11, 12 | A role until a date; "To end Ryan’s job, start an offboarding". | as each default says | |
+| **The demo company and going live** | Q-169.5 | A live company's booked call is not shown after booking. | show it | |
+| **Company settings** | Q-166.13 | The dates under *What’s new*: where did you see them missing? | — | |
+|  | Q-167.5 | *View only* of Login and SSO and of Categories: nobody can reach it. | — | |
+| **Every module** | Q-168 | Windows without *Cancel*: waits for Petr. | — | |
 
 ## Not for a UX review
 

@@ -1,11 +1,11 @@
 # Settings › Attendance — people who don’t log hours (interim)
 
-status: draft
+status: built
 answers: AT-1a
 approved by Ulia: 12–14 Dec 2026
 frames: AT1-WhoDoesntLog — drawn at 1710 × 1112
 
-> Draft: an interim screen (Ulia, 14 Dec). The behaviour is final; the look and the empty, loading and error states come with the Settings round. Until then use the product’s standard states.
+> **Replaced by `settings-working-hours`.** What follows is the record of the interim screen, no longer in the app.
 
 ## What it is for
 The only place to turn Attendance back on for a person, and a list of everyone who has it off.

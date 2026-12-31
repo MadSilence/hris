@@ -85,4 +85,4 @@ Build with the product's real sidebar and its current order.
   - **A live company writes and books in the same window**, with words of its own. A call it books is not shown on the page afterwards.
   - **The tips are gone**, as in the frames.
   - **Where no call can be booked**, the lines do not name one.
-- Not laid over its frames in a browser yet.
+- Walked in a browser at 1440 wide, not laid over its frames.

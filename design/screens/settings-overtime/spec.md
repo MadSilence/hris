@@ -68,7 +68,7 @@ None.
 Build with the product's real sidebar and its current order.
 
 ## Built
-Settings › Time › Overtime, `/settings/time/overtime`. Not walked in a browser yet.
+Settings › Time › Overtime, `/settings/time/overtime`. Walked in a browser at 1440 wide, not laid over its frames.
 
 Differs from the frames:
 - no switch for approval: approval belongs to a leave type;

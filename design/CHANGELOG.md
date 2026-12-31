@@ -14,6 +14,11 @@ differently from its drawing is only in its spec's "Built"; the product-wide dif
 - Your second package of 31 Dec built: Roles and access (access by whom, Compare, Profile fields), *Archived* inside each Settings list, the bar over
   ticked people, motion after an act, the inside of an AI answer. Shared across the product: a window with something typed stays when one clicks
   outside it, each form marks its smaller group (* or Optional), the password is not asked again inside the app. To read: Q-165, Q-166.
+- Your package on deletion and archive built: the company's and a profile's documents trash, *Trash* of the hub's posts, *Delete role*, *Move people* saying who moved,
+  deleting a task, sending a form with an empty question. Shared across the product: one trash table, *Undo* after *Unarchive*, no quotes round a name in a
+  question, hints that follow their target.
+- Your Settings package built, except what waits for an answer: pay periods other than monthly, company folders, who can post, overtime approval, import with noddo AI,
+  windows without *Cancel*. Shared across the product: *Try again* is the primary button on a page. To read: Q-167, Q-168, Q-169.
 
 **2026-12-30**
 - Your package of 30 Dec and your answers built. Shared across the product: the role *All employees*, one name for each built-in field, first-time hints, archive at once with

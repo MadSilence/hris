@@ -65,7 +65,7 @@ None.
 Build with the product's real sidebar and its current order.
 
 ## Built
-Settings › Time › Working hours, `/settings/time/attendance`. Not walked in a browser yet.
+Settings › Time › Working hours, `/settings/time/attendance`. Walked in a browser at 1440 wide, not laid over its frames.
 
 Differs from the frames:
 - the company's day, the switch and the people who don't log hours are saved by one Save; a person's schedule is saved by its own window;

@@ -83,7 +83,7 @@ None.
 Build with the product's real sidebar and its current order.
 
 ## Built
-Company hub › Manage hub, `/hub/manage` and its tabs. Not walked in a browser yet.
+Company hub › Manage hub, `/hub/manage` and its tabs. Walked in a browser at 1440 wide, not laid over its frames.
 
 Differs from the frames:
 - no "Who can post" in Settings: it waits for an answer;

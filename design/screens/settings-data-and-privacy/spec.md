@@ -75,4 +75,4 @@ Build with the product's real sidebar and its current order.
   - **It names everything that is kept without a name**: the office and the reason for leaving too.
   - **The count of people due is shown only to those who may erase.**
   - **Search narrows what Erase takes**: a person ticked and then filtered out is not erased.
-- Not laid over its frames in a browser yet.
+- Walked in a browser at 1440 wide, not laid over its frames.

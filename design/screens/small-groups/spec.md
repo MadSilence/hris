@@ -29,8 +29,9 @@ Frame G1. Decided by Ulia 8 Dec — **this replaces the rule as written in Q-79.
   dataset's scope narrow the report to them), so case (2) cannot arise there — a reader without access to someone's
   salary or leave gets a report without that person, not a dash. Case (1) is a flag on a measure ("anonymous"): such a
   figure is hidden under five whoever reads it. No such measure exists yet — there are no surveys, and review results
-  already leave peer and upward answers out. A publication outside the company still hides every row under five,
-  counts included.
+  already leave peer and upward answers out. A publication outside the company hides every row under five, counts
+  included, and with it the next smallest rows and the total until nobody's figure can be worked out by subtraction. The page says so in a longer
+  sentence than the drawn one (Q-169.9).
 - **The words** are in the catalogue (`common.smallGroup`, English and Russian): "Fewer than 5 people", "We hide
   figures for small groups so no one can be identified.", "Fewer than 5 people answered".
 - **The pieces**: `SuppressedValue` (the dash with the light tooltip, for a table cell or a chart label) and

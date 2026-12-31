@@ -22,7 +22,7 @@ The rule is **one convention, not a per-module preference** (SPEC § 1).
 
 **Sentences are sentences.** Page descriptions, helper text, empty-state copy, dialog bodies, error
 messages and confirmation questions are ordinary prose. An ellipsis is one character (`…`), and
-"Saving…" is the label of a button in progress; three dots are gone (`test/designSystemGuard.test.ts`).
+"Saving…" is the label of a button in progress; never three dots.
 
 **A toast has no full stop at its end** — "Request sent to Reza", "Link copied", "You approved Kanya’s time off".
 A toast of two sentences keeps the full
@@ -31,8 +31,9 @@ stop between them and drops only the last.
 **A built-in field has one name everywhere, the profile’s:** Work email, Start date, Job, Level — in filters, roles, import, reports and flows alike.
 
 **A line that is one sentence has no full stop** — a description, a hint, an empty state, a tooltip, a line in a window, a field
-error. Several sentences together keep theirs, the last one too. Emails keep ordinary punctuation. Time off follows it; the rest of
-the product still has to.
+error. Several sentences together keep theirs, the last one too. Emails keep ordinary punctuation.
+
+**A name in a question has no quotation marks**: "Delete Sales team?"
 
 **Buttons and action links are short** — a few words ("Add another signer"), never a sentence.
 

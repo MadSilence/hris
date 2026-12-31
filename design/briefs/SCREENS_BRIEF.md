@@ -1,4 +1,4 @@
-# Brief: two settings pages not drawn yet — Approvals and Export
+# Brief: a settings page not drawn yet — Approvals
 
 **From the owner's side, 2026-11-06. Input for drawing, not a spec.** It says what the product
 already does behind each screen, what the owner has decided about it, and what is proposed. A screen
@@ -49,23 +49,3 @@ decided.
 
 **States** — nothing configured; nothing waiting; stuck items; a delegation set by HR vs by the
 person; an approver who has left.
-
-## Export (Import & Export → Export)
-
-**What exists** — one export engine (CSV, Excel), every export recorded in the journal (who, what,
-rows, format), and about nineteen exports, each a button on its own screen: People (as shown, or all
-columns), roles and members, fields, offices, legal entities, departments, teams, job catalogue,
-holiday calendars, time-off policies, attendance, the company calendar, review results, the activity
-log, a person's personal data (ZIP), the import template.
-
-**Decided**
-- The tab is a **hub**: one list of everything the reader may export, grouped (People,
-  Organisation, Time, Reviews, Audit), each with its format choice. Rows the reader may not export are
-  absent, not disabled. The buttons on the modules' own screens stay.
-- **Export history**: who exported what, when, how many rows, which format.
-- *Import & Export* shows to anyone with an import **or** export right; the Import tab only with an
-  import right.
-- A full company export (one ZIP) comes later, with Billing.
-
-**States** — the hub with few vs many rows; exporting (a large file may take seconds); failed;
-history empty / filtered / long.

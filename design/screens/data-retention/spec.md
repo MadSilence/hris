@@ -1,11 +1,11 @@
 # Settings › Data and privacy — files of people who left (interim)
 
-status: draft
+status: built
 answers: E-3 Retention
 approved by Ulia: 12–14 Dec 2026
 frames: E3-Setting, E3-DueForDeletion — drawn at 1710 × 1112
 
-> Draft: an interim screen (Ulia, 14 Dec). The behaviour is final; the look, and the empty, loading and error states and the confirm before Delete, come with the Settings round. Until then use the product’s standard states and the standard delete confirm.
+> **Replaced by `settings-data-and-privacy`.** What follows is the record of the interim screen, no longer in the app.
 
 ## What it is for
 GDPR: a company must not keep leavers’ data for ever. noddo counts the years, lists who is due, and a person deletes. Nothing is deleted without a person pressing Delete.

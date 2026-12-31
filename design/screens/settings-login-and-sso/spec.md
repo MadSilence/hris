@@ -101,4 +101,4 @@ Build with the product's real sidebar and its current order.
   - **See who** opens a window with the people and Close. It is shown for the saved rule, not for one being picked.
   - **Raising the rule** says that it logs out the people who have not set two-step login up.
   - **View only (SL6) is not built**: the right to this page is to manage it or nothing. The parts only a System owner changes say so when pressed.
-- Not laid over its frames in a browser yet.
+- Walked in a browser at 1440 wide, not laid over its frames.

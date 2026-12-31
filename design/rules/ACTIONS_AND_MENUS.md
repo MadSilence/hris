@@ -102,14 +102,12 @@ The reference is the public-holidays one, with more air around the icon:
 
 **A search box names what it searches: "Search in People", "Search in offices".** `searchIn` is required and takes a
 word from one shared list (`common.searchBox.in`), or `{ name }` for a name the screen already holds — a report
-category. The phrase itself is one key (`common.searchBox.placeholder`; Russian "Поиск: …"), so it cannot drift screen
-by screen; a new list adds its word to the shared list, in English and Russian together. A section's name keeps its
+category. The phrase itself is one key (`common.searchBox.placeholder`); a new list adds its word to the shared list. A section's name keeps its
 capital ("People", "Reports", "Agents & flows"); any other list is written small ("currencies", "the log").
 
 It is `components/ui/SearchBox`, at exactly that geometry, with Escape to clear and **a × inside it that
-clears it** — 16, tertiary, 12 in from the right edge, shown only while the box holds text (the designers' DT24,
-B10). A "no results" state therefore has no Clear search button of
-its own (C10 — `NoResults` and `ListEmptyState` take no `onClearSearch`), and the canvas search
+clears it** — 16, tertiary, 12 in from the right edge, shown only while the box holds text. A "no results" state therefore has no Clear search button of
+its own (`NoResults` and `ListEmptyState` take no `onClearSearch`), and the canvas search
 (`components/ui/SearchField`) carries the same ×. The placeholder is also the box's accessible name unless
 the screen gives a longer one (`aria-label`). A **picker field** that is searched — a people field, "Find a person" — is a field, not a search
 box, and keeps its own text (FORMS_AND_FIELDS.md § 7). **`SearchField` is a different control** — the canvas search, with a
@@ -155,8 +153,7 @@ department", "Delete role".
 
 The submit button inside the modal follows the same verb: **Add** — the user who pressed Add does not confirm Create.
 
-**Every add / create button starts with a plus, every complete / finish button with a tick** (the designers' rule 8
-and QA45, the designers' rules of 30 Nov): "New post", "New page", "Add person", "Add category", "New
+**Every add / create button starts with a plus, every complete / finish button with a tick**: "New post", "New page", "Add person", "Add category", "New
 folder", "New section", "Add task", "Add option" carry Hugeicons **`add-01`**, 18; "Mark done", "Attach and mark done",
 "Mark complete", "Finish" carry **`tick-02`** — as Sign does on signing. **The tick is 16; both sit 6 from the label, in the button's text
 colour (white on primary), the bare glyph — never in a circle.** The button draws it:
@@ -188,12 +185,13 @@ a confirmation), Star, Deactivate.
 (`useArchiveWithUndo`), because it pauses flows and unarchiving does not start them again. **It asks in a window where people or flows depend on the thing:**
 an office, a department, a team, a role, a leave type with active policies, a form in use. In an editor with unsaved changes *Save your changes?* comes first.
 
-**Unarchive from a list happens at once with Undo** and is held; the item comes back where it was, under parents that are archived too. **On the item's own page it asks
+**Unarchive from a list happens at once with Undo** and is held, for forms, review forms, process templates, document templates and flows too; the item comes back where it was, under parents that are archived too. **On the item's own page it asks
 only when there is something to say or to choose:** flows still off, sub-units or positions to
 bring back, an archived parent. A holiday calendar always asks, because it returns inactive. **Archive and Unarchive are
-not offered on an item already in that state.**
+not offered on an item already in that state.** A list's *Archived* has an address, `?view=archived`, and a trash `?view=trash`, so a link leads there; an empty one
+drops it.
 
-**Two exceptions to "a modal":** a saved view is deleted at once with Undo and no question; archiving a leave policy asks
+**Exceptions to "a modal":** a saved view, and a to-do added by hand or made from a note, are deleted at once with Undo and no question; archiving a leave policy asks
 *and* offers Undo — the question says whose leave goes, and the Undo is held, so it takes everything back.
 
 **Why Duplicate is on the list.** It is the only non-destructive member, and it is there because its
@@ -247,12 +245,13 @@ From the designers' home round.
 - **No "Open" button**: a card or a row opens on click. **No "Later" button**: where there is a way to put something
   off, it is *Skip*.
 - **One primary per card at most.** Approve keeps its nod ring (`variant="approve"`).
+- **Try again is the primary where a page failed to load**, being the one thing to do there; in a window or a panel, where another button leads, it is secondary (`ErrorState compact`).
 - **Undo in a toast instead of a confirm for an answer or a draft change that can be taken back** — approving,
   ticking a task done, adding, removing or resizing a widget while editing a page, Reset to default — the toast lasts
   as long as the Undo works. **Confirm only to drop unsaved work.** This does not touch § 7: Delete, Remove
   and Duplicate **of a record** still confirm — a widget taken off a page being edited is not a record.
 - **An Undo card sits above an open window** and stays clickable.
-- **Two kinds of Undo, and no third** (DECISIONS.md § "Undo", U-1 – U-6):
+- **Two kinds of Undo, and no third**:
   - **a reversal** — an act with an inverse that tells nobody (archive, trash, save, pin, delete a
     notification) is sent at once, and Undo calls the inverse;
   - **a held action** — an answer that tells somebody or triggers something (approve, task done, publish, remind) is sent
@@ -261,7 +260,7 @@ From the designers' home round.
 - **Nothing is held in the browser** — no `setTimeout` before a write, no flush on `pagehide`. The toast lasts until
   the server's moment, does not pause on hover, and closing it applies the action at once. While *Undo* has the
   keyboard's focus it waits, two minutes at most.
-- **One card for both, as the designers drew it** (T09, LW01c; SPEC § 13.7; DECISIONS.md B1): the round Pine check,
+- **One card for both** (SPEC § 13.7): the round Pine check,
   what happened in the past tense with no period, *Undo* in the accent with no icon — no close button and no bar. Five
   seconds. `UndoCard` in `hris/lib/feedback/undoToast.tsx`.
 
@@ -280,8 +279,6 @@ From the designers' company hub round.
   overview tab has both as equal secondary buttons.
 
 ## 10. A single choice is the choice menu, not an action menu
-
-From the designers' RC12 and their menu rule of 20 Nov, drawn from the calendar's N07-GroupMenu.
 
 **Every menu where a person picks one option from a list** — Group by, Starts when, All automations, a sort, a
 period, a filter's value, the month in the date picker — is one design:

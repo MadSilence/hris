@@ -122,6 +122,8 @@ already worked this way.
 - **Nothing matches** → one muted row, "Nothing found", 14/20 tertiary — no illustration.
 - **Keys**: Esc closes and restores the last value (a closed field lets Esc reach the dialog); Enter picks the
   highlighted option; the arrows move; Tab leaves and closes.
+- **A button that opens a long list** ("Choose an owner", "N more") turns into the same field in its place
+  (`ButtonCombobox`).
 - A menu that is not a field — the "+ Insert" token menu of a text field, the quick search — is not a dropdown and
   keeps its own search.
 
