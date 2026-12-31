@@ -10,7 +10,7 @@ import { useCanAccess } from "@/components/auth/useAccess";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useCompanyOvertime, useUpdateCompanyOvertime } from "@/components/modules/salary/hooks";
 import { usePlaceDraft } from "@/components/modules/settings/modules/places";
-import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
+import { useLeaveTypeOptions } from "@/components/modules/timeOff/data/useLeaveTypeOptions";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
@@ -253,8 +253,8 @@ const LeaveTypeField: FC<{
   onChange: (value: string | null) => void;
 }> = ({ value, storedId, storedName, disabled, error, onChange }) => {
   const t = useTranslations("attendance.overtimeRule");
-  const types = useLeaveTypes();
-  const options = (types.data ?? []).map((type) => ({ value: type.id, label: type.name }));
+  const { types } = useLeaveTypeOptions([value, storedId]);
+  const options = types.map((type) => ({ value: type.id, label: type.name }));
   if (storedId && storedName && !options.some((one) => one.value === storedId)) {
     options.unshift({ value: storedId, label: storedName });
   }

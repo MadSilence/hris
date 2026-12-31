@@ -321,6 +321,7 @@
   "TOPAS00007": "Put the approval steps in order and try again.",
   "TOPAS00009": "Give the rule a name of up to 200 characters.",
   "TOPAS00010": "Pick people for the rule, or add a condition they match.",
+  "TOPAS00011": "An approver no longer works here. Pick somebody else for that step.",
   "TOPAA00001": "This person doesn’t have this policy.",
   "TOPAA00002": "This person already has an active assignment for this policy.",
   "TOPAA00003": "This policy has already ended for this person.",
