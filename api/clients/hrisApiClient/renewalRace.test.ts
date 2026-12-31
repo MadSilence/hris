@@ -25,11 +25,13 @@ const bundle = <T,>(load: () => T): T => {
   jest.isolateModules(() => { loaded = load(); });
   return loaded as T;
 };
+/* eslint-disable @typescript-eslint/no-require-imports -- an import would share one copy */
 const route = bundle(() => require("@/app/api/auth/refresh/route") as typeof import("@/app/api/auth/refresh/route"));
 const action = bundle(() => ({
   ...(require("@/lib/errors/withActionError") as typeof import("@/lib/errors/withActionError")),
   ...(require("@/api/clients/hrisApiClient/hrisApiClient") as typeof import("@/api/clients/hrisApiClient/hrisApiClient")),
 }));
+/* eslint-enable @typescript-eslint/no-require-imports */
 
 const answer = (status: number, body: unknown, headers: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...headers } });
