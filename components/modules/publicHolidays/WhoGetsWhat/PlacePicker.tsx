@@ -2,38 +2,13 @@
 
 import { useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Button } from "@/components/desact/button";
-import { NodRing } from "@/components/desact/nod";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useCalendarChoices } from "@/components/modules/publicHolidays/data";
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
+import { useListState } from "@/components/ui/useListState";
 import type { CalendarChoice, HolidayLineKind, HolidayWayRow } from "@/models/publicHolidays/holidayCalendars";
 import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
-
-type Query = { isLoading: boolean; isError: boolean; refetch: () => unknown };
-
-/** What an open list shows while its options are on their way, or did not come. */
-export const useListState = () => {
-  const t = useTranslations("common");
-  return function listState(query: Query): ReactNode {
-    return query.isLoading ? (
-      <div className="flex justify-center py-6"><NodRing size="md" /></div>
-    ) : query.isError ? (
-      <div role="alert" className="flex justify-center py-4">
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          onMouseDown={(event) => event.preventDefault()}
-          onClick={() => void query.refetch()}
-        >
-          {t("actions.retry")}
-        </Button>
-      </div>
-    ) : undefined;
-  };
-};
 
 export type PickedPlace = { ref: string; name: string; choice: CalendarChoice | null };
 type PickerProps = {

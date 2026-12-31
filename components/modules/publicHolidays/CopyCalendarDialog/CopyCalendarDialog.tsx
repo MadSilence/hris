@@ -12,6 +12,7 @@ import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { SettingsField } from "@/components/ui/SettingsSheet";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import { readNameRefusal } from "@/components/modules/publicHolidays/CreateCalendarDialog";
+import { HOLIDAY_NAME_MAX } from "@/components/modules/publicHolidays/limits";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 
 export type CopyCalendarDialogProps = {
@@ -24,7 +25,6 @@ export type CopyCalendarDialogProps = {
 export const CopyCalendarDialog: FC<CopyCalendarDialogProps> = ({ calendar, onClose }) =>
   calendar ? <Window key={calendar.id} calendar={calendar} onClose={onClose} /> : null;
 
-const NAME_MAX = 120;
 
 const Window: FC<{ calendar: HolidayCalendar; onClose: () => void }> = ({ calendar, onClose }) => {
   const t = useTranslations("holidays.own");
@@ -34,7 +34,7 @@ const Window: FC<{ calendar: HolidayCalendar; onClose: () => void }> = ({ calend
   const suggested = (calendar.official && company
     ? t("copyName", { name: calendar.name, company })
     : t("copyOfOwnName", { name: calendar.name })
-  ).slice(0, NAME_MAX);
+  ).slice(0, HOLIDAY_NAME_MAX);
   // The company's name can arrive after the window opened; what is typed is never replaced.
   const [typed, setTyped] = useState<string | null>(null);
   const name = typed ?? suggested;
@@ -75,7 +75,7 @@ const Window: FC<{ calendar: HolidayCalendar; onClose: () => void }> = ({ calend
             <Input
               id={`${id}-name`}
               value={name}
-              maxLength={NAME_MAX}
+              maxLength={HOLIDAY_NAME_MAX}
               onChange={(event) => {
                 setTyped(event.target.value);
                 copy.reset();

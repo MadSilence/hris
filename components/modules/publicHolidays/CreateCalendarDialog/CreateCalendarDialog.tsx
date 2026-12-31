@@ -1,23 +1,23 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type FC, type FormEvent, type KeyboardEvent } from "react";
+import { useId, useMemo, useState, type FC, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogTitle } from "@/components/desact/dialog";
-import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { CALENDAR_ICONS, CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
+import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
+import { IconPicker } from "@/components/modules/publicHolidays/IconPicker";
 import { useCalendarChoices, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { SettingsField } from "@/components/ui/SettingsSheet";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { cn } from "@/lib/cn";
 import {
-  HOLIDAY_CALENDAR_ICONS,
   type CalendarChoice,
   type HolidayCalendarIcon,
 } from "@/models/publicHolidays/holidayCalendars";
+import { HOLIDAY_NAME_MAX } from "@/components/modules/publicHolidays/limits";
 import { readNameRefusal } from "./nameRefusal";
 
 export type CreateCalendarDialogProps = {
@@ -34,7 +34,6 @@ export const CreateCalendarDialog: FC<CreateCalendarDialogProps> = ({ open, onOp
 const EMPTY = "empty";
 const OWN = "own:";
 const PLACE = "place:";
-const NAME_MAX = 120;
 
 const toChoice = (value: string): CalendarChoice | null => {
   if (value.startsWith(OWN)) return { kind: "CALENDAR", calendarId: value.slice(OWN.length) };
@@ -104,7 +103,7 @@ const Window: FC<{ onClose: () => void; onCreated?: CreateCalendarDialogProps["o
             <Input
               id={`${id}-name`}
               value={name}
-              maxLength={NAME_MAX}
+              maxLength={HOLIDAY_NAME_MAX}
               onChange={(event) => {
                 setName(event.target.value);
                 create.reset();
@@ -142,54 +141,5 @@ const Window: FC<{ onClose: () => void; onCreated?: CreateCalendarDialogProps["o
         </form>
       </DialogContent>
     </Dialog>
-  );
-};
-
-const IconPicker: FC<{
-  labelledBy: string;
-  value: HolidayCalendarIcon;
-  onChange: (icon: HolidayCalendarIcon) => void;
-  disabled?: boolean;
-}> = ({ labelledBy, value, onChange, disabled }) => {
-  const t = useTranslations("holidays.own.icons");
-  const refs = useRef<Partial<Record<HolidayCalendarIcon, HTMLButtonElement | null>>>({});
-
-  const onKeyDown = (event: KeyboardEvent) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const count = HOLIDAY_CALENDAR_ICONS.length;
-    const next = HOLIDAY_CALENDAR_ICONS[(HOLIDAY_CALENDAR_ICONS.indexOf(value) + step + count) % count];
-    onChange(next);
-    refs.current[next]?.focus();
-  };
-
-  return (
-    <div role="radiogroup" aria-labelledby={labelledBy} onKeyDown={onKeyDown} className="flex flex-wrap gap-2">
-      {HOLIDAY_CALENDAR_ICONS.map((one) => {
-        const on = one === value;
-        return (
-          <button
-            key={one}
-            ref={(el) => {
-              refs.current[one] = el;
-            }}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-label={t(one)}
-            tabIndex={on ? 0 : -1}
-            disabled={disabled}
-            onClick={() => onChange(one)}
-            className={cn(
-              "flex size-9 items-center justify-center rounded-pill outline-none focus-visible:shadow-focus",
-              on ? "bg-accent-subtle text-accent-text ring-2 ring-accent" : "bg-mist text-secondary hover:text-primary",
-            )}
-          >
-            <Icon icon={CALENDAR_ICONS[one]} className="size-[18px]" />
-          </button>
-        );
-      })}
-    </div>
   );
 };

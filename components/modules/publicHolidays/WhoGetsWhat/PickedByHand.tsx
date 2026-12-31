@@ -16,7 +16,7 @@ import type { HolidayPerson } from "@/models/publicHolidays/holidayCalendars";
 import { emptySegment } from "@/models/segment/Segment";
 import { displayName } from "@/models/user/personName";
 import { GiveRow, GiveRows, SectionHint } from "./GiveRow";
-import { useListState } from "./PlacePicker";
+import { useListState } from "@/components/ui/useListState";
 import type { DraftPick } from "./wayDraft";
 
 const PersonPicker: FC<{ taken: Set<string>; onPick: (person: HolidayPerson) => void }> = ({ taken, onPick }) => {

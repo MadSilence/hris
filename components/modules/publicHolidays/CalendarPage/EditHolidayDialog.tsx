@@ -13,7 +13,8 @@ import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
-import { MAX_HOLIDAY_DAYS, MAX_HOLIDAY_NAME } from "./AddHolidaysDialog";
+import { HOLIDAY_DAYS_MAX } from "@/components/modules/publicHolidays/limits";
+import { MAX_HOLIDAY_NAME } from "./AddHolidaysDialog";
 import { ActionError } from "@/lib/errors/ActionError";
 
 /** Mounted while open. The dates are the holiday's own, not the ones the weekend rule moved it to. */
@@ -87,7 +88,7 @@ export const EditHolidayDialog: FC<{
                 id={`${id}-date`}
                 value={range}
                 onChange={(next) => next && setRange(next)}
-                maxDays={MAX_HOLIDAY_DAYS}
+                maxDays={HOLIDAY_DAYS_MAX}
                 clearable={false}
                 disabled={update.isPending}
               />

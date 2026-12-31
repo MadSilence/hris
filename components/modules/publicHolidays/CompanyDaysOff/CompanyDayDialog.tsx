@@ -15,6 +15,7 @@ import { SettingsField } from "@/components/ui/SettingsSheet";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { CompanyDayOff } from "@/models/publicHolidays/holidayCalendars";
+import { HOLIDAY_DAYS_MAX, HOLIDAY_NAME_MAX } from "@/components/modules/publicHolidays/limits";
 import { ActionError } from "@/lib/errors/ActionError";
 
 export type CompanyDayDialogProps = {
@@ -32,8 +33,6 @@ export type CompanyDayDialogProps = {
   onDelete?: () => void;
 };
 
-const NAME_MAX = 120;
-const MAX_DAYS = 31;
 
 /** Adds or changes a day off for the whole company, saying whom it touches. */
 export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
@@ -99,7 +98,7 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
             <Input
               id={`${id}-name`}
               value={name}
-              maxLength={NAME_MAX}
+              maxLength={HOLIDAY_NAME_MAX}
               onChange={(event) => setName(event.target.value)}
               aria-required
               aria-invalid={Boolean(nameError) || undefined}
@@ -115,7 +114,7 @@ export const CompanyDayDialog: FC<CompanyDayDialogProps> = ({
               value={range}
               onChange={setRange}
               placeholder={t("pickDate")}
-              maxDays={MAX_DAYS}
+              maxDays={HOLIDAY_DAYS_MAX}
               clearable={false}
               invalid={Boolean(dateError)}
               disabled={saving}

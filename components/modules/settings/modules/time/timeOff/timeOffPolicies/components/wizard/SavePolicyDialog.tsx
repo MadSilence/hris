@@ -10,16 +10,10 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ChoiceRows } from "@/components/ui/ChoiceRows";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { dateToISO } from "@/lib/date";
+import { isoToday, nextDay } from "@/lib/date";
 import { useTimeOffPolicyChangeImpact } from "../../hooks/useTimeOffPolicyChangeImpact";
 import { PolicyInTitle } from "../PolicyInTitle";
 import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices, type YearlyDays } from "./PolicyChangeList";
-
-const tomorrow = () => {
-  const day = new Date();
-  day.setDate(day.getDate() + 1);
-  return dateToISO(day);
-};
 
 /** Asked before a policy in use is saved: only what the change needs, and from which day. Mounted while open. */
 export const SavePolicyDialog: FC<{
@@ -83,7 +77,7 @@ export const SavePolicyDialog: FC<{
                 <DatePicker
                   value={startsOn ?? ""}
                   onChange={pickDay}
-                  min={tomorrow()}
+                  min={nextDay(isoToday())}
                   clearable={false}
                   ariaLabel={t("startsOn.date")}
                   invalid={noDate}

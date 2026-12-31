@@ -1,3 +1,4 @@
+import { fold } from "@/lib/fold";
 import type { CountryOption } from "@/models/publicHolidays/holidayCalendars";
 
 /** The country's own holidays beside its regions' codes. */
@@ -27,8 +28,6 @@ export const placesOf = (picks: Picks): { countryCode: string; regionCode?: stri
   Object.entries(picks).flatMap(([countryCode, codes]) =>
     codes.map((code) => (code === NATIONAL ? { countryCode } : { countryCode, regionCode: code })),
   );
-
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 /** The countries that match, those where people live apart, most people first. A region's name finds its country. */
 export const findCountries = (countries: CountryOption[], query: string) => {

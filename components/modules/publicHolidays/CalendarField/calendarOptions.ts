@@ -1,8 +1,7 @@
+import { fold } from "@/lib/fold";
 import type { CalendarChoices, CountryOption, RegionOption } from "@/models/publicHolidays/holidayCalendars";
 
 export type ListedCountry = { country: CountryOption; regions: RegionOption[]; national: boolean; open: boolean };
-
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 /**
  * What the list shows for the typed text. A country found by its name comes with all its regions; one found by a

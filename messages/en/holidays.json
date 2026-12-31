@@ -1,4 +1,16 @@
 {
+  "icons": {
+    "CALENDAR": "Calendar",
+    "STAR": "Star",
+    "GLOBE": "Globe",
+    "SUN": "Sun",
+    "FLAG": "Flag",
+    "GIFT": "Gift",
+    "PLANE": "Plane",
+    "BRIEFCASE": "Briefcase",
+    "BUILDING": "Building",
+    "PEOPLE": "People"
+  },
   "page": {
     "title": "Public holidays",
     "calendars": "Calendars",
@@ -57,18 +69,6 @@
     "startFrom": "Start from",
     "nameRequired": "Enter a name",
     "nameTaken": "You already have a calendar with this name",
-    "icons": {
-      "CALENDAR": "Calendar",
-      "STAR": "Star",
-      "GLOBE": "Globe",
-      "SUN": "Sun",
-      "FLAG": "Flag",
-      "GIFT": "Gift",
-      "PLANE": "Plane",
-      "BRIEFCASE": "Briefcase",
-      "BUILDING": "Building",
-      "PEOPLE": "People"
-    },
     "empty": "An empty calendar",
     "yours": "Your calendars",
     "allCountries": "All countries",
@@ -336,18 +336,6 @@
     "name": "Name",
     "nameRequired": "Enter a name",
     "icon": "Icon",
-    "icons": {
-      "CALENDAR": "Calendar",
-      "STAR": "Star",
-      "GLOBE": "Globe",
-      "SUN": "Sun",
-      "FLAG": "Flag",
-      "GIFT": "Gift",
-      "PLANE": "Plane",
-      "BRIEFCASE": "Briefcase",
-      "BUILDING": "Building",
-      "PEOPLE": "People"
-    },
     "holidays": "Holidays",
     "kept": "Official, kept up to date by noddo",
     "weekend": "A holiday on a weekend",

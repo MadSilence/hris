@@ -12,11 +12,11 @@ import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { FormError } from "@/components/feedback/FormError";
 import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
+import { HOLIDAY_DAYS_MAX } from "@/components/modules/publicHolidays/limits";
 import { DateRangePicker, type IsoRange } from "@/components/ui/DatePicker";
 import { messageForError } from "@/lib/errors/errorMessages";
 
-/** The longest holiday and the most lines the server takes. */
-export const MAX_HOLIDAY_DAYS = 31;
+/** The most lines the server takes. */
 const MAX_LINES = 100;
 export const MAX_HOLIDAY_NAME = 200;
 
@@ -114,7 +114,7 @@ export const AddHolidaysDialog: FC<{
                       onChange={(range) => change(line.key, { range })}
                       placeholder={t("pickDate")}
                       ariaLabel={t("date")}
-                      maxDays={MAX_HOLIDAY_DAYS}
+                      maxDays={HOLIDAY_DAYS_MAX}
                       clearable={false}
                       invalid={noDate}
                       disabled={add.isPending}
