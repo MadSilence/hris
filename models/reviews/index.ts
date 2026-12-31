@@ -659,7 +659,8 @@ export type CalibrationSession = {
 // Results
 
 export type KindCompletion = { kind: ReviewKind; total: number; submitted: number; overdue: number };
-export type DepartmentCompletion = { department: string; people: number; total: number; submitted: number; shared: number };
+/** `department` is null for the people in none. */
+export type DepartmentCompletion = { department: string | null; people: number; total: number; submitted: number; shared: number };
 /** Final ratings per point of the scale, in the scale's order. */
 export type RatingDistribution = { label: string | null; counts: number[]; rated: number; average: number | null };
 export type ManagerRatings = {

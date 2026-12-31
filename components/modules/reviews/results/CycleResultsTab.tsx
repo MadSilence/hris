@@ -100,8 +100,8 @@ export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: st
           </thead>
           <tbody>
             {r.byDepartment.map((d) => (
-              <tr key={d.department} className="border-b border-divider last:border-0">
-                <td className="px-4 py-2 font-semibold text-primary">{d.department}</td>
+              <tr key={d.department ?? ""} className="border-b border-divider last:border-0">
+                <td className="px-4 py-2 font-semibold text-primary">{d.department ?? tCommon("grouping.noDepartment")}</td>
                 <td className="px-4 py-2">{d.people}</td>
                 <td className="px-4 py-2">{t("run.ofTotal", { count: d.submitted, total: d.total })}</td>
                 <td className="px-4 py-2">{d.shared}</td>
@@ -129,8 +129,8 @@ export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: st
               {r.ratingsByDepartment.length > 0 && (
                 <div className="space-y-4 border-t border-divider pt-4">
                   {r.ratingsByDepartment.map((d) => (
-                    <div key={d.label ?? "all"}>
-                      <h4 className="mb-1 text-hint font-medium text-primary">{d.label}</h4>
+                    <div key={d.label ?? ""}>
+                      <h4 className="mb-1 text-hint font-medium text-primary">{d.label ?? tCommon("grouping.noDepartment")}</h4>
                       <DistributionRows distribution={d} scale={r.scale} />
                     </div>
                   ))}
