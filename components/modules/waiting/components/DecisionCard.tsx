@@ -17,11 +17,9 @@ import { PersonName } from "@/components/ui/PersonName";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useHint } from "@/components/modules/hints";
 import { hubIcon } from "@/components/modules/hub/shared";
-import { FinishProfileWindow } from "@/components/modules/organization/modules/profile/components/DetailsRequest";
-import { DeclineChangeDialog, useFieldNames } from "@/components/modules/profileChanges";
+import { useFieldNames } from "@/components/modules/profileChanges";
 import { TaskDescription } from "@/components/modules/tasks/components/TaskDescription";
 import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
-import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 import { leftOf } from "@/components/modules/timeOff/lib/balances";
 import { acceptedOf, isAgainstPolicy, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
 import { halfOf, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
@@ -36,6 +34,7 @@ import { daysBetween, momentDay, useDisplayLocale, useShortDates } from "@/lib/d
 import { isOneTick } from "@/models/lifecycle";
 import { dayAmountArgs } from "@/models/timeOff";
 import { displayName, givenName } from "@/models/user/personName";
+import { CardWindows } from "./CardWindows";
 
 /**
  * A card's header: the person or the object, then what it is about. While a time-off card's context loads the name is
@@ -494,42 +493,15 @@ export const DecisionCard: React.FC<{
         )}
         <span className="ml-auto flex gap-2">{actions}</span>
       </div>
-      {card.kind === "PROFILE" && finishing && (
-        <FinishProfileWindow
-          userId={card.userId}
-          fields={finishFields(card.fields, t("waitingOnYou.profile.emergencyContact"))}
-          onCloseAction={() => setFinishing(false)}
-        />
-      )}
-      {card.kind === "PROFILE_CHANGE" && declining && (
-        <DeclineChangeDialog
-          userId={card.change.person.id}
-          firstName={card.change.firstName}
-          what={card.change.what}
-          value={changeLine(card.change)}
-          ids={card.change.fields.map((f) => f.id)}
-          onClose={() => setDeclining(false)}
-        />
-      )}
-      {card.kind === "TIME_OFF" ? (
-        <DeclineLeaveDialog
-          target={declining
-            ? {
-                requestId: card.request.id,
-                version: card.request.version,
-                startDate: card.request.startDate,
-                endDate: card.request.endDate,
-                startPart: card.request.startPart,
-                endPart: card.request.endPart,
-                fromHour: card.request.fromHour,
-                toHour: card.request.toHour,
-                policyName,
-                firstName: context.data?.requesterGivenName ?? context.data?.requesterName ?? null,
-              }
-            : null}
-          onClose={() => setDeclining(false)}
-        />
-      ) : null}
+      <CardWindows
+        card={card}
+        finishing={finishing}
+        onFinishingClose={() => setFinishing(false)}
+        declining={declining}
+        onDecliningClose={() => setDeclining(false)}
+        policyName={policyName}
+        firstName={context.data?.requesterGivenName ?? context.data?.requesterName}
+      />
     </article>
   );
 };
