@@ -78,7 +78,7 @@ export const SettingsSection: React.FC<{
         wide ? "@min-[860px]/page:grid-cols-[260px_minmax(0,1fr)]" : "@min-[860px]/page:grid-cols-[260px_minmax(0,520px)]",
       )}
     >
-      <div className="flex min-h-10 items-center gap-3">
+      <div className="flex min-h-10 items-center gap-3 self-start">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-subtle text-accent-text">
           <Icon icon={icon} size="md" />
         </span>
