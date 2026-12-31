@@ -1,5 +1,6 @@
 import { formatHelpIndexForPrompt } from "@/content/help";
 import type { TurnContext } from "./turns";
+import { isUuid } from "@/lib/isUuid";
 
 /**
  * The frozen part of every request, after the tools: the same bytes for every person and every turn, so the provider's
@@ -135,19 +136,18 @@ export type AskedOn = {
   templateId?: string | null;
 } | null;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const NOUNS = new Set(["people", "documents", "tasks", "salaries"]);
 
 /** The selected rows' ids, as the browser sent them: only ids, so nothing typed can ride along as an instruction. */
 const selectedIds = (askedOn: AskedOn): string | null => {
-  const ids = (Array.isArray(askedOn?.ids) ? askedOn.ids : []).filter((id) => typeof id === "string" && UUID.test(id)).slice(0, 50);
+  const ids = (Array.isArray(askedOn?.ids) ? askedOn.ids : []).filter((id) => typeof id === "string" && isUuid(id)).slice(0, 50);
   if (ids.length === 0) return null;
   const noun = typeof askedOn?.noun === "string" && NOUNS.has(askedOn.noun) ? askedOn.noun : "rows";
   return `selected ${noun === "people" ? "personIds" : `${noun} ids`}: ${ids.join(", ")}`;
 };
 
 export const openTemplateOf = (askedOn: AskedOn): string | null =>
-  typeof askedOn?.templateId === "string" && UUID.test(askedOn.templateId) ? askedOn.templateId : null;
+  typeof askedOn?.templateId === "string" && isUuid(askedOn.templateId) ? askedOn.templateId : null;
 
 /**
  * The per-turn part, sent as a system message after the person's question: who is asking, where, and today. It is

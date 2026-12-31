@@ -7,8 +7,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { useDateFormatter } from "@/lib/date";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
-
-const RECORD_ID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+import { isUuid } from "@/lib/isUuid";
 
 const isMulti = (op: FilterDTO["op"]) => isListOperator(op);
 
@@ -29,7 +28,7 @@ export const useFilterValueLabel = (field: AudienceField | null, dto: FieldDTO |
     if (source === "boolean") return v === "true" ? tCommon("values.yes") : v === "false" ? tCommon("values.no") : v;
     if (source === "date") return formatDate(v, { style: "medium" });
     // An id is never shown: a placeholder while the names load, nothing for a record this reader may not see.
-    return known.find((o) => o.id === v)?.label ?? (isLoading ? "…" : RECORD_ID.test(v) ? "" : v);
+    return known.find((o) => o.id === v)?.label ?? (isLoading ? "…" : isUuid(v) ? "" : v);
   };
 
   if (source === "people") return person.data ? displayName(person.data) : "";

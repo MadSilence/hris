@@ -1,5 +1,6 @@
 import type { HomeWidgetPlacement, HomeWidgetSize } from "@/models/home";
 import type { ChartKind } from "@/components/modules/reports/charts";
+import { isUuid } from "@/lib/isUuid";
 
 /**
  * A report on Home. Its widget id is `report-` and the report's own id — a ready report's key or a saved report's
@@ -14,10 +15,8 @@ export const isReportWidgetId = (id: string): boolean => id.startsWith(REPORT_WI
 export const reportIdOf = (widgetId: string): string | null =>
   isReportWidgetId(widgetId) ? widgetId.slice(REPORT_WIDGET_PREFIX.length) : null;
 
-const SAVED_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** A saved report has a UUID; anything else is a ready report's key. */
-export const isSavedReportId = (reportId: string): boolean => SAVED_ID.test(reportId);
+export const isSavedReportId = (reportId: string): boolean => isUuid(reportId);
 
 /**
  * The sizes a report's chart has on Home — only these are offered, nothing is shown disabled. Lines and stacked bars
