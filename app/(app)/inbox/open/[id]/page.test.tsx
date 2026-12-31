@@ -1,4 +1,3 @@
-import { presentNotification } from "@/components/modules/notifications/components/notificationPresenter";
 import type { Notification } from "@/models/notifications";
 import OpenNotificationPage from "./page";
 
@@ -10,7 +9,6 @@ class Redirected extends Error {
 }
 
 const redirect = jest.fn();
-const getLocale = jest.fn();
 const one = jest.fn();
 
 jest.mock("next/navigation", () => ({
@@ -20,22 +18,9 @@ jest.mock("next/navigation", () => ({
   },
 }));
 
-jest.mock("next-intl/server", () => ({
-  ...jest.requireActual("next-intl/server"),
-  getLocale: () => getLocale(),
-}));
-
 jest.mock("@/api/modules/notifications/services", () => ({
   hrisNotificationsService: { one: (...args: unknown[]) => one(...args) },
 }));
-
-// The real presenter, watched — the page must go where the inbox would, and say in which language.
-jest.mock("@/components/modules/notifications/components/notificationPresenter", () => {
-  const actual = jest.requireActual("@/components/modules/notifications/components/notificationPresenter");
-  return { ...actual, presentNotification: jest.fn(actual.presentNotification) };
-});
-
-const presentNotificationMock = jest.mocked(presentNotification);
 
 const notification = (over: Partial<Notification> = {}): Notification => ({
   id: "n-1",
@@ -62,13 +47,6 @@ const open = async (id: string): Promise<string> => {
   throw new Error("the page did not redirect");
 };
 
-beforeEach(() => {
-  getLocale.mockResolvedValue("en");
-  presentNotificationMock.mockImplementation(
-    jest.requireActual("@/components/modules/notifications/components/notificationPresenter").presentNotification,
-  );
-});
-
 describe("/inbox/open/[id]", () => {
   it("opens the request an approval asks about", async () => {
     one.mockResolvedValue(notification());
@@ -92,6 +70,12 @@ describe("/inbox/open/[id]", () => {
     expect(await open("n-3")).toBe("/dashboard?leaveRequest=req-1");
   });
 
+  it("opens a report somebody shared", async () => {
+    one.mockResolvedValue(notification({ type: "SHARED_WITH_YOU", targetType: "REPORT", targetId: "rep-1" }));
+
+    expect(await open("n-6")).toBe("/reports/rep-1");
+  });
+
   it("lands in the inbox when the type has nowhere to go", async () => {
     one.mockResolvedValue(
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: {}, targetType: null, targetId: null, sourceType: null, sourceId: null }),
@@ -104,31 +88,11 @@ describe("/inbox/open/[id]", () => {
     one.mockRejectedValue(new Error("404"));
 
     expect(await open("missing")).toBe("/inbox");
-    expect(presentNotificationMock).not.toHaveBeenCalled();
   });
 
   it("lands in the inbox when the read answers nothing", async () => {
     one.mockResolvedValue(null);
 
     expect(await open("n-5")).toBe("/inbox");
-  });
-
-  it("presents the notification in the page's language", async () => {
-    getLocale.mockResolvedValue("de");
-    const n = notification();
-    one.mockResolvedValue(n);
-
-    await open("n-1");
-
-    expect(presentNotificationMock).toHaveBeenCalledWith(n, expect.any(Function), "de");
-  });
-
-  it("presents the pseudo-locale as English", async () => {
-    getLocale.mockResolvedValue("en-XA");
-    one.mockResolvedValue(notification());
-
-    await open("n-1");
-
-    expect(presentNotificationMock).toHaveBeenCalledWith(expect.anything(), expect.any(Function), "en");
   });
 });

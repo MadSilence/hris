@@ -25,9 +25,9 @@ import {
   holidayDays,
   presentNotification,
   sentenceDate,
-  str,
   type NotificationsTranslator,
 } from "@/components/modules/notifications/components/notificationPresenter";
+import { destinationOf, str } from "@/components/modules/notifications/components/notificationDestinations";
 import { withoutTestMark } from "./waitingItems";
 import { inSentence } from "@/lib/inSentence";
 
@@ -156,12 +156,12 @@ const sentence = (n: Notification, t: NotificationsTranslator, language: string 
 
 /** One update as its line: the tile, the sentence, what it adds and where it leads. */
 export const updateWords = (n: Notification, t: NotificationsTranslator, language?: string): UpdateWords => {
-  const { title, message, href } = presentNotification(n, t, language);
+  const { title, message } = presentNotification(n, t, language);
   const test = isTestLine(n);
   const said = sentence(n, t, language);
   return {
     icon: iconOf(n.type),
-    href,
+    href: destinationOf(n),
     title: said?.title ?? Name(withoutTestMark(title, test)),
     // A message can have lines and ends as a sentence; here it is one line, without its full stop.
     detail: withoutTestMark((said?.detail ?? message).trim().replace(/\s*\n\s*/g, " · ").replace(/\.$/, ""), test),

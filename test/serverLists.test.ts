@@ -131,7 +131,7 @@ withBackend("the web's lists are the backend's (needs hris-api beside hris)", ()
     expect([...LEDGER_REASONS].sort()).toEqual([...written, ...causes, ...cuts].sort());
   });
 
-  it("the notifications the inbox can put into words", () => {
+  it("the notifications the inbox can put into words and open", () => {
     const sent = fs
       .readdirSync(TYPES)
       .filter((file) => file.endsWith("NotificationType.java"))
@@ -141,8 +141,9 @@ withBackend("the web's lists are the backend's (needs hris-api beside hris)", ()
     ];
 
     expect(sent.length).toBeGreaterThan(0);
-    expect(cases("components/notificationPresenter.tsx").sort()).toEqual([...sent].sort());
-    // The inbox has a sentence of its own for some of them only, and falls back to the presenter's title.
-    expect(cases("inbox/updateWords.tsx").filter((type) => !sent.includes(type))).toEqual([]);
+    expect(cases("components/notificationDestinations.ts").sort()).toEqual([...sent].sort());
+    // Each in the inbox's own sentence or in the presenter's title, or in both.
+    const worded = new Set([...cases("inbox/updateWords.tsx"), ...cases("components/notificationPresenter.tsx")]);
+    expect([...worded].sort()).toEqual([...sent].sort());
   });
 });
