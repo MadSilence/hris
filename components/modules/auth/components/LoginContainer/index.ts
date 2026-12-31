@@ -1,2 +1,2 @@
-export { default, LoginForm, secondStepHref } from "./LoginContainer";
+export { default, LoginForm } from "./LoginContainer";
 export type { SharedProvider } from "./LoginContainer";

@@ -3,6 +3,7 @@
   "IMPERSONATION_FORBIDDEN": "You cannot log in as this person.",
   "ALREADY_IMPERSONATING": "You are already logged in as somebody else. Go back to your own account first.",
   "SELF_IMPERSONATION_FORBIDDEN": "You are already logged in as yourself.",
+  "REFRESH_RACE": "That didn’t go through. Try again.",
   "E00503": "We couldn’t reach the server. Try again in a moment.",
   "CS00011": "Choose a language from the list.",
   "IDN00001": "Single sign-on is not set up for this company.",

@@ -1,5 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { cookieFrom, refreshTokenFrom, type SessionTokens } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { signInResultOf, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import type { LoginResponse } from "@/api/modules/auth/dto";
 import { isSharedProvider, type SharedProvider } from "@/api/modules/provider/providerService";
 
@@ -20,17 +20,13 @@ export type PublicSso = {
 
 /** What the IdP's answer came to: a session, a second step, or — for Connect — only the link. */
 export type SsoOutcome =
-  | { kind: "session"; tokens: SessionTokens; returnTo: string | null }
-  | { kind: "mfa"; mfa: "CHALLENGE" | "ENROL"; challengeToken: string; returnTo: string | null }
+  | (SignInResult & { returnTo: string | null })
   | { kind: "linked" };
 
 const outcome = (data: LoginResponse, response: Response): SsoOutcome => {
   if (data.mfa === "LINKED") return { kind: "linked" };
   const returnTo = data.returnTo ?? null;
-  if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-    return { kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken, returnTo };
-  }
-  return { kind: "session", tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) }, returnTo };
+  return { ...signInResultOf(data, response), returnTo };
 };
 
 /** Where the browser goes, and what it must bring back; `answeredByPost` is a SAML answer, a cross-site POST. */
@@ -89,4 +85,3 @@ class SsoService {
 }
 
 export const ssoService = new SsoService();
-export { cookieFrom };

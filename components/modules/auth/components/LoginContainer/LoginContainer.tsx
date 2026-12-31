@@ -19,7 +19,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { ApiError } from "@/components/clients/exceptions";
 import { ForgotPasswordSent, sendPasswordResetLink } from "@/components/modules/passwordReset";
 import { isEmail } from "@/lib/email";
-import { APP_HOME } from "@/lib/companyAddress";
+import { APP_HOME, secondStepPath } from "@/lib/companyAddress";
 import type { PublicSso } from "@/api/modules/sso/ssoService";
 
 /*
@@ -56,11 +56,6 @@ function useCompanySsoLabel(sso: PublicSso | null) {
   if (sso.provider === "MICROSOFT_365") return { button: t("company.continueWith", { provider: "Microsoft" }), name: "Microsoft", shared: "MICROSOFT" as const };
   const name = sso.provider === "OKTA" ? "Okta" : sso.buttonName ?? t("company.singleSignOn");
   return { button: t("company.logInWith", { provider: name }), name };
-}
-
-export function secondStepHref(mfa: "CHALLENGE" | "ENROL", returnTo: string) {
-  const next = returnTo && returnTo !== APP_HOME ? `?next=${encodeURIComponent(returnTo)}` : "";
-  return `${mfa === "ENROL" ? "/login/set-up-two-step" : "/login/second-step"}${next}`;
 }
 
 /** The code from the email, typed in the browser that asked; the second step still follows. */
@@ -178,7 +173,7 @@ export function LoginForm({
     try {
       const res = await loginAction.mutateAsync({ email: email.trim(), password });
       if (res.ok && res.next === "mfa" && res.mfa) {
-        window.location.assign(secondStepHref(res.mfa, returnTo));
+        window.location.assign(secondStepPath(res.mfa, returnTo));
         return;
       }
       // A full navigation: identity changed, and the layout that paints the company's brand must render from the server.

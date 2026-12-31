@@ -1,8 +1,9 @@
 import type { NextResponse } from "next/server";
 
-import type { SessionTokens } from "@/api/modules/auth/services/hrisAuthSessionService";
+import type { SessionTokens } from "@/api/modules/auth/services/sessionTokens";
 import {
   ACCESS_COOKIE,
+  EMAIL_CODE_COOKIE,
   MFA_CHALLENGE_COOKIE,
   REFRESH_COOKIE,
   SESSION_MARKER_COOKIE,
@@ -27,6 +28,19 @@ const SESSION_MAX_AGE_SECONDS = REFRESH_MAX_AGE_SECONDS;
  * (`{ cookies: await cookies() }`), which is how a server action renews an expired token.
  */
 type CookieTarget = { cookies: Pick<NextResponse["cookies"], "set"> };
+
+/** The readable marker the app checks. It always says the same, so writing it also asks whether cookies can be written. */
+export const setSessionMarker = (res: CookieTarget): void => {
+  res.cookies.set({
+    name: SESSION_MARKER_COOKIE,
+    value: "1",
+    httpOnly: false,
+    sameSite: "lax",
+    secure: true,
+    path: "/",
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
+};
 
 /**
  * Writes the session onto the browser — the access token, the refresh token and the readable marker the app checks —
@@ -58,15 +72,7 @@ export const setSessionCookies = (res: CookieTarget, tokens: SessionTokens): voi
     });
   }
 
-  res.cookies.set({
-    name: SESSION_MARKER_COOKIE,
-    value: "1",
-    httpOnly: false,
-    sameSite: "lax",
-    secure: true,
-    path: "/",
-    maxAge: SESSION_MAX_AGE_SECONDS,
-  });
+  setSessionMarker(res);
 };
 
 /**
@@ -102,8 +108,22 @@ export const setTrustedDeviceCookie = (res: NextResponse, token: string): void =
   });
 };
 
+/**
+ * The browser an emailed code was asked for in, for the ten minutes the code lives. `Lax`, so the link in the email
+ * finds it; registration has no such link and keeps it `Strict`.
+ */
+type EmailCodeCookieOptions = { sameSite?: "lax" | "strict" };
+
+export const setEmailCodeCookie = (res: CookieTarget, browserToken: string, { sameSite = "lax" }: EmailCodeCookieOptions = {}): void => {
+  res.cookies.set({ name: EMAIL_CODE_COOKIE, value: browserToken, httpOnly: true, secure: true, sameSite, path: "/", maxAge: 10 * 60 });
+};
+
+export const clearEmailCodeCookie = (res: CookieTarget, { sameSite = "lax" }: EmailCodeCookieOptions = {}): void => {
+  res.cookies.set({ name: EMAIL_CODE_COOKIE, value: "", httpOnly: true, secure: true, sameSite, path: "/", maxAge: 0 });
+};
+
 /** Removes all three, with the same attributes they were set with — a `__Host-` cookie is not cleared otherwise. */
-export const clearSessionCookies = (res: NextResponse): void => {
+export const clearSessionCookies = (res: CookieTarget): void => {
   for (const [name, httpOnly, sameSite] of [
     [ACCESS_COOKIE, true, "lax"],
     [REFRESH_COOKIE, true, "strict"],

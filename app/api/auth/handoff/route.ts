@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { endSignIn } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import publicConfig from "@/config/publicConfig";
 import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest, requestOrigin } from "@/lib/companyAddress";

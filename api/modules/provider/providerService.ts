@@ -1,11 +1,9 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { refreshTokenFrom, type SessionTokens } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { signInResultOf, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import type { LoginResponse } from "@/api/modules/auth/dto";
 
 /** Google and Microsoft: our own applications, one for every company. */
 export type SharedProvider = "GOOGLE" | "MICROSOFT";
-
-export const SHARED_PROVIDERS: readonly SharedProvider[] = ["GOOGLE", "MICROSOFT"];
 
 export const isSharedProvider = (value: string | null | undefined): value is SharedProvider =>
   value === "GOOGLE" || value === "MICROSOFT";
@@ -21,10 +19,9 @@ export type ProviderPurpose = "SIGN_IN" | "INVITE" | "SIGNUP" | PersonPurpose;
 
 export type ProviderStarted = { beginUrl: string; originBinding: string };
 
-/** What `finish` came to on the origin: a session, the second step, or — Connect, re-authentication — the link alone. */
+/** What `finish` came to on the origin: a session, the second step, or — Connect — the link alone. */
 export type ProviderOutcome = { purpose: ProviderPurpose; returnTo: string | null } & (
-  | { kind: "session"; tokens: SessionTokens }
-  | { kind: "mfa"; mfa: "CHALLENGE" | "ENROL"; challengeToken: string }
+  | SignInResult
   | { kind: "linked" }
   | { kind: "signup"; draft: string }
 );
@@ -80,15 +77,7 @@ class ProviderService {
     const returnTo = data.returnTo ?? null;
     if (data.signupDraft) return { purpose, returnTo, kind: "signup", draft: data.signupDraft };
     if (data.mfa === "LINKED") return { purpose, returnTo, kind: "linked" };
-    if ((data.mfa === "CHALLENGE" || data.mfa === "ENROL") && data.challengeToken) {
-      return { purpose, returnTo, kind: "mfa", mfa: data.mfa, challengeToken: data.challengeToken };
-    }
-    return {
-      purpose,
-      returnTo,
-      kind: "session",
-      tokens: { accessToken: data.accessToken ?? "", refreshToken: refreshTokenFrom(response) },
-    };
+    return { purpose, returnTo, ...signInResultOf(data, response) };
   }
 }
 
