@@ -9,7 +9,7 @@ import { useTaskDates } from "@/components/modules/tasks/lib/taskDates";
 import { ProcessStatusBadge } from "@/components/modules/lifecycle/processes/ProcessStatusBadge";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { fittedTrack, headWidthKey, useMeasuredColumns, type ColumnFit } from "@/components/ui/FittedColumns";
-import { momentDay, useDisplayLocale } from "@/lib/date";
+import { momentDay, useMonthHeading } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { ProcessSummary } from "@/models/lifecycle";
 import { doneOf, groupByMonth } from "./ongoingModel";
@@ -58,12 +58,7 @@ export const FinishedList: React.FC<{ rows: ProcessSummary[] }> = ({ rows }) => 
   const router = useRouter();
   const dates = useTaskDates();
   const groups = groupByMonth(rows);
-  const locale = useDisplayLocale();
-  // Many languages write a month in lower case on its own; a heading starts with a capital.
-  const monthTitle = (month: string) => {
-    const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`));
-    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
-  };
+  const monthTitle = useMonthHeading();
 
   const box = React.useRef<HTMLDivElement>(null);
   const widths = useMeasuredColumns(box, COLUMNS, null, rows);

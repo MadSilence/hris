@@ -15,7 +15,7 @@ import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { useDisplayLocale, useShortDates, isoToday, localToday } from "@/lib/date";
+import { isoToday, localToday, useMonthHeading, useShortDates } from "@/lib/date";
 import type { SendingRow } from "@/models/forms";
 import { closeSendingAction, moveSendingDueAction, reopenSendingAction } from "../actions";
 import { useInvalidateForms, useSendings } from "../hooks";
@@ -30,7 +30,6 @@ export const sendingHref = (id: string) => `/forms/sent/${id}`;
 export function SentContainer() {
   const t = useTranslations("forms");
   const router = useRouter();
-  const locale = useDisplayLocale();
   const dates = useShortDates();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<SentFilter>("ALL");
@@ -45,11 +44,7 @@ export function SentContainer() {
   const groups = useMemo(() => groupByMonth(filterSendings(all, filter, query)), [all, filter, query]);
   const today = localToday();
 
-  // Many languages write a month in lower case on its own; a heading starts with a capital.
-  const monthTitle = (month: string) => {
-    const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`));
-    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
-  };
+  const monthTitle = useMonthHeading();
   const nameOf = useSendingName();
   const formatDate = (iso: string, weekday = false) => dates.date(iso, { weekday });
 

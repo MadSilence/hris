@@ -12,7 +12,7 @@ import { documentService } from "@/components/modules/personalDocuments/services
 import { SigningPanel } from "@/components/modules/signing/components/SigningPanel";
 import { useEnvelopesForPerson } from "@/components/modules/signing/hooks/useSigning";
 import { PdfViewer } from "@/components/ui/PdfViewer";
-import { useBlobUrl } from "../lib/useBlobUrl";
+import { useBlobUrl } from "@/components/hooks/useBlobUrl";
 
 /** One person's own copy with its Signing panel beside it. */
 export const PersonCopyWindow: React.FC<{
