@@ -1,76 +1,159 @@
 "use client";
 
-import React, { useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
-import { Skeleton } from "@/components/desact/skeleton";
-import { ErrorState } from "@/components/feedback/ErrorState";
+import * as React from "react";
+import { useTranslations } from "next-intl";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError } from "@/components/clients/exceptions";
-import { peopleImportQueryKeys, useCurrentPeopleImport } from "@/components/modules/settings/modules/peopleImport/hooks";
-import { UploadStep } from "./UploadStep";
-import { MapStep } from "./MapStep";
-import { ConfirmStep } from "./ConfirmStep";
-import { ProgressStep } from "./ProgressStep";
-import { ReportStep } from "./ReportStep";
+import { ErrorState } from "@/components/feedback/ErrorState";
+import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
+import { SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { showError } from "@/lib/errors/errorToast";
+import {
+  isUnderWay,
+  useCheckPeopleImports,
+  useDiscardPeopleImports,
+  useImportBatch,
+  useImportFiles,
+  useImportKinds,
+  useUnfinishedPeopleImport,
+} from "../hooks";
+import { MAX_FILE_MB } from "../hooks/useImportFiles";
+import { DoneView } from "./DoneView";
+import { FoundView } from "./FoundView";
+import { isOver, needsMatching } from "./importKinds";
+import { LookView } from "./LookView";
+import { MatchColumns } from "./MatchColumns";
+import { PoliciesView } from "./PoliciesView";
+import { ProgressView } from "./ProgressView";
+import { ReadingView } from "./ReadingView";
+import { RowsView } from "./RowsView";
+import { StartView } from "./StartView";
 
-/**
- * People import. One page whose step is the import's own status, read
- * from the server — so a reload, or coming back after the job finished, lands where things are.
- */
+/** Opened from what was found; the step itself is the files' own status, so a reload lands where things are. */
+type Opened = { what: "look" | "fix" | "columns"; id: string } | { what: "policies" } | null;
+
+/** Bringing a company in from files: drop them, see what was found, fix it, bring it in. */
 export const PeopleImportContainer: React.FC = () => {
-  // Somebody's unfinished import the caller chose to go on with, instead of the one the server opens on.
-  const [resumedId, setResumedId] = useState<string | null>(null);
-  const current = useCurrentPeopleImport(resumedId);
-  const queryClient = useQueryClient();
-  // After a report, "Import another file" shows the upload without forgetting the report on the server.
-  const [startedNew, setStartedNew] = useState<string | null>(null);
+  const t = useTranslations("peopleImport");
+  const [batchId, setBatchId] = React.useState<string | null>(null);
+  // The last import stays on the server; "Bring in more" and "Start over" go past it.
+  const [fresh, setFresh] = React.useState(false);
+  const [opened, setOpened] = React.useState<Opened>(null);
+  const [startingOver, setStartingOver] = React.useState(false);
+  const batch = useImportBatch(batchId);
+  const kinds = useImportKinds();
+  const unfinished = useUnfinishedPeopleImport();
+  const check = useCheckPeopleImports();
+  const discard = useDiscardPeopleImports();
+  const upload = useImportFiles(t("reading.tooLarge", { maxMb: MAX_FILE_MB }), (ready) => {
+    setOpened(null);
+    setFresh(false);
+    setBatchId(ready);
+  });
 
-  const anImport = current.data ?? null;
+  const files = batch.data ?? [];
+  const id = files[0]?.batchId ?? null;
+  const editable = files.length > 0 && !files.some(isUnderWay) && !files.some(isOver);
+  const unmatched = editable ? files.find(needsMatching) : undefined;
+  const unchecked = editable && !unmatched && files.some((file) => file.checkedAt === null);
 
-  if (current.isLoading) {
+  // Files just read, or left before their first check. Once a batch: a refusal must not ask again and again.
+  const asked = React.useRef<string | null>(null);
+  const checkBatch = check.mutate;
+  React.useEffect(() => {
+    if (!unchecked || !id || asked.current === id) return;
+    asked.current = id;
+    checkBatch(id, { onError: showError });
+  }, [unchecked, id, checkBatch]);
+
+  const close = () => setOpened(null);
+  const startOver = () => setStartingOver(true);
+
+  if (batch.isLoading || kinds.isLoading) return <SettingsSheetSkeleton sections={[2, 3]} />;
+  const error = batch.error ?? kinds.error;
+  // Somebody with none of the import rights: trying again would not change that.
+  if (error instanceof ForbiddenError) return <AccessDenied />;
+  if (error) {
+    return <ErrorState error={error} onRetry={() => void Promise.all([batch.refetch(), kinds.refetch()])} />;
+  }
+
+  const atStart = fresh || files.length === 0 || files.every((file) => file.status === "DISCARDED");
+
+  if (upload.files.length > 0) return <ReadingView upload={upload} kinds={kinds.data ?? []} />;
+  if (atStart) {
     return (
-      <div className="flex max-w-3xl flex-col gap-3">
-        <Skeleton className="h-6 w-1/2" />
-        <Skeleton className="h-32 w-full" />
-      </div>
+      <StartView
+        kinds={kinds.data ?? []}
+        unfinished={unfinished.data ?? null}
+        onContinue={(left) => {
+          setFresh(false);
+          setBatchId(left);
+        }}
+        onFiles={upload.drop}
+      />
     );
   }
-  // Somebody holding none of the import rights: the page is not theirs, and "Try again" would not change
-  // that. The menu hides the entry from them; a typed address still lands here.
-  if (current.error instanceof ForbiddenError) {
-    return <AccessDenied />;
-  }
-  if (current.error) {
+  if (files.some(isUnderWay)) return <ProgressView files={files} />;
+  if (files.some(isOver)) {
     return (
-      <div>
-        <ErrorState error={current.error} onRetry={() => void current.refetch()} />
-      </div>
+      <DoneView
+        files={files}
+        onMore={() => setFresh(true)}
+      />
     );
   }
 
-  const over = anImport !== null
-    && (anImport.status === "COMPLETED" || anImport.status === "COMPLETED_WITH_FAILURES" || anImport.status === "FAILED");
-  const showUpload = anImport === null || anImport.status === "DISCARDED" || (over && startedNew === anImport.id);
+  const file = opened && "id" in opened ? files.find((one) => one.id === opened.id) : undefined;
+  const balances = files.find((one) => one.kind === "LEAVE_BALANCES");
+  const people = files.find((one) => one.kind === "PEOPLE_CREATE") ?? null;
+
+  const view = () => {
+    if (unmatched) return <MatchColumns key={unmatched.id} anImport={unmatched} onStartOver={startOver} onDone={close} />;
+    if (file && opened?.what === "columns") return <MatchColumns key={file.id} anImport={file} onBack={close} onStartOver={startOver} onDone={close} />;
+    if (opened?.what === "policies" && balances) return <PoliciesView file={balances} onBack={close} onDone={close} />;
+    if (file && opened) {
+      const onColumns = () => setOpened({ what: "columns", id: file.id });
+      return opened.what === "fix" || file.kind === "PEOPLE_CREATE" ? (
+        <RowsView key={file.id} file={file} fixing={opened.what === "fix"} onBack={close} onStartOver={startOver} onColumns={onColumns} />
+      ) : (
+        <LookView key={file.id} file={file} people={people} onBack={close} onColumns={onColumns} />
+      );
+    }
+    return (
+      <FoundView
+        files={files}
+        checking={check.isPending}
+        onLook={(one) => setOpened({ what: "look", id: one.id })}
+        onFix={(one) => setOpened({ what: "fix", id: one.id })}
+        onPolicies={() => setOpened({ what: "policies" })}
+        onStartOver={startOver}
+      />
+    );
+  };
 
   return (
-    <div className="flex w-full flex-col gap-6 overflow-auto pb-10">
-      {showUpload && (
-        <UploadStep
-          onContinue={(left) => {
-            setResumedId(left.id);
-            queryClient.setQueryData(peopleImportQueryKeys.current, left);
-          }}
-          onUploaded={() => setResumedId(null)}
-        />
-      )}
-      {!showUpload && anImport && (anImport.status === "UPLOADED" || anImport.status === "MAPPED") && (
-        <MapStep key={`${anImport.id}-${anImport.checkedAt ?? "unchecked"}`} anImport={anImport} />
-      )}
-      {!showUpload && anImport?.status === "CHECKED" && <ConfirmStep anImport={anImport} />}
-      {!showUpload && anImport?.status === "APPLYING" && <ProgressStep anImport={anImport} />}
-      {!showUpload && anImport && over && (
-        <ReportStep anImport={anImport} onStartAnother={() => setStartedNew(anImport.id)} />
-      )}
-    </div>
+    <>
+      {view()}
+      <ConfirmActionModal
+        isOpen={startingOver}
+        title={t("startOver.title")}
+        description={t("startOver.about")}
+        confirmLabel={t("found.startOver")}
+        onCancelAction={() => setStartingOver(false)}
+        onRunAction={async () => {
+          try {
+            await discard.mutateAsync(id as string);
+          } catch (refused) {
+            return messageForError(refused);
+          }
+          setFresh(true);
+          setStartingOver(false);
+          setOpened(null);
+          setBatchId(null);
+          return null;
+        }}
+      />
+    </>
   );
 };

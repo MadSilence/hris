@@ -62,6 +62,10 @@ export class TimeOffRequestsRoutes {
     return Response.json(data);
   }
 
+  public async listPastLeaves(userId: string) {
+    return Response.json(await hrisTimeOffRequestsService.listPastLeaves(userId));
+  }
+
   public async listByUserId(req: Request, userId: string) {
     const params = new URL(req.url).searchParams;
     const yearParam = params.get("year");

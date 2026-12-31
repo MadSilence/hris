@@ -1,21 +1,4 @@
 {
-  "kinds": {
-    "orgStructure": {
-      "title": "Structure",
-      "description": "Departments and teams with their parents and leads. Units are only created: a name the company already has is an error.",
-      "noun": "{count, plural, one {# unit} other {# units}}"
-    },
-    "peopleCreate": {
-      "title": "People",
-      "description": "Every row becomes a new person, as a draft. Nobody already here is changed: an email that already belongs to somebody is an error.",
-      "noun": "{count, plural, one {# person} other {# people}}"
-    },
-    "leaveBalances": {
-      "title": "Leave balances",
-      "description": "Each person's balance on a date, per policy — a target, not an addition, so the same file twice changes nothing. The policy must be assigned first.",
-      "noun": "{count, plural, one {# balance} other {# balances}}"
-    }
-  },
   "fields": {
     "personFirstName": "First name",
     "personLastName": "Last name",
@@ -44,7 +27,13 @@
     "unitType": "Type",
     "unitName": "Name",
     "unitParent": "Parent",
-    "unitLead": "Lead"
+    "unitLead": "Lead",
+    "balanceYearlyDays": "Days a year",
+    "leaveEmail": "Work email",
+    "leaveKind": "Kind of leave",
+    "leaveStart": "First day",
+    "leaveEnd": "Last day",
+    "leaveDays": "Days"
   },
   "fieldParts": {
     "amount": "Amount",
@@ -57,28 +46,155 @@
     "country": "Country",
     "label": "{attribute} · {part}"
   },
-  "upload": {
-    "intro": "Bring a company in from spreadsheets: its structure first, then its people, then their leave balances. Nothing is written until a file has no errors — the check lists every problem in every row, and you can fix a row right there or download the file back with an <b>Errors</b> column.",
-    "unfinished": "The import of {fileName} is not finished.",
-    "continueUnfinished": "Continue",
-    "whatTitle": "What are you importing?",
-    "whatAria": "What are you importing",
+  "kinds": {
+    "orgStructure": {
+      "title": "Structure",
+      "about": "Departments and teams"
+    },
+    "peopleCreate": {
+      "title": "People",
+      "about": "One row per person"
+    },
+    "leaveBalances": {
+      "title": "Leave balances",
+      "about": "Days left, per person"
+    },
+    "pastLeaves": {
+      "title": "Leave history",
+      "about": "Past time off, per person"
+    }
+  },
+  "drop": {
+    "title": "Drop your files",
+    "here": "<b>Drop files here</b> or <link>choose files</link>",
+    "about": "noddo reads them and shows what it found before saving anything",
+    "limits": "CSV, XLSX or a ZIP of them, up to {maxMb} MB each. Only the first sheet is read.",
+    "fromTool": "An export from your old tool",
+    "ownSheets": "Your own spreadsheets",
     "noPermission": "You do not have permission to import anything.",
-    "templateTitle": "1. Start from the template",
-    "templateHint": "One column per field you may fill, with lists to pick from and an Instructions sheet.",
-    "downloadXlsx": "Download XLSX template",
-    "csvTemplate": "CSV template",
-    "uploadTitle": "2. Upload the file",
-    "uploadHint": "CSV (UTF-8) or XLSX, up to {maxMb} MB and 2,000 rows. Only the first sheet is read.",
-    "fileAria": "Import file",
-    "reading": "Reading the file…",
-    "chooseFile": "Choose file",
-    "tooLarge": "The file is larger than {maxMb} MB."
+    "unfinished": "The import of {fileName} is not finished.",
+    "continueUnfinished": "Continue"
+  },
+  "template": {
+    "title": "Or fill in a template",
+    "button": "Template",
+    "buttonFor": "Template: {kind}",
+    "hint": "Fill it in, then drop it above. Go in this order."
+  },
+  "reading": {
+    "title": "Reading your files",
+    "read": "Read",
+    "reading": "Reading…",
+    "waiting": "Waiting",
+    "unread": "noddo couldn’t read this file",
+    "notUploaded": "Didn’t upload",
+    "tooLarge": "The file is larger than {maxMb} MB.",
+    "removeNamed": "Remove {name}",
+    "againNamed": "Try {name} again",
+    "whatIsIn": "What is in it?",
+    "whatIsInAria": "What is in {name}",
+    "goOn": "{count, plural, one {Go on without it} other {Go on without them}}",
+    "chooseOther": "Choose other files"
+  },
+  "nothing": {
+    "title": "noddo found nothing to bring in",
+    "about": "These files have no people, structure or time off in them",
+    "choose": "Choose other files"
+  },
+  "found": {
+    "title": "noddo found all this",
+    "from": "From {files}. Nothing is saved yet.",
+    "people": "{count, plural, one {<b>#</b> person} other {<b>#</b> people}}",
+    "structure": "{departments, plural, one {<b>#</b> department} other {<b>#</b> departments}} and {teams, plural, one {<b>#</b> team} other {<b>#</b> teams}}",
+    "departments": "{count, plural, one {<b>#</b> department} other {<b>#</b> departments}}",
+    "teams": "{count, plural, one {<b>#</b> team} other {<b>#</b> teams}}",
+    "balances": "{count, plural, one {<b>#</b> leave balance} other {<b>#</b> leave balances}}",
+    "pastLeaves": "{count, plural, one {<b>#</b> past leave} other {<b>#</b> past leaves}}",
+    "fixPeople": "{count, plural, one {<b>#</b> person needs a fix} other {<b>#</b> people need a fix}}",
+    "fixRows": "{count, plural, one {<b>#</b> row needs a fix} other {<b>#</b> rows need a fix}}",
+    "needPolicy": "{count, plural, one {<b>#</b> kind of leave needs a policy} other {<b>#</b> kinds of leave need a policy}}",
+    "look": "Look",
+    "lookAt": "Look at {what}",
+    "fix": "Fix",
+    "fixIn": "Fix {fileName}",
+    "startLater": "{count, plural, one {# person has a start date after today, so they are joining until then.} other {# people have a start date after today, so they are joining until then.}}",
+    "withoutEmail": "{count, plural, one {# person has no email and cannot be invited.} other {# people have no email and cannot be invited.}}",
+    "unchanged": "{count, plural, one {# balance is already right and will not change.} other {# balances are already right and will not change.}}",
+    "balancesTold": "People whose balance changes are notified, except draft profiles.",
+    "nobodyTold": "Nobody is notified, and onboarding does not start by itself.",
+    "invite": "Invite everybody with an email once the import is done",
+    "inviteAbout": "{count, plural, one {# person will get an invitation to log in, after every row is in.} other {# people will get an invitation to log in, after every row is in.}}",
+    "checking": "Checking every row…",
+    "startOver": "Start over",
+    "bringIn": "Bring it in"
+  },
+  "startOver": {
+    "title": "Start over?",
+    "about": "What noddo read, and every fix made here, is thrown away. Your own files stay as they are."
+  },
+  "policies": {
+    "title": "Balances need a policy",
+    "about": "{count, plural, one {Your file has # kind of leave. noddo can make a policy for it — change the rules later in Time off.} other {Your file has # kinds of leave. noddo can make a policy for each — change the rules later in Time off.}}",
+    "inFile": "In your file",
+    "inNoddo": "Policy in noddo",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "peopleYearly": "{count, plural, one {# person · {days} days a year} other {# people · {days} days a year}}",
+    "newPolicy": "New policy · {name}",
+    "choose": "Choose a policy",
+    "find": "Find a policy",
+    "policyFor": "Policy for {name}",
+    "chooseAll": "Choose a policy for each kind of leave.",
+    "mayNotMake": "Making a policy needs the right to manage time off policies.",
+    "make": "Make policies and continue",
+    "continue": "Continue"
+  },
+  "rows": {
+    "peopleFix": "{errors} of {total, plural, one {# person} other {# people}} need a fix",
+    "rowsFix": "{errors} of {total, plural, one {# row} other {# rows}} need a fix",
+    "fixAbout": "Click a red cell and type the right value. Nothing is saved until all are fixed.",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "departments": "{count, plural, one {# department} other {# departments}}",
+    "teams": "{count, plural, one {# team} other {# teams}}",
+    "balances": "{count, plural, one {# leave balance} other {# leave balances}}",
+    "pastLeaves": "{count, plural, one {# past leave} other {# past leaves}}",
+    "peopleAbout": "From {fileName}. Click a cell to change it, or a name to see the whole person",
+    "structureAbout": "From {fileName}. Click a cell to change it",
+    "balancesAbout": "From {fileName}. Days left on {date}. Click a number to change it",
+    "balancesAboutDates": "From {fileName}. Click a number to change it",
+    "pastLeavesAbout": "They show up in each person’s time off history. Click a cell to change it",
+    "whichAria": "Which rows to show",
+    "tabsAria": "Which columns to show",
+    "needFix": "Need a fix · {count}",
+    "all": "All rows · {count}",
+    "main": "Main",
+    "job": "Job",
+    "personal": "Personal",
+    "other": "Other",
+    "row": "Row",
+    "person": "Person",
+    "name": "Name",
+    "lead": "Lead",
+    "inside": "Inside",
+    "peopleColumn": "People",
+    "kind": "Kind of leave",
+    "wholeRow": "The whole row",
+    "cellAria": "{header}, row {row}: {value}",
+    "empty": "empty",
+    "removeRow": "Remove row {row}",
+    "keepRow": "Keep row {row}",
+    "days": "{count, plural, one {# day} other {# days}}",
+    "hours": "{count} h",
+    "clearLeads": "Clear unknown leads",
+    "download": "Download file with errors",
+    "columns": "Match columns",
+    "lastEdited": "Last edited by {name} · {when}",
+    "openPerson": "Open {name}",
+    "nobody": "No name",
+    "checkAgain": "Check again"
   },
   "map": {
     "findField": "Find a field",
     "findFormat": "Find a format",
-    "rowsHint": "{count, plural, one {# row} other {# rows}} · Match each column to a field, or leave it out.",
     "columnInFile": "Column in the file",
     "importedAs": "Imported as",
     "fieldFor": "Field for {header}",
@@ -91,84 +207,34 @@
     "numbersLabel": "Numbers written as",
     "decimalAria": "Decimal separator",
     "stillToMatch": "Still to match: {fields}.",
-    "checking": "Checking every row…",
-    "checkAgain": "Check again",
-    "checkFile": "Check file",
-    "discard": "Discard import"
-  },
-  "preview": {
-    "errorRows": "{count, plural, one {# row has} other {# rows have}} errors. Nothing is imported until there are none — fix them here, or in the file.",
-    "lastEdited": "Last edited by {name} · {when}",
-    "clearUnknownLeads": "Clear unknown leads",
-    "showErrorRows": "Show rows with errors",
-    "showAllRows": "Show all rows",
-    "downloadErrors": "Download file with errors",
-    "row": "Row",
-    "rowErrors": "Row errors",
-    "cellAria": "{header}, row {row}",
-    "keepRow": "Keep row {row}",
-    "removeRow": "Remove row {row}",
-    "checking": "Checking every row…",
-    "saveAndCheck": "Save and check",
-    "undoChanges": "Undo changes"
-  },
-  "checkErrors": {
-    "attention": "{count, plural, one {# row needs} other {# rows need}} attention.",
-    "row": "Row",
-    "whatIsWrong": "What is wrong",
-    "columnPrefix": "{header}: "
-  },
-  "balancePreview": {
-    "row": "Row",
-    "person": "Person",
-    "asOf": "As of",
-    "now": "Now",
-    "target": "Target",
-    "difference": "Difference",
-    "carriedOver": "Carried over",
-    "noChange": "No change",
-    "amount": "{value} {unit}",
-    "unitHours": "h",
-    "unitDays": "d"
-  },
-  "confirm": {
-    "noErrors": "{fileName} has no errors.",
-    "willBeCreated": "<b>{count, plural, one {# person} other {# people}}</b> will be created, each as a draft profile.",
-    "startLater": "{count, plural, one {# person has} other {# people have}} a start date after today, so they are <b>Joining</b> until then.",
-    "withoutEmail": "{count, plural, one {# person has} other {# people have}} no email: they cannot be invited, and uploading this file again would create them again.",
-    "nobodyNotified": "Nobody is notified. Onboarding does not start by itself.",
-    "inviteLabel": "Invite everybody with an email once the import is done",
-    "inviteHint": "{count, plural, one {# person} other {# people}} will get an invitation to log in — only after every row has been created.",
-    "starting": "Starting…",
-    "importNoun": "Import {noun}",
-    "changeMapping": "Change mapping",
-    "discard": "Discard import",
-    "structureCreated": "<b>{departments, plural, one {# department} other {# departments}}</b> and <b>{teams, plural, one {# team} other {# teams}}</b> will be created, parents first, all at once.",
-    "structureNobodyPlaced": "Nobody is placed in them yet: the people import does that.",
-    "balancesSet": "<b>{count, plural, one {# balance} other {# balances}}</b> will be set, all at once.",
-    "balancesUnchanged": "{count, plural, one {# is} other {# are}} already at the target and will not change.",
-    "balancesAsOf": "Each balance is set as of its date. Leave already booked for later dates is subtracted on its own.",
-    "balancesTold": "People whose balance changes are notified, except draft profiles."
+    "title": "Match the columns",
+    "about": "{count, plural, one {{fileName} has # row. Match each column to a field, or leave it out.} other {{fileName} has # rows. Match each column to a field, or leave it out.}}",
+    "continue": "Continue"
   },
   "progress": {
-    "importing": "Importing {fileName}…",
+    "title": "Bringing it in",
     "aria": "Import progress",
-    "rows": "{done} of {total} rows. You can leave this page — the import carries on and the report waits here."
+    "leave": "This takes a minute. You can leave the page — noddo carries on.",
+    "done": "Done",
+    "waiting": "Waiting",
+    "rows": "{done} of {total}"
   },
-  "report": {
-    "stopped": "The import of {fileName} stopped.",
-    "stoppedPeople": "{count, plural, one {# person} other {# people}} had been created before it stopped. They are in the People table as drafts.",
-    "stoppedWhole": "Nothing was written: this file is applied whole or not at all. Fix what changed and import it again.",
-    "importAnother": "Import another file",
-    "imported": "{noun} imported from {fileName}.",
-    "failed": "{count, plural, one {# row was} other {# rows were}} not created — something changed after the check.",
-    "unchanged": "{count, plural, one {# balance was} other {# balances were}} already at the target.",
-    "invited": "{count, plural, one {# person} other {# people}} invited.",
-    "noInvitations": "No invitations were sent, because a row failed.",
-    "downloadNotImported": "Download the rows not imported",
+  "done": {
+    "title": "Your company is in",
+    "titleWithProblems": "Not everything came in",
+    "peopleIn": "{count, plural, one {<b>#</b> person, as a draft} other {<b>#</b> people, as drafts}}",
     "openPeople": "Open people",
+    "more": "Bring in more",
     "seeLogs": "See it in the logs",
-    "sending": "Sending…",
-    "inviteCreated": "Invite the {count, plural, one {# person} other {# people}} created"
+    "invited": "{count, plural, one {# person invited.} other {# people invited.}}",
+    "invite": "{count, plural, one {Invite the # person} other {Invite the # people}}",
+    "noInvitations": "No invitations were sent, because a row failed.",
+    "failedRows": "{count, plural, one {<b>#</b> row did not come in} other {<b>#</b> rows did not come in}}",
+    "fileStopped": "{fileName} did not come in",
+    "whole": "Nothing from this file was saved.",
+    "stoppedPeople": "{count, plural, one {# person came in before it stopped.} other {# people came in before it stopped.}}",
+    "download": "Download the rows",
+    "downloadFrom": "Download the rows of {fileName} that did not come in",
+    "row": "Row {row}"
   }
 }
