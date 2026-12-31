@@ -10,7 +10,6 @@ import { Textarea } from "@/components/desact/textarea";
 import SettingsPageHeader from "@/components/layout/SettingsPageHeader/SettingsPageHeader";
 import { StickyPageBar } from "@/components/layout/StickyPageBar";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { FormError } from "@/components/feedback/FormError";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal/ConfirmCancelModal";
 import { FormMarks, RequiredLabel } from "@/components/ui/RequiredLabel";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -19,6 +18,7 @@ import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuar
 import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
 import { savingKeys } from "@/lib/editorRead";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
+import { answered } from "@/lib/errors/answered";
 import { showSuccess } from "@/lib/errors/errorToast";
 import {
   declineReviewAction,
@@ -67,7 +67,6 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   const [showMissing, setShowMissing] = useState(false);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "waiting" | "refused">("idle");
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [confirmSubmit, setConfirmSubmit] = useState(false);
   const [declining, setDeclining] = useState(false);
   const [declineReason, setDeclineReason] = useState("");
@@ -87,7 +86,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   const writable = Boolean(w && w.opened && w.cycleStatus === "ACTIVE" && (w.status === "OPEN" || (amending && w.canAmend)));
   const asks = useMemo(() => (w?.form?.questions ?? []).filter((q) => q.type !== "SECTION"), [w]);
   const missing = asks.filter((q) => q.required && empty(answers[q.id]?.value)).map((q) => q.id);
-  const answered = asks.filter((q) => !empty(answers[q.id]?.value)).length;
+  const answeredCount = asks.filter((q) => !empty(answers[q.id]?.value)).length;
   const payload = (): AnswerInput[] =>
     Object.entries(answers).map(([questionId, a]) => ({ questionId, value: a.value, comment: a.comment || null }));
 
@@ -145,16 +144,15 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
   if (review.error) return <div className="max-w-3xl"><ErrorState error={review.error} /></div>;
   if (!w) return <Skeleton className="h-96 w-full max-w-3xl rounded-popover" aria-busy="true" />;
 
-  const submit = async () => {
-    setError(null);
+  /** Answers why it was refused, or null once it is in. */
+  const submit = async (): Promise<string | null> => {
     setSubmitting(true);
     try {
       if (timer.current) clearTimeout(timer.current);
-      const res = await submitReviewAction({ id: w.id, answers: payload() });
+      const res = await answered(submitReviewAction({ id: w.id, answers: payload() }));
       if (res.status !== ActionStatus.SUCCESS) {
-        setError(res.errorMessage ?? t("error.generic"));
         void pending.current?.();
-        return;
+        return res.errorMessage ?? t("error.generic");
       }
       pending.current = null;
       setTouched(false);
@@ -163,6 +161,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
       setAmending(false);
       await invalidate();
       showSuccess(w.canAmend ? t("write.updatedToast") : t("write.submittedToast"));
+      return null;
     } finally {
       setSubmitting(false);
     }
@@ -216,20 +215,19 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
               aria-label={t("write.answeredLabel")}
               aria-valuemin={0}
               aria-valuemax={asks.length}
-              aria-valuenow={answered}
+              aria-valuenow={answeredCount}
               className="h-1.5 flex-1 overflow-hidden rounded-pill bg-mist"
             >
-              <div className="h-full rounded-pill bg-accent transition-[width]" style={{ width: `${(answered / asks.length) * 100}%` }} />
+              <div className="h-full rounded-pill bg-accent transition-[width]" style={{ width: `${(answeredCount / asks.length) * 100}%` }} />
             </div>
             <span className={showMissing && missing.length > 0 ? "text-hint text-danger-text" : "text-hint text-tertiary"}>
               {showMissing && missing.length > 0
                 ? t("write.missing", { count: missing.length })
-                : t("write.answered", { answered, total: asks.length })}
+                : t("write.answered", { answered: answeredCount, total: asks.length })}
             </span>
           </div>
         )}
       </StickyPageBar>
-      <FormError message={error} />
       {w.sentBackComment && (
         <div data-test="sent-back">
           <InlineAlert tone="pending" title={t("write.sentBack")}>
@@ -336,10 +334,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
               : t("write.confirm.final")}
         confirmLabel={w.canAmend ? t("write.confirm.updateAndShare") : tCommon("actions.submit")}
         onCancelAction={() => setConfirmSubmit(false)}
-        onRunAction={async () => {
-          await submit();
-          return null;
-        }}
+        onRunAction={submit}
       />
 
       <ConfirmActionModal

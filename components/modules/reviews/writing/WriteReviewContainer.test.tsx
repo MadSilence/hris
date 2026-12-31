@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveReviewDraftAction, submitReviewAction } from "@/components/modules/reviews/actions/reviewCycleActions";
 import { WriteReviewContainer } from "./WriteReviewContainer";
@@ -98,5 +98,17 @@ describe("updating a shared review", () => {
     await pass(2_000);
     expect(save).not.toHaveBeenCalled();
     expect(submitReviewAction).not.toHaveBeenCalled();
+  });
+});
+
+describe("submitting a review", () => {
+  it("shows a refusal in the window that asked", async () => {
+    Object.assign(mockWriting, { subject: { userId: "u1", name: "Ann" } });
+    jest.mocked(submitReviewAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "The cycle has closed" });
+    render(<WriteReviewContainer assignmentId="a1" />);
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    const window = screen.getByRole("alertdialog");
+    await act(async () => { fireEvent.click(within(window).getByRole("button", { name: "Submit" })); });
+    expect(within(window).getByText("The cycle has closed")).toBeInTheDocument();
   });
 });

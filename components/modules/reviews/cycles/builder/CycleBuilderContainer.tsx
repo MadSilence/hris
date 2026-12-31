@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -87,6 +88,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
   const [draft, setDraft] = useState<CycleDraft>(baseline);
   const [version, setVersion] = useState<number | null>(cycle?.version ?? null);
   const [saving, setSaving] = useState(false);
+  const [created, setCreated] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
   const [launching, setLaunching] = useState(false);
@@ -96,18 +98,22 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
   // A template is edited like a draft and never launched: cycles are started from it.
   const isTemplate = cycle?.template === true;
 
+  const dirty = !sameCycleDraft(draft, baseline);
+  // Follows the server only while nothing is typed: a clash is the version check's to refuse. A copy read before the
+  // last save is older than what is on the screen.
   useEffect(() => {
-    if (!cycle) return;
+    if (!cycle || dirty || (version !== null && cycle.version < version)) return;
     const d = cycleDraftOf(cycle, t);
     setBaseline(d);
     setDraft(d);
     setVersion(cycle.version);
     // The translator only seeds an empty scale; a change of language does not reset a cycle being edited.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cycle]);
+  }, [cycle, dirty]);
 
   const readOnly = !(cycle ? mayRun(cycle.ownerUserId) : edits);
-  const dirty = !sameCycleDraft(draft, baseline);
+  // A new cycle opens on its own page once it is made, so nothing is typed on this one from Save on.
+  const locked = readOnly || (!cycle && (saving || created));
   const guard = useUnsavedChangesGuard(dirty && !readOnly);
   // Launch and the copies work on what is saved: with changes unsaved they say so when pressed.
   const whenSaved = (go: () => void) => () => (dirty ? explain(t(isTemplate ? "builder.saveTemplateFirst" : "builder.saveDraftFirst")) : go());
@@ -120,12 +126,12 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
 
   const save = async (): Promise<boolean> => {
     // Nothing changed: nothing to send. A problem with the draft is already named beside Save.
-    if (saving || !dirty || problems.length > 0) return false;
+    if (saving || created || !dirty || problems.length > 0) return false;
     setError(null);
     setNameError(null);
     setSaving(true);
     try {
-      const res = await saveCycleAction({ id: cycle?.id ?? null, body: toCycleWrite(draft, version) });
+      const res = await answered(saveCycleAction({ id: cycle?.id ?? null, body: toCycleWrite(draft, version) }));
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         if (res.fieldErrors?.name) setNameError(res.fieldErrors.name);
         else setError(res.errorMessage ?? t("error.generic"));
@@ -133,8 +139,10 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
       }
       const saved = cycleDraftOf(res.data, t);
       setBaseline(saved);
-      setDraft(saved);
+      // What was typed while it saved stays, on top of what was saved.
+      setDraft((now) => (now === draft ? saved : now));
       setVersion(res.data.version);
+      if (!cycle) setCreated(true);
       await invalidate();
       showSuccess(t("builder.saved"));
       if (!cycle) router.replace(`/reviews/cycles/${res.data.id}`);
@@ -214,23 +222,23 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
       <Card title={t("builder.basics")}>
         <div className="space-y-1.5">
           <RequiredLabel htmlFor="cycle-name" required>{tCommon("fields.name")}</RequiredLabel>
-          <Input id="cycle-name" value={draft.name} disabled={readOnly} aria-invalid={nameError ? true : undefined}
+          <Input id="cycle-name" value={draft.name} disabled={locked} aria-invalid={nameError ? true : undefined}
             onChange={(e) => { patch({ name: e.target.value }); setNameError(null); }} />
           {nameError && <FieldError>{nameError}</FieldError>}
         </div>
         <div className="space-y-1.5">
           <RequiredLabel htmlFor="cycle-description" required={false}>{tCommon("fields.description")}</RequiredLabel>
-          <Textarea id="cycle-description" rows={2} value={draft.description} disabled={readOnly}
+          <Textarea id="cycle-description" rows={2} value={draft.description} disabled={locked}
             onChange={(e) => patch({ description: e.target.value })} />
         </div>
       </Card>
 
       <Card title={t("builder.who.title")} hint={t("builder.who.hint")}>
         <AudienceBuilder fields={fields} isLoadingFields={fieldsLoading} value={draft.filters}
-          onChange={(filters) => !readOnly && patch({ filters })} />
+          onChange={(filters) => !locked && patch({ filters })} />
         <div className="max-w-xs space-y-1.5">
           <RequiredLabel htmlFor="cycle-eligible" required={false}>{t("copies.date.hiredBefore")}</RequiredLabel>
-          <DatePicker id="cycle-eligible" value={draft.eligibleHiredBefore} disabled={readOnly} clearable
+          <DatePicker id="cycle-eligible" value={draft.eligibleHiredBefore} disabled={locked} clearable
             onChange={(v) => patch({ eligibleHiredBefore: v })} />
           <p className="text-hint text-tertiary">{t("builder.who.hiredHint")}</p>
         </div>
@@ -242,7 +250,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         ) : (
           <div className="divide-y divide-divider">
             {REVIEW_KINDS.map((k) => (
-              <KindRow key={k} kind={k} value={draft.kinds[k]} readOnly={readOnly}
+              <KindRow key={k} kind={k} value={draft.kinds[k]} readOnly={locked}
                 forms={pickableForms(forms.data ?? [], draft.kinds[k].formId, (name) => t("builder.reviews.archivedForm", { name }))}
                 onChange={(p) => patchKind(k, p)} />
             ))}
@@ -264,9 +272,9 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
           {draft.scale.map((p, i) => (
             <li key={i} className="flex items-center gap-2">
               <span className="w-6 text-right text-body font-medium text-tertiary">{i + 1}</span>
-              <Input aria-label={t("builder.scale.point", { number: i + 1 })} value={p.label} disabled={readOnly} className="max-w-sm"
+              <Input aria-label={t("builder.scale.point", { number: i + 1 })} value={p.label} disabled={locked} className="max-w-sm"
                 onChange={(e) => patch({ scale: draft.scale.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)) })} />
-              {!readOnly && draft.scale.length > MIN_POINTS && (
+              {!locked && draft.scale.length > MIN_POINTS && (
                 <Button type="button" variant="ghost" size="icon-sm" aria-label={t("builder.scale.removePoint", { number: i + 1 })}
                   onClick={() => patch({ scale: draft.scale.filter((_, j) => j !== i) })}>
                   <Icon icon={Cancel01Icon} size="sm" />
@@ -275,7 +283,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
             </li>
           ))}
         </ol>
-        {!readOnly && draft.scale.length < MAX_POINTS && (
+        {!locked && draft.scale.length < MAX_POINTS && (
           <Button type="button" variant="ghost" size="sm" className="gap-1 text-secondary"
             onClick={() => patch({ scale: [...draft.scale, { value: draft.scale.length + 1, label: "" }] })}>
             <Icon icon={Add01Icon} size="sm" />
@@ -285,7 +293,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
       </Card>
 
       <Card title={t("builder.results.title")} hint={t("builder.results.hint")}>
-        <RadioGroup value={draft.sharingMode} disabled={readOnly}
+        <RadioGroup value={draft.sharingMode} disabled={locked}
           onValueChange={(v) => patch({ sharingMode: v as CycleDraft["sharingMode"] })} className="space-y-2">
           <label className="flex items-start gap-2 text-body">
             <RadioGroupItem value="MANAGER_SHARES" className="mt-0.5" />
@@ -299,7 +307,7 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
         {draft.sharingMode === "RELEASED_ON_DATE" && (
           <div className="max-w-xs space-y-1.5">
             <RequiredLabel htmlFor="cycle-release" required sometimes>{t("builder.results.releaseDate")}</RequiredLabel>
-            <DatePicker clearable={false} id="cycle-release" value={draft.releaseDate} disabled={readOnly}
+            <DatePicker clearable={false} id="cycle-release" value={draft.releaseDate} disabled={locked}
               onChange={(v) => patch({ releaseDate: v })} />
           </div>
         )}
@@ -313,13 +321,13 @@ export function CycleBuilderContainer({ cycle }: { cycle: Cycle | null }) {
               onChange={(v) => v && patch({ approvalMode: v as ReviewApprovalMode })}
               findLabel={t("builder.results.findApproval")}
               clearable={false}
-              disabled={readOnly}
+              disabled={locked}
             />
           </div>
           {draft.approvalMode === "PERSON" && (
             <div className="space-y-1.5">
               <RequiredLabel htmlFor="cycle-approver" required sometimes>{t("builder.results.approver")}</RequiredLabel>
-              <UserPickerField id="cycle-approver" disabled={readOnly} placeholder={t("builder.results.selectPerson")}
+              <UserPickerField id="cycle-approver" disabled={locked} placeholder={t("builder.results.selectPerson")}
                 value={draft.approverUserId ? { id: draft.approverUserId, firstName: draft.approverName } : null}
                 onChange={(u) => patch({
                   approverUserId: u?.id ?? null,
