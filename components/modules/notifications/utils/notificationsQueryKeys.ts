@@ -1,16 +1,13 @@
+import type { InboxList } from "@/models/notifications";
+
 export const NOTIFICATIONS_QUERY_KEY = "notifications";
 
-/** One filter's pages of the inbox — under the notifications prefix, so invalidating that refetches every filter. */
-export const getNotificationPagesQueryKey = (status: string, category: string | null) =>
-  [NOTIFICATIONS_QUERY_KEY, "list", status, category ?? "all"] as const;
+/** The updates or History — under the notifications prefix, so invalidating that refetches both. */
+export const getNotificationPagesQueryKey = (list: InboxList) => [NOTIFICATIONS_QUERY_KEY, "list", list] as const;
 
-export const getInboxSummaryQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "summary"] as const;
-
-export const getUnreadNotificationsCountQueryKey = () =>
-  [NOTIFICATIONS_QUERY_KEY, "unread-count"] as const;
-
-export const getNotificationPreferencesQueryKey = () =>
-  [NOTIFICATIONS_QUERY_KEY, "preferences"] as const;
+export const getNotificationPreferencesQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "preferences"] as const;
 
 /** What waits on the reader (`/me/actions`) — under the notifications prefix, so answering an inbox line refreshes it. */
 export const getWaitingOnMeQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "waiting"] as const;
+
+export const getWaitingCountQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "waiting-count"] as const;

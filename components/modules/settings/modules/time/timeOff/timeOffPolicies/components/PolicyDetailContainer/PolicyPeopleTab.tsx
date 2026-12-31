@@ -168,7 +168,7 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
                       })}
                     />
                   ) : null}
-                  <UserChip id={one.userId} name={nameOf(one)} avatarUrl={one.person?.avatarUrl} />
+                  <UserChip leading id={one.userId} name={nameOf(one)} avatarUrl={one.person?.avatarUrl} />
                 </span>
                 <SettingsCell quiet>
                   {one.effectiveTo ? t("fromTo", { from, to: formatDate(one.effectiveTo, { style: "medium" }) }) : from}

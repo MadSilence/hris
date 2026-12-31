@@ -98,7 +98,7 @@ export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: st
           <tbody>
             {r.byDepartment.map((d) => (
               <tr key={d.department} className="border-b border-divider last:border-0">
-                <td className="px-4 py-2 text-primary">{d.department}</td>
+                <td className="px-4 py-2 font-semibold text-primary">{d.department}</td>
                 <td className="px-4 py-2">{d.people}</td>
                 <td className="px-4 py-2">{t("run.ofTotal", { count: d.submitted, total: d.total })}</td>
                 <td className="px-4 py-2">{d.shared}</td>
@@ -156,7 +156,7 @@ export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: st
               <tbody>
                 {r.byManager.map((m) => (
                   <tr key={m.manager.userId ?? m.manager.name} className="border-b border-divider last:border-0">
-                    <td className="px-4 py-2 text-primary">{m.manager.name}</td>
+                    <td className="px-4 py-2 font-semibold text-primary">{m.manager.name}</td>
                     <td className="px-4 py-2">{m.people}</td>
                     <td className="px-4 py-2">{m.rated}</td>
                     <td className="px-4 py-2">{formatAverage(m.averageManagerRating)}</td>

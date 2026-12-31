@@ -18,7 +18,6 @@ let mockProfileChanges: ProfileChangeCard[] = [];
 let mockProfileFields: AskedDetail[] = [];
 const mockSkipProfile = jest.fn();
 const mockSaveSettings = jest.fn();
-let mockWeek: { data: undefined; isError: boolean; refetch: jest.Mock } = { data: undefined, isError: false, refetch: jest.fn() };
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock("@tanstack/react-query", () => ({
@@ -30,7 +29,6 @@ jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => 
 jest.mock("@/components/modules/firstRun/hooks", () => ({ useUserSettings: () => ({ data: {} }) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/home/hooks", () => ({
-  useAutomationsWeek: () => mockWeek,
   useSaveHomeSettings: () => ({ mutate: mockSaveSettings }),
 }));
 jest.mock("@/components/modules/notifications/hooks/useWaitingOnMe", () => ({
@@ -88,7 +86,7 @@ describe("WaitingOnYouWidget — details of a profile", () => {
     expect(screen.getByText("New bank account")).toBeInTheDocument();
     expect(screen.getByText("IBAN ending 4417, Account holder Peter Clark")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    await waitFor(() => expect(mockApproveChange).toHaveBeenCalledWith("u1", ["c1", "c2"]));
+    await waitFor(() => expect(mockApproveChange).toHaveBeenCalledWith({ userId: "u1", firstName: "Peter", what: "bank details", ids: ["c1", "c2"] }, expect.anything()));
   });
 
   it("leads from a request for details to the window that holds them", () => {
@@ -181,21 +179,11 @@ describe("WaitingOnYouWidget — nothing in the deck", () => {
   });
   afterEach(() => {
     mockRequests = [request];
-    mockWeek = { data: undefined, isError: false, refetch: jest.fn() };
   });
 
   it("says all is caught up when everything was read", () => {
     render(<WaitingOnYouWidget size="L" />);
     expect(screen.getByText("Nothing waits for your answer.")).toBeInTheDocument();
-  });
-
-  it("says the failed runs could not be read, and reads them again", () => {
-    mockWeek = { data: undefined, isError: true, refetch: jest.fn() };
-    render(<WaitingOnYouWidget size="L" />);
-    expect(screen.getByText("We couldn’t load agents and flows")).toBeInTheDocument();
-    expect(screen.queryByText("Nothing waits for your answer.")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
-    expect(mockWeek.refetch).toHaveBeenCalled();
   });
 });
 

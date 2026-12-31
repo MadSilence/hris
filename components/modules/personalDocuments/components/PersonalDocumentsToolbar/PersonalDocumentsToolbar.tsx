@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Delete02Icon, FileImportIcon, FolderAddIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, File02Icon, FileImportIcon, FolderAddIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, } from "@/components/desact/dropdown-menu";
@@ -13,6 +13,8 @@ type PersonalDocumentsToolbarProps = {
   search: string;
   onSearchChange: (value: string) => void;
   onUploadFromLocal: () => void;
+  /** Absent when no template is published, or the reader may not make a document for this person. */
+  onMakeFromTemplate?: () => void;
   /** Absent for those who may not shape this person's folders. */
   onCreateFolder?: () => void;
   /** Hides the Add menu for a reader — the backend would reject the call anyway. */
@@ -28,6 +30,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
   search,
   onSearchChange,
   onUploadFromLocal,
+  onMakeFromTemplate,
   onCreateFolder,
   canEdit = true,
   onRequest,
@@ -35,6 +38,7 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
 }) => {
   const tSigning = useTranslations("signing");
   const t = useTranslations("organization");
+  const tTemplates = useTranslations("documentTemplates.make");
   const requestHint = useHint("request-document", Boolean(onRequest));
 
   return (
@@ -69,6 +73,12 @@ export const PersonalDocumentsToolbar: React.FC<PersonalDocumentsToolbarProps> =
                 <Icon icon={Upload01Icon} size="sm" />
                 {t("documents.container.uploadFiles")}
               </DropdownMenuItem>
+              {onMakeFromTemplate && (
+                <DropdownMenuItem onClick={onMakeFromTemplate} className="cursor-pointer">
+                  <Icon icon={File02Icon} size="sm" />
+                  {tTemplates("menu")}
+                </DropdownMenuItem>
+              )}
               {onCreateFolder && (
                 <DropdownMenuItem onClick={onCreateFolder} className="cursor-pointer">
                   <Icon icon={FolderAddIcon} size="sm" />

@@ -2,7 +2,8 @@ import { errorCodes } from "@/lib/errors/codes";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
-import type { AgentDraft, AnswerBlock, FormDraft, HubDraft, PolicyDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
+import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
+import type { AgentDraft, AnswerBlock, DocumentDraft, FormDraft, HubDraft, PolicyDraft, TemplateDraft, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
 import type { DataBlock } from "../model/blocks";
 import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
 import type { AutomationDefinition } from "@/models/automations";
@@ -26,6 +27,8 @@ export type AskInput = {
 export type TurnEvent =
   | { type: "working"; line: string; done: string }
   | { type: "answer"; blocks: AnswerBlock[] }
+  /** Changes for the editor that has this template open. */
+  | { type: "templateEdit"; edit: TemplateEditEvent }
   | { type: "conversation"; id: string };
 
 /** Why the server stopped an answer early. */
@@ -52,6 +55,10 @@ export type LiveWords = {
   formIntro: string;
   /** The same over a drafted Lifecycle template. */
   templateIntro: string;
+  /** The same over a drafted document template. */
+  documentIntro: string;
+  /** What the answer says over changes marked in the open template. */
+  templateChanged: (count: number) => string;
   /** The same over a drafted hub post or handbook page. */
   hubIntro: string;
   /** The same over a drafted leave policy. */
@@ -109,6 +116,8 @@ type ServerEvent =
   | { type: "agent"; agent: AgentDraft }
   | { type: "formDraft"; form: FormDraft }
   | { type: "templateDraft"; template: TemplateDraft }
+  | { type: "documentDraft"; document: DocumentDraft }
+  | { type: "templateEdit"; edit: TemplateEditEvent }
   | { type: "hubDraft"; hub: HubDraft }
   | { type: "policyDraft"; policy: PolicyDraft }
   | { type: "stopped"; reason: StopWhy }
@@ -221,7 +230,7 @@ const askedOn = (context: ChatContext | null) =>
       ? { kind: "page" as const, page: context.page, count: context.count ?? null }
       : context.kind === "selection"
         ? { kind: "selection" as const, page: context.origin, count: context.count, noun: context.noun, ids: context.ids?.slice(0, 50) }
-        : { kind: "named" as const, page: context.origin, name: context.name };
+        : { kind: "named" as const, page: context.origin, name: context.name, templateId: context.templateId };
 
 /**
  * The live answer. Text arrives in pieces and is shown whole at the end, with the cards the assistant prepared and,
@@ -259,6 +268,7 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
   const cards: AnswerBlock[] = [];
   const partial: AnswerBlock[] = [];
   const notes: AnswerBlock[] = [];
+  let changed = 0;
   let failed = false;
   let conversation = input.conversationId;
   for await (const event of lines(response.body)) {
@@ -306,6 +316,13 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
       case "templateDraft":
         cards.push({ kind: "templateDraft", id: id(), state: "draft", template: event.template });
         break;
+      case "documentDraft":
+        cards.push({ kind: "documentDraft", id: id(), state: "draft", draft: event.document });
+        break;
+      case "templateEdit":
+        changed += event.edit.changes.length;
+        yield { type: "templateEdit", edit: event.edit };
+        break;
       case "hubDraft":
         cards.push({ kind: "hubDraft", id: id(), state: "draft", draft: event.hub });
         break;
@@ -338,7 +355,11 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
             ? words.hubIntro
             : cards.some((c) => c.kind === "policyDraft")
               ? words.policyIntro
-              : text.trim();
+              : cards.some((c) => c.kind === "documentDraft")
+                ? words.documentIntro
+                : changed > 0
+                  ? words.templateChanged(changed)
+                  : text.trim();
   const blocks: AnswerBlock[] = [
     ...unread,
     ...(said ? [{ kind: "text" as const, text: said }] : []),

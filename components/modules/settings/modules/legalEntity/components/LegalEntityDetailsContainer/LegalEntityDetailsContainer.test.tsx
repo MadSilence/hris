@@ -25,7 +25,7 @@ jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({
 }));
 jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
   useDocumentTemplates: () => ({
-    data: [{ id: "new", name: "Employment contract", isActive: true }, { id: "gone", name: "Retired", isActive: false }],
+    data: [{ id: "new", name: "Employment contract", archivedAt: null, published: { number: 1 } }, { id: "gone", name: "Retired", archivedAt: "2026-01-02T10:00:00Z", published: { number: 1 } }],
   }),
 }));
 jest.mock("@/components/modules/settings/modules/places/PlacePage", () => ({

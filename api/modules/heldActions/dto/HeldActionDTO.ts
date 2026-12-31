@@ -39,6 +39,8 @@ export const HELD_ACTION_KINDS = [
   "REVIEW_FORM_ARCHIVE",
   "AUTOMATION_ARCHIVE",
   "PROFILE_DETAILS_REQUEST",
+  "PROFILE_CHANGE_APPROVE",
+  "DOCUMENT_TEMPLATE_ARCHIVE",
 ] as const;
 
 export type HeldActionKind = (typeof HELD_ACTION_KINDS)[number];

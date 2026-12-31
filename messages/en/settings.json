@@ -392,7 +392,10 @@
         "TimeOffUnanswered": "the check of unanswered requests",
         "WebhookDeliveryRetention": "the webhook clean-up",
         "WebhookDeliveryWorker": "the webhook sender",
-        "other": "a background process"
+        "other": "a background process",
+        "DOCUMENT_SENDING": "documents sent to many people",
+        "DOCUMENT_TEMPLATE_IMPORT": "a document import",
+        "TemplateImportSchedule": "a document import"
       }
     },
     "detail": {

@@ -124,7 +124,7 @@ export const AdjustBalancesDialog: FC<{
                   return (
                     <tr key={one.id} className="border-t border-divider">
                       <td className="max-w-0 py-2.5 pr-3 text-primary">
-                        <span className="block truncate">{one.person?.name ?? tPeople("unnamed")}</span>
+                        <span className="block truncate font-semibold">{one.person?.name ?? tPeople("unnamed")}</span>
                         {below > 0 && (
                           <span role="status" className="block text-hint text-status-pending-text">
                             {tLeave("belowAllowed", { count: below, unit: unit === TimeOffPolicyUnit.Hours ? "hours" : "days" })}

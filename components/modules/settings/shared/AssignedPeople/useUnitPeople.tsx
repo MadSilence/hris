@@ -103,7 +103,7 @@ export const useUnitPeople = (
       }
     >
       <SettingsCell>
-        <UserChip id={person.id} name={nameOf(person)} avatarUrl={person.avatarUrl} />
+        <UserChip leading id={person.id} name={nameOf(person)} avatarUrl={person.avatarUrl} />
       </SettingsCell>
       <SettingsCell quiet={isPlace}>{person.jobName}</SettingsCell>
       <SettingsCell quiet>{person[value]}</SettingsCell>

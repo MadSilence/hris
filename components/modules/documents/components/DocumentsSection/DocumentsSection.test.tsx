@@ -1,13 +1,18 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import type { DocumentRequestRow, EnvelopeDTO, SectionDocumentRow, SectionSigningRow } from "@/api/modules/signing/dto";
 import { resetDisplayPreferences, setDisplayPreferences } from "@/lib/date";
 import { partialMock } from "@/test/types";
+import type { DocumentSendingDTO, SendingNotDelivered } from "@/api/modules/documentSendings/dto";
+import { dismissSendingAction } from "@/components/modules/documentSendings/actions";
+import { ActionStatus } from "@/components/models/ActionStatus";
 import { DocumentsSection } from "./DocumentsSection";
 
 let mockMayAsk = true;
 let mockRows: SectionDocumentRow[] = [];
 let mockSignings: SectionSigningRow[] = [];
 let mockRequests: DocumentRequestRow[] = [];
+let mockSendings: DocumentSendingDTO[] = [];
+let mockNotDelivered: SendingNotDelivered[] = [];
 const mockSend = jest.fn();
 
 jest.mock("next/navigation", () => ({
@@ -31,6 +36,12 @@ jest.mock("@/components/modules/signing/hooks/useSigning", () => ({
   useInvalidateSigning: () => jest.fn(),
   useSigningHistory: () => ({ data: [] }),
 }));
+jest.mock("@/components/modules/documentSendings/hooks", () => ({
+  useDocumentSendings: () => ({ data: mockSendings }),
+  useNotDelivered: () => ({ data: mockNotDelivered }),
+  useWhenSent: () => undefined,
+}));
+jest.mock("@/components/modules/documentSendings/actions", () => ({ dismissSendingAction: jest.fn() }));
 jest.mock("@/components/modules/demo", () => ({ useIsDemo: () => false }));
 jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () => undefined }));
 jest.mock("@/components/ui/PersonAvatar", () => ({ PersonAvatar: () => null }));
@@ -76,6 +87,8 @@ beforeEach(() => {
   mockRows = [];
   mockSignings = [];
   mockRequests = [];
+  mockSendings = [];
+  mockNotDelivered = [];
   mockSend.mockClear();
 });
 
@@ -148,4 +161,54 @@ it("counts the days to a due date from the reader's today, not the browser's", (
     resetDisplayPreferences();
     jest.useRealTimers();
   }
+});
+
+const sending = (over: Partial<DocumentSendingDTO>) => partialMock<DocumentSendingDTO>({
+  id: "s1", title: "Company car policy", status: "SENT", to: "EVERYONE", person: null, toLabel: null, expiresAt: "2027-01-29T10:00:00Z",
+  total: 245, done: 245, reached: 242, signed: 12, waiting: 230, skipped: 3, ...over,
+});
+
+it("offers Send for signature on every view, only to a reader who may ask somebody", () => {
+  for (const view of ["all", "expiring", "signing", "requests"] as const) {
+    mockSignings = [signing({})];
+    const { unmount } = render(<DocumentsSection initialView={view} />);
+    expect(screen.getByRole("button", { name: "Send for signature" })).toBeInTheDocument();
+    unmount();
+  }
+  mockMayAsk = false;
+  render(<DocumentsSection initialView="all" />);
+  expect(screen.queryByRole("button", { name: "Send for signature" })).not.toBeInTheDocument();
+});
+
+it("shows a sending on its way as one row with its progress", () => {
+  mockSendings = [sending({ status: "SENDING", done: 122, skipped: 1 })];
+  render(<DocumentsSection initialView="signing" />);
+  expect(screen.getByRole("progressbar", { name: "122 of 245 sent" })).toHaveAttribute("aria-valuenow", "122");
+  expect(screen.getByText("Sending…")).toBeInTheDocument();
+  expect(screen.queryByText(/didn’t get it/)).not.toBeInTheDocument();
+});
+
+it("shows a sent one with how many signed, and who was left out", () => {
+  mockSendings = [sending({})];
+  render(<DocumentsSection initialView="signing" />);
+  expect(screen.getByText("Everyone")).toBeInTheDocument();
+  expect(screen.getByText("230 people")).toBeInTheDocument();
+  expect(screen.getByText("12 of 242 signed")).toBeInTheDocument();
+  expect(screen.getByText("3 didn’t get it")).toBeInTheDocument();
+  expect(screen.getByRole("link", { name: "See who" })).toHaveAttribute("href", "/documents/sendings/s1?left-out=1");
+});
+
+it("says on top who did not get a document, except on Out for signature, and can be cleared", async () => {
+  jest.mocked(dismissSendingAction).mockResolvedValue({ status: ActionStatus.SUCCESS });
+  mockNotDelivered = [{ sendingId: "s1", title: "Company car policy", skipped: 1, total: 245, sentAt: "2026-12-30T10:00:00Z" }];
+  const { unmount } = render(<DocumentsSection initialView="signing" />);
+  expect(screen.queryByText(/didn’t get Company car policy/)).not.toBeInTheDocument();
+  unmount();
+
+  render(<DocumentsSection initialView="requests" />);
+  expect(screen.getByText("1 person didn’t get Company car policy")).toBeInTheDocument();
+  await act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Clear “Company car policy”" }));
+  });
+  expect(dismissSendingAction).toHaveBeenCalledWith("s1");
 });

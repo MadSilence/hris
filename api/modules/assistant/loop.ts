@@ -12,11 +12,12 @@ import { ApiError, UnauthorizedError } from "@/components/clients/exceptions";
 import { isOperationError, operationsFor, runOperation } from "@/api/modules/operations";
 import { withHealthData } from "@/api/modules/operations/healthScope";
 import { modelClient } from "./client";
-import { SYSTEM_PROMPT, attachedFile, turnContext, type AskedOn } from "./prompt";
+import { SYSTEM_PROMPT, attachedFile, openTemplateOf, turnContext, type AskedOn } from "./prompt";
 import { blocksFor, partialOf, SHOW_TOOL, SHOW_TOOL_NAME, type ShowInput, type ToolRun } from "./answerBlocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import type { AgentCard } from "@/api/modules/operations/propose/draftAgent";
 import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
+import { documentDraftOf, templateEditOf, type DocumentDraftCard, type TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { formDraftOf, type FormDraftCard } from "@/api/modules/operations/propose/draftForm";
 import { hubDraftOf, type HubDraftCard } from "@/api/modules/operations/propose/draftHub";
 import { policyDraftOf, type PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
@@ -64,6 +65,10 @@ export type ChatEvent =
   | { type: "templateDraft"; template: TemplateDraftCard }
   /** A hub post or handbook page: published only by the person, in the hub's own editor. */
   | { type: "hubDraft"; hub: HubDraftCard }
+  /** A document template: created only when the card opens it in the editor. */
+  | { type: "documentDraft"; document: DocumentDraftCard }
+  /** Changes to the template open in the editor: nothing is in its text until the person keeps them there. */
+  | { type: "templateEdit"; edit: TemplateEditEvent }
   /** A leave policy: stored only when the person saves it in the policy window. */
   | { type: "policyDraft"; policy: PolicyDraftCard }
   | { type: "stopped"; reason: StopReason }
@@ -143,6 +148,10 @@ const forModel = (raw: unknown): unknown => {
   const hub = hubDraftOf(value);
   // Its text is in the model's own call already, and a long one would be paid for twice.
   if (hub) return { drafted: hub.title, note: (value as { note?: unknown }).note };
+  const document = documentDraftOf(value);
+  if (document) return { drafted: document.name, note: (value as { note?: unknown }).note };
+  const edit = templateEditOf(value);
+  if (edit) return { changed: edit.changes.length, note: "Marked in the text. The person keeps or undoes each change there." };
   if (typeof value !== "object" || value === null || !("proposal" in value)) return value;
   const { proposal, ...rest } = value as { proposal: ProposalResult };
   const { card: _card, edit: _edit, flow: _flow, ...kept } = proposal ?? {};
@@ -355,6 +364,9 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
             draftModel: start.models.draft,
             maxTokens: start.limits.maxTokens,
             question: input.question,
+            personId: start.context.personId,
+            files: (input.files ?? []).map((f) => attachedFile(f.name, f.text)),
+            openTemplateId: openTemplateOf(input.askedOn),
             today: `${start.context.today} (${start.context.companyZone})`,
           };
           const value = await withTurn(turn, () =>
@@ -381,6 +393,13 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
             proposals++;
             emit({ type: "hubDraft", hub });
           }
+          const document = documentDraftOf(value);
+          if (document) {
+            proposals++;
+            emit({ type: "documentDraft", document });
+          }
+          const edit = templateEditOf(value);
+          if (edit) emit({ type: "templateEdit", edit });
           const policy = policyDraftOf(value);
           if (policy) {
             proposals++;

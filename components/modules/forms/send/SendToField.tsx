@@ -48,13 +48,17 @@ export const SendToField: React.FC<{
   value: To;
   onChange: (next: To) => void;
   onLabel: (label: string | null) => void;
-  preview: AudiencePreview | undefined;
+  preview: Pick<AudiencePreview, "count" | "people"> | undefined;
   previewLoading: boolean;
   /** The count could not be read: said where the count goes. */
   previewError: string | null;
   onSeeWho: () => void;
   error: string | null;
-}> = ({ value, onChange, onLabel, preview, previewLoading, previewError, onSeeWho, error }) => {
+  /** The buttons and the conditions under the field, for a narrow column. */
+  stacked?: boolean;
+  /** In place of "{n} people get the form", for something that is not a form. */
+  countText?: React.ReactNode;
+}> = ({ value, onChange, onLabel, preview, previewLoading, previewError, onSeeWho, error, stacked = false, countText }) => {
   const t = useTranslations("formsAnswers");
   const tCommon = useTranslations("common");
   const fields = useUserFields();
@@ -96,8 +100,8 @@ export const SendToField: React.FC<{
       <label htmlFor={fieldId} className="text-label font-medium text-primary">
         {t("send.to")}
       </label>
-      <div ref={rowRef} className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
+      <div ref={rowRef} className={cn("flex items-start gap-2", stacked && "flex-wrap")}>
+        <div className={cn("min-w-0 flex-1", stacked && "basis-full")}>
           {value.everyone ? (
             <div
               className={cn(
@@ -165,6 +169,7 @@ export const SendToField: React.FC<{
             isLoadingFields={fields.isLoading}
             value={draftFilters}
             onChange={setDraftFilters}
+            layout={stacked ? "stacked" : "line"}
             actions={
               <>
                 <Button
@@ -233,7 +238,7 @@ export const SendToField: React.FC<{
             <span>{t("send.noOne")}</span>
           ) : count !== undefined && preview ? (
             <>
-              <span>{t.rich("send.count", { count, b: (chunks) => <b className="font-semibold text-primary">{chunks}</b> })}</span>
+              <span>{countText ?? t.rich("send.count", { count, b: (chunks) => <b className="font-semibold text-primary">{chunks}</b> })}</span>
               <span aria-hidden>·</span>
               <Button type="button" variant="link" size="sm" className="text-label font-medium" onClick={onSeeWho}>
                 {t("send.seeWho")}

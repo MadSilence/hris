@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { FieldError, FieldErrorProvider } from "@/components/desact/field-error";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
+import BackLink from "@/components/layout/BackLink";
 import SettingsTrail, { type SettingsTrailStep } from "@/components/layout/SettingsTrail";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
@@ -13,6 +14,8 @@ import { cn } from "@/lib/cn";
 export const SettingsPage: React.FC<{
   title: string;
   steps?: SettingsTrailStep[];
+  /** Opened from a list outside the settings: the way back to it takes the trail's place. */
+  back?: { href: string; label: string };
   /** Before the title: what sets this one apart — the headquarters' house. */
   mark?: React.ReactNode;
   /** After the title: its status. The name then takes a second line rather than being cut on the first. */
@@ -24,9 +27,9 @@ export const SettingsPage: React.FC<{
   /** Under the title, `SettingsTabs`. */
   tabs?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ title, steps, mark, after, under, action, tabs, children }) => (
+}> = ({ title, steps, back, mark, after, under, action, tabs, children }) => (
   <div className="flex min-h-(--page-fill-height) flex-col">
-    <SettingsTrail steps={steps} current={title} className="-mt-1" />
+    {back ? <BackLink parent={back} className="-mt-1" /> : <SettingsTrail steps={steps} current={title} className="-mt-1" />}
     <div className="mt-5 grid min-h-12 grid-cols-[1fr_minmax(0,auto)_1fr] items-center gap-4 max-sm:grid-cols-1 max-sm:justify-items-center">
       <div className="col-start-2 flex max-w-full min-w-0 items-center gap-3 text-accent-text max-sm:col-start-1">
         {mark}

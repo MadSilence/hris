@@ -321,7 +321,7 @@ const RunsTable: React.FC<{
                             <PersonName
                               id={run.person?.id}
                               title={run.person?.name ?? undefined}
-                              className="block truncate text-body font-medium text-primary"
+                              className="block truncate text-body font-semibold text-primary"
                             >
                               {run.person?.name ?? t("card.someone")}
                             </PersonName>

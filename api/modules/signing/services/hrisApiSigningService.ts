@@ -3,6 +3,7 @@ import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/r
 import type {
   EnvelopeDTO,
   DocumentRequestPayload,
+  FillInValues,
   NoteFieldsPayload,
   SectionDocumentsQuery,
   SectionFilterQuery,
@@ -36,6 +37,7 @@ export class HrisApiSigningService {
   sendCode = (id: string, browserToken: string) => hrisApiSigningClient.sendCode(id, browserToken);
   checkCode = (id: string, code: string, browserToken: string) => hrisApiSigningClient.checkCode(id, code, browserToken);
   sign = (id: string, body: SignatureSubmission) => oneWithPhotos(hrisApiSigningClient.sign(id, body));
+  checkFillIns = (id: string, values: FillInValues) => hrisApiSigningClient.checkFillIns(id, values);
   decline = (id: string, reason: string) => oneWithPhotos(hrisApiSigningClient.decline(id, reason));
   drawingLink = (id: string) => hrisApiSigningClient.drawingLink(id);
   drawing = (id: string) => hrisApiSigningClient.drawing(id);
@@ -47,6 +49,7 @@ export class HrisApiSigningService {
   guestCheckCode = (token: string, code: string, browserToken: string) =>
     hrisApiSigningClient.guestCheckCode(token, code, browserToken);
   guestSign = (token: string, body: SignatureSubmission) => hrisApiSigningClient.guestSign(token, body);
+  guestCheckFillIns = (token: string, values: FillInValues) => hrisApiSigningClient.guestCheckFillIns(token, values);
   guestDecline = (token: string, reason: string) => hrisApiSigningClient.guestDecline(token, reason);
   guestDrawingLink = (token: string) => hrisApiSigningClient.guestDrawingLink(token);
   guestDrawing = (token: string) => hrisApiSigningClient.guestDrawing(token);
@@ -59,6 +62,8 @@ export class HrisApiSigningService {
     hrisApiSigningClient.joinerCheckCode(token, taskId, code, browserToken);
   joinerSign = (token: string, taskId: string, body: SignatureSubmission) =>
     hrisApiSigningClient.joinerSign(token, taskId, body);
+  joinerCheckFillIns = (token: string, taskId: string, values: FillInValues) =>
+    hrisApiSigningClient.joinerCheckFillIns(token, taskId, values);
   joinerDrawingLink = (token: string, taskId: string) => hrisApiSigningClient.joinerDrawingLink(token, taskId);
   joinerDrawing = (token: string, taskId: string) => hrisApiSigningClient.joinerDrawing(token, taskId);
 
@@ -92,7 +97,7 @@ export class HrisApiSigningService {
 
   updateDetails = (documentId: string, body: { expiresOn?: string | null; clearExpiresOn?: boolean; description?: string | null }) =>
     hrisApiSigningClient.updateDetails(documentId, body);
-  templates = () => hrisApiSigningClient.templates();
+  templates = async () => hrisApiSigningClient.templates();
   request = (body: DocumentRequestPayload) => hrisApiSigningClient.request(body);
   noteFields = (body: NoteFieldsPayload) => hrisApiSigningClient.noteFields(body);
   uploadForRequest = (taskId: string, file: File, expiresOn: string | null) =>

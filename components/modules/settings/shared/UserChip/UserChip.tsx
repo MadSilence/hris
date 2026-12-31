@@ -12,6 +12,8 @@ export interface UserChipProps {
   name: string;
   avatarUrl?: string | null;
   className?: string;
+  /** The name a table's row is read by, in its first column. */
+  leading?: boolean;
 }
 
 export default function UserChip({
@@ -19,6 +21,7 @@ export default function UserChip({
   name,
   avatarUrl,
   className,
+  leading = false,
 }: UserChipProps) {
   const inner = (
     <>
@@ -29,7 +32,10 @@ export default function UserChip({
       {/* Cut with … only when there is no room, and then whole in a light tooltip. */}
       <TruncatedText
         text={name}
-        className="text-body font-medium text-primary transition-colors duration-(--duration-hover) group-hover/chip:text-accent-text group-focus-visible/chip:text-accent-text"
+        className={cn(
+          "text-body text-primary transition-colors duration-(--duration-hover) group-hover/chip:text-accent-text group-focus-visible/chip:text-accent-text",
+          leading ? "font-semibold" : "font-medium",
+        )}
       />
     </>
   );

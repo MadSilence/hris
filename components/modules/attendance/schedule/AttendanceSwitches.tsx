@@ -149,7 +149,7 @@ export const NotLoggingPeople: React.FC = () => {
               <li key={person.id} className="flex items-center gap-3 px-4 py-3">
                 <PersonAvatar name={name} avatarUrl={person.avatarUrl} size={32} />
                 <div className="min-w-0 flex-1">
-                  <PersonName id={person.id} name={name} className="block truncate text-body font-medium text-primary" />
+                  <PersonName id={person.id} name={name} className="block truncate text-body font-semibold text-primary" />
                   {person.jobTitle && <p className="truncate text-hint text-tertiary">{person.jobTitle}</p>}
                 </div>
                 {person.canTurnOn && (

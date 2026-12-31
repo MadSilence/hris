@@ -31,7 +31,7 @@ export type DeclineTarget = {
   /** The policy as the reader sees it; absent, "Time off". */
   policyName?: string | null;
   policyColor?: string | null;
-  /** The requester's first name: "Decline Rūta’s time off?", "Rūta sees this". */
+  /** The requester's first name: "Decline Rūta’s time off?", "Rūta sees it". */
   firstName?: string | null;
 };
 
@@ -58,6 +58,7 @@ export const DeclineLeaveDialog: React.FC<{
   const [submitting, setSubmitting] = React.useState(false);
   const pending = reject.isPending || submitting;
   const commentId = React.useId();
+  const name = target?.firstName?.trim() || null;
 
   React.useEffect(() => {
     setComment("");
@@ -80,7 +81,7 @@ export const DeclineLeaveDialog: React.FC<{
         });
       }
       invalidateNotifications();
-      showSuccess(t("full.declinedToast"));
+      showSuccess(name ? t("full.declinedNamed", { name }) : t("full.declinedToast"));
       await onDeclined?.();
       onClose();
     } catch (e) {
@@ -89,8 +90,6 @@ export const DeclineLeaveDialog: React.FC<{
       setSubmitting(false);
     }
   };
-
-  const name = target?.firstName?.trim() || null;
 
   return (
     <Dialog open={target !== null} onOpenChange={(open) => { if (!open && !pending) onClose(); }}>

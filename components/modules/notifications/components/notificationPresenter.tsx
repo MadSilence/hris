@@ -1,8 +1,8 @@
 import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
-import { formatShortDate, formatShortRange, formatTimeOfDay, localToday } from "@/lib/date";
+import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { Alert02Icon, Briefcase01Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
+import { Alert02Icon, Briefcase01Icon, Calendar03Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { HELD_ACTION_KINDS, type HeldActionKind } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
 import { belowLimitHref } from "@/components/modules/calendar/lib/calendarUrlState";
@@ -26,21 +26,19 @@ export type NotificationPresentation = {
   message: string;
   icon: IconSvgElement;
   href: string | null;
-  /** What kind of message this is, where its category would say too little ("Reminder" beside "Log your hours"). */
-  kind?: string;
 };
 
-const str = (v: unknown): string => (v == null ? "" : String(v));
+export const str = (v: unknown): string => (v == null ? "" : String(v));
 
 /** A select argument: whether an optional part of the sentence is there. */
-const has = (v: unknown): "yes" | "no" => (str(v).trim() ? "yes" : "no");
+export const has = (v: unknown): "yes" | "no" => (str(v).trim() ? "yes" : "no");
 const yesNo = (b: boolean): "yes" | "no" => (b ? "yes" : "no");
 
 /** What an event carries. */
-type Params = Record<string, unknown>;
+export type Params = Record<string, unknown>;
 
 /** The arguments of an inline `{count, plural, … {{amount} days}}`: the plural by the number, the number as people write it. */
-const dayArgs = (p: Params, amount: string, language?: string): { count: number; amount: string; unit: "HOURS" | "DAYS" } => {
+export const dayArgs = (p: Params, amount: string, language?: string): { count: number; amount: string; unit: "HOURS" | "DAYS" } => {
   const unit = p.unit === "HOURS" ? "HOURS" : "DAYS";
   const n = Number(amount);
   if (!Number.isFinite(n)) return { count: 0, amount, unit };
@@ -58,14 +56,14 @@ const signedDays = (t: NotificationsTranslator, p: Params, amount: string, langu
  * "Sat, Nov 30"), the year only when it is not this one — never the numeric table format.
  * Every type goes through here, so a new one gets it too.
  */
-const sentenceDate = (value: unknown, language?: string): string =>
+export const sentenceDate = (value: unknown, language?: string): string =>
   str(value) ? formatShortDate(str(value), { weekday: true, language }) : "";
 
 /**
  * A leave's dates in a sentence, with its halves when the event carries them — the server writes `startPart` /
  * `endPart` only for a part of a day: "Thu, 11 Dec, first half", "Thu, 11 Dec second half – Sat, 13 Dec".
  */
-const dates = (p: Params, t: NotificationsTranslator, language?: string): string => {
+export const dates = (p: Params, t: NotificationsTranslator, language?: string): string => {
   if (!str(p.startDate)) return "";
   const start = str(p.startDate);
   const end = str(p.endDate) || start;
@@ -136,6 +134,13 @@ const pauseReason = (reason: unknown): string =>
 /** A formatted due date, with its select. */
 const dueOn = (value: unknown, language?: string) => ({ hasDue: has(value), due: sentenceDate(value, language) });
 
+/** "1 day added, 1 moved", as the counts of one change of a country's holidays. */
+export const holidayDays = (p: Params) => {
+  const added = Number(p.added) || 0;
+  const moved = Number(p.moved) || 0;
+  return { added, moved, removed: Number(p.removed) || 0, both: added + moved };
+};
+
 /** The kinds a held answer can be (`HeldActionKind`); anything else reads as "your answer". */
 const isHeldKind = (kind: string): kind is HeldActionKind => (HELD_ACTION_KINDS as readonly string[]).includes(kind);
 
@@ -149,6 +154,7 @@ const HELD_TARGET_HREF: Record<HeldActionKind, (targetId: string) => string | nu
   HUB_POST_UNPUBLISH: () => "/hub/manage/posts",
   DOCUMENT_REQUEST: (id) => `/organization/people/${id}/documents`,
   PROFILE_DETAILS_REQUEST: (id) => `/organization/people/${id}/personal`,
+  PROFILE_CHANGE_APPROVE: (id) => `/organization/people/${id}/personal`,
   REPORT_UNSHARE: (id) => `/reports/${id}`,
   AUTOMATION_TURN_ON: (id) => `/automations/${id}`,
   AUTOMATION_TURN_OFF: (id) => `/automations/${id}`,
@@ -173,6 +179,7 @@ const HELD_TARGET_HREF: Record<HeldActionKind, (targetId: string) => string | nu
   PROCESS_TEMPLATE_ARCHIVE: (id) => `/processes/templates/${id}`,
   REVIEW_FORM_ARCHIVE: (id) => `/reviews/forms/${id}`,
   AUTOMATION_ARCHIVE: (id) => `/automations/${id}`,
+  DOCUMENT_TEMPLATE_ARCHIVE: (id) => `/settings/people/document-templates/${id}`,
   PEOPLE_VIEW_DELETE: () => "/organization/people",
   CALENDAR_VIEW_DELETE: () => "/calendar",
   ATTENDANCE_VIEW_DELETE: () => "/attendance",
@@ -193,6 +200,14 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
   const cycle = str(p.cycleName) || t("fallback.aReviewCycle");
 
   switch (n.type) {
+    case "PUBLIC_HOLIDAYS_CHANGED":
+      return {
+        title: t("presenter.holidaysChanged.title", { country: str(p.country) }),
+        message: t("presenter.holidaysChanged.message", holidayDays(p)),
+        icon: Calendar03Icon,
+        // The calendar reads the change back from the notification to ring its days.
+        href: str(p.calendarId) ? `/settings/time/public-holidays/${str(p.calendarId)}?change=${n.id}` : null,
+      };
     case "TIMEOFF_APPROVAL_REQUESTED": {
       // Opens the request itself, where Approve and Decline are, rather than the person's time-off tab,
       // which an approver without a role over them may not be able to open.
@@ -1150,7 +1165,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         }),
         icon: Clock01Icon,
         href: userId ? `/organization/people/${userId}/attendance?${query}` : "/",
-        kind: t("presenter.hoursReminded.kind"),
       };
     }
     case "HOME_ADDRESS_ASKED":
@@ -1340,6 +1354,16 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: heldTargetHref(kind, str(n.targetId) || str(p.targetId)),
       };
     }
+    // Lines of what the reader answered or gave themself: the person or the profile it was about.
+    case "PROFILE_CHANGE_ANSWERED":
+      return {
+        title: t("presenter.profileChangeAnswered.title"),
+        message: t("presenter.profileChangeAnswered.message", { name: str(p.personName) }),
+        icon: UserGroupIcon,
+        href: ownProfile(n.targetId),
+      };
+    case "PROFILE_FINISHED":
+      return { title: t("presenter.profileFinished.title"), message: t("presenter.profileFinished.message"), icon: CheckmarkCircle02Icon, href: ownProfile(n.targetId) };
     default:
       return {
         // An unknown type shows its own code, humanised — there is no text for it to translate.
@@ -1350,56 +1374,4 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         href: null,
       };
   }
-};
-
-const CATEGORY_KEYS = {
-  APPROVALS: "categories.APPROVALS",
-  ORG_CHANGES: "categories.ORG_CHANGES",
-  DOCUMENTS: "categories.DOCUMENTS",
-  TASKS: "categories.TASKS",
-  POLICIES: "categories.POLICIES",
-  SYSTEM: "categories.SYSTEM",
-  COMPANY_NEWS: "categories.COMPANY_NEWS",
-} as const;
-
-/** Friendly label for a notification category (falls back to a humanized key for unknown ones). */
-export const categoryLabel = (category: string, t: NotificationsTranslator): string =>
-  category in CATEGORY_KEYS
-    ? t(CATEGORY_KEYS[category as keyof typeof CATEGORY_KEYS])
-    : category.replaceAll("_", " ").toLowerCase();
-
-export type DateGroupKey = "today" | "yesterday" | "week" | "earlier";
-export type DateGroup = { key: DateGroupKey; order: number };
-
-/**
- * Buckets a notification's timestamp into a coarse date section for grouped rendering
- * (Today / Yesterday / This week / Earlier — `inbox.dateGroup.<key>`). `order` gives a stable sort, newest bucket first.
- */
-export const dateGroup = (iso: string): DateGroup => {
-  const then = new Date(iso);
-  if (Number.isNaN(then.getTime())) return { key: "earlier", order: 3 };
-
-  const startOfToday = localToday();
-  const dayMs = 24 * 60 * 60 * 1000;
-  const diffDays = Math.floor((startOfToday.getTime() - then.getTime()) / dayMs);
-
-  if (then.getTime() >= startOfToday.getTime()) return { key: "today", order: 0 };
-  if (diffDays < 1) return { key: "yesterday", order: 1 };
-  if (diffDays < 7) return { key: "week", order: 2 };
-  return { key: "earlier", order: 3 };
-};
-
-export const timeAgo = (iso: string, t: NotificationsTranslator, language?: string): string => {
-  const then = new Date(iso).getTime();
-  if (Number.isNaN(then)) return "";
-  const secs = Math.max(0, Math.floor((Date.now() - then) / 1000));
-  if (secs < 60) return t("inbox.timeAgo.justNow");
-  const mins = Math.floor(secs / 60);
-  if (mins < 60) return t("inbox.timeAgo.minutes", { count: mins });
-  const hours = Math.floor(mins / 60);
-  if (hours < 24) return t("inbox.timeAgo.hours", { count: hours });
-  const days = Math.floor(hours / 24);
-  if (days < 7) return t("inbox.timeAgo.days", { count: days });
-  // Older than a week: the short date, in words, its year only when it is not this year's.
-  return formatShortDate(iso, { language });
 };

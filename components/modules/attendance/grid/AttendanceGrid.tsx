@@ -127,7 +127,7 @@ const Row = memo<{
     >
       <div role="rowheader" className={cn(PINNED, "left-0 gap-3 pr-3 after:left-full after:bg-linear-to-r", FADE_START)} style={{ width: PERSON_W }}>
         <PersonAvatar name={name} avatarUrl={row.person.avatarUrl} size="row" />
-        <PersonName id={row.person.id} name={name} title={name} className="truncate text-body font-medium text-primary" />
+        <PersonName id={row.person.id} name={name} title={name} className="truncate text-body font-semibold text-primary" />
       </div>
       <div role="cell" className="shrink-0">
         <DayRow

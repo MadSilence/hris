@@ -5,7 +5,7 @@ summary: Find the time off requests waiting for you, approve or decline them, an
 audience: [manager, admin]
 routes: ["/inbox", "/dashboard"]
 keywords: [approve, decline, reject, approval, leave request, manager, waiting on you, cancellation]
-updated: 2026-12-23
+updated: 2026-12-31
 ---
 
 When someone's time off needs your answer, you are notified with **Time off approval requested**. Who approves is set on each leave policy: usually the person's manager, sometimes the manager's manager, the lead of their department, the lead of a team they are in, or a named colleague, and sometimes several people. A policy can also have rules of its own for some people.
@@ -14,7 +14,7 @@ A person in several teams has several team leads: all of them are asked and any 
 
 ## Where requests waiting for you appear
 
-- **Inbox**: open the [Inbox](/inbox) and choose the **Needs action** filter. It lists only requests that are waiting for your answer right now.
+- **Inbox**: open the [Inbox](/inbox). **Waiting on you**, at the top, lists only what is waiting for your answer right now.
 - **Home**: the **Waiting on you** card on [Home](/dashboard) steps through what needs your answer, with **Approve**, **Decline** and **Skip** buttons. It also tells you when a colleague is out on the same days.
 - **The person's profile**: on their **Time off** tab, a waiting request shows on the month calendar; click it to open it.
 

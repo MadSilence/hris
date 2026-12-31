@@ -19,7 +19,25 @@ export type EnvelopeSignerDTO = {
   signedAt: string | null;
   declinedAt: string | null;
   declineReason: string | null;
+  /** What this signer types before signing — only on their own screen. */
+  fillIns?: FillIn[];
 };
+
+/** A place in the document only its signer can fill in. */
+export type FillIn = {
+  id: string;
+  name: string;
+  kind: "TEXT" | "EMAIL" | "PHONE" | "DATE" | "ADDRESS";
+  profileField: string | null;
+  /** As the document prints it; null while nobody has given it. */
+  value: string | null;
+  /** Taken from the profile or the signer's own email it is not asked for, and a typed one is ignored. */
+  source: "TYPED" | "PROFILE" | "EMAIL" | null;
+};
+
+/** Typed values by the place's id; a day as ISO. */
+export type FillInValues = Record<string, string>;
+export type FillInProblem = { id: string; problem: "MISSING" | "INVALID" };
 
 export type EnvelopeStatus = "SENT" | "COMPLETED" | "DECLINED" | "CANCELLED" | "EXPIRED";
 
@@ -43,6 +61,7 @@ export type EnvelopeDTO = {
   signers: EnvelopeSignerDTO[];
   /** Who sent it, by name — on a signer's own screen. */
   sentByName?: string | null;
+  sentByAvatarUrl?: string | null;
   /** Which of the signers the reader is — on a signer's own screen. */
   youSignerId?: string | null;
 };
@@ -66,6 +85,8 @@ export type SendForSignatureRequest = {
   userId?: string | null;
   title?: string | null;
   signers?: SignerInput[];
+  /** With a template: what was typed for the person's empty fields, by field key. */
+  values?: Record<string, string | string[]>;
 };
 
 /** A document's signing history across all its signings, oldest first. */
@@ -95,7 +116,7 @@ export type DrawingPickup = { drawing: string | null; at: string | null };
 export type DrawingHolder = { title: string; signerName: string; companyName: string | null; subdomain: string | null };
 
 /** How a signer signs: the name typed (set in Marck Script), or drawn — a PNG data URL. */
-export type SignatureSubmission = { code: string; signedName: string; browserToken: string; drawing?: string | null };
+export type SignatureSubmission = { code: string; signedName: string; browserToken: string; drawing?: string | null; values?: FillInValues };
 
 // ── the Documents sidebar item ──────────────────────────────────────────────────────────────────────────
 
@@ -225,12 +246,28 @@ export type DocumentTemplateDTO = {
   signers: TemplateSigner[];
   requiresQes: boolean;
   envelopeExpiryDays: number;
-  isActive: boolean;
+  /** Set once it is put away: nothing new is made from it. */
+  archivedAt?: string | null;
+  /** What documents are made from; null until somebody publishes it. */
+  published?: {
+    number: number;
+    at: string;
+    byName: string | null;
+    signers: TemplateSigner[];
+    requiresQes: boolean;
+    envelopeExpiryDays: number;
+  } | null;
+  /** The people the signers name, by id. */
+  signerNames?: Record<string, string>;
   version: number | null;
-  problems: string[];
+  problems: unknown[];
   draftBody: string | null;
   currentVersion: number | null;
   draftAhead: boolean;
   draftUpdatedAt: string | null;
-  draftProblems: string[];
+  draftProblems: unknown[];
 };
+
+/** Documents can be made from it: published, and not put away. */
+export const isTemplateInUse = (template: Pick<DocumentTemplateDTO, "published" | "archivedAt">): boolean =>
+  Boolean(template.published) && !template.archivedAt;

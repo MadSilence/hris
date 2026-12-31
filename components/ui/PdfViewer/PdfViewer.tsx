@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { cn } from "@/lib/cn";
+import { findAnchors, type PdfMark } from "./pdfMarks";
 
 type PdfDocument = {
   numPages: number;
@@ -14,7 +15,8 @@ type PdfDocument = {
   destroy(): Promise<void>;
 };
 type PdfPage = {
-  getViewport(o: { scale: number }): { width: number; height: number };
+  getViewport(o: { scale: number }): { width: number; height: number; convertToViewportPoint(x: number, y: number): number[] };
+  getTextContent(): Promise<{ items: { str?: string; transform?: number[] }[] }>;
   render(o: { canvasContext: CanvasRenderingContext2D; viewport: { width: number; height: number } }): { promise: Promise<void>; cancel(): void };
 };
 
@@ -40,7 +42,11 @@ export const PdfViewer: React.FC<{
   className?: string;
   /** "stage": no strip with the file's name — the page count and zoom sit on the stage's top line. */
   layout?: "strip" | "stage";
-}> = ({ src, title, className, layout = "strip" }) => {
+  /** Drawn over the places whose hidden text the document carries. */
+  marks?: PdfMark[];
+  /** Pressing a mark; without it they are not buttons. */
+  onMarkAction?: (id: string) => void;
+}> = ({ src, title, className, layout = "strip", marks, onMarkAction }) => {
   const stageLayout = layout === "stage";
   const t = useTranslations("common");
   const stage = React.useRef<HTMLDivElement>(null);
@@ -135,6 +141,8 @@ export const PdfViewer: React.FC<{
                 number={i + 1}
                 width={stageLayout ? Math.max(200, Math.min(560, width - 40) * zoom) : Math.max(200, (width - 32) * zoom)}
                 label={t("pdf.pageLabel", { n: i + 1 })}
+                marks={marks}
+                onMarkAction={onMarkAction}
               />
             ))}
           </div>
@@ -145,7 +153,14 @@ export const PdfViewer: React.FC<{
 };
 
 /** One page at the given width, drawn sharp on a high-density screen; redrawn when the width changes. */
-const PdfPageCanvas: React.FC<{ doc: PdfDocument; number: number; width: number; label: string }> = ({ doc, number, width, label }) => {
+const PdfPageCanvas: React.FC<{
+  doc: PdfDocument;
+  number: number;
+  width: number;
+  label: string;
+  marks?: PdfMark[];
+  onMarkAction?: (id: string) => void;
+}> = ({ doc, number, width, label, marks, onMarkAction }) => {
   const canvas = React.useRef<HTMLCanvasElement>(null);
   const [height, setHeight] = React.useState<number | null>(null);
 
@@ -178,8 +193,72 @@ const PdfPageCanvas: React.FC<{ doc: PdfDocument; number: number; width: number;
   }, [doc, number, width]);
 
   return (
-    <div data-page={number} className="bg-card shadow-raised" style={{ width: Math.floor(width), minHeight: height ?? Math.floor(width * 1.294) }}>
+    <div data-page={number} className="relative bg-card shadow-raised" style={{ width: Math.floor(width), minHeight: height ?? Math.floor(width * 1.294) }}>
       <canvas ref={canvas} aria-label={label} role="img" />
+      {marks && marks.length > 0 && <PageMarks doc={doc} number={number} width={width} marks={marks} onMarkAction={onMarkAction} />}
     </div>
   );
+};
+
+const MARK_TONES: Record<PdfMark["tone"], string> = {
+  empty: "border border-dashed border-accent-ring bg-accent-subtle text-accent-text",
+  wrong: "border border-dashed border-status-declined-fill bg-status-declined-bg text-status-declined-text",
+  filled: "bg-accent-subtle text-primary",
+  plain: "text-primary",
+};
+
+/** The width at which a mark's text is the kit's 12 px; a narrower page shrinks it with the document. */
+const MARK_FULL_WIDTH = 560;
+
+const PageMarks: React.FC<{
+  doc: PdfDocument;
+  number: number;
+  width: number;
+  marks: PdfMark[];
+  onMarkAction?: (id: string) => void;
+}> = ({ doc, number, width, marks, onMarkAction }) => {
+  const anchors = marks.map((mark) => mark.anchor).join("\n");
+  const [spots, setSpots] = React.useState<{ scale: number; at: Map<string, { left: number; top: number }> } | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const page = await doc.getPage(number);
+      const found = findAnchors((await page.getTextContent()).items, anchors.split("\n"));
+      if (cancelled) return;
+      const scale = width / page.getViewport({ scale: 1 }).width;
+      const viewport = page.getViewport({ scale });
+      setSpots({
+        scale,
+        at: new Map([...found].map(([anchor, { x, y }]) => {
+          const [left, top] = viewport.convertToViewportPoint(x, y);
+          return [anchor, { left, top }];
+        })),
+      });
+    })().catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [doc, number, width, anchors]);
+
+  if (!spots) return null;
+  return marks.map((mark) => {
+    const spot = spots.at.get(mark.anchor);
+    if (!spot) return null;
+    const className = cn("absolute -translate-y-[calc(100%-4px)] truncate rounded-glyph px-2 py-0.5 text-left", MARK_TONES[mark.tone]);
+    const style = {
+      left: spot.left,
+      top: spot.top,
+      maxWidth: Math.max(mark.room * spots.scale, 48),
+      fontSize: Math.round(12 * Math.min(1.5, Math.max(0.75, width / MARK_FULL_WIDTH))),
+      lineHeight: 1.5,
+    };
+    return onMarkAction && mark.tone !== "plain" ? (
+      <button key={mark.id} type="button" className={className} style={style} onClick={() => onMarkAction(mark.id)}>
+        {mark.text}
+      </button>
+    ) : (
+      <span key={mark.id} className={className} style={style}>{mark.text}</span>
+    );
+  });
 };

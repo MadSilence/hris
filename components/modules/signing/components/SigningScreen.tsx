@@ -28,16 +28,19 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
-import type { EnvelopeDTO, EnvelopeSignerDTO, SigningParty } from "@/api/modules/signing/dto";
-import { checkSigningCodeAction, declineSigningAction, sendSigningCodeAction, signAction } from "../actions";
+import type { EnvelopeDTO, EnvelopeSignerDTO, FillIn, FillInProblem, FillInValues, SigningParty } from "@/api/modules/signing/dto";
+import { useIsMobile } from "@/components/desact/use-mobile";
+import { checkFillInsAction, checkSigningCodeAction, declineSigningAction, sendSigningCodeAction, signAction } from "../actions";
 import { CodeBoxes } from "./CodeBoxes";
-import { PdfViewer } from "@/components/ui/PdfViewer";
+import { DetailsFields, DetailsSteps, DetailsSummary, fillInFieldId } from "./DetailsStep";
+import { FILL_IN_ROOM, fillInProblemsOf, isFromProfile, isKnown } from "./fillIns";
+import { PdfViewer, type PdfMark } from "@/components/ui/PdfViewer";
 import { StepList, type StepListPerson } from "@/components/ui/StepList";
 import { SignatureInput, type SignatureValue } from "./SignatureInput";
 import { CompanyBand, GuestFooter, type GuestBrand } from "@/components/ui/GuestPage";
 import { initialsOf } from "@/models/user/personName";
 
-type Step = "read" | "code" | "signature" | "signed" | "declining" | "declined";
+type Step = "read" | "details" | "code" | "signature" | "signed" | "declining" | "declined";
 
 
 const browserToken = (): string => {
@@ -54,6 +57,9 @@ const browserToken = (): string => {
 
 /** The company's own look on a guest's or a joiner's page: its name and its logo. */
 export type SigningBrand = GuestBrand;
+
+const NO_FILL_INS: FillIn[] = [];
+const focusField = (id: string) => window.setTimeout(() => document.getElementById(fillInFieldId(id))?.focus(), 0);
 
 /**
  * The signing screen. Sign shows the code step at once while the code goes by email; the signature signs after the
@@ -106,6 +112,17 @@ export function SigningScreen({
   const [mounted, setMounted] = React.useState(false);
   // The last signature: the copy is already on its way, not "when everyone has signed".
   const [completed, setCompleted] = React.useState(false);
+  // What the document needs from this signer: typed here, or known from the profile or the link's own address.
+  const fillIns = (yourTurn && you?.fillIns) || NO_FILL_INS;
+  const asked = fillIns.filter((one) => !isKnown(one));
+  const [values, setValues] = React.useState<FillInValues>(() =>
+    Object.fromEntries((you?.fillIns ?? []).filter((one) => !isKnown(one) && one.value).map((one) => [one.id, one.value ?? ""])),
+  );
+  const [problems, setProblems] = React.useState<FillInProblem[]>([]);
+  // The checked values as the document will print them; null until they are checked, and again once one is changed.
+  const [printed, setPrinted] = React.useState<FillIn[] | null>(null);
+  const needsDetails = asked.length > 0 && printed === null;
+  const phone = useIsMobile() && asked.length > 0;
   // "sign by 17 Dec" — no year in the current year.
   const due = mounted && envelope.expiresAt ? dates.date(envelope.expiresAt) : "";
 
@@ -136,6 +153,43 @@ export function SigningScreen({
   const clearCode = () => {
     setCodeError(null);
     setCodeInvalid(false);
+  };
+
+  const typed = Object.fromEntries(asked.map((one) => [one.id, (values[one.id] ?? "").trim()]));
+
+  const showProblems = (wrong: FillInProblem[]) => {
+    setProblems(wrong);
+    setPrinted(null);
+    setStep("details");
+    if (wrong[0]) focusField(wrong[0].id);
+  };
+
+  const changeDetails = (id?: string) => {
+    setFormError(null);
+    setPrinted(null);
+    setStep("details");
+    if (id) focusField(id);
+  };
+
+  const confirmDetails = async () => {
+    setFormError(null);
+    const wrong = fillInProblemsOf(asked, typed);
+    if (wrong.length > 0) return showProblems(wrong);
+    setBusy(true);
+    const r = await checkFillInsAction(party, typed);
+    setBusy(false);
+    if (r.status === ActionStatus.SUCCESS) {
+      setProblems([]);
+      setPrinted(r.data ?? []);
+      setStep("read");
+    } else if (r.fillInProblems?.length) showProblems(r.fillInProblems);
+    else setFormError(r.errorMessage ?? null);
+  };
+
+  const valueOf = (one: FillIn): string => {
+    if (isKnown(one)) return one.value ?? "";
+    const checked = printed?.find((other) => other.id === one.id)?.value;
+    return checked ?? (one.kind === "DATE" && typed[one.id] ? dates.date(typed[one.id]) : typed[one.id]);
   };
 
   // The code step comes at once; the email goes in the background, and a refusal lands on the code step.
@@ -174,7 +228,7 @@ export function SigningScreen({
     if (!value || !code) return;
     setBusy(true);
     setFormError(null);
-    const r = await signAction(party, { code, signedName: value.name, browserToken: token.current, drawing: value.drawing });
+    const r = await signAction(party, { code, signedName: value.name, browserToken: token.current, drawing: value.drawing, ...(asked.length > 0 && { values: typed }) });
     setBusy(false);
     if (r.status === ActionStatus.SUCCESS) {
       setCompleted(Boolean(r.data?.completed));
@@ -188,6 +242,7 @@ export function SigningScreen({
       setStep("code");
       return;
     }
+    if (r.fillInProblems?.length) return showProblems(r.fillInProblems);
     setFormError(r.errorMessage ?? null);
   };
 
@@ -220,6 +275,9 @@ export function SigningScreen({
       </a>
     </Button>
   ) : null;
+
+  const summaryOf = (profile: boolean) =>
+    fillIns.filter((one) => isFromProfile(one, party) === profile).map((one) => ({ id: one.id, name: one.name, value: valueOf(one) }));
 
   const backToStart = backHref ? (
     <Button asChild variant="secondary" size="lg" className="w-full">
@@ -263,8 +321,52 @@ export function SigningScreen({
     );
   }
 
+  const asks = (
+    <h2 className="text-section-title text-primary">
+      {company && party.kind === "guest"
+        ? t("screen.asksFrom", { name: senderName, company })
+        : t("screen.asks", { name: senderName })}
+    </h2>
+  );
+
+  const detailsFields = (
+    <DetailsFields
+      // What the profile holds is not repeated among the fields: it is on the next step.
+      fillIns={fillIns.filter((one) => !isFromProfile(one, party))}
+      values={values}
+      problems={problems}
+      onChangeAction={(id, value) => {
+        setValues((prev) => ({ ...prev, [id]: value }));
+        setProblems((prev) => prev.filter((problem) => problem.id !== id));
+        setPrinted(null);
+      }}
+    />
+  );
+  const continueButton = (
+    <Button type="submit" size="lg" className="w-full" loading={busy}>
+      {t("details.continue")}
+    </Button>
+  );
+  const submitDetails = (e: React.FormEvent) => {
+    e.preventDefault();
+    void confirmDetails();
+  };
+
   const panel = (() => {
-    switch (step) {
+    switch (step === "read" && needsDetails ? "details" : step) {
+      case "details":
+        return (
+          <form noValidate className="flex h-full flex-col" onSubmit={submitDetails}>
+            {asks}
+            <div className="mt-6"><DetailsSteps done={false} /></div>
+            <p className="mt-5 text-body text-secondary">{t("details.intro")}</p>
+            <div className="mt-5">{detailsFields}</div>
+            <div className="mt-auto flex flex-col gap-2 pt-6">
+              <FormError message={formError} />
+              {continueButton}
+            </div>
+          </form>
+        );
       case "code":
         return (
           <div className="flex flex-col">
@@ -407,11 +509,22 @@ export function SigningScreen({
                 </span>
               </div>
             ) : (
-              <h2 className="text-section-title text-primary">
-                {company && party.kind === "guest"
-                  ? t("screen.asksFrom", { name: senderName, company })
-                  : t("screen.asks", { name: senderName })}
-              </h2>
+              asks
+            )}
+            {asked.length > 0 && <div className="mt-6"><DetailsSteps done /></div>}
+            {fillIns.length > 0 && (
+              <div className="mt-6 flex flex-col gap-3">
+                {summaryOf(false).length > 0 && (
+                  <DetailsSummary rows={summaryOf(false)} onChangeAction={asked.length > 0 ? () => changeDetails() : undefined} />
+                )}
+                {summaryOf(true).length > 0 && (
+                  <DetailsSummary
+                    rows={summaryOf(true)}
+                    title={t("details.fromProfile")}
+                    hint={party.kind === "member" ? t("details.profileWrong") : undefined}
+                  />
+                )}
+              </div>
             )}
             <div className="mt-6.5">
               <WhoSigns signers={envelope.signers} youId={youSignerId} youLabel={t("screen.you")} label={t("screen.whoSigns")} />
@@ -442,8 +555,32 @@ export function SigningScreen({
     }
   })();
 
+  const markOf = (one: FillIn, text: string, tone: PdfMark["tone"]): PdfMark =>
+    ({ id: one.id, anchor: `[[noddo-fill:${one.id}]]`, text, tone, room: FILL_IN_ROOM[one.kind] });
+  const marks = [
+    // The file itself never changes, so what the signers before typed is laid over it: nobody signs a gap unseen.
+    ...envelope.signers.filter((s) => s.status === "SIGNED").flatMap((s) => s.fillIns ?? [])
+      .flatMap((one) => (one.value ? [markOf(one, one.value, "plain")] : [])),
+    ...fillIns.map((one) => {
+      const value = valueOf(one);
+      const wrong = problems.some((problem) => problem.id === one.id);
+      return markOf(one, wrong || !value ? one.name : value, wrong ? "wrong" : isFromProfile(one, party) ? "plain" : value ? "filled" : "empty");
+    }),
+  ];
+  // Pressing a place in the document goes to its field, until the signature itself is being given.
+  const openMark = (id: string) => {
+    if (asked.some((one) => one.id === id)) changeDetails(id);
+  };
+
   const viewer = pdf ? (
-    <PdfViewer src={pdf} title={envelope.title} layout="stage" className="size-full" />
+    <PdfViewer
+      src={pdf}
+      title={envelope.title}
+      layout="stage"
+      className="size-full"
+      marks={marks}
+      onMarkAction={asked.length > 0 && (step === "read" || step === "details") ? openMark : undefined}
+    />
   ) : pdfFailed ? (
     <Centered>
       <p className="text-body text-secondary">{t("screen.documentError")}</p>
@@ -454,6 +591,64 @@ export function SigningScreen({
       <p className="text-hint text-tertiary">{t("screen.loadingDocument")}</p>
     </Centered>
   );
+
+  // On a phone the document comes first, and each step after it is a screen of its own.
+  if (phone) {
+    return (
+      <div className="fixed inset-0 z-40 flex flex-col bg-subtle">
+        {brand ? <CompanyBand brand={brand} compact /> : null}
+        {step === "read" ? (
+          <>
+            {brand ? (
+              <div className="flex shrink-0 flex-col gap-0.5 border-b border-divider bg-card px-4 py-3.5">
+                {party.kind === "joiner" && backHref && <div className="mb-2 flex"><BackLink label={backLabel} href={backHref} /></div>}
+                <h1 className="truncate text-body font-semibold text-primary">{envelope.title}</h1>
+                <p className="truncate text-hint text-tertiary">
+                  {due ? t("details.asksBy", { name: senderName, date: due }) : t("screen.asks", { name: senderName })}
+                </p>
+              </div>
+            ) : (
+              <TopBar backHref={backHref} title={envelope.title} sub={due ? t("screen.from", { name: senderName, date: due }) : t("screen.fromNoDue", { name: senderName })} />
+            )}
+            <section className="min-h-0 flex-1">{viewer}</section>
+            <PhoneBar>
+              {party.kind !== "joiner" && (
+                <Button type="button" variant="secondary" size="lg" className="w-[140px] shrink-0" onClick={() => setStep("declining")}>
+                  {t("screen.decline")}
+                </Button>
+              )}
+              {needsDetails ? (
+                <Button type="button" size="lg" className="flex-1" onClick={() => setStep("details")}>
+                  {t("details.continue")}
+                </Button>
+              ) : (
+                <Button type="button" size="lg" className="flex-1" onClick={startSigning}>
+                  <Icon icon={SignatureIcon} size="sm" />
+                  {t("screen.sign")}
+                </Button>
+              )}
+            </PhoneBar>
+          </>
+        ) : step === "details" ? (
+          <form noValidate className="flex min-h-0 flex-1 flex-col bg-card" onSubmit={submitDetails}>
+            <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
+              <Button type="button" variant="ghost" size="icon-sm" className="-ml-2" aria-label={t("screen.back")} onClick={back("read")}>
+                <Icon icon={ArrowLeft01Icon} size="sm" className="text-secondary" />
+              </Button>
+              <div className="mt-3"><DetailsSteps done={false} /></div>
+              <h1 className="mt-3.5 text-section-title text-primary">{t("details.title")}</h1>
+              <p className="mt-1.5 mb-2.5 text-body text-secondary">{t("details.intro")}</p>
+              {detailsFields}
+              <FormError className="mt-3.5" message={formError} />
+            </div>
+            <PhoneBar>{continueButton}</PhoneBar>
+          </form>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-auto bg-card px-5 py-6">{panel}</div>
+        )}
+      </div>
+    );
+  }
 
   // A guest's and a joiner's page: the band, then the document and a white card, centred.
   if (brand) {
@@ -520,6 +715,11 @@ function Frame({
       {brand && <PoweredBy />}
     </div>
   );
+}
+
+/** The buttons at the foot of a phone's screen. */
+function PhoneBar({ children }: { children: React.ReactNode }) {
+  return <div className="flex shrink-0 gap-2 border-t border-divider bg-card px-4 pt-3 pb-6">{children}</div>;
 }
 
 /** The top bar: back, the file's tile, the title and who it is from, Download on the right. */

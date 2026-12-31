@@ -1088,7 +1088,7 @@ describe("PersonalInfoContainer — changes that need approval", () => {
     expect(screen.getByText("LT12 4417")).toBeInTheDocument();
     expect(screen.getByText("Ada asks to change it from")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Approve" }));
-    expect(mockApprove).toHaveBeenCalledWith("u1", ["c1"]);
+    expect(mockApprove).toHaveBeenCalledWith({ userId: "u1", firstName: "Ada", what: "IBAN", ids: ["c1"] });
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
     expect(screen.getByRole("heading", { name: "Decline Ada’s IBAN?" })).toBeInTheDocument();
   });

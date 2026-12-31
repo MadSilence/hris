@@ -1,5 +1,6 @@
 export { AssistantProvider, useAskAboutSelection, useAssistant, useAssistantPageFacts, useChatState, useWithheldPage } from "./state/AssistantProvider";
 export { useChatSession } from "./state/useChatSession";
+export { useTemplateEdits } from "./state/templateEdits";
 export { useChatEcho, type EchoLine } from "./state/useChatEcho";
 export { useAssistantAbsent, useAssistantShown } from "./state/useAssistantStatus";
 export { AiPanel } from "./panel/AiPanel";

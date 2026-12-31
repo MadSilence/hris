@@ -4,7 +4,7 @@ export interface EmailLine {
   kind: "AUTH" | "INVITATION" | "SECURITY" | "PREBOARDING" | "AUTOMATION" | "NOTIFICATION" | "DIGEST";
   templateKey: string;
   subject: string;
-  status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "BOUNCED" | "COMPLAINED" | "SUPPRESSED";
+  status: "QUEUED" | "SENT" | "DELIVERED" | "FAILED" | "BOUNCED" | "COMPLAINED" | "SUPPRESSED" | "NOT_NEEDED";
   createdAt: string;
   sentAt: string | null;
   lastError: string | null;
@@ -16,17 +16,11 @@ export interface EmailSuppression {
   since: string;
 }
 
-/**
- * A page of a person's emails, newest first, and the state of their address. `total` is every email ever
- * logged to them (Manage account's "Emails sent · {n}"); `page` is zero-based.
- */
+/** A person's last emails, newest first, and the state of their address. */
 export interface PersonEmails {
   address: string | null;
   suppression: EmailSuppression | null;
   emails: EmailLine[];
-  total: number;
-  page: number;
-  size: number;
 }
 
 /** What an unsubscribe link is about, and whether it has acted. */

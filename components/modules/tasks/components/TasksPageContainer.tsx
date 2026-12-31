@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -18,6 +19,7 @@ import { BarActions } from "./ProfileTasksTab";
 import { TaskBoardSkeleton } from "./TaskBoard";
 import type { TaskWho } from "./TaskCard";
 import { firstNameOf } from "./TaskPieces";
+import { TASK_PARAM } from "../lib/taskLink";
 import { TasksWorkspace, useJustAdded } from "./TasksWorkspace";
 import { displayName, givenName } from "@/models/user/personName";
 
@@ -27,6 +29,7 @@ import { displayName, givenName } from "@/models/user/personName";
  */
 export const TasksPageContainer: React.FC = () => {
   const t = useTranslations("tasks");
+  const linked = useSearchParams()?.get(TASK_PARAM) ?? null;
   const { user: viewer } = useCurrentUser();
   // While the first answer is on its way, the tabs are drawn for whoever may see anybody's processes.
   const mayHaveAll = useCanAccess("PEOPLE.LIFECYCLE_PROCESSES", "VIEW");
@@ -128,6 +131,9 @@ export const TasksPageContainer: React.FC = () => {
                 today={board.today}
                 who={who}
                 viewerId={viewer?.id}
+                // Another link while the page is open is another window.
+                key={linked}
+                openFirst={linked}
                 justAdded={justAdded}
                 endLine={t("comingUp.endPage")}
                 emptyComingUp={nobody ? t("comingUp.filterNothing", { name: firstNameOf(nobody) }) : null}

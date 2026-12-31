@@ -305,6 +305,7 @@ export default function AssignedUsersPanel({
                     <TableRow key={u.id} className="group border-divider hover:bg-subtle [&_td]:py-2">
                       <TableCell className="py-2 pl-4" {...stickyColumn("name")}>
                         <UserChip
+                          leading
                           id={u.id}
                           name={fullName}
                           avatarUrl={u.avatarUrl}

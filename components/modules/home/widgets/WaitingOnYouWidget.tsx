@@ -6,12 +6,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { ArrowLeft02Icon, Calendar03Icon, CancelCircleIcon, Clock01Icon, FileTextIcon, FlashIcon, SignatureIcon, StarIcon, Task01Icon, TaskDone01Icon, IdCardIcon, UserEdit01Icon, FileImportIcon, Upload01Icon } from "@hugeicons/core-free-icons";
+import { ArrowLeft02Icon, Calendar03Icon, Clock01Icon, FileTextIcon, FlashIcon, SignatureIcon, StarIcon, Task01Icon, TaskDone01Icon, IdCardIcon, UserEdit01Icon, FileImportIcon, Upload01Icon } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@hugeicons/react";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Skeleton } from "@/components/desact/skeleton";
-import { useCanAccess } from "@/components/auth/useAccess";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -27,14 +26,11 @@ import { acceptedOf, isAgainstPolicy, useBrokenRuleWords } from "@/components/mo
 import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
-import { useApproveLeave } from "@/components/modules/timeOff/lib/useApproveLeave";
-import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
+import { useApproveLeave, type LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
 import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
-import { automationsHref } from "@/components/modules/automations/list";
-import { useRunWords } from "@/components/modules/automations/runs";
-import { useAutomationsWeek, useSaveHomeSettings } from "@/components/modules/home/hooks";
+import { useSaveHomeSettings } from "@/components/modules/home/hooks";
 import {
   FactChip,
   PersonFace,
@@ -46,8 +42,9 @@ import {
   WidgetLink,
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
+import { taskWindowHref } from "@/components/modules/tasks/lib/taskLink";
 import { TICKABLE_KINDS, useTickTask } from "./MyTasksWidget";
-import { agreementLineKey, buildDeck, cardKey, markRead, skipCard, type DeckCard } from "./waitingOnYouDeck";
+import { agreementLineKey, buildDeck, cardKey, skipCard, type DeckCard } from "./waitingOnYouDeck";
 import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
@@ -57,6 +54,7 @@ import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/t
 import { displayName, givenName } from "@/models/user/personName";
 import { formatGender } from "@/models/user/gender";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import type { ActionResult } from "@/lib/errors/withActionError";
 import { showActionError } from "@/lib/errors/errorToast";
 import { fillInDetailsHref, type AskedDetail, type ProfileChangeCard } from "@/models/profileChanges";
 import { DeclineChangeDialog, useAnswerProfileChanges, useFieldNames } from "@/components/modules/profileChanges";
@@ -70,7 +68,7 @@ import { useHint } from "@/components/modules/hints";
 const MAX_DASHES = 9;
 const LEAVE_MS = { approve: 240, skip: 300 } as const;
 
-const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
+export const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
   TIME_OFF: Calendar03Icon,
   CANCELLATION: Calendar03Icon,
   AUTOMATION: FlashIcon,
@@ -81,23 +79,20 @@ const KIND_ICON: Record<DeckCard["kind"], IconSvgElement> = {
   HOURS: Clock01Icon,
   PROFILE: IdCardIcon,
   PROFILE_CHANGE: UserEdit01Icon,
-  FAILED_RUN: CancelCircleIcon,
+  UNDELIVERED: SignatureIcon,
 };
 
 
 /** One request's decision context — who asked, who else is out, what is left after. Shared with the request in full. */
 const useDecisionContext = (requestId: string | null) => useLeaveRequestContext(requestId, { staleTime: 30_000 });
 
-/**
- * Every source of the deck. What waits on the reader is the one list (`/me/actions`) the inbox reads too; only HR's
- * failed runs, which are to read and not to do, come from the automations week.
- */
-const useDeck = () => {
+const INBOX_HREF = "/inbox";
+
+/** What waits on the reader, as cards in their order: the one list (`/me/actions`) the inbox's panel reads too. */
+export const useDeck = (enabled = true) => {
   const settings = useUserSettings();
-  const canSeeAutomations = useCanAccess("SETTINGS.AUTOMATIONS", "VIEW");
-  const waiting = useWaitingOnMe();
+  const waiting = useWaitingOnMe(enabled);
   const me = useCurrentUser();
-  const week = useAutomationsWeek(canSeeAutomations);
   const save = useSaveHomeSettings();
   const queryClient = useQueryClient();
   const [skipped, setSkipped] = useState<string[]>([]);
@@ -113,16 +108,16 @@ const useDeck = () => {
       buildDeck({
         requests: waiting.data?.requests ?? [],
         tasks: waiting.data?.tasks ?? [],
-        failedRuns: week.data?.failedToday ?? [],
         agreements: waiting.data?.agreements ?? [],
         envelopes: waiting.data?.envelopes ?? [],
         hours: waiting.data?.hours ?? null,
         userId: me.userId,
         profileFields: waiting.data?.profileFields ?? [],
         profileChanges: waiting.data?.profileChanges ?? [],
+        undelivered: waiting.data?.undelivered,
         skipped,
       }).filter((card) => !answered.includes(card.key)),
-    [waiting.data, week.data, skipped, answered, me.userId],
+    [waiting.data, skipped, answered, me.userId],
   );
 
   const keep = (next: string[]) => {
@@ -142,24 +137,16 @@ const useDeck = () => {
     await queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() });
   };
   const skip = (key: string) => (key === cardKey.profile ? void putProfileAway() : keep(skipCard(skipped, key, deck)));
-  // A failed run's Mark as read: a permanent skip of that run, in the same list.
-  const read = (key: string) => keep(markRead(skipped, key));
 
   return {
     deck,
     skip,
-    read,
+    waiting: waiting.data,
     answer: (key: string) => setAnswered((keys) => [...keys, key]),
     undo: undoAnswer,
     loading: waiting.isLoading,
     error: waiting.error,
-    runsUnread: week.isError && !week.data,
-    refetch: () => {
-      void waiting.refetch();
-    },
-    refetchRuns: () => {
-      void week.refetch();
-    },
+    refetch: () => waiting.refetch(),
   };
 };
 
@@ -167,7 +154,7 @@ const useDeck = () => {
  * The decisions Home can take, each held on the server with Undo. Each resolves once the deck is read again (the
  * server leaves an answered card out), or is refused and the card stays.
  */
-const useAnswers = () => {
+export const useAnswers = () => {
   const t = useTranslations("home");
   const queryClient = useQueryClient();
   const invalidateLeave = useInvalidateLeave();
@@ -182,14 +169,19 @@ const useAnswers = () => {
     ]);
 
   return {
-    approve: (card: DeckCard, accepted: ReturnType<typeof acceptedOf>, release: () => void): Promise<boolean> => {
-      // Undone, or its moment passed: the deck is the server's again, so an answer refused at its moment is back.
-      const back = { onUndone: release, onSettled: release };
+    /** `release`: when the reader takes the answer back, when the server has, and when its moment passed. */
+    approve: (
+      card: DeckCard,
+      accepted: Pick<LeaveApproval, "acceptShortBalance" | "acceptRuleBreaks" | "name">,
+      release: { onUndone?: () => void; onTakenBack?: () => void; onSettled: () => void },
+      onRefused?: (refused: ActionResult<unknown>) => void,
+    ): Promise<boolean> => {
+      const back = { ...release, onRefused };
       switch (card.kind) {
         case "TIME_OFF":
           return approveLeave(
             { requestId: card.request.id, version: card.request.version, ...accepted },
-            back,
+            { ...back, quietRefusal: Boolean(onRefused) },
           );
         case "CANCELLATION": {
           const asked = queryClient.getQueryData<TimeOffDecisionContext>(timeOffDecisionQueryKey(card.request.id));
@@ -214,29 +206,33 @@ const useAnswers = () => {
             invalidate: invalidateApproval,
           });
         case "PROFILE_CHANGE":
-          return approveChange(card.change.person.id, card.change.fields.map((f) => f.id));
+          return approveChange(
+            { userId: card.change.person.id, firstName: card.change.firstName, what: card.change.what, ids: card.change.fields.map((f) => f.id) },
+            back,
+          );
         default:
           return Promise.resolve(false);
       }
     },
-    markDone: (card: DeckCard): Promise<unknown> => (card.kind === "TASK" ? tickTask(card.task) : Promise.resolve()),
+    markDone: (card: DeckCard, back?: { onTakenBack: () => void; onSettled: () => void }): Promise<boolean> =>
+      card.kind === "TASK" ? tickTask(card.task, back) : Promise.resolve(false),
   };
 };
 
-/** Where a card opens: its request (in full over Home), its task, its review step, its failed run. */
-const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
+/** Where a card opens: its request (in full over the page), its task, its review step. */
+export const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
   switch (card.kind) {
     case "TIME_OFF":
     case "CANCELLATION":
       return leaveHref(card.request.id);
     case "REVIEW":
       return card.task.kind === "REVIEW" ? `/reviews/write/by-task/${card.task.id}` : `/reviews/steps/by-task/${card.task.id}`;
-    case "FAILED_RUN":
-      return automationsHref.seeWhy(card.run.ruleId, card.run.id);
     case "AGREE":
       return `/hub/handbook/${card.agreement.pageId}`;
     case "SIGN":
       return `/documents/sign/${card.envelope.id}`;
+    case "UNDELIVERED":
+      return `/documents/sendings/${card.sending.sendingId}?left-out=1`;
     case "HOURS":
       return `/organization/people/${card.userId}/attendance?${new URLSearchParams({ day: card.hours.days[0], log: "1" }).toString()}`;
     case "PROFILE":
@@ -253,9 +249,9 @@ const hrefOf = (card: DeckCard, leaveHref: (requestId: string) => string) => {
       if (card.task.kind === "DOCUMENT" && card.task.processId === null) {
         return `/organization/people/${card.task.subject.id}/documents?request=${card.task.id}`;
       }
-      return "/tasks";
-    default:
-      return "/tasks";
+      return taskWindowHref(card.task.id);
+    case "AUTOMATION":
+      return taskWindowHref(card.task.id);
   }
 };
 
@@ -270,11 +266,11 @@ const usePolicyName = (context: { request: { policyId: string }; leaveTypeName?:
 };
 
 /** The emergency contacts are one detail to give here, whatever the profile's section holds. */
-const finishFields = (fields: AskedDetail[], emergencyContact: string): AskedDetail[] =>
+export const finishFields = (fields: AskedDetail[], emergencyContact: string): AskedDetail[] =>
   fields.map((field) => (field.sectionKey === "EMERGENCY" ? { ...field, label: emergencyContact, sectionLabel: emergencyContact } : field));
 
 /** What a colleague asks to change, on one line: a number is named by its ending alone. */
-const useChangeLine = () => {
+export const useChangeLine = () => {
   const t = useTranslations("home");
   const tCommon = useTranslations("common");
   const textOf = useAttributeText();
@@ -332,8 +328,7 @@ const DecisionCard: React.FC<{
   /** Absent for the only card: there is nothing to skip to. */
   onSkip?: () => void;
   onDone: () => void;
-  onRead: () => void;
-}> = ({ card, leaving, preview, onApprove, onSkip, onDone, onRead }) => {
+}> = ({ card, leaving, preview, onApprove, onSkip, onDone }) => {
   const t = useTranslations("home");
   const tTimeOff = useTranslations("timeOff");
   const tLeave = useTranslations("leave");
@@ -341,7 +336,6 @@ const DecisionCard: React.FC<{
   const locale = useDisplayLocale();
   const dates = useShortDates();
   const spanText = useLeaveSpanText();
-  const words = useRunWords();
   const ruleWords = useBrokenRuleWords();
   const { userId } = useCurrentUser();
   const today = useCompanyToday();
@@ -475,7 +469,7 @@ const DecisionCard: React.FC<{
     under = card.task.subject?.name ? <p className="mt-0.5 truncate text-label font-normal text-tertiary">{card.task.subject.name}</p> : null;
     actions = (
       <>
-        <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={() => router.push("/tasks")}>
+        <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={() => router.push(hrefOf(card, leaveHref))}>
           {t("waitingOnYou.decline")}
         </Button>
         <Button type="button" variant="approve" size="sm" tabIndex={tab} loading={leaving === "approve"} onClick={() => onApprove(acceptedOf(null))}>
@@ -674,6 +668,16 @@ const DecisionCard: React.FC<{
         {t("waitingOnYou.fillIn")}
       </Button>
     );
+  } else if (card.kind === "UNDELIVERED") {
+    const { sending } = card;
+    header = <CardHeader name={sending.title} line={t("waitingOnYou.undelivered.sent", { reached: sending.total - sending.skipped, total: sending.total })} />;
+    when = dates.ago(sending.sentAt);
+    main = t("waitingOnYou.undelivered.title", { count: sending.skipped });
+    actions = (
+      <Button asChild size="sm" tabIndex={tab}>
+        <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.undelivered.seeWho")}</Link>
+      </Button>
+    );
   } else if (card.kind === "SIGN") {
     // Signing is never done on Home: the document has to be read first, on its own screen.
     const envelope = card.envelope;
@@ -695,30 +699,6 @@ const DecisionCard: React.FC<{
         </Link>
       </Button>
     );
-  } else {
-    header = <CardHeader name={t("waitingOnYou.automation")} line={t("waitingOnYou.didntRun")} />;
-    when = t("card.today");
-    main = card.run.ruleName ?? "";
-    under = (
-      <span className="mt-0.5 line-clamp-2 block text-label font-normal text-status-declined-text">
-        {t("waitingOnYou.runLine", {
-          hasPerson: card.run.person?.name ? "yes" : "no",
-          person: card.run.person?.name ?? "",
-          reason: words.reason(card.run.reason) ?? "",
-        })}
-      </span>
-    );
-    // Mark as read: the run leaves this person's deck for good.
-    actions = (
-      <>
-        <Button type="button" variant="secondary" size="sm" tabIndex={tab} onClick={onRead}>
-          {t("waitingOnYou.markAsRead")}
-        </Button>
-        <Button asChild size="sm" tabIndex={tab}>
-          <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.fixIt")}</Link>
-        </Button>
-      </>
-    );
   }
 
   const href = hrefOf(card, leaveHref);
@@ -729,10 +709,7 @@ const DecisionCard: React.FC<{
     >
       <Link href={href} tabIndex={tab} className="flex min-w-0 items-center gap-2.5">
         <span
-          className={cn(
-            "flex size-9 shrink-0 items-center justify-center rounded-control",
-            card.kind === "FAILED_RUN" ? "bg-status-declined-bg text-status-declined-text" : "bg-accent-subtle text-accent-text",
-          )}
+          className="flex size-9 shrink-0 items-center justify-center rounded-control bg-accent-subtle text-accent-text"
         >
           <Icon icon={tile} size="md" />
         </span>
@@ -798,14 +775,13 @@ const DecisionCard: React.FC<{
 };
 
 /** The deck (Large): one card at a time, up to two behind it, the counter and a dash per card. */
-const DecisionDeck: React.FC<{
+export const DecisionDeck: React.FC<{
   deck: DeckCard[];
   preview?: boolean;
   onSkip: (key: string) => void;
-  onRead: (key: string) => void;
   onAnswered: (key: string) => void;
   onUndone: (key: string) => void;
-}> = ({ deck, preview, onSkip, onRead, onAnswered, onUndone }) => {
+}> = ({ deck, preview, onSkip, onAnswered, onUndone }) => {
   const t = useTranslations("home");
   const answers = useAnswers();
   const [leaving, setLeaving] = useState<{ key: string; how: "approve" | "skip" } | null>(null);
@@ -862,7 +838,8 @@ const DecisionDeck: React.FC<{
             onApprove={(accepted) =>
               leave("approve", async () => {
                 const key = front.key;
-                if (await answers.approve(front, accepted, () => onUndone(key))) onAnswered(key);
+                const back = () => onUndone(key);
+                if (await answers.approve(front, accepted, { onUndone: back, onSettled: back })) onAnswered(key);
               })
             }
             onDone={() => leave("approve", () => answers.markDone(front))}
@@ -876,7 +853,6 @@ const DecisionDeck: React.FC<{
                     })
                 : undefined
             }
-            onRead={() => leave("approve", () => onRead(front.key))}
           />
         )}
       </div>
@@ -891,9 +867,9 @@ const DecisionDeck: React.FC<{
  */
 export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
-  const { deck, skip, read, answer, undo, loading, error, refetch, runsUnread, refetchRuns } = useDeck();
+  const { deck, skip, answer, undo, loading, error, refetch } = useDeck();
   const title = t("widgets.waitingOnYou.title");
-  const inbox = size === "S" ? undefined : <WidgetLink href={NEEDS_ACTION_INBOX_HREF}>{t("waitingOnYou.inbox")}</WidgetLink>;
+  const inbox = size === "S" ? undefined : <WidgetLink href={INBOX_HREF}>{t("waitingOnYou.inbox")}</WidgetLink>;
 
   if (loading) {
     return (
@@ -906,13 +882,6 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
     return (
       <WidgetCard title={title} size={size} aside={inbox}>
         <WidgetError size={size} message={t("card.couldNotLoad", { thing: "requests" })} onRetry={refetch} />
-      </WidgetCard>
-    );
-  }
-  if (deck.length === 0 && runsUnread) {
-    return (
-      <WidgetCard title={title} size={size} aside={inbox}>
-        <WidgetError size={size} message={t("card.couldNotLoad", { thing: "automations" })} onRetry={refetchRuns} />
       </WidgetCard>
     );
   }
@@ -947,7 +916,7 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
           ))}
         </ul>
         <Button asChild variant="approve" className="mt-auto w-full" tabIndex={preview ? -1 : undefined}>
-          <Link href={NEEDS_ACTION_INBOX_HREF}>{t("waitingOnYou.review", { count: deck.length })}</Link>
+          <Link href={INBOX_HREF}>{t("waitingOnYou.review", { count: deck.length })}</Link>
         </Button>
       </WidgetCard>
     );
@@ -955,7 +924,7 @@ export const WaitingOnYouWidget: React.FC<HomeWidgetProps> = ({ size, preview })
 
   return (
     <WidgetCard title={title} size={size} aside={inbox}>
-      <DecisionDeck deck={deck} preview={preview} onSkip={skip} onRead={read} onAnswered={answer} onUndone={undo} />
+      <DecisionDeck deck={deck} preview={preview} onSkip={skip} onAnswered={answer} onUndone={undo} />
     </WidgetCard>
   );
 };
@@ -992,9 +961,7 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
   const leaveHref = useLeaveRequestHref();
   const name = leave
     ? context.data?.requesterName ?? t("card.unnamed")
-    : card.kind === "FAILED_RUN"
-      ? card.run.ruleName ?? ""
-      : card.kind === "AGREE"
+    : card.kind === "AGREE"
         ? card.agreement.title
         : card.kind === "SIGN"
           ? card.envelope.title
@@ -1002,6 +969,8 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
             ? t("waitingOnYou.hours.title")
             : card.kind === "PROFILE"
               ? t("waitingOnYou.profile.title")
+              : card.kind === "UNDELIVERED"
+                ? card.sending.title
               : card.kind === "PROFILE_CHANGE"
                 ? card.change.person.name ?? card.change.firstName
                 : card.task.title;
@@ -1027,9 +996,11 @@ const DeckRow: React.FC<{ card: DeckCard; preview?: boolean }> = ({ card, previe
           ? t("waitingOnYou.hours.missing", { count: card.hours.days.length })
           : card.kind === "PROFILE"
             ? t("waitingOnYou.profile.fieldsLeft", { count: card.fields.length })
+            : card.kind === "UNDELIVERED"
+              ? t("waitingOnYou.undelivered.title", { count: card.sending.skipped })
             : card.kind === "PROFILE_CHANGE"
               ? t("waitingOnYou.profileChange.wants", { what: card.change.what })
-              : t(`waitingOnYou.kinds.${card.kind === "FAILED_RUN" ? "failedRun" : card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
+              : t(`waitingOnYou.kinds.${card.kind === "AUTOMATION" ? "automation" : card.kind === "REVIEW" ? "review" : "task"}`);
   return (
     <li>
       <Link

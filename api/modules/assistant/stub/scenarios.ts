@@ -1,3 +1,4 @@
+import { EDITOR, MATCHER, WRITER } from "../templates/drafting";
 import type { MessageCreateParams, MessageParam, StopReason } from "@anthropic-ai/sdk/resources/messages";
 
 /**
@@ -329,6 +330,24 @@ export const SCENARIOS: readonly Scenario[] = [
         { requestId: request.id, decision: decline ? "REJECT" : "APPROVE" },
         `Nothing changes until you press ${decline ? "Decline" : "Approve"}.`,
       )(t);
+    },
+  },
+  {
+    name: "document-edit",
+    matches: has("change the text", "make the notice", "add a paragraph", "измени текст"),
+    play: (t) => {
+      const edited = t.results.find((r) => r.name === "edit_document_template");
+      if (!edited) return call("edit_document_template", {});
+      return say(edited.isError ? `That couldn’t be changed: ${errorText(edited.content)}` : "The change is marked in the text.");
+    },
+  },
+  {
+    name: "document",
+    matches: has("confidentiality agreement", "document template", "draft a contract", "write a contract", "шаблон документа", "договор"),
+    play: (t) => {
+      const drafted = t.results.find((r) => r.name === "draft_document_template");
+      if (!drafted) return call("draft_document_template", {});
+      return say(drafted.isError ? `That couldn’t be drafted: ${errorText(drafted.content)}` : "Here’s a draft of the document.");
     },
   },
   {
@@ -747,6 +766,47 @@ const reportDraftReply = (turn: StubTurn): StubReply => {
   );
 };
 
+const AGREEMENT = `# Confidentiality agreement
+This agreement is made on {{field:today}} between {{field:companyName}} (“the Company”) and {{field:fullName}} (“the Contractor”).
+### 1. What stays confidential
+Everything one side learns about the other’s business, products, customers and prices while they work together, on paper, on screen or in conversation.
+### 2. What it doesn’t cover
+What is already public, what a side knew before, and what the law asks it to share.
+### 3. How long it lasts
+From {{field:startDate}} until two years after the work ends.
+### 4. When the work ends
+Each side gives back or deletes what it got from the other within 14 days.
+### 5. Law
+German law applies. Disputes go to the courts in {{write:City of the court|Berlin}}.
+{{sign:PERSON|Contractor}}
+{{sign:MANAGER|Company}}
+`;
+
+/** The document templates' stub: one agreement, a change to the first paragraph, and the plain fields for blanks. */
+const templateReply = (system: string, turn: StubTurn): StubReply | null => {
+  if (system.startsWith(WRITER)) return /\bfail\b/i.test(turn.question) ? say("The stub was asked to fail.") : say(AGREEMENT);
+  if (system.startsWith(EDITOR)) {
+    const blocks = [...turn.question.matchAll(/^\[([\w-]+)\] (.*)$/gm)];
+    const first = blocks.find(([, , text]) => !text.startsWith("#"));
+    return say(JSON.stringify({ changes: first ? [{ id: first[1], action: "replace", text: `${first[2]} Changed by the stub.` }] : [] }));
+  }
+  if (system.startsWith(MATCHER)) {
+    const known: [RegExp, string][] = [
+      [/made on|dated/i, "today"],
+      [/start/i, "startDate"],
+      [/employee|between .* and/i, "fullName"],
+      [/works as|position/i, "jobTitle"],
+      [/earns|salary/i, "salary.monthly"],
+    ];
+    const blanks = [...turn.question.matchAll(/^\[([\w-]+)\] (.*)$/gm)].map(([, id, words]) => ({
+      id,
+      field: known.find(([like]) => like.test(words))?.[1] ?? "",
+    }));
+    return say(JSON.stringify({ blanks }));
+  }
+  return null;
+};
+
 export const playStub = (body: MessageCreateParams, smallModel: string): StubReply => {
   const turn = readTurn(body);
   if (body.model === smallModel) {
@@ -754,6 +814,9 @@ export const playStub = (body: MessageCreateParams, smallModel: string): StubRep
     const asked = /<question>([\s\S]*)<\/question>/.exec(turn.question)?.[1] ?? turn.question;
     return say(titleFor(asked));
   }
+  const system = typeof body.system === "string" ? body.system : (body.system ?? []).map((b) => b.text).join("");
+  const template = templateReply(system, turn);
+  if (template) return template;
   const format = body.output_config?.format;
   if (format) {
     const properties = format.type === "json_schema" ? (format.schema as { properties?: Record<string, unknown> }).properties : undefined;

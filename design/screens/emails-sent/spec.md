@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: emails-sent
 owner: Ulia
 updated: 2026-12-30
@@ -36,3 +36,12 @@ A person's profile › header ⋯ › **Emails sent** — only for whoever may m
 `words.md`.
 ## Changes to SPEC
 None.
+
+---
+
+## Built
+- **Where to see it:** a person’s profile › ⋯ › Emails sent, for whoever may manage that profile.
+- **Differs from the design:**
+  - Statuses the design has no word for: *Sent* (it left, nobody confirmed that it arrived), *Waiting*, *Marked as spam*. An email that failed says *Not sent*.
+  - An address blocked after a complaint says "An email to this address was marked as spam on {date}, so noddo stopped sending them".
+- **Images of the real screen:** none yet.

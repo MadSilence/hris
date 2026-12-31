@@ -55,8 +55,9 @@ const byDue = (a: Task, b: Task) => {
 export const useTickTask = () => {
   const t = useTranslations("home");
   const queryClient = useQueryClient();
-  return (task: Task): Promise<boolean> =>
+  return (task: Task, back?: { onTakenBack: () => void; onSettled: () => void }): Promise<boolean> =>
     holdWithUndo({
+      ...back,
       kind: "TASK_COMPLETE",
       targetId: task.id,
       // A task ticked on Home has nothing attached.

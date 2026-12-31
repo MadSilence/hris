@@ -17,7 +17,7 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { Combobox } from "@/components/ui/Combobox";
 import { FieldError } from "@/components/desact/field-error";
 import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
-import type { DocumentTemplateDTO } from "@/api/modules/signing/dto";
+import { isTemplateInUse, type DocumentTemplateDTO } from "@/api/modules/signing/dto";
 import { QuestionnaireFormField } from "./QuestionnaireFormField";
 import { useHandbook } from "@/components/modules/hub/hooks";
 
@@ -274,14 +274,14 @@ export function SignTemplateField({ idPrefix, templateId, disabled, onChange, er
   const { data: templates, isLoading } = useDocumentTemplates();
   const signersText = useSignersText();
   const chosen = (templates ?? []).find((x) => x.id === templateId) ?? null;
-  const none = templates !== undefined && templates.filter((x) => x.isActive).length === 0;
+  const none = templates !== undefined && templates.filter(isTemplateInUse).length === 0;
   return (
     <div className="space-y-1.5">
       <RequiredLabel htmlFor={`${idPrefix}-template`} required>{t("kindConfig.document")}</RequiredLabel>
       <Combobox
         id={`${idPrefix}-template`}
         options={(templates ?? [])
-          .filter((x) => x.isActive || x.id === templateId)
+          .filter((x) => isTemplateInUse(x) || x.id === templateId)
           .map((x) => ({ value: x.id, label: x.name, hint: signersText(x) }))}
         value={templateId}
         onChange={onChange}

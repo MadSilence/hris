@@ -1,49 +1,41 @@
 import { hrisApiNotificationsClient } from "@/api/modules/notifications/clients";
 import type {
-  InboxSummary,
+  InboxDay,
+  InboxList,
   Notification,
   NotificationChannel,
   NotificationPage,
-  NotificationPageQuery,
   NotificationPreference,
   WaitingOnMe,
 } from "@/models/notifications";
 
 export class HrisNotificationsService {
-  public async list(query: NotificationPageQuery = {}): Promise<NotificationPage> {
-    return hrisApiNotificationsClient.list(query);
+  public async list(list: InboxList, cursor: string | null = null): Promise<NotificationPage> {
+    return hrisApiNotificationsClient.list(list, cursor);
   }
 
-  public async summary(): Promise<InboxSummary> {
-    return hrisApiNotificationsClient.summary();
+  public async one(id: string): Promise<Notification> {
+    return hrisApiNotificationsClient.one(id);
   }
 
-  public async unreadCount(): Promise<number> {
-    return hrisApiNotificationsClient.unreadCount();
+  public async clear(ids: string[]): Promise<void> {
+    return hrisApiNotificationsClient.clear(ids);
   }
 
-  public async markRead(id: string): Promise<Notification> {
-    return hrisApiNotificationsClient.markRead(id);
+  public async clearDay(day: Pick<InboxDay, "from" | "to">): Promise<string[]> {
+    return hrisApiNotificationsClient.clearDay(day);
   }
 
-  public async markAllRead(): Promise<void> {
-    return hrisApiNotificationsClient.markAllRead();
+  public async moveBack(ids: string[]): Promise<void> {
+    return hrisApiNotificationsClient.moveBack(ids);
   }
 
-  public async markAllSeen(): Promise<void> {
-    return hrisApiNotificationsClient.markAllSeen();
+  public async waitingCount(): Promise<number> {
+    return hrisApiNotificationsClient.waitingCount();
   }
 
-  public async setStarred(id: string, starred: boolean): Promise<Notification> {
-    return hrisApiNotificationsClient.setStarred(id, starred);
-  }
-
-  public async remove(id: string): Promise<void> {
-    return hrisApiNotificationsClient.remove(id);
-  }
-
-  public async restore(id: string): Promise<void> {
-    return hrisApiNotificationsClient.restore(id);
+  public async deleteTestItems(automationId: string | null): Promise<void> {
+    return hrisApiNotificationsClient.deleteTestItems(automationId);
   }
 
   public async waitingOnMe(): Promise<WaitingOnMe> {

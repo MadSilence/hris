@@ -23,8 +23,8 @@
     "section": "An admin approves these before they’re saved"
   },
   "saved": "Saved. {what} {many, select, yes {are} other {is}} waiting for approval",
-  "approved": "Approved",
-  "declinedToast": "Declined",
+  "youApproved": "You approved {name}’s change: {what}",
+  "declinedToast": "You declined {name}’s change",
   "approveFailed": "Couldn’t approve the change. Try again",
   "decline": {
     "title": "Decline {name}’s {what}?",

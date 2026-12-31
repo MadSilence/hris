@@ -83,6 +83,25 @@ describe("holdWithUndo", () => {
     expect(seen).toEqual(["held", "undone"]);
   });
 
+  it("says the answer is taken back only once the server has cancelled it and the lists are read", async () => {
+    render(<Toaster />);
+    const user = userEvent.setup();
+    const seen: string[] = [];
+    jest.mocked(cancelHeldActionAction).mockImplementation(async () => {
+      seen.push("cancelled");
+      return { status: ActionStatus.SUCCESS };
+    });
+    await act(async () => void (await holdWithUndo({
+      kind: "TIME_OFF_APPROVE", targetId: "r1", message: "Time off approved",
+      invalidate: () => seen.push("read"), onTakenBack: () => seen.push("taken back"),
+    })));
+    seen.length = 0;
+
+    await user.click(await undoButton());
+
+    await waitFor(() => expect(seen).toEqual(["cancelled", "read", "taken back"]));
+  });
+
   it("leaves the payload out when the direct endpoint takes no body", async () => {
     render(<Toaster />);
     await act(() => approve());

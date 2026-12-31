@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-for-one-person
 owner: Ulia
 updated: 2026-12-31
@@ -55,3 +55,15 @@ None.
 
 ## Open questions
 None.
+
+---
+
+## Built
+- **Where to see it:** a person’s profile › Documents › Add › Make from a template.
+- **Differs from the design:**
+  - A value typed in the small window shows in the document at once and goes to the profile when the document is saved or sent, not on the window’s own *Save*.
+  - The PDF that could not be made says "Couldn’t make the PDF. Try again in a minute."
+  - The document is made from the published version of the template.
+  - The Documents tab with nothing in it has *Make from a template* too.
+  - The window for guests says “They sign from a link we email”; “Signs every copy” is for many people.
+- **Images of the real screen:** none yet.

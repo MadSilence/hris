@@ -26,3 +26,11 @@ As `inbox`.
 
 ## Changes to SPEC / New components
 None beyond `inbox`.
+
+---
+
+## Built
+- **Where to see it:** `/inbox` below 768.
+- **Differs from the design:**
+  - Only the list is built: no List / Stack switch, and no stack until frame 25 is approved. The choice made on a computer stays for the computer.
+- **Images of the real screen:** none yet.

@@ -27,7 +27,7 @@ jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
   useDocumentTemplates: () => ({
     isLoading: false,
     data: [{
-      id: "tpl-1", name: "Employment contract", isActive: true, envelopeExpiryDays: 30, problems: [],
+      id: "tpl-1", name: "Employment contract", published: { number: 1 }, archivedAt: null, envelopeExpiryDays: 30, problems: [],
       signers: [{ key: "employee", kind: "PERSON", order: 1 }, { key: "manager", kind: "MANAGER", order: 2 }],
     }],
   }),

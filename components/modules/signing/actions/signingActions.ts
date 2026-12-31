@@ -2,8 +2,24 @@
 
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
-import type { DrawingLink, SignatureSubmission, SigningParty } from "@/api/modules/signing/dto";
+import type { DrawingLink, FillIn, FillInProblem, FillInValues, SignatureSubmission, SigningParty } from "@/api/modules/signing/dto";
+import { ApiError } from "@/components/clients/exceptions";
+import { errorCodes } from "@/lib/errors/codes";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+
+/** An answer that also says which of the signer's details are wrong. */
+export type FillInsResult<T> = ActionResult<T> & { fillInProblems?: FillInProblem[] };
+
+/** The refusal names the wrong places as JSON in its first parameter; anything unreadable is a plain refusal. */
+const fillInProblems = (error: unknown): FillInProblem[] | undefined => {
+  if (!(error instanceof ApiError) || error.code !== errorCodes.document.ENVELOPE_FILL_INS_INVALID) return undefined;
+  try {
+    const problems: unknown = JSON.parse(error.params?.[0] ?? "[]");
+    return Array.isArray(problems) ? (problems as FillInProblem[]).map(({ id, problem }) => ({ id, problem })) : undefined;
+  } catch {
+    return undefined;
+  }
+};
 
 /**
  * The signer's mutations, for each of the three signers: a person in the company, a guest
@@ -34,8 +50,23 @@ export async function checkSigningCodeAction(party: SigningParty, code: string, 
   }
 }
 
+/** The details the document needs from its signer, checked before the code is asked for. */
+export async function checkFillInsAction(party: SigningParty, values: FillInValues): Promise<FillInsResult<FillIn[]>> {
+  try {
+    const data =
+      party.kind === "member"
+        ? await hrisApiSigningService.checkFillIns(party.envelopeId, values)
+        : party.kind === "guest"
+          ? await hrisApiSigningService.guestCheckFillIns(party.token, values)
+          : await hrisApiSigningService.joinerCheckFillIns(party.token, party.taskId, values);
+    return { status: ActionStatus.SUCCESS, data };
+  } catch (error) {
+    return { ...(await toActionError(error, "checkFillInsAction")), fillInProblems: fillInProblems(error) };
+  }
+}
+
 /** Signs with the code, the name and the drawing when drawn; `completed` says whether this was the last signature. */
-export async function signAction(party: SigningParty, body: SignatureSubmission): Promise<ActionResult<{ completed: boolean }>> {
+export async function signAction(party: SigningParty, body: SignatureSubmission): Promise<FillInsResult<{ completed: boolean }>> {
   try {
     const after =
       party.kind === "member"
@@ -46,7 +77,7 @@ export async function signAction(party: SigningParty, body: SignatureSubmission)
     const status = (after as { status?: string } | null | undefined)?.status;
     return { status: ActionStatus.SUCCESS, data: { completed: status === "COMPLETED" } };
   } catch (error) {
-    return toActionError(error, "signAction");
+    return { ...(await toActionError(error, "signAction")), fillInProblems: fillInProblems(error) };
   }
 }
 

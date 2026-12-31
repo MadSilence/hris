@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 
-type ArchiveKind = "FORM_ARCHIVE" | "PROCESS_TEMPLATE_ARCHIVE" | "REVIEW_FORM_ARCHIVE" | "AUTOMATION_ARCHIVE";
+type ArchiveKind = "FORM_ARCHIVE" | "PROCESS_TEMPLATE_ARCHIVE" | "REVIEW_FORM_ARCHIVE" | "AUTOMATION_ARCHIVE" | "DOCUMENT_TEMPLATE_ARCHIVE";
 
 /**
  * Archives at once, with Undo and no question. Held on the server: archiving pauses flows and stops runs, and unarchiving

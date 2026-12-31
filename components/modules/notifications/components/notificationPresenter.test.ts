@@ -16,16 +16,15 @@ const notification = (over: Partial<Notification>): Notification => ({
   targetId: null,
   sourceType: null,
   sourceId: null,
-  seen: false,
-  read: false,
-  starred: false,
   createdAt: "2026-09-14T10:00:00Z",
-  source: null,
+  outcome: null,
   ...over,
 });
 
 /** Every type the backend registry sends (`NotificationTypeRegistry`). A type missing here falls back to its code. */
 const REGISTERED_TYPES = [
+  "PROFILE_CHANGE_ANSWERED",
+  "PROFILE_FINISHED",
   "ATTENDANCE_HOURS_REMINDED",
   "TIMEOFF_APPROVAL_REQUESTED",
   "TIMEOFF_REQUEST_APPROVED",
@@ -478,7 +477,6 @@ describe("approvals for somebody else", () => {
       );
 
       expect(view.title).toBe("Log your hours");
-      expect(view.kind).toBe("Reminder");
     });
 
     it.each([

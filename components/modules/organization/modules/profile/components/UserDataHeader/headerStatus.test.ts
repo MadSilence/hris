@@ -204,15 +204,15 @@ describe("headerActionsOf", () => {
     Object.entries(headerActionsOf({ ...person, ...over }, { ...reader, ...who })).flatMap(([name, may]) => (may ? [name] : []));
 
   it.each<[string, Partial<User>, string[]]>([
-    ["at work", {}, ["changePhoto", "impersonate", "manageAccount", "startOnboarding", "terminate", "setInactive"]],
-    ["with a last day planned", { terminationDate: "2999-01-01" }, ["changePhoto", "impersonate", "manageAccount", "startOnboarding", "startOffboarding", "setInactive"]],
+    ["at work", {}, ["changePhoto", "impersonate", "manageAccount", "seeEmails", "startOnboarding", "terminate", "setInactive"]],
+    ["with a last day planned", { terminationDate: "2999-01-01" }, ["changePhoto", "impersonate", "manageAccount", "seeEmails", "startOnboarding", "startOffboarding", "setInactive"]],
     ["past the last day and still active", { terminationDate: "2020-01-01", employmentEnded: true },
-      ["changePhoto", "impersonate", "manageAccount", "startOnboarding", "startOffboarding", "setInactive", "rehire"]],
-    ["invited", { accountStatus: "INVITED" }, ["changePhoto", "invite", "manageAccount", "startOnboarding", "cancelInvitation"]],
+      ["changePhoto", "impersonate", "manageAccount", "seeEmails", "startOnboarding", "startOffboarding", "setInactive", "rehire"]],
+    ["invited", { accountStatus: "INVITED" }, ["changePhoto", "invite", "manageAccount", "seeEmails", "startOnboarding", "cancelInvitation"]],
     ["not invited yet", { accountStatus: "DRAFT" }, ["changePhoto", "invite", "startOnboarding", "delete"]],
     ["to be invited later", { accountStatus: "DRAFT", inviteScheduledFor: "2999-01-01" }, ["changePhoto", "invite", "startOnboarding", "delete", "cancelInvitation"]],
-    ["made inactive by hand", { status: "ARCHIVED" }, ["changePhoto", "manageAccount", "rehire", "setActive", "delete"]],
-    ["gone after a last day", { status: "ARCHIVED", terminationDate: "2020-01-01", employmentEnded: true }, ["changePhoto", "manageAccount", "startOffboarding", "rehire", "delete"]],
+    ["made inactive by hand", { status: "ARCHIVED" }, ["changePhoto", "manageAccount", "seeEmails", "rehire", "setActive", "delete"]],
+    ["gone after a last day", { status: "ARCHIVED", terminationDate: "2020-01-01", employmentEnded: true }, ["changePhoto", "manageAccount", "seeEmails", "startOffboarding", "rehire", "delete"]],
   ])("offers on somebody %s what can act on them", (_who, over, actions) => {
     expect(offered(over).sort()).toEqual([...actions].sort());
   });

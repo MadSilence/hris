@@ -2,9 +2,9 @@
 
 import { givenName } from "@/models/user/personName";
 import * as React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowLeft01Icon, UnavailableIcon } from "@hugeicons/core-free-icons";
+import { UnavailableIcon } from "@hugeicons/core-free-icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
@@ -39,10 +39,9 @@ import type { PersonSessionDTO, SignInProvider } from "@/api/modules/userAccount
 import type { User } from "@/models/user/User";
 import { deviceOf } from "./deviceOf";
 import {
-  EMAILS_PAGE_SIZE,
   useAccountOverview,
   useInvalidateManageAccount,
-  usePersonEmailPages,
+  usePersonEmails,
   usePersonSessions,
 } from "./useManageAccount";
 
@@ -62,8 +61,7 @@ type Props = {
 };
 
 /**
- * *Manage account*: another person's sign-in — how they log in, their devices, the emails sent to them, their data, and
- * blocking. Opened by a holder of `PEOPLE.PROFILE` BLOCK over the person; a row needing another right is hidden (emails
+ * *Manage account*: another person's sign-in — how they log in, their devices, their data, and blocking. Opened by a holder of `PEOPLE.PROFILE` BLOCK over the person; a row needing another right is hidden (a bounced address
  * MANAGE, export EDIT, the company sign-on link `SETTINGS.IDENTITY` MANAGE). UX only: Java decides every read and act.
  */
 export function ManageAccountDialog({ open, onCloseAction, user, fullName, onChangedAction }: Props) {
@@ -73,11 +71,10 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
   const { impersonating } = useCurrentUser();
   const canUnlinkSso = useCanAccess("SETTINGS.IDENTITY", "MANAGE");
   const rights = user.capabilities?.["PEOPLE.PROFILE"] ?? [];
-  const canSeeEmails = rights.includes("MANAGE");
+  const canSeeBounce = rights.includes("MANAGE");
   // Carrying data out is an EDIT; never inside an impersonation, which Java refuses anyway.
   const canExport = rights.includes("EDIT") && !impersonating;
 
-  const [view, setView] = useState<"main" | "emails">("main");
   const [confirm, setConfirm] = useState<AccountAccessKind | null>(null);
   const [logOutAllOpen, setLogOutAllOpen] = useState(false);
   const [logOutAllBusy, setLogOutAllBusy] = useState(false);
@@ -85,12 +82,8 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
 
   const account = useAccountOverview(user.id, open);
   const sessions = usePersonSessions(user.id, open);
-  const emails = usePersonEmailPages(user.id, open && canSeeEmails);
+  const emails = usePersonEmails(user.id, open && canSeeBounce);
   const invalidate = useInvalidateManageAccount();
-
-  useEffect(() => {
-    if (!open) setView("main");
-  }, [open]);
 
   const firstName = givenName(user) || fullName;
 
@@ -164,32 +157,10 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
   // through Set to active in the header's ⋯ rather than through Unblock.
   const isInactive = isBlocked && overview?.blockedBy === "INACTIVE";
   const loadFailed = account.isError || sessions.isError;
-  const emailPages = emails.data?.pages ?? [];
-  const emailTotal = emailPages[0]?.total ?? 0;
-  const emailLines = emailPages.flatMap((page) => page.emails);
-  const suppression = emailPages[0]?.suppression ?? null;
-  const address = emailPages[0]?.address ?? user.email ?? null;
+  const suppression = emails.data?.suppression ?? null;
+  const address = emails.data?.address ?? user.email ?? null;
 
-  const header = view === "emails" ? (
-    <div className="flex items-start gap-2 px-6 pt-5 pr-14">
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-sm"
-        className="-ml-2 shrink-0"
-        aria-label={t("profile.manageAccount.emails.back")}
-        onClick={() => setView("main")}
-      >
-        <Icon icon={ArrowLeft01Icon} size="sm" />
-      </Button>
-      <div className="min-w-0">
-        <DialogTitle>{t("profile.manageAccount.emails.allTitle")}</DialogTitle>
-        <DialogDescription className="mt-0.5 truncate text-label font-normal text-tertiary">
-          {t("profile.manageAccount.emails.allSub", { count: emailTotal, email: address ?? "" })}
-        </DialogDescription>
-      </div>
-    </div>
-  ) : (
+  const header = (
     <div className="min-w-0 px-6 pt-5 pr-14">
       <DialogTitle>{t("profile.manageAccount.title")}</DialogTitle>
       <DialogDescription className="mt-0.5 truncate text-label font-normal text-tertiary">
@@ -212,31 +183,6 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                 message={t("profile.manageAccount.error.message")}
                 onRetry={() => { void account.refetch(); void sessions.refetch(); }}
               />
-            </div>
-          ) : view === "emails" ? (
-            <div className="max-h-[70vh] overflow-y-auto px-6 pt-5 pb-6">
-              {emailLines.map((line) => (
-                <div key={line.id} className="flex h-11 items-center gap-4 border-b border-divider">
-                  <span className="min-w-0 flex-1 truncate text-body text-primary" title={line.subject}>{line.subject}</span>
-                  <span className="shrink-0 text-label font-normal tabular-nums text-tertiary">
-                    {dateTime(line.sentAt ?? line.createdAt)}
-                  </span>
-                </div>
-              ))}
-              {emails.hasNextPage && (
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  className="mt-3 font-medium"
-                  loading={emails.isFetchingNextPage}
-                  onClick={() => void emails.fetchNextPage()}
-                >
-                  {t("profile.manageAccount.emails.showMore", {
-                    count: Math.min(EMAILS_PAGE_SIZE, emailTotal - emailLines.length),
-                  })}
-                </Button>
-              )}
             </div>
           ) : (
             <div className="flex max-h-[70vh] flex-col gap-6 overflow-y-auto px-6 pt-5 pb-6">
@@ -417,32 +363,6 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
                   })
                 )}
               </Section>
-
-              {/* Emails sent — PEOPLE.PROFILE MANAGE */}
-              {canSeeEmails && (
-                <Section
-                  heading={emails.data
-                    ? t("profile.manageAccount.emails.heading", { count: emailTotal })
-                    : t("profile.manageAccount.emails.allTitle")}
-                  action={emailTotal > 0 && (
-                    <RowLink onClick={() => setView("emails")}>{t("profile.manageAccount.emails.showAll")}</RowLink>
-                  )}
-                >
-                  {emails.isError ? (
-                    <ErrorState compact error={emails.error} onRetry={() => void emails.refetch()} />
-                  ) : !emails.data ? <SkeletonRows count={3} /> : (
-                    <>
-                      {emailLines.length === 0 ? (
-                        <Row label={t("profile.manageAccount.emails.none")} value="" />
-                      ) : (
-                        emailLines.slice(0, 3).map((line) => (
-                          <Row key={line.id} label={line.subject} value={dateTime(line.sentAt ?? line.createdAt)} />
-                        ))
-                      )}
-                    </>
-                  )}
-                </Section>
-              )}
 
               {/* Personal data — PEOPLE.PROFILE EDIT */}
               {canExport && (

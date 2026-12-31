@@ -20,6 +20,7 @@ import { useAccess, useCanAccess } from "@/components/auth/useAccess";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
 import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
+import { EmailsSentDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/EmailsSentDialog";
 import { ManageAccountDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog";
 import {
   usePersonAbsenceSummary,
@@ -326,6 +327,17 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
           user={user}
           fullName={fullName}
           onChangedAction={() => refreshUser(user.id)}
+        />
+      )}
+
+      {may.seeEmails && (
+        <EmailsSentDialog
+          open={opened === "emails"}
+          onCloseAction={() => close("emails")}
+          userId={user.id}
+          fullName={fullName}
+          firstName={firstName}
+          email={user.email ?? null}
         />
       )}
 

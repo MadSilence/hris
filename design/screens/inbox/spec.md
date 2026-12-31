@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: inbox
 owner: Ulia
 updated: 2026-12-30
@@ -86,3 +86,15 @@ All measured per frame in `measurements/inbox/`. Panel radius 28, row radius 18 
 
 ## Open questions
 None.
+
+---
+
+## Built
+- **Where to see it:** the sidebar › Inbox, `/inbox`; the calendar opened from an update about public holidays.
+- **Differs from the design:**
+  - The button says *Approve anyway* where the balance would go below zero, and *Approve cancellation* when somebody asks to cancel, as on Home.
+  - *Delete test items* asks first, as every delete does.
+  - A task’s row opens the task’s window on the Tasks page.
+  - Failed runs of flows are updates, not things waiting on you; they are no longer cards on Home either.
+  - The profile bar counts what waits on you about that one person.
+- **Images of the real screen:** none yet.

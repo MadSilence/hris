@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-templates-list
 owner: Ulia
 updated: 2026-12-31
@@ -78,3 +78,12 @@ None. The ready template card is the card of `forms-page` with two lines.
 
 ## Open questions
 None.
+
+## Built
+- **Where to see it:** Settings › Documents › Templates.
+- **Differs from the design:**
+  - While noddo writes a template its row has no “⋯”.
+  - The ready templates are not there: their texts are missing.
+  - Archiving counts the flows it pauses and does not name them.
+  - The tile takes the tint of the company’s accent.
+- **Images of the real screen:** none yet.

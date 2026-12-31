@@ -137,7 +137,7 @@ const HubLink = Link.extend({
 });
 
 /** A cell without `align`, which the backend does not accept. */
-const withoutAlign = <T extends typeof TableCell | typeof TableHeader>(node: T) =>
+export const withoutAlign = <T extends typeof TableCell | typeof TableHeader>(node: T) =>
   node.extend({
     addAttributes() {
       const parent = (this.parent?.() ?? {}) as Record<string, unknown>;

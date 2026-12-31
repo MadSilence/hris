@@ -30,6 +30,7 @@ import { ExpiringView } from "./ExpiringView";
 import { FacetChip } from "./FacetChip";
 import { RequestsView } from "./RequestsView";
 import { SigningView } from "./SigningView";
+import { NotDeliveredNotice, SendToPeopleDialog, useDocumentSendings, useWhenSent } from "@/components/modules/documentSendings";
 import { ViewLabel } from "../DocumentPieces";
 import PageTitle from "@/components/layout/PageTitle";
 import { useAskAboutSelection } from "@/components/modules/assistant";
@@ -37,6 +38,7 @@ import { useHint } from "@/components/modules/hints";
 
 type View = "all" | "expiring" | "signing" | "requests";
 const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
+const NO_FILTERS: SectionFilters = { q: "", personIds: [], categoryIds: [] };
 
 /**
  * The **Documents** item: everyone's documents the reader may see, by view. The view lives in the address (`?view=`)
@@ -44,6 +46,7 @@ const VIEWS: View[] = ["all", "expiring", "signing", "requests"];
  */
 export function DocumentsSection({ initialView }: { initialView: View }) {
   const t = useTranslations("signing");
+  const tSendings = useTranslations("documentSendings");
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -65,6 +68,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   // The Request window, with the one picked person already in it, or nobody.
   const [requesting, setRequesting] = React.useState<{ person: { id: string; name: string } | null } | null>(null);
   const [picking, setPicking] = React.useState(false);
+  const [sendingToPeople, setSendingToPeople] = React.useState(false);
   const [sending, setSending] = React.useState<{
     documentId: string;
     fileName: string;
@@ -82,6 +86,9 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
   const counts = useSectionCounts(filters);
   const mayAsk = counts.data?.mayAsk === true;
   const facets = useSectionFacets(personIds, categoryIds);
+  // Followed on every view: what a sending ends with shows on all of them.
+  const sendings = useDocumentSendings(NO_FILTERS, mayAsk);
+  useWhenSent((sendings.data ?? []).filter((s) => s.status === "SENDING").length);
 
   const filtered = q.trim() !== "" || personIds.length > 0 || categoryIds.length > 0;
   const clearAll = () => {
@@ -111,6 +118,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         <PageTitle>{t("section.title")}</PageTitle>
         <p className="text-body text-secondary">{t("section.subtitle")}</p>
       </div>
+      <NotDeliveredNotice enabled={mayAsk && view !== "signing"} />
       {/* Every count stays while a list loads or fails. */}
       <SegmentedControl
         aria-label={t("section.title")}
@@ -151,10 +159,16 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           </Button>
         )}
         {mayAsk && (
-          <Button type="button" variant="secondary" className="ml-auto" onClick={requestFromToolbar}>
-            <Icon icon={FileImportIcon} size="sm" />
-            {t("section.request")}
-          </Button>
+          <div className="ml-auto flex flex-wrap items-center gap-2">
+            <Button type="button" variant="secondary" onClick={requestFromToolbar}>
+              <Icon icon={FileImportIcon} size="sm" />
+              {t("section.request")}
+            </Button>
+            <Button type="button" onClick={() => setSendingToPeople(true)}>
+              <Icon icon={SignatureIcon} size="sm" />
+              {tSendings("send.action")}
+            </Button>
+          </div>
         )}
       </div>
       {/* One person picked — a quiet strip with Open profile right after the name. */}
@@ -193,7 +207,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           filters={filters}
           narrowing={narrowing}
           onOpenAction={setSigning}
-          onSendAction={mayAsk ? () => setPicking(true) : undefined}
+          onSendAction={mayAsk ? () => setSendingToPeople(true) : undefined}
         />
       )}
       {view === "requests" && (
@@ -227,6 +241,15 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
           onSentAction={() => {
             setRequesting(null);
             void invalidate();
+          }}
+        />
+      )}
+      {sendingToPeople && (
+        <SendToPeopleDialog
+          onCloseAction={() => setSendingToPeople(false)}
+          onFileInsteadAction={() => {
+            setSendingToPeople(false);
+            setPicking(true);
           }}
         />
       )}

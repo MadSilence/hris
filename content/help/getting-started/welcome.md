@@ -5,7 +5,7 @@ summary: Where things are in noddo — the sidebar, Home, search, your Inbox and
 audience: [employee, manager, admin]
 routes: ["/dashboard", "/tasks"]
 keywords: [home, search, navigation, sidebar, inbox, tasks, settings, getting started]
-updated: 2026-12-11
+updated: 2026-12-31
 ---
 
 ## The sidebar
@@ -32,7 +32,7 @@ Press **Search** in the sidebar, or **Ctrl K** (**⌘K** on a Mac) anywhere. Bef
 
 ## Inbox and Tasks
 
-**Inbox** holds your notifications; the number beside it is what you have not read yet. Filter it by **All**, **Unread**, **Starred** or **Needs action**. How to choose what reaches you is in [Notifications](/help/notifications).
+**Inbox** starts with **Waiting on you** — what needs your answer — and under it holds the updates about what changed. The number beside it is how many things wait on you. How to choose what reaches you is in [Notifications](/help/notifications).
 
 [Tasks](/tasks) lists the tasks assigned to you — from onboarding, offboarding, documents and the ones you add yourself.
 

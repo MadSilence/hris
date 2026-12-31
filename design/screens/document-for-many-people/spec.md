@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-for-many-people
 owner: Ulia
 updated: 2026-12-31
@@ -59,3 +59,19 @@ None.
 
 ## Open questions
 None.
+
+---
+
+## Built
+- **Where to see it:** Documents › Send for signature; the row in *Out for signature* opens `/documents/sendings/{id}`.
+- **Differs from the design:**
+  - The page of a sending follows the built page of form answers, with its way back and its header.
+  - The row has no ⋯ menu; its status is "—" when nobody got the document.
+  - A guest who signs is asked for once and signs every copy.
+  - After sending from another tab you stay on that tab, with the toast.
+  - The arrows on the right walk the first 500 people.
+  - *Signed* counts the people whose copy everybody has signed.
+  - Somebody added after *Save and send* gets the version of the template the sending was made from.
+  - *Send again* on a declined copy starts an ordinary signing for that one person.
+  - Left out for “They have no manager to sign it”, and for a signer with no email: our sentences.
+- **Images of the real screen:** none yet.

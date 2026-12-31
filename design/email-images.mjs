@@ -4,7 +4,7 @@
 //
 //   node design/email-images.mjs
 //
-// Writes the folders of public/email/ from scratch; never edit a file there by hand. The backend's names for these files are in
+// Writes the folders of public/email/; never edit a file it draws by hand. The backend's names for these files are in
 // hris-api `EmailImages` — a renamed file here is a broken image there. The presets are `AccentPreset`'s; a preset
 // added there needs a line here. A company's own HEX has its ring rows drawn by the web app when a mail app asks
 // (lib/theme/emailRings.ts, the same geometry and tints — change both together); its icons and paper are neutral.
@@ -14,6 +14,10 @@
 import { mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  Alert02Icon, BookOpen01Icon, Calendar03Icon, ChartHistogramIcon, ClipboardIcon, FileTextIcon, FileUploadIcon, FlashIcon,
+  Megaphone01Icon, Notification01Icon, ShieldCheckIcon, StarIcon, TaskDone01Icon, UserGroupIcon,
+} from '@hugeicons/core-free-icons';
 import sharp from 'sharp';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -278,7 +282,9 @@ const formSheet = (accent) => {
  */
 const PIN =
   '<path d="M13.6177 21.367C13.1841 21.773 12.6044 22 12.0011 22C11.3978 22 10.8182 21.773 10.3845 21.367C6.41302 17.626 1.09076 13.4469 3.68627 7.37966C5.08963 4.09916 8.45834 2 12.0011 2C15.5439 2 18.9126 4.09916 20.316 7.37966C22.9082 13.4393 17.599 17.6389 13.6177 21.367Z"/><path d="M15.5 11C15.5 12.933 13.933 14.5 12 14.5C10.067 14.5 8.5 12.933 8.5 11C8.5 9.067 10.067 7.5 12 7.5C13.933 7.5 15.5 9.067 15.5 11Z"/>';
-const address = (accent) => {
+const address = (accent) => signSheet(accent, PIN);
+/** A white sheet with one sign in a soft circle of the accent and two grey lines under it. */
+const signSheet = (accent, sign) => {
   const w = DAYS_W + DAYS_PAD * 2;
   const h = DAYS_H + DAYS_PAD;
   const x = DAYS_PAD;
@@ -288,13 +294,64 @@ const address = (accent) => {
     <defs><filter id="card" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="12"/><feOffset dy="8"/><feComponentTransfer><feFuncA type="linear" slope="0.22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
     <path filter="url(#card)" d="M${x} ${y + 12}a12 12 0 0 1 12 -12h${DAYS_W - 24}a12 12 0 0 1 12 12v${DAYS_H}h-${DAYS_W}z" fill="${WHITE}"/>
     <circle cx="${cx}" cy="${y + 58}" r="30" fill="${mix(WHITE, accent, 0.13)}"/>
-    <g transform="translate(${cx - 14} ${y + 44}) scale(${28 / 24})" stroke="${accentText(accent)}" ${STROKE}>${PIN}</g>
+    <g transform="translate(${cx - 14} ${y + 44}) scale(${28 / 24})" stroke="${accentText(accent)}" ${STROKE}>${sign}</g>
     <rect x="${cx - 95}" y="${y + 100}" width="190" height="10" rx="5" fill="${DIVIDER}"/>
     <rect x="${cx - 60}" y="${y + 122}" width="120" height="10" rx="5" fill="${DIVIDER}"/></svg>`;
 };
 
+/** An icon of the kit as bare shapes: its own colour and width give way to the group's. */
+const shapes = (icon) =>
+  icon
+    .map(([tag, attrs]) => {
+      const own = Object.entries(attrs)
+        .filter(([name]) => !['key', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin', 'fill'].includes(name))
+        .map(([name, value]) => `${name}="${value}"`)
+        .join(' ');
+      return `<${tag} ${own}/>`;
+    })
+    .join('');
+
+/** What the emails that ask for something carry on that sheet. */
+const SIGNS = { upload: FileUploadIcon, review: StarIcon, task: TaskDone01Icon, page: BookOpen01Icon };
+
+/** The daily email's picture: three strips, one behind another — things of one kind that came together. */
+const daily = (accent) => {
+  const w = DAYS_W + DAYS_PAD * 2;
+  const h = DAYS_H + DAYS_PAD;
+  const y = DAYS_PAD;
+  const strip = (width, top, fill, inside) => {
+    const x = (w - width) / 2;
+    return `<rect filter="url(#card)" x="${x}" y="${top}" width="${width}" height="68" rx="16" fill="${fill}"/>${inside ? inside(x, top) : ''}`;
+  };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">
+    <defs><filter id="card" x="-20%" y="-60%" width="140%" height="260%"><feGaussianBlur in="SourceAlpha" stdDeviation="9"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope="0.18"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${strip(DAYS_W - 72, y + 4, mix(WHITE, accent, 0.16))}
+    ${strip(DAYS_W - 36, y + 26, mix(WHITE, accent, 0.07))}
+    ${strip(DAYS_W, y + 50, WHITE, (x, top) => `
+      <circle cx="${x + 38}" cy="${top + 34}" r="18" fill="${mix(WHITE, accent, 0.13)}"/>
+      <g transform="translate(${x + 28} ${top + 24}) scale(${20 / 24})" stroke="${accentText(accent)}" ${STROKE}>${shapes(Notification01Icon)}</g>
+      <rect x="${x + 72}" y="${top + 19}" width="190" height="10" rx="5" fill="${GRAY_200}"/>
+      <rect x="${x + 72}" y="${top + 39}" width="124" height="8" rx="4" fill="${DIVIDER}"/>`)}</svg>`;
+};
+
+/** The daily email's tiles, one per area: `EmailImages.Area` names them. */
+const AREAS = {
+  'time-off': Calendar03Icon,
+  team: UserGroupIcon,
+  reviews: StarIcon,
+  documents: FileTextIcon,
+  news: Megaphone01Icon,
+  tasks: ClipboardIcon,
+  reports: ChartHistogramIcon,
+  access: ShieldCheckIcon,
+  flows: FlashIcon,
+  other: Alert02Icon,
+};
+const areaTile = (icon) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32"><rect width="32" height="32" rx="10" fill="${MIST}"/><g transform="translate(7 7) scale(0.75)" stroke="${SECONDARY}" ${STROKE}>${shapes(icon)}</g></svg>`;
+
 /**
- * The picture of an answer about time off: a calendar leaf standing free in the band with one sign on it — a check in
+ * The picture of an answer about time off: a calendar leaf standing free in the band with one sign on it — a clock while it waits, a check in
  * the accent, a grey cross, or a place for a file. No words or numbers. On a light band the leaf has a hairline.
  */
 const LEAF_W = 164;
@@ -321,6 +378,8 @@ const leaf = (accent, light, sign) => {
 const signIcon = (paths, size, color, width) =>
   `<g transform="translate(${-size / 2} ${-size / 2}) scale(${size / 24})" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" fill="none">${paths}</g>`;
 const LEAVES = {
+  'leave-waiting': () =>
+    `<circle r="31.25" fill="${PENDING_BG}" stroke="${PENDING_ICON}" stroke-width="1.5" stroke-dasharray="4.5 3"/>${signIcon(ICONS.clock, 30, PENDING_TEXT, 1.75)}`,
   'leave-approved': (accent) =>
     `<circle r="32" fill="${accent}"/>${signIcon(TICK, 32, contrast(accent, WHITE) >= 4.5 ? WHITE : GRAPHITE, 2.4)}`,
   'leave-declined': () =>
@@ -329,8 +388,9 @@ const LEAVES = {
     `<rect x="-31.25" y="-31.25" width="62.5" height="62.5" rx="17.25" fill="${PENDING_BG}" stroke="#B27300" stroke-width="1.5" stroke-dasharray="4.5 3"/>${signIcon(FILE_IMPORT, 30, PENDING_TEXT, 1.75)}`,
 };
 
-// Only what is drawn here: the folder also holds a wordmark the web app shows itself.
-for (const drawn of ['rings', 'icons', 'paper']) rmSync(join(out, drawn), { recursive: true, force: true });
+// Only what is drawn here: the folder also holds a wordmark the web app shows itself, and `icons` the four pictures of
+// the emails about a person's own details (details, review, approved, declined), which were drawn by hand.
+for (const drawn of ['rings', 'paper']) rmSync(join(out, drawn), { recursive: true, force: true });
 mkdirSync(join(out, 'rings'), { recursive: true });
 mkdirSync(join(out, 'icons'), { recursive: true });
 mkdirSync(join(out, 'paper'), { recursive: true });
@@ -387,6 +447,15 @@ for (const [key, accent] of Object.entries(PRESETS)) {
   await png(`paper/address-${key}.png`, address(accent), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
 }
 await png('paper/address-neutral.png', address(GRAPHITE), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+
+// What asks to do something, and the daily email: in each preset and a neutral one for a company's own HEX.
+for (const [key, accent] of [...Object.entries(PRESETS), ['neutral', GRAPHITE]]) {
+  for (const [name, sign] of Object.entries(SIGNS)) {
+    await png(`paper/${name}-${key}.png`, signSheet(accent, shapes(sign)), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+  }
+  await png(`paper/daily-${key}.png`, daily(accent), DAYS_W + DAYS_PAD * 2, DAYS_H + DAYS_PAD);
+}
+for (const [name, sign] of Object.entries(AREAS)) await png(`icons/area-${name}.png`, areaTile(sign), 32, 32);
 
 // The answers about time off, in each preset and a neutral one for a company's own HEX, each for a light band too.
 for (const [name, sign] of Object.entries(LEAVES)) {

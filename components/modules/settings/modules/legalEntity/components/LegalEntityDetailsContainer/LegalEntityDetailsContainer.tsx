@@ -30,6 +30,7 @@ import {
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
+import { isTemplateInUse } from "@/api/modules/signing/dto";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
@@ -98,7 +99,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
 
   // The one already chosen stays readable for somebody who may not list templates, and after it is switched off.
   const templateOptions = (templates.data ?? [])
-    .filter((one) => one.isActive || one.id === entity.defaultTemplateId)
+    .filter((one) => isTemplateInUse(one) || one.id === entity.defaultTemplateId)
     .map((one) => ({ value: one.id, label: one.name }));
   if (entity.defaultTemplateId && !templateOptions.some((one) => one.value === entity.defaultTemplateId)) {
     templateOptions.push({ value: entity.defaultTemplateId, label: entity.defaultTemplateName ?? "" });

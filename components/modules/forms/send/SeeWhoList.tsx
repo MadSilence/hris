@@ -14,7 +14,12 @@ import type { AudiencePreview } from "@/models/forms";
  * Who a team, a filter or Everyone reaches right now, in the Send window's place. Back returns to the window with
  * everything typed there kept: the window's state lives above this.
  */
-export const SeeWhoList: React.FC<{ preview: AudiencePreview; onBack: () => void }> = ({ preview, onBack }) => {
+export const SeeWhoList: React.FC<{
+  preview: Pick<AudiencePreview, "count" | "people">;
+  onBack: () => void;
+  /** In place of "{n} people get the form", for something that is not a form. */
+  title?: string;
+}> = ({ preview, onBack, title }) => {
   const t = useTranslations("formsAnswers");
   const tCommon = useTranslations("common");
   const [query, setQuery] = React.useState("");
@@ -31,8 +36,8 @@ export const SeeWhoList: React.FC<{ preview: AudiencePreview; onBack: () => void
   return (
     <>
       <DialogHeader className="pr-10">
-        <DialogTitle>{t("send.seeWhoTitle", { count: preview.count })}</DialogTitle>
-        <DialogDescription className="sr-only">{t("send.seeWhoTitle", { count: preview.count })}</DialogDescription>
+        <DialogTitle>{title ?? t("send.seeWhoTitle", { count: preview.count })}</DialogTitle>
+        <DialogDescription className="sr-only">{title ?? t("send.seeWhoTitle", { count: preview.count })}</DialogDescription>
       </DialogHeader>
       <div className="flex flex-col gap-3">
         <div className="relative">

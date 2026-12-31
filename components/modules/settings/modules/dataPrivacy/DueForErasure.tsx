@@ -105,7 +105,7 @@ export const DueForErasure: React.FC = () => {
         <div className="flex items-center gap-3">
           <PersonAvatar name={person.name} avatarUrl={person.avatarUrl} size={32} />
           <div className="min-w-0">
-            <PersonName id={person.userId} name={person.name} className="block truncate text-body font-medium text-primary" />
+            <PersonName id={person.userId} name={person.name} className="block truncate text-body font-semibold text-primary" />
             {person.jobName && <div className="truncate text-hint text-tertiary">{person.jobName}</div>}
           </div>
         </div>

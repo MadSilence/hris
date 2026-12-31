@@ -90,7 +90,7 @@ export const PeopleView: React.FC<{
                       <span className="flex min-w-0 items-center gap-2.5">
                         <PersonAvatar name={name} avatarUrl={p.person?.avatarUrl} size={32} />
                         <span className="flex min-w-0 flex-col">
-                          <PersonName id={userId} name={name} className="truncate text-body font-medium text-primary" />
+                          <PersonName id={userId} name={name} className="truncate text-body font-semibold text-primary" />
                           {p.person?.jobTitle && <span className="truncate text-hint text-tertiary">{p.person.jobTitle}</span>}
                         </span>
                       </span>

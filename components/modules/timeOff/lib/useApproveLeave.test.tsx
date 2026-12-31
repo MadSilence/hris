@@ -36,12 +36,12 @@ describe("useApproveLeave", () => {
   it("names the person on the card, by the name the screen gave or already read", async () => {
     const { client, approve } = setup();
     await approve({ ...approval, name: "Min-jun" });
-    expect(hold.mock.calls[0][0].message).toBe("Approved Min-jun’s time off");
+    expect(hold.mock.calls[0][0].message).toBe("You approved Min-jun’s time off");
     await approve(approval);
     expect(hold.mock.calls[1][0].message).toBe("Time off approved");
     client.setQueryData(timeOffDecisionQueryKey("r1"), { requesterGivenName: "Kanya" });
     await approve(approval);
-    expect(hold.mock.calls[2][0].message).toBe("Approved Kanya’s time off");
+    expect(hold.mock.calls[2][0].message).toBe("You approved Kanya’s time off");
   });
 
   it("says what was already answered when somebody else decided first", async () => {

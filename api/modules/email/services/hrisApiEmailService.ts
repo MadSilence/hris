@@ -14,8 +14,12 @@ export class HrisApiEmailService {
     return hrisApiEmailClient.undoUnsubscribe(token, categories);
   }
 
-  public personEmails(userId: string, page?: number, size?: number): Promise<PersonEmails> {
-    return hrisApiEmailClient.personEmails(userId, page, size);
+  public personEmails(userId: string): Promise<PersonEmails> {
+    return hrisApiEmailClient.personEmails(userId);
+  }
+
+  public liftBlock(userId: string): Promise<void> {
+    return hrisApiEmailClient.liftBlock(userId);
   }
 
   public tryAgain(userId: string): Promise<{ lifted: boolean; resent: string | null }> {

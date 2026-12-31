@@ -11,6 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
+import { INBOX_HREF } from "@/components/modules/notifications/inbox/hrefs";
 import { CopyCalendarDialog } from "@/components/modules/publicHolidays/CopyCalendarDialog";
 import { useHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { RemoveCalendarDialog } from "@/components/modules/publicHolidays/RemoveCalendarDialog";
@@ -30,6 +31,7 @@ import { AddHolidaysDialog } from "./AddHolidaysDialog";
 import { DeleteHolidayDialog } from "./DeleteHolidayDialog";
 import { DetailsTab } from "./DetailsTab";
 import { EditHolidayDialog } from "./EditHolidayDialog";
+import type { HolidayChange } from "./holidayChange";
 import { HolidaysTab } from "./HolidaysTab";
 import { PeopleTab } from "./PeopleTab";
 import { useDetailsDraft } from "./useDetailsDraft";
@@ -44,7 +46,7 @@ type Opened =
   | { kind: "copy" | "remove" };
 
 /** One calendar: a country's, which is only read, or one the company made. */
-export const CalendarPage: FC<{ calendarId: string }> = ({ calendarId }) => {
+export const CalendarPage: FC<{ calendarId: string; change?: HolidayChange | null }> = ({ calendarId, change = null }) => {
   const t = useTranslations("holidays.calendar");
   const { data: calendar, error, refetch } = useHolidayCalendar(calendarId);
   const steps = [{ label: t("list"), href: LIST_HREF }];
@@ -55,16 +57,16 @@ export const CalendarPage: FC<{ calendarId: string }> = ({ calendarId }) => {
   if (error instanceof ForbiddenError) return <AccessDenied />;
   if (error && !calendar) return <SettingsLoadError error={error} onRetry={() => void refetch()} />;
   if (!calendar) return <SettingsPage title="" steps={steps}><SettingsSheetSkeleton sections={[2, 1]} /></SettingsPage>;
-  return <Loaded calendar={calendar} steps={steps} />;
+  return <Loaded calendar={calendar} steps={steps} change={change} />;
 };
 
-const Loaded: FC<{ calendar: HolidayCalendar; steps: { label: string; href: string }[] }> = ({ calendar, steps }) => {
+const Loaded: FC<{ calendar: HolidayCalendar; steps: { label: string; href: string }[]; change: HolidayChange | null }> = ({ calendar, steps, change }) => {
   const t = useTranslations("holidays.calendar");
   const router = useRouter();
   const { params, setParams } = useUrlState();
   const asked = params.get("tab");
   const tab: Tab = TABS.find((one) => one === asked) ?? "holidays";
-  const [year, setYear] = useState(calendar.year);
+  const [year, setYear] = useState(change?.marked[0] ? Number(change.marked[0].slice(0, 4)) : calendar.year);
   const [opened, setOpened] = useState<Opened | null>(null);
   const draft = useDetailsDraft(calendar);
   const guard = useUnsavedChangesGuard(draft.dirty);
@@ -78,6 +80,7 @@ const Loaded: FC<{ calendar: HolidayCalendar; steps: { label: string; href: stri
       <SettingsPage
         title={calendar.name}
         steps={steps}
+        back={change ? { href: INBOX_HREF, label: t("inbox") } : undefined}
         mark={
           <>
             <CalendarMark calendar={calendar} size={32} />
@@ -123,6 +126,7 @@ const Loaded: FC<{ calendar: HolidayCalendar; steps: { label: string; href: stri
         {tab === "holidays" && (
           <HolidaysTab
             calendar={calendar}
+            change={change}
             year={year}
             onYear={setYear}
             onAdd={(date) => setOpened({ kind: "add", date })}

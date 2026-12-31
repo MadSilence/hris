@@ -11,10 +11,11 @@ import { SettingsSheet } from "@/components/modules/settings/shared/SettingsShee
 import { useCalendarHolidays, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { HolidayYear, YearStepper, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { formatShortDate, useDateStyle, useDisplayLanguage } from "@/lib/date";
+import { formatShortDate, parseMoment, useDateStyle, useDisplayLanguage } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
+import type { HolidayChange } from "./holidayChange";
 import { DayActions, HolidayList } from "./HolidayList";
 import { toYearDay, totalsOf, useDaysOffWeek } from "./yearOfHolidays";
 
@@ -26,12 +27,14 @@ const NONE: PublicHoliday[] = [];
 
 export const HolidaysTab: FC<{
   calendar: HolidayCalendar;
+  /** What the update this page was opened from said: a strip over the year, its days ringed. */
+  change?: HolidayChange | null;
   year: number;
   onYear: (year: number) => void;
   onAdd: (date: string) => void;
   onEdit: (holiday: PublicHoliday) => void;
   onDelete: (holiday: PublicHoliday) => void;
-}> = ({ calendar, year, onYear, onAdd, onEdit, onDelete }) => {
+}> = ({ calendar, change = null, year, onYear, onAdd, onEdit, onDelete }) => {
   const t = useTranslations("holidays.holidays");
   const tCommon = useTranslations("common");
   const [view, setView] = useState<"calendar" | "list">("calendar");
@@ -88,6 +91,7 @@ export const HolidaysTab: FC<{
 
   return (
     <div className="mx-auto flex w-full max-w-[1000px] flex-col gap-3">
+      {change && <ChangeStrip change={change} />}
       {note ?? (days.length > 0 && <Totals calendar={calendar} year={year} days={days} daysOffWeek={daysOffWeek} />)}
       <SettingsSheet className="max-w-none overflow-hidden">
         <FormError message={copy.error ? messageForError(copy.error) : null} className="mx-[34px] my-3" />
@@ -128,6 +132,7 @@ export const HolidaysTab: FC<{
             <HolidayYear
               year={year}
               days={days}
+              marked={change?.marked}
               daysOffWeek={daysOffWeek}
               onDayClick={editable ? pressDay : undefined}
               cardActions={editable ? (day) => <DayActions day={day} onEdit={edit} onDelete={remove} /> : undefined}
@@ -145,6 +150,29 @@ const View: FC<{ icon: typeof Calendar03Icon; children: ReactNode }> = ({ icon, 
     {children}
   </span>
 );
+
+const ChangeStrip: FC<{ change: HolidayChange }> = ({ change }) => {
+  const t = useTranslations("holidays.holidays.change");
+  const language = useDisplayLanguage();
+  const dateStyle = useDateStyle();
+  const day = parseMoment(change.on);
+  const today = day.toDateString() === new Date().toDateString();
+  const { added, moved, removed, fewer, marked } = change;
+  return (
+    <div role="note" className="flex min-h-12 items-center gap-2.5 rounded-popover bg-accent-subtle px-4.5 py-3 text-body text-secondary">
+      <Icon icon={Calendar03Icon} className="size-[18px] shrink-0 text-accent-text" />
+      <p className="min-w-0" suppressHydrationWarning>
+        {t.rich("text", {
+          added, moved, removed, both: added + moved, fewer,
+          marked: marked.length > 0 ? "yes" : "no",
+          today: today ? "yes" : "no",
+          date: formatShortDate(day, { language, dateStyle }),
+          b: (chunks) => <b className="font-semibold text-primary">{chunks}</b>,
+        })}
+      </p>
+    </div>
+  );
+};
 
 /** What this year is, above it. */
 const Note: FC<{ action?: ReactNode; children: ReactNode }> = ({ action, children }) => (

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-templates-ai
 owner: Ulia
 updated: 2026-12-31
@@ -49,3 +49,11 @@ None.
 
 ## Open questions
 None.
+
+## Built
+- **Where to see it:** noddo’s panel and Chat, and *Draft with AI* in the list.
+- **Differs from the design:**
+  - Our words: “Draft dismissed”, “Changed one paragraph”, “Writing the document: …”.
+  - Once the template is published the card in the chat no longer counts what is left to write.
+  - noddo changes paragraphs, headings and simple lists; tables and signatures stay the author’s.
+- **Images of the real screen:** none yet.

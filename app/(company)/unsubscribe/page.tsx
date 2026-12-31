@@ -1,3 +1,4 @@
+import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { hrisApiEmailService } from "@/api/modules/email/services";
 import { UnsubscribeContainer } from "@/components/modules/email/components";
 import { isRefusal } from "@/lib/errors/isRefusal";
@@ -22,5 +23,6 @@ export default async function UnsubscribePage({ searchParams }: Props) {
       unanswered = !isRefusal(error);
     }
   }
-  return <UnsubscribeContainer token={about && token ? token : null} unanswered={unanswered} />;
+  const { brand } = await companyAuthBrand();
+  return <UnsubscribeContainer brand={brand} token={about && token ? token : null} unanswered={unanswered} />;
 }

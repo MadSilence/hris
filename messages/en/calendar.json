@@ -111,21 +111,27 @@
     "fallbackName": "Time off"
   },
   "assign": {
-    "title": "{own, select, yes {Assign yourself a policy} other {Assign a policy to {name}}}",
+    "title": "{own, select, yes {Assign policies to yourself} other {Assign policies to {name}}}",
     "policies": "Policies",
     "find": "Find a policy",
     "line": "{limit, select, none {No limit} other {{amount} {what}}}{paid, select, no { · unpaid} other {}}",
     "already": "Already has it",
     "pickPolicy": "Pick a policy",
-    "from": "{who, select, you {You get it from} she {She gets it from} he {He gets it from} other {They get it from}}",
+    "from": "{own, select, yes {You get them from} other {{name} gets them from}}",
     "noHireDate": "This policy renews on the hire anniversary and this person has no start date, so the balance would never renew. Set a start date first — the assignment will be refused until then.",
     "noApprover": "This policy's approval chain has nobody to sign for this person — it asks for a manager, and none is set. The assignment will work; their requests will be refused until somebody can approve them.",
-    "failed": "We couldn’t assign the policy. Nothing changed — try again.",
-    "done": "Policy assigned",
-    "submit": "Assign",
+    "failed": "We couldn’t assign {policy}. Try again",
+    "done": "{count, plural, one {Policy assigned} other {# policies assigned}}",
+    "submit": "{count, plural, =0 {Assign policies} one {Assign policy} other {Assign # policies}}",
     "noneTitle": "No policies to assign yet",
     "noneText": "Turn a policy on in Settings, then assign it here",
-    "openSettings": "Open Time off settings"
+    "openSettings": "Open Time off settings",
+    "running": "{period, select, year {The year is already running.} other {The period is already running.}} {own, select, yes {For it you get} other {For it {name} gets}}",
+    "share": "{amount}, the share ahead",
+    "whole": "All {amount}",
+    "nothingUntil": "Nothing until {date}",
+    "nothingYet": "Nothing until the next period",
+    "chooseOne": "Choose one"
   },
   "requests": {
     "errors": {

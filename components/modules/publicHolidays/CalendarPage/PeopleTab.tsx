@@ -137,7 +137,7 @@ export const PeopleTab: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
                         />
                       </span>
                       <span role="cell" className="min-w-0">
-                        <UserChip id={person.id} name={person.name} avatarUrl={person.avatarUrl} />
+                        <UserChip leading id={person.id} name={person.name} avatarUrl={person.avatarUrl} />
                       </span>
                       <span role="cell" className="min-w-0 truncate text-secondary">{from(holder)}</span>
                       <span role="cell" className="text-secondary">

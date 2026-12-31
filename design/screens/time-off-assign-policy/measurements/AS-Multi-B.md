@@ -1,0 +1,145 @@
+# time-off-assign-policy / AS-Multi-B
+
+Assign policies: several at once
+
+Measured at 1710×1112. x,y from the top left of the frame; the sidebar is left out. Colors are rgb with the token they come from.
+
+- `main.c-main > div.r0.r3 > span.av.t-teal` 272,32 96×96 · “RJ” · font Inter 32px/20px 600 · color rgb(10, 76, 81) (--tag-teal-text) · bg rgb(226, 237, 238) (--tag-teal-bg) · radius 999px
+- `div.r0-id > div.q-nmE > h2` 392,45 173×38 · “Rūta Jonaitė” · font Inter Tight 32px/38px 600 ls -0.64px · color rgb(11, 11, 12) (--text-primary)
+- `div.r0-id > div.q-nmE > span.q-off.b-ocean` 579,52 144×24 · “Off until Fri, 20 Nov” · font Inter 12px/16px 600 · color rgb(20, 66, 107) (--tag-ocean-text) · bg rgb(227, 243, 243) (--status-scheduled-bg) · radius 999px · padding 0px 10px 0px 8px · gap 6px
+- `div.q-nmE > span.q-off.b-ocean > i` 587,60 8×8 · bg rgb(47, 99, 196) (--status-info-fill) · radius 999px
+- `div.r0.r3 > div.r0-id > span.r0-jt` 392,91 331×24 · “Product designer” · font Inter 15px/24px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.r0-fs > div.r0-f.r0-i > span.av.t-plum.r0-ia` 963,62 36×36 · “MA” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary) · bg rgb(236, 230, 239) (--tag-plum-bg) · radius 999px
+- `div.r0-f.r0-i > div > span` 1011,61 101×16 · “Manager” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.r0-f.r0-i > div > b` 1011,79 101×20 · “Meryem Alaoui” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.r0-fs > div.r0-f.r0-i > span.r0-ic` 1160,62 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 999px
+- `div.r0-f.r0-i > span.r0-ic > svg.i16` 1170,72 16×16 · icon UserMultipleIcon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.r0-f.r0-i > div > span` 1208,61 47×16 · “Team” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.r0-f.r0-i > div > b` 1208,79 47×20 · “Design” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.r0-fs > div.r0-f.r0-i > span.r0-ic` 1302,62 36×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 999px
+- `div.r0-f.r0-i > span.r0-ic > svg.i16` 1312,72 16×16 · icon Calendar03Icon · color rgb(107, 107, 112) (--text-tertiary)
+- `div.r0-f.r0-i > div > span` 1350,61 43×16 · “With us” · font Inter 12px/16px 400 · color rgb(107, 107, 112) (--text-tertiary)
+- `div.r0-f.r0-i > div > b` 1350,79 43×20 · “3y 5m” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary)
+- `div.r0.r3 > div.r0-b > span.r0-sp.act` 1473,68 74×24 · “Active” · font Inter 12px/16px 600 · color rgb(19, 92, 58) (--status-approved-text) · bg rgb(230, 244, 236) (--status-approved-bg) · radius 999px · padding 0px 10px 0px 8px · gap 5px
+- `div.r0-b > span.r0-sp.act > svg.i14` 1481,73 14×14 · icon CheckmarkCircle02Icon · color rgb(30, 122, 79) (--status-approved-fill)
+- `div.r0.r3 > div.r0-b > button.btn.sec` 1579,62 55×36 · “Edit” · font Inter 14px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 14px · gap 8px
+- `div.r0.r3 > div.r0-b > button.btn.sec.ico` 1642,62 36×36 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · gap 8px
+- `div.r0-b > button.btn.sec.ico > svg.i16` 1652,72 16×16 · icon MoreHorizontalIcon · color rgb(11, 11, 12) (--text-primary)
+- `main.c-main > div.q-tabs` 272,168 1406×36 · bg rgb(243, 243, 245) (--surface-mist) · radius 999px · padding 4px · gap 4px
+- `main.c-main > div.q-tabs > span` 276,172 112×28 · “Public profile” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 392,172 112×28 · “Personal info” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 507,172 100×28 · “Documents” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span.on` 612,172 80×28 · “Time off” · font Inter 14px/20px 500 · color rgb(110, 22, 48) (--accent) · bg color(srgb 0.914706 0.862941 0.878235) (--accent-muted) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 695,172 66×28 · “Salary” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 765,172 101×28 · “Attendance” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 870,172 66×28 · “Forms” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 940,172 80×28 · “Reviews” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 1024,172 63×28 · “Tasks” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `main.c-main > div.q-tabs > span` 1091,172 63×28 · “Notes” · font Inter 14px/20px 500 · color rgb(107, 107, 112) (--text-tertiary) · radius 999px · padding 0px 12px
+- `div.q-cal > div.q-ch > button.btn.gh.ico.sm` 636,244 32×32 · border 1px solid rgba(0, 0, 0, 0) · radius 8px · gap 8px
+- `div.q-ch > button.btn.gh.ico.sm > svg.i16` 644,252 16×16 · icon ArrowLeftIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-cal > div.q-ch > button.btn.gh.ico.sm` 672,244 32×32 · border 1px solid rgba(0, 0, 0, 0) · radius 8px · gap 8px
+- `div.q-ch > button.btn.gh.ico.sm > svg.i16` 680,252 16×16 · icon ArrowRightIcon · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-cal > div.q-ch > h2` 712,247 129×26 · “November 2026” · font Inter Tight 18px/26px 600 ls -0.18px · color rgb(11, 11, 12) (--text-primary)
+- `div.q-cal > div.q-ch > button.btn.sec.sm` 1614,244 64×32 · “Today” · font Inter 13px/20px 500 · color rgb(11, 11, 12) (--text-primary) · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(218, 218, 223) (--border-field) · radius 8px · padding 0px 12px · gap 8px
+- `div.q-cal > div.q-wd > span` 636,284 149×16 · “Mon” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div.q-cal > div.q-wd > span` 785,284 149×16 · “Tue” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div.q-cal > div.q-wd > span` 934,284 149×16 · “Wed” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div.q-cal > div.q-wd > span` 1083,284 149×16 · “Thu” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div.q-cal > div.q-wd > span` 1231,284 149×16 · “Fri” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div.q-cal > div.q-wd > span` 1380,284 149×16 · “Sat” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div.q-cal > div.q-wd > span` 1529,284 149×16 · “Sun” · font Inter 12px/16px 500 · color rgb(107, 107, 112) (--text-tertiary) · padding 0px 0px 0px 10px
+- `div > div.q-cal > div.q-mg` 636,308 1042×674 · border 1px solid rgb(234, 234, 236) (--border-divider)
+- `div.q-cal > div.q-mg > div.q-c.qout` 637,309 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout > span.dn` 643,317 24×24 · “26” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout` 786,309 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout > span.dn` 792,317 24×24 · “27” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout` 934,309 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout > span.dn` 940,317 24×24 · “28” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout` 1083,309 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout > span.dn` 1089,317 24×24 · “29” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout` 1231,309 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout > span.dn` 1237,317 24×24 · “30” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qout` 1380,309 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qout > span.dn` 1386,317 24×24 · “31” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qlc` 1528,309 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qlc > span.dn` 1534,317 24×24 · “1” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qph` 637,421 149×112 · bg rgb(234, 234, 236) (--status-archived-border) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qph > span.dn` 643,429 24×24 · “2” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-c.qph > span.hn > span.tx` 647,463 128×16 · “All Souls’ Day” · font Inter 12px/16px 500 · color rgb(110, 22, 48) (--accent)
+- `div.q-cal > div.q-mg > div.q-c` 786,421 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 792,429 24×24 · “3” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 934,421 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 940,429 24×24 · “4” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1083,421 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1089,429 24×24 · “5” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1231,421 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1237,429 24×24 · “6” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe` 1380,421 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe > span.dn` 1386,429 24×24 · “7” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qlc` 1528,421 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qlc > span.dn` 1534,429 24×24 · “8” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 637,533 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 643,541 24×24 · “9” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 786,533 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 792,541 24×24 · “10” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 934,533 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 940,541 24×24 · “11” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1083,533 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1089,541 24×24 · “12” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1231,533 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1237,541 24×24 · “13” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe` 1380,533 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe > span.dn` 1386,541 24×24 · “14” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qlc` 1528,533 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qlc > span.dn` 1534,541 24×24 · “15” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 637,645 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 643,653 24×24 · “16” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 786,645 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 792,653 24×24 · “17” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 934,645 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 940,653 24×24 · “18” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qtd` 1083,645 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qtd > span.dn` 1089,653 24×24 · “19” · font Inter 13px/18px 600 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1231,645 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1237,653 24×24 · “20” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe` 1380,645 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe > span.dn` 1386,653 24×24 · “21” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qlc` 1528,645 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qlc > span.dn` 1534,653 24×24 · “22” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 637,757 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 643,765 24×24 · “23” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 786,757 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 792,765 24×24 · “24” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 934,757 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 940,765 24×24 · “25” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1083,757 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1089,765 24×24 · “26” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c` 1231,757 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c > span.dn` 1237,765 24×24 · “27” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe` 1380,757 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe > span.dn` 1386,765 24×24 · “28” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qlc` 1528,757 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qlc > span.dn` 1534,765 24×24 · “29” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qlr` 637,869 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 0 L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qlr > span.dn` 643,877 24×24 · “30” · font Inter 13px/18px 500 · color rgb(69, 69, 74) (--text-secondary) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout.qlr` 786,869 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 0 L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout.qlr > span.dn` 792,877 24×24 · “1” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout.qlr` 934,869 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 0 L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout.qlr > span.dn` 940,877 24×24 · “2” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout.qlr` 1083,869 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 0 L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout.qlr > span.dn` 1089,877 24×24 · “3” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qout.qlr` 1231,869 149×112 · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 0 L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qout.qlr > span.dn` 1237,877 24×24 · “4” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qout.qlr` 1380,869 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · border T 0 R 1px solid rgb(234, 234, 236) (--border-divider) B 0 L 0 · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qout.qlr > span.dn` 1386,877 24×24 · “5” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-cal > div.q-mg > div.q-c.qwe.qout.qlc.qlr` 1528,869 149×112 · bg rgb(247, 247, 248) (--surface-canvas) · padding 8px 10px · gap 4px
+- `div.q-mg > div.q-c.qwe.qout.qlc.qlr > span.dn` 1534,877 24×24 · “6” · font Inter 13px/18px 500 · color rgb(156, 156, 163) (--text-disabled) · radius 999px
+- `div.q-body > div.q-side > div.q-card.q-np` 272,244 340×302 · bg rgb(255, 255, 255) (--surface-card) · border 1px solid rgb(234, 234, 236) (--border-divider) · radius 16px · padding 32px 24px 28px · gap 14px
+- `div.q-card.q-np > div.ill > svg` 394,277 96×60 · illustration · color rgb(110, 22, 48) (--accent)
+- `div.q-side > div.q-card.q-np > h3` 371,367 141×22 · “No time off policy yet” · font Inter Tight 15px/22px 600 · color rgb(11, 11, 12) (--text-primary)
+- `div.q-side > div.q-card.q-np > p` 312,407 260×40 · “Assign one so Rūta can request time off and see the balance” · font Inter 14px/20px 400 · color rgb(69, 69, 74) (--text-secondary)
+- `div.q-side > div.q-card.q-np > button.btn.pri` 370,481 143×36 · “Assign policy” · font Inter 14px/20px 500 · color rgb(255, 255, 255) (--text-inverse) · bg rgb(110, 22, 48) (--accent) · border 1px solid rgba(0, 0, 0, 0) · radius 8px · padding 0px 14px · gap 8px
+- `div.q-card.q-np > button.btn.pri > svg.i16` 385,491 16×16 · icon AddIcon · color rgb(255, 255, 255) (--text-inverse)
+- `button.ap-ear` 1680,516 30×80 · bg rgb(255, 255, 255) (--surface-card) · border T 1px solid rgb(234, 234, 236) (--border-divider) R 0 B 1px solid rgb(234, 234, 236) (--border-divider) L 1px solid rgb(234, 234, 236) (--border-divider) · radius 40px 0px 0px 40px · shadow rgba(11, 11, 12, 0.06) -4px 0px 12px 0px
+- `button.ap-ear > svg` 1687,547 18×18 · icon SparklesIcon · color rgb(110, 22, 48) (--accent)

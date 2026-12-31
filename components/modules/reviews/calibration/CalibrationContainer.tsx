@@ -185,7 +185,7 @@ function CalibrationTable({ session: s, onAdjust, onPotential }: {
             const editable = s.canEdit && r.editable;
             return (
               <tr key={r.participantId} className="border-b border-divider align-top last:border-0" data-test="calibration-row">
-                <td className="px-4 py-2 text-primary"><PersonName id={r.subject.userId} name={r.subject.name} /></td>
+                <td className="px-4 py-2 font-semibold text-primary"><PersonName id={r.subject.userId} name={r.subject.name} /></td>
                 <td className="px-4 py-2">{r.department ?? "—"}</td>
                 <td className="px-4 py-2">{r.manager ? <PersonName id={r.manager.userId} name={r.manager.name} /> : "—"}</td>
                 <td className="px-4 py-2"><PacketStatusBadge status={r.status} /></td>

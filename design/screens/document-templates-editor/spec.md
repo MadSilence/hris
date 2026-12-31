@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-templates-editor
 owner: Ulia
 updated: 2026-12-31
@@ -118,3 +118,12 @@ Page title 32/40 (DESIGN_SYSTEM § 7). Windows 520, radius 24, title 22/30 (§ 7
 
 ## Open questions
 None.
+
+## Built
+- **Where to see it:** Settings › Documents › Templates, a template.
+- **Differs from the design:**
+  - Our words: the menu of a table’s rows and columns, “New page”.
+  - Archiving goes back to the list.
+  - Two versions published on one day show their time.
+  - A *To fill in* put in before any signature has no signer until one is chosen.
+- **Images of the real screen:** none yet.

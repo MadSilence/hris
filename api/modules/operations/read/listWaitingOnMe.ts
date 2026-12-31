@@ -5,11 +5,11 @@ import { cut, LIST_LIMIT, NOT_VISIBLE, type Operation } from "../operation";
 import { requestView } from "./listTimeOffRequests";
 import { policyNames, taskTitle } from "./names";
 
-/** Everything the inbox's Needs action holds, so the count said here is the count on the screen. */
+/** Everything the inbox's Waiting on you holds, so the count said here is the count on the screen. */
 export const listWaitingOnMe: Operation = {
   name: "list_waiting_on_me",
   description:
-    "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, fields of your own profile still to fill in, and colleagues' changes of their own profiles to approve (which fields, never the values; they are decided on Home or on the profile). total counts them all. Use it for \"what do I have to do?\" or \"what is waiting for me?\"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
+    "Lists everything waiting for you, as the inbox's Waiting on you does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, fields of your own profile still to fill in, and colleagues' changes of their own profiles to approve (which fields, never the values; they are decided on Home or on the profile). total counts them all. Use it for \"what do I have to do?\" or \"what is waiting for me?\"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
   kind: "read",
   doors: ["panel", "mcp"],
   inputSchema: { type: "object", properties: {}, additionalProperties: false },

@@ -232,6 +232,8 @@ const DraftCard: React.FC<{
 // Loaded when first drawn: the card speaks the automations' words, and their modules reach back into this one.
 const FlowDraftCard = React.lazy(() => import("./FlowDraftCard").then((m) => ({ default: m.FlowDraftCard })));
 
+const DocumentDraftCard = React.lazy(() => import("./DocumentDraftCard").then((m) => ({ default: m.DocumentDraftCard })));
+
 /** Copy · Ask again, under an answer. Nothing rates an answer: no rating would be kept anywhere. */
 export const AnswerActions: React.FC<{ text: string; onAskAgain: () => void }> = ({ text, onAskAgain }) => {
   const t = useTranslations("assistant.message");
@@ -393,6 +395,12 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
               return <FormDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "templateDraft":
               return <TemplateDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
+            case "documentDraft":
+              return (
+                <React.Suspense key={i} fallback={null}>
+                  <DocumentDraftCard block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />
+                </React.Suspense>
+              );
             case "hubDraft":
               return <HubDraftCard key={i} block={block} onChange={(next) => onBlockChange(i, next)} onNavigate={onNavigate} />;
             case "policyDraft":

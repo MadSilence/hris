@@ -27,7 +27,8 @@ export const DeclineChangeDialog: React.FC<{
   value?: React.ReactNode;
   ids: string[];
   onClose: () => void;
-}> = ({ userId, firstName, what, value, ids, onClose }) => {
+  onDeclined?: () => void;
+}> = ({ userId, firstName, what, value, ids, onClose, onDeclined }) => {
   const t = useTranslations("profileChanges");
   const tCommon = useTranslations("common");
   const refreshPerson = useRefreshPerson();
@@ -47,7 +48,8 @@ export const DeclineChangeDialog: React.FC<{
         setError(result.errorMessage ?? null);
         return;
       }
-      showSuccess(t("declinedToast"));
+      showSuccess(t("declinedToast", { name: firstName }));
+      onDeclined?.();
       await Promise.all([refreshPerson(userId), invalidate()]);
       onClose();
     } catch (e) {

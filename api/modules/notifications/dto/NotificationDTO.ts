@@ -1,11 +1,4 @@
-export interface SourceProjectionDTO {
-  type: string;
-  id: string;
-  status: string | null;
-  open: boolean;
-  /** What the question needs on screen beyond its status; omitted by sources that have nothing to add. */
-  details?: Record<string, unknown> | null;
-}
+import type { InboxDay, NotificationOutcome } from "@/models/notifications";
 
 export interface NotificationDTO {
   id: string;
@@ -16,9 +9,12 @@ export interface NotificationDTO {
   targetId: string | null;
   sourceType: string | null;
   sourceId: string | null;
-  seen: boolean;
-  read: boolean;
-  starred: boolean;
   createdAt: string;
-  source: SourceProjectionDTO | null;
+  outcome: NotificationOutcome | null;
+}
+
+export interface NotificationPageDTO {
+  items: NotificationDTO[];
+  nextCursor: string | null;
+  days: InboxDay[];
 }

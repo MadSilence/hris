@@ -9,6 +9,8 @@ import type {
   DrawingLink,
   DrawingPickup,
   EnvelopeDTO,
+  FillIn,
+  FillInValues,
   GuestSigningView,
   NoteFieldsPayload,
   SectionCounts,
@@ -79,6 +81,10 @@ export class HrisApiSigningClient {
   sign(id: string, body: SignatureSubmission) {
     return hrisApiClient.post<EnvelopeDTO>(`${ENVELOPES}/${id}/sign`, body as Record<string, unknown>);
   }
+  /** The typed details checked before the code step; answers them as the document will print them. */
+  checkFillIns(id: string, values: FillInValues) {
+    return hrisApiClient.post<FillIn[]>(`${ENVELOPES}/${id}/fill-ins/check`, { values });
+  }
   decline(id: string, reason: string) {
     return hrisApiClient.post<EnvelopeDTO>(`${ENVELOPES}/${id}/decline`, { reason });
   }
@@ -108,6 +114,9 @@ export class HrisApiSigningClient {
   guestSign(token: string, body: SignatureSubmission) {
     return hrisApiClient.post<EnvelopeDTO>(`${PUBLIC}/sign`, { token, ...body });
   }
+  guestCheckFillIns(token: string, values: FillInValues) {
+    return hrisApiClient.post<FillIn[]>(`${PUBLIC}/fill-ins/check`, { token, values });
+  }
   guestDecline(token: string, reason: string) {
     return hrisApiClient.post<EnvelopeDTO>(`${PUBLIC}/decline`, { token, reason });
   }
@@ -133,6 +142,9 @@ export class HrisApiSigningClient {
   }
   joinerSign(token: string, taskId: string, body: SignatureSubmission) {
     return hrisApiClient.post<unknown>(`/public/preboarding/tasks/${taskId}/sign`, { token, ...body });
+  }
+  joinerCheckFillIns(token: string, taskId: string, values: FillInValues) {
+    return hrisApiClient.post<FillIn[]>(`/public/preboarding/tasks/${taskId}/sign/fill-ins/check`, { token, values });
   }
   joinerDrawingLink(token: string, taskId: string) {
     return hrisApiClient.post<DrawingLink>(`/public/preboarding/tasks/${taskId}/sign/drawing-link`, { token });

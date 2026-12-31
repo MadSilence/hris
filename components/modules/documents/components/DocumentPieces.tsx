@@ -95,7 +95,7 @@ export function DocumentName({ name, className }: { name: string; className?: st
   return (
     <span
       className={cn(
-        "relative isolate inline-flex min-w-0 max-w-full py-0.5 text-body font-medium text-primary",
+        "relative isolate inline-flex min-w-0 max-w-full py-0.5 text-body font-semibold text-primary",
         "before:pointer-events-none before:absolute before:inset-y-0 before:-inset-x-1.5 before:-z-10 before:rounded-control before:transition-colors before:content-['']",
         "group-hover/row:before:bg-card group-hover/row:before:shadow-card",
         className,

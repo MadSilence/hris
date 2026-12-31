@@ -1,7 +1,7 @@
 "use server";
 
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { toActionError } from "@/lib/errors/withActionError";
+import { runAction, toActionError } from "@/lib/errors/withActionError";
 import { hrisApiEmailService } from "@/api/modules/email/services";
 import type { UnsubscribeResult } from "@/models/email";
 
@@ -37,4 +37,9 @@ export async function tryEmailAgainAction(userId: string): Promise<ActionResult<
   } catch (error) {
     return toActionError(error, "tryEmailAgainAction");
   }
+}
+
+/** Emails sent › Unblock: the address may be written to again; nothing is sent by it. */
+export async function unblockEmailAddressAction(userId: string): Promise<ActionResult> {
+  return runAction("unblockEmailAddressAction", () => hrisApiEmailService.liftBlock(userId));
 }

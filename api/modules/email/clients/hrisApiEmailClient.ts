@@ -19,13 +19,12 @@ export class HrisApiEmailClient {
     return hrisApiClient.post<UnsubscribeResult>(`/public/email/unsubscribe/undo?${query}`);
   }
 
-  public async personEmails(userId: string, page?: number, size?: number): Promise<PersonEmails> {
-    const query = new URLSearchParams();
-    if (page != null) query.set("page", String(page));
-    if (size != null) query.set("size", String(size));
-    const qs = query.toString();
-    const suffix = qs ? `?${qs}` : "";
-    return hrisApiClient.get<PersonEmails>(`/users/${userId}/emails${suffix}`);
+  public async personEmails(userId: string): Promise<PersonEmails> {
+    return hrisApiClient.get<PersonEmails>(`/users/${userId}/emails`);
+  }
+
+  public async liftBlock(userId: string): Promise<void> {
+    return hrisApiClient.post<void>(`/users/${userId}/email-suppression/lift`);
   }
 
   /**

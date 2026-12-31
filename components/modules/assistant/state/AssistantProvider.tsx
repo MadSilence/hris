@@ -10,7 +10,7 @@ import { chatStoreFor } from "../store/chatStoreFor";
 import { isChatScreen, originOf } from "./pageContext";
 
 /** What a page tells noddo about itself beyond its address — the list's count, the open record's name. */
-export type PageFacts = { count?: number | null; name?: string | null };
+export type PageFacts = { count?: number | null; name?: string | null; templateId?: string | null };
 
 type Selection = { origin: ChatOrigin; count: number; noun: SelectionNoun; ids?: string[] };
 
@@ -140,7 +140,7 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (selection) {
       return { kind: "selection", origin: selection.origin, count: selection.count, noun: selection.noun, ids: selection.ids };
     }
-    if (facts?.name) return { kind: "named", origin, name: facts.name };
+    if (facts?.name) return { kind: "named", origin, name: facts.name, ...(facts.templateId ? { templateId: facts.templateId } : {}) };
     return { kind: "page", origin, page: origin, count: facts?.count ?? null };
   }, [dismissed, withheld, dialogName, selection, facts, origin]);
 
@@ -217,9 +217,10 @@ export const useAssistantPageFacts = (facts: PageFacts | null) => {
   const { setPageFacts } = useAssistant();
   const count = facts?.count ?? null;
   const name = facts?.name ?? null;
+  const templateId = facts?.templateId ?? null;
   React.useEffect(() => {
-    setPageFacts(count === null && name === null ? null : { count, name });
-  }, [count, name, setPageFacts]);
+    setPageFacts(count === null && name === null ? null : { count, name, templateId });
+  }, [count, name, templateId, setPageFacts]);
 };
 
 /** Says the page in view is withheld from the reader, for as long as the caller is shown. */

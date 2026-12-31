@@ -76,6 +76,14 @@ beforeEach(() => {
   toastError.mockReset();
 });
 
+it("opens on the part its address names", () => {
+  const scroll = jest.spyOn(Element.prototype, "scrollIntoView");
+  window.location.hash = "#notifications";
+  show(NotificationsPart, base);
+  expect(scroll.mock.contexts[0]).toHaveAttribute("id", "notifications");
+  window.location.hash = "";
+});
+
 describe("My preferences: a change saves itself", () => {
   it("asks for the year only while the birthday shows", () => {
     show(BirthdayPart, { ...base, showBirthdayOnHome: false });

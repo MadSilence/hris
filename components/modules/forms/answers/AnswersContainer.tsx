@@ -22,11 +22,12 @@ import { firstNameOf } from "../send";
 import { useInvalidateForms, usePersonAnswers, useSending, useSendingPeople, useSendingSummary } from "../hooks";
 import { FormIconTile } from "../shared";
 import { AllAnswersWindow } from "./AllAnswersWindow";
-import { AnswersStats, AnswersStatsSkeleton } from "./AnswersStats";
+import { AnswersStats } from "./AnswersStats";
 import { answeredOnly, remindableCount } from "./answersMath";
 import { PeopleView } from "./PeopleView";
 import { PersonAnswersWindow } from "./PersonAnswersWindow";
 import { QuestionCard } from "./QuestionCard";
+import { StatsPlaqueSkeleton } from "./StatsPlaque";
 
 type Tab = "summary" | "people";
 
@@ -100,7 +101,7 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
             <Skeleton className="h-7 w-64" />
           </div>
         </div>
-        <AnswersStatsSkeleton />
+        <StatsPlaqueSkeleton />
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           {[0, 1, 2, 3].map((i) => (
             <Skeleton key={i} className="h-64 w-full rounded-report" />

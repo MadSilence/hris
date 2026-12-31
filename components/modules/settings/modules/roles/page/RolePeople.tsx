@@ -108,7 +108,7 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
               )}
             >
               <SettingsCell>
-                <UserChip id={person.id} name={name} avatarUrl={person.avatarUrl} />
+                <UserChip leading id={person.id} name={name} avatarUrl={person.avatarUrl} />
               </SettingsCell>
               <SettingsCell>{person.jobName ?? <span className="text-tertiary">{tCommon("values.none")}</span>}</SettingsCell>
               <SettingsCell quiet>
@@ -133,7 +133,7 @@ export const RolePeople: React.FC<{ role: Role }> = ({ role }) => {
             )}
           >
             <SettingsCell>
-              <UserChip id={start.userId} name={start.name} avatarUrl={start.avatarUrl} />
+              <UserChip leading id={start.userId} name={start.name} avatarUrl={start.avatarUrl} />
             </SettingsCell>
             <SettingsCell>{start.jobName ?? <span className="text-tertiary">{tCommon("values.none")}</span>}</SettingsCell>
             <SettingsCell quiet>

@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: unsubscribe-page
 owner: Ulia
 updated: 2026-12-30
@@ -29,3 +29,13 @@ Emails that always go (they ask you to act, or are about your account) carry **n
 
 ## Changes to SPEC
 None beyond the login pages' approved exceptions.
+
+---
+
+## Built
+- **Where to see it:** **Unsubscribe** at the foot of an email that can be turned off, `/unsubscribe`.
+- **Differs from the design:**
+  - An email that turns off several categories names them all.
+  - The "Nothing changed" words stay for one case: the right to turn these emails off was taken away after the email was sent.
+  - *Undo* gives back only what this link turned off.
+- **Images of the real screen:** none yet.

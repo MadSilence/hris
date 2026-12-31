@@ -14,6 +14,7 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { StepPartProps } from "./stepPartProps";
+import { isTemplateInUse } from "@/api/modules/signing/dto";
 
 /** Send a notification: who gets it, and the message with field tokens. */
 export const NotifyFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event, placeholders }) => {
@@ -183,7 +184,7 @@ export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) 
   const t = useTranslations("automationsSettings");
   const ids = { template: React.useId() };
   const { data: templates = [] } = useDocumentTemplates();
-  const usable = templates.filter((x) => x.isActive || x.id === step.documents?.[0]);
+  const usable = templates.filter((x) => isTemplateInUse(x) || x.id === step.documents?.[0]);
   const chosen = templates.find((x) => x.id === step.documents?.[0]) ?? null;
   const error = errorFor(t, problems, "documents");
   const signers = [...(chosen?.signers ?? [])].sort((a, b) => (a.order ?? 1) - (b.order ?? 1));

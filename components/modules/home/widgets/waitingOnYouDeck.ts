@@ -1,15 +1,14 @@
 import type { TimeOffRequest } from "@/models/timeOff";
 import type { Task } from "@/models/lifecycle";
-import type { AutomationsWeekRun } from "@/models/home";
 import type { AgreementRow } from "@/models/hub";
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
-import type { WaitingHours } from "@/models/notifications/WaitingOnMe";
+import type { UndeliveredDocument, WaitingHours } from "@/models/notifications/WaitingOnMe";
 import type { AskedDetail, ProfileChangeCard } from "@/models/profileChanges";
 import { momentDay } from "@/lib/date";
 
 /**
  * One card of *Waiting on you*: leave, its cancellations and an automation's approval to **decide**; tasks and review
- * steps to **do**; for HR, a failed automation run to **read**.
+ * steps to **do**.
  */
 export type DeckCard =
   | { key: string; group: "DECIDE"; kind: "TIME_OFF"; request: TimeOffRequest }
@@ -25,9 +24,10 @@ export type DeckCard =
   | { key: string; group: "DO"; kind: "SIGN"; envelope: EnvelopeDTO }
   /** Somebody reminded the reader to log hours; it leaves once every day in it has hours. */
   | { key: string; group: "DO"; kind: "HOURS"; hours: WaitingHours; userId: string }
+  /** A document the reader sent to many and somebody did not get. */
+  | { key: string; group: "DO"; kind: "UNDELIVERED"; sending: UndeliveredDocument }
   /** What noddo itself asks the reader to fill in; a skip puts it away on the server and not to the back of the deck. */
-  | { key: string; group: "DO"; kind: "PROFILE"; fields: AskedDetail[]; userId: string }
-  | { key: string; group: "READ"; kind: "FAILED_RUN"; run: AutomationsWeekRun };
+  | { key: string; group: "DO"; kind: "PROFILE"; fields: AskedDetail[]; userId: string };
 
 export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "APPROVE_PEERS", "APPROVE_REVIEW"]);
 
@@ -35,8 +35,8 @@ export const REVIEW_KINDS = new Set<Task["kind"]>(["REVIEW", "NOMINATE_PEERS", "
 const WAITED_ON_KINDS = new Set<Task["kind"]>(["APPROVE_AUTOMATION", "QUESTIONNAIRE", "SIGN", ...REVIEW_KINDS]);
 
 /**
- * Where a task shows on Home — each task in one place. The reader's own onboarding or offboarding is its own block;
- * what others wait on is Waiting on you; everything else is My tasks.
+ * Which of Home's own task blocks a task belongs to: the reader's onboarding or offboarding is its own block, a plain
+ * task is in My tasks. *Waiting on you* holds every one of them besides, as the inbox does, so its number is the same.
  */
 export const homePlaceOf = (task: Pick<Task, "kind" | "processId" | "subject" | "source">, readerId: string | null | undefined): "OWN_PROCESS" | "WAITING" | "MY_TASKS" =>
   task.processId && readerId && task.subject.id === readerId
@@ -49,20 +49,13 @@ export const homePlaceOf = (task: Pick<Task, "kind" | "processId" | "subject" | 
 export const cardKey = {
   timeOff: (id: string) => `time-off:${id}`,
   task: (id: string) => `task:${id}`,
-  run: (id: string) => `run:${id}`,
   agreement: (pageId: string) => `agree:${pageId}`,
   envelope: (id: string) => `sign:${id}`,
   hours: (reminderId: string) => `hours:${reminderId}`,
   profile: "profile",
+  undelivered: (sendingId: string) => `undelivered:${sendingId}`,
   profileChange: (id: string) => `profile-change:${id}`,
 };
-
-/**
- * The key a card is **read** under (a failed run's *Mark as read*, for good). Kept in the same `homeSkipped` list as
- * `read-run:<id>`, so it needs no storage of its own; the list's cap lets the oldest fall off.
- */
-export const readKey = (key: string) => `read-${key}`;
-const isReadKey = (key: string) => key.startsWith("read-");
 
 /**
  * The line under a must-read page's name: "was updated" only for a page the person agreed
@@ -105,14 +98,13 @@ const mergeByDue = (tasks: DeckCard[], agreements: DeckCard[]): DeckCard[] => {
 };
 
 /**
- * The deck in its order: Decide (oldest first), then Do (by due date), then Read (newest first) — and behind them, in
- * the order they were skipped, the cards this person skipped. A card whose answer is held for Undo is not in it: the
+ * The deck in its order: Decide (oldest first), then Do (by due date) — and behind them, in the order they were
+ * skipped, the cards this person skipped. A card whose answer is held for Undo is not in it: the
  * server leaves it out of the reader's lists while it is held.
  */
 export const buildDeck = (input: {
   requests: TimeOffRequest[];
   tasks: Task[];
-  failedRuns: AutomationsWeekRun[];
   /** The hub's pages waiting for the reader's yes (`GET /hub/agreements`, its `waiting` list). */
   agreements?: AgreementRow[];
   /** Documents to sign that no task stands for (`/me/actions`, its `envelopes`). */
@@ -124,9 +116,11 @@ export const buildDeck = (input: {
   profileFields?: AskedDetail[];
   /** Colleagues' changes the reader decides on (`/me/actions`, its `profileChanges`), the oldest first. */
   profileChanges?: ProfileChangeCard[];
+  /** Documents the reader sent that somebody did not get (`/me/actions`, its `undelivered`). */
+  undelivered?: UndeliveredDocument[];
   skipped: readonly string[];
 }): DeckCard[] => {
-  const tasks = input.tasks.filter((task) => homePlaceOf(task, input.userId) === "WAITING");
+  const { tasks } = input;
   const decide: DeckCard[] = [
     ...[...input.requests]
       .sort((a, b) => (a.createdAt ?? "").localeCompare(b.createdAt ?? ""))
@@ -158,32 +152,22 @@ export const buildDeck = (input: {
   const hoursCards: DeckCard[] = input.hours && input.userId && input.hours.days.length
     ? [{ key: cardKey.hours(input.hours.reminderId), group: "DO", kind: "HOURS", hours: input.hours, userId: input.userId }]
     : [];
+  const undeliveredCards = (input.undelivered ?? []).map((sending): DeckCard => ({ key: cardKey.undelivered(sending.sendingId), group: "DO", kind: "UNDELIVERED", sending }));
   // Undated, so it follows everything with a date to keep.
   const profileCards: DeckCard[] = input.profileFields?.length && input.userId
     ? [{ key: cardKey.profile, group: "DO", kind: "PROFILE", fields: input.profileFields, userId: input.userId }]
     : [];
-  const doing = [...mergeByDue(mergeByDue(mergeByDue(taskCards, agreeCards), signCards), hoursCards), ...profileCards];
-  const read = new Set(input.skipped.filter(isReadKey));
-  const reading: DeckCard[] = input.failedRuns.filter((run) => !read.has(readKey(cardKey.run(run.id)))).map((run): DeckCard => ({ key: cardKey.run(run.id), group: "READ", kind: "FAILED_RUN", run }));
+  const doing = [...mergeByDue(mergeByDue(mergeByDue(taskCards, agreeCards), signCards), hoursCards), ...undeliveredCards, ...profileCards];
 
-  const all = [...decide, ...doing, ...reading];
-  const skippedAt = new Map(input.skipped.filter((key) => !isReadKey(key)).map((key, i) => [key, i]));
+  const all = [...decide, ...doing];
+  const skippedAt = new Map(input.skipped.map((key, i) => [key, i]));
   const fresh = all.filter((card) => !skippedAt.has(card.key));
   const later = all.filter((card) => skippedAt.has(card.key)).sort((a, b) => (skippedAt.get(a.key) ?? 0) - (skippedAt.get(b.key) ?? 0));
   return [...fresh, ...later];
 };
 
-/**
- * The skip order after skipping `key`: it goes last; keys of cards that are no longer in the deck are forgotten. What
- * was marked as read is kept — its card is out of the deck because it was read.
- */
+/** The skip order after skipping `key`: it goes last; keys of cards that are no longer in the deck are forgotten. */
 export const skipCard = (skipped: readonly string[], key: string, deck: DeckCard[]): string[] => {
   const live = new Set(deck.map((card) => card.key));
-  return [...skipped.filter((k) => isReadKey(k) || (k !== key && live.has(k))), key];
+  return [...skipped.filter((k) => k !== key && live.has(k)), key];
 };
-
-/** The list after marking `key` as read: its skip goes, its read mark is added. */
-export const markRead = (skipped: readonly string[], key: string): string[] => [
-  ...skipped.filter((k) => k !== key && k !== readKey(key)),
-  readKey(key),
-];

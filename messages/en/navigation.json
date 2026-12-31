@@ -15,7 +15,7 @@
     "settings": "Settings",
     "search": "Search",
     "open": "Open menu",
-    "inboxUnread": "{count, plural, one {Inbox, # unread} other {Inbox, # unread}}",
+    "inboxWaiting": "{count, plural, one {Inbox, # waiting on you} other {Inbox, # waiting on you}}",
     "companyHome": "{company} home",
     "account": "Your account",
     "myProfile": "My profile",
@@ -28,7 +28,9 @@
     "forms": "Forms",
     "chat": "Chat",
     "personal": "Personal",
-    "company": "Company"
+    "company": "Company",
+    "inboxHistory": "Inbox history",
+    "inboxSettings": "Notification settings"
   },
   "public": {
     "nav": {
@@ -286,6 +288,7 @@
       "overtime": "Overtime",
       "salary": "Pay periods",
       "documents": "Categories",
+      "documentTemplates": "Document templates",
       "hubPosting": "Reminders and celebrations",
       "hubMustRead": "Must-read pages",
       "processTemplates": "Process templates",

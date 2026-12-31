@@ -30,9 +30,11 @@ export const TasksWorkspace: React.FC<{
   endLine: string;
   emptyComingUp?: string | null;
   justAdded: string | null;
-}> = ({ tasks, today, who, viewerId, endLine, emptyComingUp, justAdded }) => {
+  /** The task a link asked to open. */
+  openFirst?: string | null;
+}> = ({ tasks, today, who, viewerId, endLine, emptyComingUp, justAdded, openFirst = null }) => {
   const actions = useTaskActions(today);
-  const [openId, setOpenId] = React.useState<string | null>(null);
+  const [openId, setOpenId] = React.useState<string | null>(openFirst);
   const open = openId ? tasks.find((task) => task.id === openId) ?? null : null;
 
   return (

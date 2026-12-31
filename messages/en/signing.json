@@ -17,6 +17,21 @@
     "signBy": "Sign by {date}",
     "hintTo": "You sign by typing or drawing your name. First we’ll send a code to <b>{email}</b> to make sure it’s you."
   },
+  "details": {
+    "title": "Your details",
+    "sign": "Sign",
+    "intro": "The contract needs a few details from you. They go into it where it says so.",
+    "continue": "Continue",
+    "change": "Change",
+    "need": "Enter your {thing}",
+    "needPhone": "Enter your phone number",
+    "phonePlaceholder": "+44 20 7946 0000",
+    "addressPlaceholder": "Street, city, postcode",
+    "pickDate": "Pick a date",
+    "fromProfile": "From your profile",
+    "profileWrong": "Something wrong? Update your profile, then come back to sign.",
+    "asksBy": "{name} asks you to sign · by {date}"
+  },
   "code": {
     "title": "Check your email",
     "body": "We sent a 6-digit code to {email}. It works for 10 minutes.",

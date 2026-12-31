@@ -22,6 +22,8 @@ export type ComboboxOption = {
   chip?: React.ReactNode;
   /** A quiet note after the label, for what the choice implies. */
   hint?: string;
+  /** A second line under the label, for an option that is told apart by it. */
+  description?: string;
   /** Drawn after the label and its hint — a "Custom" tag. */
   trailing?: React.ReactNode;
   /** The heading the option sits under. Groups keep first-seen order. */
@@ -365,8 +367,9 @@ export const Combobox: React.FC<ComboboxProps> = (props) => {
       >
         {o.icon}
         {o.chip ?? (
-          <span className="truncate">
-            <HighlightedLabel text={o.label} query={query} />
+          <span className={cn("truncate", o.description && "flex min-w-0 flex-col font-medium")}>
+            {o.description ? <span className="truncate"><HighlightedLabel text={o.label} query={query} /></span> : <HighlightedLabel text={o.label} query={query} />}
+            {o.description && <span className="truncate text-label font-normal text-tertiary">{o.description}</span>}
           </span>
         )}
         {o.hint && <span className="ml-2 shrink-0 text-hint text-tertiary">{o.hint}</span>}

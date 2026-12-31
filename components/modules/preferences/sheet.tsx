@@ -87,21 +87,29 @@ export const useSaveSetting = () => {
 };
 
 /** One part of the sheet: its name beside a round icon on the left, its controls on the right. */
-export const PreferencesPart: React.FC<{ icon: IconSvgElement; title: string; children: React.ReactNode }> = ({
+export const PreferencesPart: React.FC<{ icon: IconSvgElement; title: string; id?: string; children: React.ReactNode }> = ({
   icon,
   title,
+  id,
   children,
-}) => (
-  <section className="grid grid-cols-[260px_minmax(0,1fr)] gap-10 border-b border-divider py-7 last:border-b-0 @max-[760px]/sheet:grid-cols-1 @max-[760px]/sheet:gap-4">
-    <div className="flex items-center gap-3.5 self-start">
-      <span className="flex size-10 flex-none items-center justify-center rounded-pill bg-accent-subtle text-accent-text">
-        <Icon icon={icon} />
-      </span>
-      <h2 className="text-profile-heading text-primary">{title}</h2>
-    </div>
-    <div className="min-w-0">{children}</div>
-  </section>
-);
+}) => {
+  const part = React.useRef<HTMLElement>(null);
+  // The sheet is drawn after its settings are read, too late for the browser to find the address's anchor itself.
+  React.useEffect(() => {
+    if (id && window.location.hash === `#${id}`) part.current?.scrollIntoView();
+  }, [id]);
+  return (
+    <section ref={part} id={id} className="scroll-mt-6 grid grid-cols-[260px_minmax(0,1fr)] gap-10 border-b border-divider py-7 last:border-b-0 @max-[760px]/sheet:grid-cols-1 @max-[760px]/sheet:gap-4">
+      <div className="flex items-center gap-3.5 self-start">
+        <span className="flex size-10 flex-none items-center justify-center rounded-pill bg-accent-subtle text-accent-text">
+          <Icon icon={icon} />
+        </span>
+        <h2 className="text-profile-heading text-primary">{title}</h2>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+};
 
 /** A labelled line of a part: the words on the left, its switch, field or button on the right. */
 export const PreferenceRow: React.FC<{

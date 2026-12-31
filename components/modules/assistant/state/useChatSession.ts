@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AttachedFile, ChatContext, ChatOrigin } from "../model/types";
 import { askNoddo, limitLiftsAt, previewEnabled, type LimitReached, type LiveWords, type PreviewWords } from "../seam/noddoAssistant";
+import { offerTemplateEdit } from "./templateEdits";
 import { useAssistant, useChatState } from "./AssistantProvider";
 
 /** The preview's sample answers, from the catalogue; null outside development. */
@@ -54,6 +55,8 @@ const useLiveWords = (): LiveWords => {
       templateIntro: t("templateIntro"),
       hubIntro: t("hubIntro"),
       policyIntro: t("policyIntro"),
+      documentIntro: t("documentIntro"),
+      templateChanged: (count) => t("templateChanged", { count }),
     }),
     [t],
   );
@@ -130,6 +133,7 @@ export const useChatSession = (
                 : [...steps.map((step) => ({ ...step, finished: true })), { line: next.line, done: next.done, finished: false }],
             );
           } else if (event.type === "conversation") store.link(id, event.id);
+          else if (event.type === "templateEdit") offerTemplateEdit(event.edit);
           else {
             const reached = event.blocks.find((b) => b.kind === "limit");
             const rest = event.blocks.filter((b) => b.kind !== "limit");

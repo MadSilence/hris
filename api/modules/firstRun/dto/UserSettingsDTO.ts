@@ -61,9 +61,13 @@ export type UserSettingsDTO = {
   attendanceOn?: boolean;
   /** The People table's shown columns as this person arranged them, field ids in order; empty is the default set. */
   peopleColumns?: string[];
+  /** How the inbox shows what waits on this person. */
+  inboxView?: InboxView;
   /** A forgotten password was replaced lately, so a login may still offer to connect Google or Microsoft. Read only. */
   connectOfferWaiting?: boolean;
 };
+
+export type InboxView = "LIST" | "STACK";
 
 export type UpdateUserSettingsRequest = {
   timeZone?: string | null;
@@ -81,6 +85,7 @@ export type UpdateUserSettingsRequest = {
   showBirthYear?: boolean;
   calendarTeam?: boolean;
   dailyEmail?: boolean;
+  inboxView?: InboxView;
   /** An empty string follows the company again. */
   dateFormat?: PersonalDateFormat | "";
   timeFormat?: PersonalTimeFormat | "";

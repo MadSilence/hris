@@ -1,29 +1,18 @@
 import { internalApiClient } from "@/components/clients/apiClient";
-import {
-  notificationPageQueryString,
-  type InboxSummary,
-  type NotificationPage,
-  type NotificationPageQuery,
-  type NotificationPreference,
-  type WaitingOnMe,
-} from "@/models/notifications";
+import type { InboxList, NotificationPage, NotificationPreference, WaitingOnMe } from "@/models/notifications";
 
 export class NotificationsService {
-  public async list(query: NotificationPageQuery = {}): Promise<NotificationPage> {
-    return internalApiClient.get<NotificationPage>(`/notifications${notificationPageQueryString(query)}`);
-  }
-
-  public async summary(): Promise<InboxSummary> {
-    return internalApiClient.get<InboxSummary>("/notifications/summary");
-  }
-
-  public async unreadCount(): Promise<number> {
-    const data = await internalApiClient.get<{ count: number }>("/notifications/unread-count");
-    return data.count;
+  public async list(list: InboxList, cursor: string | null): Promise<NotificationPage> {
+    const path = list === "history" ? "/notifications/history" : "/notifications";
+    return internalApiClient.get<NotificationPage>(cursor ? `${path}?${new URLSearchParams({ cursor })}` : path);
   }
 
   public async waitingOnMe(): Promise<WaitingOnMe> {
     return internalApiClient.get<WaitingOnMe>("/me/actions");
+  }
+
+  public async waitingCount(): Promise<number> {
+    return (await internalApiClient.get<{ count: number }>("/me/actions/count")).count;
   }
 
   public async listPreferences(): Promise<NotificationPreference[]> {

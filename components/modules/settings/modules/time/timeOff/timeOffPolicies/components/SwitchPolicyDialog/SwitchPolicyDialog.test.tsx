@@ -65,7 +65,7 @@ describe("SwitchPolicyDialog", () => {
     open({}, { onAnswerAction: jest.fn().mockRejectedValue(new Error("")) });
     fireEvent.click(keeping());
     fireEvent.click(screen.getByRole("button", { name: "Keep both" }));
-    expect(await screen.findByText("We couldn’t assign the policy. Nothing changed — try again.")).toBeInTheDocument();
+    expect(await screen.findByText("We couldn’t assign Senior leave. Try again")).toBeInTheDocument();
     expect(keeping()).toBeChecked();
   });
 });

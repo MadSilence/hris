@@ -30,12 +30,12 @@ describe("DeclineLeaveDialog", () => {
     const onClose = jest.fn();
     render(<DeclineLeaveDialog target={target} onClose={onClose} />);
     expect(screen.getByText("Decline Rūta’s time off?")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Rūta sees this")).toBeInTheDocument();
+    expect(screen.getByPlaceholderText("Rūta sees it")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));
 
     await waitFor(() => expect(mockReject).toHaveBeenCalledWith({ requestId: "r1" }));
-    expect(showSuccess).toHaveBeenCalledWith("Time off declined");
+    expect(showSuccess).toHaveBeenCalledWith("You declined Rūta’s time off");
     expect(onClose).toHaveBeenCalled();
   });
 

@@ -96,7 +96,8 @@
       "rehire": "Re-hire",
       "setInactiveHint": "You can delete a profile once it’s inactive.",
       "cancelInvitation": "Cancel invitation",
-      "teamsCount": "{count, plural, one {# team} other {# teams}}"
+      "teamsCount": "{count, plural, one {# team} other {# teams}}",
+      "emailsSent": "Emails sent"
     },
     "lifecycleNote": {
       "starts": "Starts {date}",
@@ -250,15 +251,6 @@
         "noneBlocked": "Logged out when the account was blocked",
         "noneActive": "Not logged in anywhere",
         "ip": "IP address {ip}"
-      },
-      "emails": {
-        "heading": "Emails sent · {count}",
-        "showAll": "Show all",
-        "none": "No emails yet",
-        "allTitle": "Emails sent",
-        "allSub": "{count, plural, one {# email} other {# emails}} to {email}",
-        "showMore": "Show {count} more",
-        "back": "Back"
       },
       "personalData": {
         "heading": "Personal data",
@@ -599,6 +591,30 @@
         "timeOffRatio": "Enter the hours off for each overtime hour, above zero and at most 10.",
         "leaveTypeId": "Pick the time off type the hours are added to."
       }
+    },
+    "emailsSent": {
+      "title": "Emails sent to {name}",
+      "rightAway": "Right away",
+      "daily": "Daily email",
+      "status": {
+        "DELIVERED": "Delivered",
+        "SENT": "Sent",
+        "QUEUED": "Waiting",
+        "NOT_NEEDED": "Not needed",
+        "SUPPRESSED": "Not sent",
+        "FAILED": "Not sent",
+        "BOUNCED": "Bounced",
+        "COMPLAINED": "Marked as spam"
+      },
+      "today": "Today, {time}",
+      "yesterday": "Yesterday",
+      "note": "The last 20 emails. What they said isn’t kept.",
+      "none": "No emails yet",
+      "noneText": "Emails noddo sends to {name} will show up here",
+      "bounced": "Emails to this address bounced on {date}, so noddo stopped sending them",
+      "complained": "An email to this address was marked as spam on {date}, so noddo stopped sending them",
+      "unblock": "Unblock",
+      "unblocked": "Address unblocked"
     }
   },
   "documents": {

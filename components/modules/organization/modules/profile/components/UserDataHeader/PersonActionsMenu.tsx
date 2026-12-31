@@ -8,6 +8,7 @@ import {
   Key01Icon,
   Login03Icon,
   Logout03Icon,
+  Mail01Icon,
   Rocket01Icon,
   UnavailableIcon,
   UserAccountIcon,
@@ -27,7 +28,7 @@ import { useHint } from "@/components/modules/hints";
 
 /** A window the header opens over the profile. */
 export type HeaderWindow =
-  | "invite" | "account" | "delegate" | "password" | "terminate" | "inactive" | "active" | "rehire" | "cancelInvite" | "delete";
+  | "invite" | "account" | "emails" | "delegate" | "password" | "terminate" | "inactive" | "active" | "rehire" | "cancelInvite" | "delete";
 
 type May = ReturnType<typeof headerActionsOf>;
 type MenuStatus = ReturnType<typeof menuStatusOf>;
@@ -38,7 +39,7 @@ const hasSecondGroup = (may: May, menuStatus: MenuStatus) =>
 
 /** View in org chart is always there, so the menu shows whenever anything else would. */
 export const hasPersonActions = (may: May, menuStatus: MenuStatus) =>
-  may.impersonate || may.manageAccount || may.chooseDelegate || may.changeOwnPassword || may.startOnboarding
+  may.impersonate || may.manageAccount || may.seeEmails || may.chooseDelegate || may.changeOwnPassword || may.startOnboarding
   || hasSecondGroup(may, menuStatus) || may.delete;
 
 /** The header's ⋯: what the reader may do about this person. */
@@ -78,10 +79,15 @@ export function PersonActionsMenu({
           {t("profile.header.loginAsName", { name: firstName })}
         </RowAction>
       )}
-      {/* Sign-in, sessions, emails, the data export and blocking live in one dialog. */}
+      {/* Sign-in, sessions, the data export and blocking live in one dialog. */}
       {may.manageAccount && (
         <RowAction icon={<Icon icon={UserAccountIcon} size="sm" />} onClick={() => onOpenAction("account")}>
           {t("profile.header.manageAccount")}
+        </RowAction>
+      )}
+      {may.seeEmails && (
+        <RowAction icon={<Icon icon={Mail01Icon} size="sm" />} onClick={() => onOpenAction("emails")}>
+          {t("profile.header.emailsSent")}
         </RowAction>
       )}
       {may.chooseDelegate && (

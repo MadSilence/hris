@@ -34,7 +34,7 @@ export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
   return (
     <span className="flex min-w-0 items-center gap-2.5">
       <PersonAvatar name={name} avatarUrl={row.avatarUrl} size="row" />
-      <PersonName id={row.id} className="min-w-0 text-body font-medium text-primary group-hover/row:text-accent-text">
+      <PersonName id={row.id} className="min-w-0 text-body font-semibold text-primary group-hover/row:text-accent-text">
         <TruncatedText text={name} className="block" />
       </PersonName>
       {row.isSample ? <SampleBadge className="flex-none" /> : null}

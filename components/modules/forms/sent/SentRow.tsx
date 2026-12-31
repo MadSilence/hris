@@ -60,7 +60,7 @@ export function SentRow({
     >
       <div className="flex min-w-0 items-center gap-3">
         <FormIconTile colour={row.look.colour} icon={row.look.icon} />
-        <span className="truncate text-body font-medium text-primary" title={name}>
+        <span className="truncate text-body font-semibold text-primary" title={name}>
           {name}
         </span>
       </div>

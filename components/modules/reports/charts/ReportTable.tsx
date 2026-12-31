@@ -58,7 +58,7 @@ export const ReportTable: React.FC<{ table: ChartTable; size?: ChartSize; classN
                     <Avatar className="size-6">
                       <AvatarFallback name={row.name}>{initialsOf(row.name)}</AvatarFallback>
                     </Avatar>
-                    <TruncatedText text={row.name} className="text-body font-medium text-primary" />
+                    <TruncatedText text={row.name} className="text-body font-semibold text-primary" />
                   </span>
                 </td>
               ) : null}

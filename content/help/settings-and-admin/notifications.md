@@ -5,30 +5,29 @@ summary: How the inbox works, which notifications also arrive by email, and how 
 audience: [employee, manager, admin]
 routes: ["/inbox", "/preferences"]
 keywords: [notifications, inbox, email, digest, alerts, mute, unsubscribe]
-updated: 2026-12-11
+updated: 2026-12-31
 ---
 
 noddo tells you when something happens that concerns you: a request waiting for your decision, a task given to you, a change to your own record. Everything arrives in your **Inbox**, and some of it by email as well.
 
 ## The inbox
 
-Open **Inbox** in the sidebar. The number beside it counts what arrived since you last looked.
+Open **Inbox** in the sidebar. The number beside it is how many things wait on you; it is the same number as on [Home](/dashboard).
 
-- Filter by **All**, **Unread**, **Starred** or **Needs action**, or pick a category: Approvals, Org changes, Policies, Documents, Tasks, System and Company news.
-- Search the inbox, **Star** what you want to keep, and use **Mark all as read**.
-- Delete a notification with the bin icon. You get a moment to undo it.
-
-Some notifications ask you to act. You can **Approve** or **Decline** a time-off request, or **Mark done** a task, right in the inbox. Once it is decided, wherever that happened, the buttons give way to the outcome.
+- **Waiting on you** is at the top: time off to approve, tasks, documents to sign, pages to agree to. You can **Approve** or **Decline** a time-off request, or **Mark done** a task, right there. An item leaves by itself once it is answered, wherever that happened.
+- Under it are the updates, by day: what changed for you and your people. Nothing in them needs an answer.
+- **Clear** takes one update out of the inbox, **Clear all** a whole day. You get a moment to undo it.
+- **History** keeps what you cleared and what you answered, with the outcome, for 12 months. **Move to Inbox** brings an update back.
 
 You are not told about something you did yourself. The exception is a change to the company's security, which its author also gets, as a receipt.
 
 ## Email
 
-Most notifications that ask you to act, and those about your account's security, are emailed straight away, and so is the answer to your own time-off request. Most updates that only tell you something are collected into one **Daily email** on working days, and a few stay in the inbox only. Every email links back to the notification in your inbox.
+Most notifications that ask you to act, and those about your account's security, are emailed straight away, and so is the answer to your own time-off request. Most updates that only tell you something, changes to roles and access among them, are collected into one **Daily email** on working days, with several of one kind in one line. A few stay in the inbox only. If you answer before an email goes out, it is not sent. The button in an email opens the very thing it is about.
 
 ## Choosing what you hear about
 
-Go to **Notification preferences** (the gear icon in the inbox), or to the Notifications section of [My preferences](/preferences). For each category there are two switches, **In the app** and **By email**, and you choose the hour of your daily email.
+Press **Settings** in the inbox, or go to the Notifications section of [My preferences](/preferences). For each category there are two switches, **In the app** and **By email**, and you choose the hour of your daily email.
 
 - Some categories are **Always on**: what asks you to act cannot be switched off.
 - Some say **Managed by your organization**: your role does not allow you to opt out.

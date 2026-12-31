@@ -6,6 +6,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { ViewLabel } from "@/components/modules/documents/components/DocumentPieces";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { latestByDocument, useEnvelopesForPerson } from "@/components/modules/signing/hooks/useSigning";
 import { RequestBoxes, isDocumentRequest } from "@/components/modules/documents/components/RequestBox";
@@ -37,7 +38,8 @@ import {
   useDocumentTrash,
 } from "@/components/modules/personalDocuments/components/PersonalDocumentsTrash";
 import { Button } from "@/components/desact/button";
-import { Delete02Icon, Download01Icon, FolderAddIcon, FolderTransferIcon, HourglassIcon, StarIcon, Upload01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { Delete02Icon, Download01Icon, File02Icon, FolderAddIcon, FolderTransferIcon, HourglassIcon, StarIcon, Upload01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
+import { usePublishedTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { Icon } from "@/components/desact/icon";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -56,6 +58,12 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 type PersonalDocumentsContainerProps = {
   userId: string;
 };
+
+/** The document is drawn by the editor's own code, which a tab of files has no other use for. */
+const MakeDocumentWindow = dynamic(
+  () => import("@/components/modules/settings/modules/documentTemplates/forPerson/MakeDocumentWindow").then((m) => m.MakeDocumentWindow),
+  { ssr: false },
+);
 
 /**
  * Where no tabs row is there to take (inside a folder, while searching), the bar lies over the table's header row
@@ -118,6 +126,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
   const t = useTranslations("organization");
   const tCommon = useTranslations("common");
   const tSigning = useTranslations("signing");
+  const tTemplates = useTranslations("documentTemplates.make");
   const dropTarget = breadcrumbs.length > 1
     ? t("documents.container.dropToFolder", { folder: breadcrumbs[breadcrumbs.length - 1].name })
     : isOwnSpace
@@ -151,6 +160,9 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
     setUploadRound((n) => n + 1);
     setAddDocumentOpen(true);
   };
+
+  const templates = usePublishedTemplates(asksOwner);
+  const [making, setMaking] = useState(false);
 
   const [showTrash, setShowTrash] = useState(false);
   const [addDocumentOpen, setAddDocumentOpen] = useState(false);
@@ -241,6 +253,7 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                 search={search}
                 onSearchChange={setSearch}
                 onUploadFromLocal={() => openUpload(undefined)}
+                onMakeFromTemplate={templates.length > 0 ? () => setMaking(true) : undefined}
                 onCreateFolder={newFolder}
                 canEdit={canEdit && !showTrash}
                 onRequest={asksOwner && !showTrash ? () => setFileWindow({ kind: "requestAny" }) : undefined}
@@ -298,6 +311,12 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
                       <Icon icon={Upload01Icon} size="sm" />
                       {t("documents.container.uploadFile")}
                     </Button>
+                    {templates.length > 0 && (
+                      <Button type="button" variant="secondary" onClick={() => setMaking(true)}>
+                        <Icon icon={File02Icon} size="sm" />
+                        {tTemplates("menu")}
+                      </Button>
+                    )}
                     {newFolder && (
                       <Button type="button" variant="secondary" onClick={newFolder}>
                         <Icon icon={FolderAddIcon} size="sm" />
@@ -487,6 +506,15 @@ export const PersonalDocumentsContainer: React.FC<PersonalDocumentsContainerProp
           });
         }}
       />
+
+      {making && owner && (
+        <MakeDocumentWindow
+          person={{ id: userId, name: ownerName, firstName: ownerFirstName ?? ownerName }}
+          templates={templates}
+          onMade={() => refresh.filesAndTasks(userId)}
+          onClose={() => setMaking(false)}
+        />
+      )}
 
       <FolderWindows
         userId={userId}

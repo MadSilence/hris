@@ -31,6 +31,8 @@ export type YearDay = {
 export type HolidayYearProps = {
   year: number;
   days: YearDay[];
+  /** Dates to point at: ringed wherever they are days off. */
+  marked?: string[];
   /** ISO weekday names people do not work, e.g. `SATURDAY`. */
   daysOffWeek?: string[];
   /** Pressing a day; without it the year is only read. */
@@ -57,7 +59,7 @@ const lookOf = (days: YearDay[], weekend: boolean): Look => {
 };
 
 /** Twelve months with the holidays tinted; pointing at a day shows its name and date. */
-export const HolidayYear: FC<HolidayYearProps> = ({ year, days, daysOffWeek, onDayClick, cardActions }) => {
+export const HolidayYear: FC<HolidayYearProps> = ({ year, days, marked, daysOffWeek, onDayClick, cardActions }) => {
   const t = useTranslations("holidays.year");
   const locale = useDisplayLocale();
   const weekStartsOn = useWeekStartsOn();
@@ -78,6 +80,8 @@ export const HolidayYear: FC<HolidayYearProps> = ({ year, days, daysOffWeek, onD
     return (d: Date) => off.has(WEEKDAYS[d.getDay()]);
   }, [daysOffWeek]);
 
+  const ringed = useMemo(() => new Set(marked), [marked]);
+
   const looks: Look[] = [];
   if (days.length === 0 || days.some((d) => !d.companyDay && !d.half)) looks.push("holiday");
   if (days.some((d) => !d.companyDay && d.half)) looks.push("half");
@@ -95,6 +99,7 @@ export const HolidayYear: FC<HolidayYearProps> = ({ year, days, daysOffWeek, onD
             locale={locale}
             weekStartsOn={weekStartsOn}
             byDate={byDate}
+            ringed={ringed}
             isWeekend={isWeekend}
             onDayClick={onDayClick}
             cardActions={cardActions}
@@ -131,10 +136,11 @@ type MonthProps = Pick<HolidayYearProps, "year" | "onDayClick" | "cardActions"> 
   locale: string | undefined;
   weekStartsOn: number;
   byDate: Map<string, YearDay[]>;
+  ringed: ReadonlySet<string>;
   isWeekend: (d: Date) => boolean;
 };
 
-const Month: FC<MonthProps> = ({ year, month, locale, weekStartsOn, byDate, isWeekend, onDayClick, cardActions }) => {
+const Month: FC<MonthProps> = ({ year, month, locale, weekStartsOn, byDate, ringed, isWeekend, onDayClick, cardActions }) => {
   const name = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(year, month, 1));
   const narrow = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
   const long = new Intl.DateTimeFormat(locale, { weekday: "long" });
@@ -162,6 +168,7 @@ const Month: FC<MonthProps> = ({ year, month, locale, weekStartsOn, byDate, isWe
                   <Day
                     date={date}
                     days={byDate.get(dateToISO(date))}
+                    ringed={ringed.has(dateToISO(date))}
                     weekend={isWeekend(date)}
                     onDayClick={onDayClick}
                     cardActions={cardActions}
@@ -179,15 +186,15 @@ const Month: FC<MonthProps> = ({ year, month, locale, weekStartsOn, byDate, isWe
 const CIRCLE = "mx-auto flex size-[22px] items-center justify-center rounded-pill";
 const FOCUS = "outline-none focus-visible:shadow-focus";
 
-type DayProps = Pick<HolidayYearProps, "onDayClick" | "cardActions"> & { date: Date; days?: YearDay[]; weekend: boolean };
+type DayProps = Pick<HolidayYearProps, "onDayClick" | "cardActions"> & { date: Date; days?: YearDay[]; ringed: boolean; weekend: boolean };
 
-const Day: FC<DayProps> = ({ date, days, weekend, onDayClick, cardActions }) => {
+const Day: FC<DayProps> = ({ date, days, ringed, weekend, onDayClick, cardActions }) => {
   const language = useDisplayLanguage();
   const dateStyle = useDateStyle();
   const iso = dateToISO(date);
   const number = date.getDate();
   if (days) {
-    return <DayOff iso={iso} number={number} days={days} weekend={weekend} onDayClick={onDayClick} cardActions={cardActions} />;
+    return <DayOff iso={iso} number={number} days={days} ringed={ringed} weekend={weekend} onDayClick={onDayClick} cardActions={cardActions} />;
   }
 
   const tone = weekend ? "text-disabled" : "text-secondary";
@@ -210,10 +217,11 @@ type DayOffProps = Pick<HolidayYearProps, "onDayClick" | "cardActions"> & {
   iso: string;
   number: number;
   days: YearDay[];
+  ringed: boolean;
   weekend: boolean;
 };
 
-const DayOff: FC<DayOffProps> = ({ iso, number, days, weekend, onDayClick, cardActions }) => {
+const DayOff: FC<DayOffProps> = ({ iso, number, days, ringed, weekend, onDayClick, cardActions }) => {
   const [open, setOpen] = useState(false);
   const describe = useDescribeDay();
 
@@ -236,6 +244,7 @@ const DayOff: FC<DayOffProps> = ({ iso, number, days, weekend, onDayClick, cardA
             FOCUS,
             LOOKS[lookOf(days, weekend)],
             "font-semibold",
+            ringed && "ring-2 ring-accent ring-offset-2 ring-offset-card",
             onDayClick ? "cursor-pointer" : "cursor-default",
           )}
         >

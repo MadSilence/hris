@@ -97,7 +97,7 @@ export const NotificationsPart: React.FC<{ settings: UserSettingsDTO }> = ({ set
     t("notifications.at", { hour: twelve ? time.ofDay(`${hour}:00`) : `${hour}:00` });
 
   return (
-    <PreferencesPart icon={Notification01Icon} title={t("parts.notifications")}>
+    <PreferencesPart id="notifications" icon={Notification01Icon} title={t("parts.notifications")}>
       {preferences.isLoading ? (
         <div className="flex flex-col gap-3">
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-10 w-full" />)}

@@ -29,6 +29,8 @@ export const SettingsList: React.FC<{
   bar?: React.ReactNode;
   /** Nothing matches the search: said in place of the rows. */
   nothingFound?: boolean;
+  /** Said instead of "Nothing called …". */
+  nothingTitle?: string;
   /** What to try next, under "Nothing called …". */
   nothingHint?: string;
   /** Nothing to list yet: the columns stay and this stands under them. */
@@ -43,9 +45,11 @@ export const SettingsList: React.FC<{
   minWidth?: number;
   /** Its rows hold others and unfold. */
   nested?: boolean;
+  /** The last column, when it holds more than an arrow. */
+  endWidth?: string;
   after?: React.ReactNode;
   children: React.ReactNode;
-}> = ({ find, query, onQuery, tools, bar, columns, nothingFound, nothingHint, empty, loading, instead, wide = true, className, minWidth, nested, after, children }) => {
+}> = ({ find, query, onQuery, tools, bar, columns, nothingFound, nothingTitle, nothingHint, empty, loading, instead, wide = true, className, minWidth, nested, endWidth, after, children }) => {
   const t = useTranslations("common");
   return (
     <SettingsSheet className={cn("overflow-hidden", wide && "max-w-[1100px]", className)}>
@@ -71,11 +75,11 @@ export const SettingsList: React.FC<{
         <div className="border-t border-divider px-[34px] py-6">{instead}</div>
       ) : nothingFound && !loading ? (
         <div className="border-t border-divider py-12">
-          <NoResults title={t("emptyState.nothingCalled", { query: query.trim() })} hint={nothingHint} />
+          <NoResults title={nothingTitle ?? t("emptyState.nothingCalled", { query: query.trim() })} hint={nothingHint} />
         </div>
       ) : (
         <>
-          <SettingsTable label={find} columns={columns} loading={loading} minWidth={minWidth} nested={nested}>{empty ? null : children}</SettingsTable>
+          <SettingsTable label={find} columns={columns} loading={loading} minWidth={minWidth} nested={nested} endWidth={endWidth}>{empty ? null : children}</SettingsTable>
           {empty}
           {after}
         </>
@@ -92,9 +96,10 @@ export const SettingsTable: React.FC<{
   minWidth?: number;
   /** Its rows hold others and unfold. */
   nested?: boolean;
+  endWidth?: string;
   children: React.ReactNode;
-}> = ({ label, columns, loading, minWidth, nested, children }) => (
-  <Tracks.Provider value={`${columns.map((column) => column.width).join(" ")} 32px`}>
+}> = ({ label, columns, loading, minWidth, nested, endWidth = "32px", children }) => (
+  <Tracks.Provider value={`${columns.map((column) => column.width).join(" ")} ${endWidth}`}>
     <CellRole.Provider value={nested ? "gridcell" : "cell"}>
     <div role={nested ? "treegrid" : "table"} aria-label={label} aria-busy={loading || undefined} className="overflow-x-auto">
       <div role="rowgroup" style={{ minWidth }}>
@@ -160,7 +165,7 @@ export const SettingsRow: React.FC<{
       <span role={cell} className="flex min-w-0 flex-wrap items-center gap-x-2.5">
         <Link
           href={href}
-          className="truncate text-record font-medium text-primary no-underline outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus"
+          className="truncate text-record font-semibold text-primary no-underline outline-none after:absolute after:inset-0 focus-visible:after:shadow-focus"
         >
           {title}
         </Link>

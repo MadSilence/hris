@@ -1,5 +1,7 @@
 import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
-import { hrisApiSigningService } from "@/api/modules/signing/services";
+import { hrisApiDocumentTemplatesService } from "@/api/modules/documentTemplates/services";
 
-/** The company's document templates — what a signing step or a Sign task picks from. */
-export const GET = apiRequestWrapper(async () => Response.json(await hrisApiSigningService.templates()));
+/** The company's document templates; `?archived=true` the archived ones instead. */
+export const GET = apiRequestWrapper(async (req: Request) =>
+  Response.json(await hrisApiDocumentTemplatesService.list(new URL(req.url).searchParams.get("archived") === "true")),
+);

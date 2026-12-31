@@ -79,22 +79,10 @@ const session = (id: string, ua: string): PersonSessionDTO => ({
   isCurrent: false,
 });
 
-const emails = (total: number): PersonEmails => ({
+const emails = (): PersonEmails => ({
   address: "reza@example.test",
   suppression: null,
-  emails: Array.from({ length: Math.min(total, 20) }, (_, i) => ({
-    id: `e${i}`,
-    kind: "NOTIFICATION",
-    templateKey: "x",
-    subject: `Subject ${i}`,
-    status: "SENT",
-    createdAt: "2026-11-18T14:02:00Z",
-    sentAt: "2026-11-18T14:02:00Z",
-    lastError: null,
-  })),
-  total,
-  page: 0,
-  size: 20,
+  emails: [],
 });
 
 const person = (rights: ("VIEW" | "EDIT" | "MANAGE" | "BLOCK")[]) =>
@@ -137,8 +125,7 @@ describe("ManageAccountDialog", () => {
     expect(screen.getByText("On · authenticator app")).toBeInTheDocument();
     expect(screen.getByText("reza@gmail.test")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Block account" })).toBeInTheDocument();
-    // Emails sent needs MANAGE, the export EDIT: neither is asked for nor shown.
-    expect(screen.queryByText(/Emails sent/)).not.toBeInTheDocument();
+    // A bounced address needs MANAGE, the export EDIT: neither is asked for nor shown.
     expect(screen.queryByText("Personal data")).not.toBeInTheDocument();
     expect(get).not.toHaveBeenCalledWith(expect.stringContaining("/emails"));
   });
@@ -154,25 +141,6 @@ describe("ManageAccountDialog", () => {
     expect(screen.getByText("Logged out when the account was blocked")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Unblock account" })).toBeInTheDocument();
     expect(screen.queryByText("Send reset link")).not.toBeInTheDocument();
-  });
-
-  it("lists every email in the same dialog, a page at a time", async () => {
-    responses.set("/users/u1/account", overview());
-    responses.set("/users/u1/sessions", []);
-    responses.set("/users/u1/emails", emails(26));
-    show(["BLOCK", "MANAGE", "EDIT"]);
-
-    expect(await screen.findByText("Emails sent · 26")).toBeInTheDocument();
-    expect(screen.getByText("Personal data")).toBeInTheDocument();
-    expect(screen.getAllByText(/^Subject \d+$/)).toHaveLength(3);
-
-    fireEvent.click(screen.getByRole("button", { name: "Show all" }));
-    expect(await screen.findByText("26 emails to reza@example.test")).toBeInTheDocument();
-    expect(screen.getAllByText(/^Subject \d+$/)).toHaveLength(20);
-    expect(screen.getByRole("button", { name: "Show 6 more" })).toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Back" }));
-    expect(await screen.findByText("Manage account")).toBeInTheDocument();
   });
 
   it("keeps the header and says the account did not load", async () => {
@@ -198,7 +166,7 @@ describe("ManageAccountDialog", () => {
     responses.set("/users/u1/account", overview());
     responses.set("/users/u1/sessions", []);
     responses.set("/users/u1/emails", {
-      ...emails(1),
+      ...emails(),
       suppression: { reason: "HARD_BOUNCE", since: "2026-11-12T09:00:00Z" },
     });
     tryEmailAgainAction.mockResolvedValue({ status: "SUCCESS", data: { lifted: true, resent: null } });

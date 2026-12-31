@@ -281,7 +281,7 @@ const CellView: React.FC<{
         <Avatar className="size-6">
           <AvatarFallback name={cell.name} />
         </Avatar>
-        <TruncatedText text={cell.name} className="text-body font-medium text-primary" />
+        <TruncatedText text={cell.name} className="text-body font-semibold text-primary" />
       </span>
     );
   }

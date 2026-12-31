@@ -159,7 +159,7 @@ export const PeopleBehindNumber: React.FC<PeopleBehindNumberProps> = ({
                           <Avatar className="size-6">
                             <AvatarFallback name={p.name} />
                           </Avatar>
-                          <TruncatedText text={p.name} className="text-body font-medium text-primary" />
+                          <TruncatedText text={p.name} className="text-body font-semibold text-primary" />
                         </Link>
                       )}
                     </td>

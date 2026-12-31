@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-signing-details
 owner: Ulia
 updated: 2026-12-31
@@ -49,3 +49,15 @@ None.
 
 ## Open questions
 None.
+
+---
+
+## Built
+- **Where to see it:** the signing page of a document whose template has **To fill in**: `/documents/sign/{id}` for the company, the link in the email for a guest.
+- **Differs from the design:**
+  - On a phone P3 has no *Change* button: pressing the mark in the document opens its field.
+  - A guest’s email is shown and cannot be changed.
+  - An empty field and a wrong format say the same sentence.
+  - A long value is printed smaller, and only then cut with ….
+  - The words are neutral where the document is a policy and not a contract.
+- **Images of the real screen:** none yet.

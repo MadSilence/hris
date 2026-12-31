@@ -324,7 +324,7 @@ export const WhoAgreedContainer: React.FC<{ id: string }> = ({ id }) => {
                         <td className="max-w-64">
                           <span className="flex min-w-0 items-center gap-2 text-primary">
                             <PersonAvatar person={{ name: row.name, avatarUrl: row.avatarUrl }} />
-                            <PersonName id={row.userId} className="min-w-0">
+                            <PersonName id={row.userId} className="min-w-0 font-semibold">
                               <TruncatedTitle title={row.name} />
                             </PersonName>
                           </span>

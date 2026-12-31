@@ -355,7 +355,7 @@ function PersonCard({
   return (
     <li className={`rounded-card border border-divider bg-card px-5 py-4 ${removed ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-2">
-        <PersonName id={p.subject.userId} name={p.subject.name} className="font-medium text-primary" />
+        <PersonName id={p.subject.userId} name={p.subject.name} className="font-semibold text-primary" />
         <PacketStatusBadge status={p.status} />
         {p.leftCompany && <span className="text-hint text-tertiary">{t("run.person.leftCompany")}</span>}
         <span className="text-hint text-tertiary">

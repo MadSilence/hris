@@ -72,7 +72,7 @@ export const useMyPublicHolidays = (userId: string | undefined) => {
 export const useSaveHomeSettings = () => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (request: Pick<UpdateUserSettingsRequest, "homeLayout" | "homeHeader" | "homeSkipped">) => {
+    mutationFn: async (request: Pick<UpdateUserSettingsRequest, "homeLayout" | "homeHeader" | "homeSkipped" | "inboxView">) => {
       const result = await updateUserSettingsAction(request);
       return unwrapAction(result);
     },

@@ -35,6 +35,7 @@ jest.mock("@/components/modules/organization/modules/profile/components/Employme
 }));
 jest.mock("./modals/DeleteProfileModal", () => ({ DeleteProfileModal: () => null }));
 jest.mock("./modals/ManageAccountDialog", () => ({ ManageAccountDialog: () => null }));
+jest.mock("./modals/EmailsSentDialog", () => ({ EmailsSentDialog: () => null }));
 jest.mock("./modals/PersonDelegateDialog", () => ({ PersonDelegateDialog: () => null }));
 jest.mock("./modals/InviteUserModal", () => ({ InviteUserModal: () => null }));
 jest.mock("./modals/UpdateUserAvatarModal", () => ({ UpdateUserAvatarModal: () => null }));
@@ -95,19 +96,19 @@ describe("UserDataHeader — what it offers on this person", () => {
   });
 
   it.each<[string, Partial<User>, string[]]>([
-    ["at work", {}, ["View in org chart", "Log in as Ann", "Manage account", "Start onboarding", "End employment", "Set to inactive"]],
+    ["at work", {}, ["View in org chart", "Log in as Ann", "Manage account", "Emails sent", "Start onboarding", "End employment", "Set to inactive"]],
     ["with a last day ahead", { terminationDate: "2999-01-01" },
-      ["View in org chart", "Log in as Ann", "Manage account", "Start onboarding", "Start offboarding", "Set to inactive"]],
+      ["View in org chart", "Log in as Ann", "Manage account", "Emails sent", "Start onboarding", "Start offboarding", "Set to inactive"]],
     ["past the last day", { terminationDate: "2020-01-01", employmentEnded: true },
-      ["View in org chart", "Log in as Ann", "Manage account", "Start onboarding", "Start offboarding", "Set to inactive", "Re-hire"]],
-    ["blocked", { accountStatus: "BLOCKED" }, ["View in org chart", "Manage account", "Start onboarding", "End employment", "Set to inactive"]],
-    ["invited", { accountStatus: "INVITED" }, ["View in org chart", "Manage account", "Start onboarding", "Cancel invitation"]],
+      ["View in org chart", "Log in as Ann", "Manage account", "Emails sent", "Start onboarding", "Start offboarding", "Set to inactive", "Re-hire"]],
+    ["blocked", { accountStatus: "BLOCKED" }, ["View in org chart", "Manage account", "Emails sent", "Start onboarding", "End employment", "Set to inactive"]],
+    ["invited", { accountStatus: "INVITED" }, ["View in org chart", "Manage account", "Emails sent", "Start onboarding", "Cancel invitation"]],
     ["a draft", { accountStatus: "DRAFT" }, ["View in org chart", "Start onboarding", "Delete profile"]],
     ["a draft with an invitation planned", { accountStatus: "DRAFT", inviteScheduledFor: "2999-01-01" },
       ["View in org chart", "Start onboarding", "Cancel invitation", "Delete profile"]],
-    ["made inactive by hand", { status: "ARCHIVED" }, ["View in org chart", "Manage account", "Re-hire", "Set to active", "Delete profile"]],
+    ["made inactive by hand", { status: "ARCHIVED" }, ["View in org chart", "Manage account", "Emails sent", "Re-hire", "Set to active", "Delete profile"]],
     ["gone after a last day", { status: "ARCHIVED", terminationDate: "2020-01-01" },
-      ["View in org chart", "Manage account", "Start offboarding", "Re-hire", "Delete profile"]],
+      ["View in org chart", "Manage account", "Emails sent", "Start offboarding", "Re-hire", "Delete profile"]],
   ])("offers on somebody %s what can act on them", (_who, over, items) => {
     draw({
       capabilities: {

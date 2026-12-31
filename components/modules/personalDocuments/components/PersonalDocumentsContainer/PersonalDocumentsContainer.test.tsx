@@ -17,6 +17,7 @@ const SENT = partialMock<EnvelopeDTO>({ id: "e1", sourceDocumentId: "d1", signed
 const mockReads = jest.fn();
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: (path: string) => mockReads(path) } }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: jest.fn() }), useSearchParams: () => new URLSearchParams() }));
+jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: { get: (path: string) => mockReads(path) } }) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("../../hooks/useDocumentRights", () => ({
   useDocumentRights: () => ({ isOwnSpace: false, canEdit: true, canAddFolders: true, managesFiles: true, asksOwner: true, changesVisibility: true }),
@@ -255,6 +256,23 @@ it("asks for one file's new copy from its row, and for documents in general from
   await press("Request");
   expect(screen.getByText("ask for documents")).toBeInTheDocument();
   expect(screen.queryByText("ask for the new one")).not.toBeInTheDocument();
+});
+
+it("offers a template to somebody who has no documents yet", async () => {
+  mockReads.mockImplementation(async (path: string) => {
+    if (path.includes("/folders/")) return { folders: [], documents: [], parentId: null };
+    if (path.startsWith("/documents/templates")) return [{ id: "t", name: "Contract", archivedAt: null, currentVersion: 1, published: { number: 1 } }];
+    if (path === `/users/${OWNER}`) return { id: OWNER, firstName: "Ann", lastName: "Lee" };
+    return [];
+  });
+  render(
+    <QueryClientProvider client={client}>
+      <SWRConfig value={{ provider: () => new Map(), dedupingInterval: 0 }}>
+        <PersonalDocumentsContainer userId={OWNER} />
+      </SWRConfig>
+    </QueryClientProvider>,
+  );
+  expect(await screen.findByRole("button", { name: "Make from a template" })).toBeInTheDocument();
 });
 
 it("sending again closes the signing and opens the send window with what was sent", async () => {

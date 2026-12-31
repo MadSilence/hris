@@ -165,8 +165,6 @@
     "markDone": "Mark done",
     "start": "Start",
     "fillIn": "Fill in",
-    "fixIt": "Fix it",
-    "markAsRead": "Mark as read",
     "emptyTitle": "All caught up",
     "emptyLine": "Nothing waits for your answer.",
     "wantsTimeOff": "wants {days}{hasType, select, yes { of {type}} other {}}",
@@ -182,13 +180,12 @@
       "automation": "Flow approval",
       "task": "Task",
       "review": "Review",
-      "failedRun": "Failed flow",
       "agree": "A page to agree to",
       "sign": "A document to sign"
     },
     "toasts": {
-      "cancellationApproved": "Approved {name}’s cancellation",
-      "automationApproved": "Approved {task}{hasPerson, select, yes { for {person}} other {}}",
+      "cancellationApproved": "You approved {name}’s cancellation",
+      "automationApproved": "You approved {task}{hasPerson, select, yes { for {person}} other {}}",
       "taskDone": "Task done"
     },
     "runLine": "{hasPerson, select, yes {About {person}. } other {}}{reason}",
@@ -199,7 +196,6 @@
     "sign": "Sign",
     "workingDays": "{count, plural, one {{amount} working day} other {{amount} working days}}",
     "automation": "Flow",
-    "didntRun": "didn’t run",
     "reviewDue": "{hasDate, select, yes {{count, plural, =0 {Due today} one {Due tomorrow} other {Due in # days}}} other {No due date}}",
     "managerSeesAfter": "Your manager sees it after you send",
     "assignedBy": "Assigned by {name}",
@@ -237,6 +233,11 @@
       "value": "{field} {value}",
       "ending": "{field} ending {ending}",
       "removed": "{field} removed"
+    },
+    "undelivered": {
+      "title": "{count, plural, one {1 person} other {# people}} didn’t get it",
+      "sent": "Sent to {reached} of {total}",
+      "seeWho": "See who"
     }
   },
   "timeOff": {

@@ -179,9 +179,10 @@
     "decline": "Decline",
     "approve": "Approve",
     "approvedToast": "Time off approved",
-    "approvedNamed": "Approved {name}’s time off",
+    "approvedNamed": "You approved {name}’s time off",
     "alreadyAnswered": "{name}’s request was already {answer, select, declined {declined} approved {approved} other {canceled}}",
     "declinedToast": "Time off declined",
+    "declinedNamed": "You declined {name}’s time off",
     "loadError": "We couldn’t load this request",
     "editDates": "Edit dates",
     "askToCancel": "Ask to cancel",
@@ -374,8 +375,8 @@
     "titlePlain": "Decline this time off?",
     "subline": "{policy} · {dates}",
     "comment": "Comment",
-    "placeholder": "{name} sees this",
-    "placeholderPlain": "The person sees this"
+    "placeholder": "{name} sees it",
+    "placeholderPlain": "The person sees it"
   },
   "dayPart": {
     "findTime": "Find a time",

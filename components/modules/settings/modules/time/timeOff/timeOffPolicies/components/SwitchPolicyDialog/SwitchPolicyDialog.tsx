@@ -63,7 +63,7 @@ export const SwitchPolicyDialog: FC<Props> = ({ same, own = false, policy, effec
     try {
       await onAnswerAction(choice === "switch");
     } catch (failure) {
-      setRefusal(failure instanceof Error && failure.message ? failure.message : tAssign("failed"));
+      setRefusal(failure instanceof Error && failure.message ? failure.message : tAssign("failed", { policy: policy.name }));
     } finally {
       setBusy(false);
     }

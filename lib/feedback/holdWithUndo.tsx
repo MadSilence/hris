@@ -64,6 +64,7 @@ export const holdWithUndo = async ({
   quietRefusal = false,
   onRefused,
   onUndone,
+  onTakenBack,
   onSettled,
   action,
 }: {
@@ -82,6 +83,11 @@ export const holdWithUndo = async ({
   onRefused?: (result: ActionResult<unknown>) => void;
   /** Undo was pressed: a caller that hid the answered item brings it back. */
   onUndone?: () => void;
+  /**
+   * The server answered the Undo and the lists were read again. Until then it still leaves the answered item out, so a
+   * caller that reads the list itself waits for this.
+   */
+  onTakenBack?: () => void;
   /**
    * The moment has passed and the lists were read again, whether the server applied it or refused it: a caller that drew
    * the answer ahead of the server lets go of it here, so a refused one is back on the screen.
@@ -159,6 +165,7 @@ export const holdWithUndo = async ({
             // A 409 reads "Already applied" from the catalogue — the one refusal an Undo can meet that is not a fault.
             if (result !== null && result.status !== ActionStatus.SUCCESS) showActionError(result);
             await refresh(invalidate);
+            onTakenBack?.();
           })();
         }}
       />

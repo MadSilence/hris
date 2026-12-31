@@ -896,7 +896,7 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     "name": "list_my_tasks",
   },
   {
-    "description": "Lists everything waiting for you, as the inbox's Needs action does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, fields of your own profile still to fill in, and colleagues' changes of their own profiles to approve (which fields, never the values; they are decided on Home or on the profile). total counts them all. Use it for "what do I have to do?" or "what is waiting for me?"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
+    "description": "Lists everything waiting for you, as the inbox's Waiting on you does: time-off requests to decide, tasks, documents to sign, handbook pages to read and agree to, days with no hours logged, fields of your own profile still to fill in, and colleagues' changes of their own profiles to approve (which fields, never the values; they are decided on Home or on the profile). total counts them all. Use it for "what do I have to do?" or "what is waiting for me?"; for one kind alone, list_requests_awaiting_me and list_my_tasks say more.",
     "doors": [
       "panel",
       "mcp",
@@ -1636,6 +1636,32 @@ exports[`the operations registry is pinned: a name, a description or a schema a 
     },
     "kind": "propose",
     "name": "draft_lifecycle_template",
+  },
+  {
+    "description": "Drafts a document template — the text of a contract, an agreement, a letter or a policy the company makes documents from, with fields and places to sign ("make a confidentiality agreement for contractors"). Shown as a card the person opens in the editor; nothing is created until they open it, and only they publish it. Takes no arguments: the drafting reads the person's latest message. A checklist of tasks for a joiner or a leaver is draft_lifecycle_template; a page for the hub is draft_hub_page.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "draft_document_template",
+  },
+  {
+    "description": "Changes the text of the document template the person has open in the editor ("make the notice two weeks", "add a paragraph about equipment"); the context says when one is open. The changes are marked in the text there and the person keeps or undoes each. Takes no arguments: it reads the person's latest message. Who signs, the time to sign and the category are changed by the person in the editor's Settings.",
+    "doors": [
+      "panel",
+    ],
+    "inputSchema": {
+      "additionalProperties": false,
+      "properties": {},
+      "type": "object",
+    },
+    "kind": "propose",
+    "name": "edit_document_template",
   },
   {
     "description": "Drafts a news post for the company hub from what the person said or attached. Shown as a card the person opens in the post editor; nothing is saved or published. Write in the person's language, only facts they gave.",

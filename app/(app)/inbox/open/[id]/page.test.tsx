@@ -11,7 +11,7 @@ class Redirected extends Error {
 
 const redirect = jest.fn();
 const getLocale = jest.fn();
-const markRead = jest.fn();
+const one = jest.fn();
 
 jest.mock("next/navigation", () => ({
   redirect: (to: string) => {
@@ -26,7 +26,7 @@ jest.mock("next-intl/server", () => ({
 }));
 
 jest.mock("@/api/modules/notifications/services", () => ({
-  hrisNotificationsService: { markRead: (...args: unknown[]) => markRead(...args) },
+  hrisNotificationsService: { one: (...args: unknown[]) => one(...args) },
 }));
 
 // The real presenter, watched — the page must go where the inbox would, and say in which language.
@@ -46,11 +46,8 @@ const notification = (over: Partial<Notification> = {}): Notification => ({
   targetId: "req-1",
   sourceType: "TIME_OFF_REQUEST",
   sourceId: "req-1",
-  seen: true,
-  read: true,
-  starred: false,
   createdAt: "2026-11-10T08:00:00Z",
-  source: null,
+  outcome: null,
   ...over,
 });
 
@@ -73,16 +70,16 @@ beforeEach(() => {
 });
 
 describe("/inbox/open/[id]", () => {
-  it("marks the notification read and opens the request an approval asks about", async () => {
-    markRead.mockResolvedValue(notification());
+  it("opens the request an approval asks about", async () => {
+    one.mockResolvedValue(notification());
 
     expect(await open("n-1")).toBe("/dashboard?leaveRequest=req-1");
-    expect(markRead).toHaveBeenCalledWith("n-1");
+    expect(one).toHaveBeenCalledWith("n-1");
     expect(redirect).toHaveBeenCalledTimes(1);
   });
 
   it("opens the tasks for a document request", async () => {
-    markRead.mockResolvedValue(
+    one.mockResolvedValue(
       notification({ type: "DOCUMENT_REQUESTED", category: "DOCUMENTS", params: { title: "Passport" }, targetType: null, targetId: null }),
     );
 
@@ -90,13 +87,13 @@ describe("/inbox/open/[id]", () => {
   });
 
   it("opens the request in full over Home for an approved request", async () => {
-    markRead.mockResolvedValue(notification({ type: "TIMEOFF_REQUEST_APPROVED" }));
+    one.mockResolvedValue(notification({ type: "TIMEOFF_REQUEST_APPROVED" }));
 
     expect(await open("n-3")).toBe("/dashboard?leaveRequest=req-1");
   });
 
   it("lands in the inbox when the type has nowhere to go", async () => {
-    markRead.mockResolvedValue(
+    one.mockResolvedValue(
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: {}, targetType: null, targetId: null, sourceType: null, sourceId: null }),
     );
 
@@ -104,14 +101,14 @@ describe("/inbox/open/[id]", () => {
   });
 
   it("lands in the inbox when the notification is gone or not the reader's", async () => {
-    markRead.mockRejectedValue(new Error("404"));
+    one.mockRejectedValue(new Error("404"));
 
     expect(await open("missing")).toBe("/inbox");
     expect(presentNotificationMock).not.toHaveBeenCalled();
   });
 
-  it("lands in the inbox when marking read answers nothing", async () => {
-    markRead.mockResolvedValue(null);
+  it("lands in the inbox when the read answers nothing", async () => {
+    one.mockResolvedValue(null);
 
     expect(await open("n-5")).toBe("/inbox");
   });
@@ -119,7 +116,7 @@ describe("/inbox/open/[id]", () => {
   it("presents the notification in the page's language", async () => {
     getLocale.mockResolvedValue("de");
     const n = notification();
-    markRead.mockResolvedValue(n);
+    one.mockResolvedValue(n);
 
     await open("n-1");
 
@@ -128,7 +125,7 @@ describe("/inbox/open/[id]", () => {
 
   it("presents the pseudo-locale as English", async () => {
     getLocale.mockResolvedValue("en-XA");
-    markRead.mockResolvedValue(notification());
+    one.mockResolvedValue(notification());
 
     await open("n-1");
 

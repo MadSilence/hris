@@ -186,6 +186,8 @@ export const headerActionsOf = (
     impersonate: !isOwnProfile && status === "active" && user.accountStatus === "ACTIVE" && holds("SETTINGS.IMPERSONATION", "MANAGE"),
     // A draft has no account to manage, and nobody may block themselves.
     manageAccount: !isOwnProfile && status !== "draft" && holds("PEOPLE.PROFILE", "BLOCK"),
+    // Nobody writes to a draft's address before they are invited.
+    seeEmails: manages && status !== "draft",
     // One's own delegate is picked in one's preferences.
     chooseDelegate: !isOwnProfile && status === "active" && mayChooseDelegateFor(access, user.capabilities?.["PEOPLE.TIME_OFF"] ?? []),
     // While impersonating, the human at the keyboard has no password of this person's to type.

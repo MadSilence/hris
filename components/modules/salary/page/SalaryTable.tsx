@@ -118,7 +118,7 @@ export function PersonCell({ person, link }: { person: SalaryPersonDTO; link?: b
   const name = (
     <span className="flex min-w-0 items-center gap-2.5">
       <PersonAvatar name={person.fullName} avatarUrl={person.avatarUrl} size="row" />
-      <TruncatedText text={person.fullName} className="text-body font-medium text-primary" />
+      <TruncatedText text={person.fullName} className="text-body font-semibold text-primary" />
     </span>
   );
   return (

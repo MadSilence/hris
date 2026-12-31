@@ -1,26 +1,23 @@
 "use client";
 
-import { useMemo, useRef, useState, type FC } from "react";
+import { useMemo, useRef, useState, type FC, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TimeOffPolicyStatus, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
+import { Checkbox } from "@/components/desact/checkbox";
 import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 import { Label } from "@/components/desact/label";
-import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { FormError } from "@/components/feedback/FormError";
 import { Illustration } from "@/components/illustrations";
 import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
-import type { TimeOffAssignmentImpactDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
-import { SwitchPolicyDialog } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/SwitchPolicyDialog";
-import { AssignGrantField, grantToSend } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
+import { grantToSend } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment";
-import { useAskTimeOffAssignmentImpact, useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
+import { useAskTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -33,7 +30,7 @@ import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { longLeaveOf } from "@/models/timeOff/longLeave";
 import { TimeOffPolicyRenewalType } from "@/api/modules/timeOff/timeOffPolicies/dto/TimeOffPolicyRenewalType";
-import { pronounSelect } from "@/models/user/pronouns";
+import { PolicyQuestions } from "./PolicyQuestions";
 
 /** More than these do not fit the window: they get a search and stand under their categories. */
 const MOST_AT_ONCE = 6;
@@ -42,15 +39,18 @@ type Props = {
   userId: string;
   /** Null for the reader's own profile. */
   firstName: string | null;
-  pronouns?: string | null;
   policies: TimeOffPolicy[];
   /** The person's balances, one per policy they have. */
   balances: EmployeeTimeOffBalance[];
   onCloseAction: () => void;
 };
 
-/** One policy given to one person, from their profile. Mounted while open. */
-export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronouns, policies, balances, onCloseAction }) => {
+/** What is answered inside a ticked policy; null is not yet. */
+type Answers = { grant: TimeOffGrantChoice | null; switchPolicy: boolean | null };
+const UNANSWERED: Answers = { grant: null, switchPolicy: null };
+
+/** Policies given to one person in one go, from their profile. Mounted while open. */
+export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policies, balances, onCloseAction }) => {
   const t = useTranslations("calendar.assign");
   const tCommon = useTranslations("common");
   const create = useCreateTimeOffPolicyAssignment();
@@ -60,17 +60,19 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
   const maySeeSettings = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "VIEW");
 
   const [today] = useState(() => isoToday());
-  const [policyId, setPolicyId] = useState<string | null>(null);
+  /** The ticked policies, in the order they were ticked. */
+  const [picks, setPicks] = useState<Record<string, Answers>>({});
   const [effectiveFrom, setEffectiveFrom] = useState(today);
-  const [grant, setGrant] = useState<TimeOffGrantChoice | null>(null);
-  /** Set while the window about the policy they already have is open. */
-  const [asking, setAsking] = useState<TimeOffAssignmentImpactDTO | null>(null);
-  const [checking, setChecking] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [words, setWords] = useState("");
   const [tried, setTried] = useState(false);
-  const [refusal, setRefusal] = useState<string | null>(null);
+  /** What stopped each policy that could not be given. */
+  const [refusals, setRefusals] = useState<Record<string, string>>({});
 
-  const has = useMemo(() => new Set(balances.map((one) => one.policyId)), [balances]);
+  /** Given here while another one failed: the balances may not say so yet. */
+  const [given, setGiven] = useState<string[]>([]);
+
+  const has = useMemo(() => new Set([...balances.map((one) => one.policyId), ...given]), [balances, given]);
   const on = useMemo(() => policies.filter((one) => one.status === TimeOffPolicyStatus.Active), [policies]);
   const many = on.length > MOST_AT_ONCE;
   const found = on.filter((one) => one.name.toLowerCase().includes(words.trim().toLowerCase()));
@@ -83,39 +85,61 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
     : [{ id: "all", name: "", policies: on }];
 
   const userIds = useMemo(() => [userId], [userId]);
-  const { data: impact } = useTimeOffAssignmentImpact({ policyId, userIds, effectiveFrom });
   const askImpact = useAskTimeOffAssignmentImpact();
-  const busy = checking || create.isPending;
-  const noHireDate = (impact?.withoutHireDate.length ?? 0) > 0;
-  const noApprover = !noHireDate && (impact?.withoutApprover.length ?? 0) > 0;
+  const ticked = Object.keys(picks);
 
-  const give = async (known: TimeOffAssignmentImpactDTO, switchPolicy: boolean) => {
-    if (!policyId) return;
-    await create.mutateAsync({ policyId, userId, effectiveFrom, effectiveTo: null, firstPeriodGrant: grantToSend(grant, known), switchPolicy });
-    invalidateBalances();
-    showSuccess(t("done"));
-    onCloseAction();
+  const without = (id: string) => (all: Record<string, string>) => Object.fromEntries(Object.entries(all).filter(([key]) => key !== id));
+  const tick = (id: string, on: boolean) => {
+    setRefusals(without(id));
+    setPicks((all) => (on ? { ...all, [id]: UNANSWERED } : Object.fromEntries(Object.entries(all).filter(([key]) => key !== id))));
   };
+  const answer = (id: string, next: Partial<Answers>) => setPicks((all) => ({ ...all, [id]: { ...UNANSWERED, ...all[id], ...next } }));
 
   const assign = async () => {
     if (busy) return;
     setTried(true);
-    if (!policyId) return;
-    setRefusal(null);
-    setChecking(true);
-    try {
-      const known = await askImpact({ policyId, userIds, effectiveFrom });
-      if (known.sameType) setAsking(known);
-      else await give(known, false);
-    } catch (failure) {
-      setRefusal(failure instanceof Error && failure.message ? failure.message : t("failed"));
-    } finally {
-      setChecking(false);
+    if (ticked.length === 0) return;
+    setBusy(true);
+    const refused: Record<string, string> = {};
+    const done: string[] = [];
+    const why = (id: string, failure: unknown) =>
+      failure instanceof Error && failure.message ? failure.message : t("failed", { policy: on.find((one) => one.id === id)?.name ?? "" });
+    const known = await Promise.all(
+      ticked.map((policyId) => askImpact({ policyId, userIds, effectiveFrom }).then((impact) => ({ policyId, impact }), (failure: unknown) => ({ policyId, failure }))),
+    );
+    // Nothing is given while a question is open: the row asks it, and the person presses again.
+    if (known.some((one) => "impact" in one && one.impact.sameType && picks[one.policyId]?.switchPolicy == null)) {
+      setBusy(false);
+      return;
     }
+    // One after another: two of one type each look at what the person has by then.
+    for (const one of known) {
+      if ("failure" in one) {
+        refused[one.policyId] = why(one.policyId, one.failure);
+        continue;
+      }
+      const { policyId, impact } = one;
+      const { grant, switchPolicy } = picks[policyId];
+      try {
+        await create.mutateAsync({ policyId, userId, effectiveFrom, effectiveTo: null, firstPeriodGrant: grantToSend(grant, impact), switchPolicy: Boolean(impact.sameType && switchPolicy) });
+        done.push(policyId);
+      } catch (failure) {
+        refused[policyId] = why(policyId, failure);
+      }
+    }
+    if (done.length > 0) {
+      invalidateBalances();
+      showSuccess(t("done", { count: done.length }));
+    }
+    setBusy(false);
+    if (Object.keys(refused).length === 0) return onCloseAction();
+    setGiven((all) => [...all, ...done]);
+    setPicks((all) => Object.fromEntries(Object.entries(all).filter(([id]) => !done.includes(id))));
+    setRefusals(refused);
   };
 
   const form = useRef<HTMLDivElement>(null);
-  const changes = [policyId !== null, effectiveFrom !== today, grant !== null].filter(Boolean).length;
+  const changes = ticked.length + (effectiveFrom !== today ? 1 : 0);
   const discard = useConfirmDiscard({
     dirty: changes > 0,
     changes,
@@ -123,13 +147,13 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
     onClose: onCloseAction,
     onSave: () => submitFormIn(form),
   });
-  const picked = on.find((one) => one.id === policyId);
+  const from = t("from", { own: firstName === null ? "yes" : "no", name: firstName ?? "" });
   const title = t("title", { own: firstName === null ? "yes" : "no", name: firstName ?? "" });
 
   return (
     <>
       <Dialog open onOpenChange={(open) => { if (!open) discard.requestClose(); }}>
-        <DialogContent ref={form} frame="simple" size="lg" aria-describedby={undefined} className="flex flex-col overflow-hidden">
+        <DialogContent ref={form} frame="simple" hideClose aria-describedby={undefined} className="flex flex-col overflow-hidden p-7 sm:max-w-[640px]">
           <DialogTitle>{title}</DialogTitle>
           {on.length === 0 ? (
             <>
@@ -150,68 +174,75 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, pronoun
               {many ? (
                 <SearchBox value={words} onChange={setWords} searchIn={{ name: t("policies") }} aria-label={t("find")} size="md" fullWidth className="mb-3" />
               ) : null}
-              <RadioGroup
-                aria-label={t("policies")}
-                value={policyId ?? ""}
-                onValueChange={(next) => { setPolicyId(next); setGrant(null); setRefusal(null); }}
-                disabled={busy}
-                className="block min-h-0 flex-1 overflow-y-auto"
-              >
+              <div role="group" aria-label={t("policies")} className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
                 {groups.map((group) => (
                   <section key={group.id} aria-label={group.name || undefined} className="mb-3 last:mb-0">
                     {many && group.name ? <h3 className="px-1 pt-2 pb-1 text-hint font-medium text-tertiary">{group.name}</h3> : null}
                     {group.policies.map((policy) => (
-                      <PolicyChoice key={policy.id} policy={policy} already={has.has(policy.id)} category={many ? "" : categoryOf(policy)} />
+                      <PolicyChoice
+                        key={policy.id}
+                        policy={policy}
+                        already={has.has(policy.id)}
+                        category={many ? "" : categoryOf(policy)}
+                        ticked={policy.id in picks}
+                        disabled={busy}
+                        onTick={(on) => tick(policy.id, on)}
+                      >
+                        <PolicyQuestions
+                          policy={policy}
+                          userIds={userIds}
+                          firstName={firstName}
+                          effectiveFrom={effectiveFrom}
+                          answers={picks[policy.id] ?? UNANSWERED}
+                          onAnswer={(next) => answer(policy.id, next)}
+                          tried={tried}
+                          disabled={busy}
+                        />
+                        <FormError className="mt-2" message={refusals[policy.id] ?? null} />
+                      </PolicyChoice>
                     ))}
                   </section>
                 ))}
                 {found.length === 0 && many ? (
                   <NoResults variant="panel" title={tCommon("emptyState.nothingCalled", { query: words.trim() })} />
                 ) : null}
-              </RadioGroup>
-              <FieldError>{tried && !policyId ? t("pickPolicy") : null}</FieldError>
-              {noHireDate ? <InlineAlert tone="declined" className="mt-4">{t("noHireDate")}</InlineAlert> : null}
-              {noApprover ? <InlineAlert tone="pending" className="mt-4">{t("noApprover")}</InlineAlert> : null}
+              </div>
+              <FieldError>{tried && ticked.length === 0 ? t("pickPolicy") : null}</FieldError>
               <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <Label className="min-w-36">{t("from", { who: firstName === null ? "you" : pronounSelect(pronouns) })}</Label>
+                <Label className="min-w-36">{from}</Label>
                 <div className="w-60">
                   <DatePicker
                     value={effectiveFrom}
                     onChange={(iso) => iso && setEffectiveFrom(iso)}
                     clearable={false}
                     disabled={busy}
-                    ariaLabel={t("from", { who: firstName === null ? "you" : pronounSelect(pronouns) })}
+                    ariaLabel={from}
                   />
                 </div>
               </div>
-              <div className="mt-4 flex flex-col gap-4 empty:hidden">
-                <AssignGrantField policyId={policyId} userIds={userIds} effectiveFrom={effectiveFrom} value={grant} onChange={setGrant} />
-              </div>
-              {refusal ? <FormError className="mt-4" message={refusal} /> : null}
               <div className="mt-5 flex justify-end gap-2">
                 <DialogCancel onClick={discard.requestClose} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
-                <Button type="submit" loading={busy}>{t("submit")}</Button>
+                <Button type="submit" loading={busy}>{t("submit", { count: ticked.length })}</Button>
               </div>
             </form>
           )}
         </DialogContent>
       </Dialog>
       <ConfirmCancelModal {...discard.confirmProps} />
-      {asking?.sameType && picked ? (
-        <SwitchPolicyDialog
-          same={asking.sameType}
-          own={firstName === null}
-          policy={picked}
-          effectiveFrom={effectiveFrom}
-          onAnswerAction={(switchPolicy) => give(asking, switchPolicy)}
-          onCloseAction={() => setAsking(null)}
-        />
-      ) : null}
     </>
   );
 };
 
-const PolicyChoice: FC<{ policy: TimeOffPolicy; already: boolean; category: string }> = ({ policy, already, category }) => {
+const PolicyChoice: FC<{
+  policy: TimeOffPolicy;
+  already: boolean;
+  category: string;
+  ticked: boolean;
+  disabled: boolean;
+  onTick: (on: boolean) => void;
+  /** What the policy asks once it is ticked. */
+  children: ReactNode;
+}> = ({ policy, already, category, ticked, disabled, onTick, children }) => {
   const t = useTranslations("calendar.assign");
   const tMain = useTranslations("timeOff.main");
   const tAmount = useTranslations("timeOff.amount");
@@ -219,13 +250,9 @@ const PolicyChoice: FC<{ policy: TimeOffPolicy; already: boolean; category: stri
   const quota = policy.yearlyQuota ?? 0;
   const long = longLeaveOf(policy, quota);
   return (
-    <label
-      className={cn(
-        "flex items-center gap-3 border-t border-divider px-1 py-2 first-of-type:border-t-0",
-        already ? "opacity-50" : "cursor-pointer",
-      )}
-    >
-      <RadioGroupItem value={policy.id} disabled={already} aria-label={policy.name} />
+    <div className="border-t border-divider px-1 py-2 first-of-type:border-t-0">
+    <label className={cn("flex items-center gap-3", already ? "opacity-50" : "cursor-pointer")}>
+      <Checkbox checked={ticked} disabled={already || disabled} onCheckedChange={(on) => onTick(on === true)} aria-label={policy.name} />
       <PolicyMarker color={policy.color} />
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="truncate text-body font-medium text-primary">{policy.name}</span>
@@ -244,5 +271,7 @@ const PolicyChoice: FC<{ policy: TimeOffPolicy; already: boolean; category: stri
       </span>
       <span className="shrink-0 text-label font-normal text-tertiary">{already ? t("already") : category}</span>
     </label>
+      {ticked && !already ? <div className="flex flex-col gap-3 pt-1 pb-1 pl-[30px] empty:hidden">{children}</div> : null}
+    </div>
   );
 };

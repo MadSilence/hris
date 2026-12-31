@@ -55,7 +55,7 @@ describe("DecideAnywayControls", () => {
           kind: "TIME_OFF_APPROVE_ANYWAY",
           targetId: "req-1",
           payload: { notifyApprovers: false, version: 3 },
-          message: "Approved Adaeze’s time off",
+          message: "You approved Adaeze’s time off",
         }),
       ),
     );
@@ -75,7 +75,7 @@ describe("DecideAnywayControls", () => {
     await waitFor(() =>
       expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "REJECT", comment: "Too short notice", version: 3 }),
     );
-    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("Time off declined"));
+    await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("You declined Adaeze’s time off"));
   });
 
   it("hands a refused approval to the caller", async () => {

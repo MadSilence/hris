@@ -37,7 +37,7 @@ import ImpersonationProvider, {
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation";
 import CompanyDataProvider, { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { useUnreadNotificationsCount } from "@/components/modules/notifications/hooks/useUnreadNotificationsCount";
+import { useWaitingCount } from "@/components/modules/notifications/hooks/useWaitingCount";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
@@ -73,7 +73,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
 
   const { user } = useCurrentUser();
   const { company } = useCompanyData();
-  const { data: unreadCount } = useUnreadNotificationsCount();
+  const { data: waitingCount } = useWaitingCount();
   const { isImpersonating } = useImpersonationContext();
   const stopImpersonation = useStopImpersonation();
   const userSettings = useUserSettings();
@@ -126,7 +126,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
     { label: t("menu.home"), href: "/dashboard", icon: Home01Icon },
     // The full-page AI, always in the accent; gone where there is no assistant for this person.
     ...(assistantShown ? [{ label: t("menu.chat"), href: "/chat", icon: AiMagicIcon, accent: true }] : []),
-    { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: unreadCount ?? 0, group: "personal" },
+    { label: t("menu.inbox"), href: "/inbox", icon: InboxIcon, badge: waitingCount ?? 0, group: "personal" },
     // Where tasks assigned to me land, a joiner's included once they register. Everyone has one.
     { label: t("menu.tasks"), href: "/tasks", icon: CheckListIcon, group: "personal" },
     { label: t("menu.organization"), href: "/organization/people", icon: UserGroupIcon, resources: ["PEOPLE.PROFILE"], group: "company" },
@@ -204,7 +204,7 @@ const LayoutContent = ({ children }: { children: ReactNode }) => {
         sections={[...allTopItems, { label: t("menu.settings"), href: "/settings" }]}
         profileId={profile.id}
         companyName={company?.name ?? ""}
-        unread={unreadCount ?? 0}
+        waiting={waitingCount ?? 0}
         onMenu={() => setMenuOpen(true)}
       />
       <div className="relative grid min-h-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] grid-rows-[minmax(0,1fr)]">

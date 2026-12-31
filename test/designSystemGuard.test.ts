@@ -80,6 +80,8 @@ const RULES: Rule[] = [
       `${CLASS}(?:font-(?:thin|extralight|light|bold|extrabold|black)|italic|uppercase|tracking-(?:tighter|tight|wide|wider|widest|normal))(?![\\w-])`,
       "g",
     ),
+    // The word is the name of the mark: a printed contract may need italics, the interface has none.
+    allow: [/^components\/modules\/settings\/modules\/documentTemplates\/editor\/TextTools\.tsx$/, /^api\/modules\/assistant\/templates\/markup\.ts$/],
   },
   {
     name: "a Tailwind radius instead of a role (rounded-tag, -control, -popover, -card, -panel, -pill)",

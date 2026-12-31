@@ -1,14 +1,5 @@
-export interface NotificationSourceProjection {
-  type: string;
-  id: string;
-  status: string | null;
-  open: boolean;
-  /**
-   * Read live with the status, for a question that has to show more than a status. Null for sources that need
-   * nothing more.
-   */
-  details: Record<string, unknown> | null;
-}
+/** How a question ended; null for a line that only told something. */
+export type NotificationOutcome = "APPROVED" | "DECLINED" | "SIGNED" | "AGREED" | "DONE" | "CLOSED";
 
 export interface Notification {
   id: string;
@@ -19,9 +10,7 @@ export interface Notification {
   targetId: string | null;
   sourceType: string | null;
   sourceId: string | null;
-  seen: boolean;
-  read: boolean;
-  starred: boolean;
   createdAt: string;
-  source: NotificationSourceProjection | null;
+  /** Said in History only. */
+  outcome: NotificationOutcome | null;
 }

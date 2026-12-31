@@ -117,7 +117,7 @@ export const CompletedView: React.FC<{
                   style={{ gridTemplateColumns: grid }}
                 >
                   <DoneTick label={t("completed.done")} />
-                  <TruncatedText text={task.title} className="text-body text-primary" />
+                  <TruncatedText text={task.title} className="text-body font-semibold text-primary" />
                   <span className="flex min-w-0 items-center gap-1.5 text-body text-secondary">
                     {source && <Icon icon={SOURCE_ICON[task.source ?? "MANUAL"]} size="sm" className="size-3.5 shrink-0 text-tertiary" />}
                     {source && <TruncatedText text={source} />}

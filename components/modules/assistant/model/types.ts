@@ -8,6 +8,7 @@ import type { DataBlock } from "./blocks";
 import type { ProposalChange, ProposalEdit, ProposalNote, ProposalRefusal } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
 import type { AutomationDefinition } from "@/models/automations";
+import type { DocumentDraftCard } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
 import type { HubDraftCard } from "@/api/modules/operations/propose/draftHub";
 import type { PolicyDraftCard } from "@/api/modules/operations/propose/draftPolicy";
@@ -69,6 +70,9 @@ export type TemplateDraft = TemplateDraftCard;
 
 /** A hub post or handbook page drafted in the chat, as simple blocks. */
 export type HubDraft = HubDraftCard;
+
+/** A document template drafted in the chat: its text and who signs. */
+export type DocumentDraft = DocumentDraftCard;
 
 /** A leave policy drafted in the chat, with how it compares with the law. */
 export type PolicyDraft = PolicyDraftCard;
@@ -170,6 +174,16 @@ export type AnswerBlock =
       templateId?: string;
       failure?: string;
     }
+  /** A document template drafted from what the person said; it is created only by Open in editor. */
+  | {
+      kind: "documentDraft";
+      id: string;
+      draft: DocumentDraft;
+      state: "draft" | "dismissed" | "opened" | "failed";
+      /** Once opened: the template it became. */
+      templateId?: string;
+      failure?: string;
+    }
   /** A hub post or handbook page drafted from what the person said; only they publish it, in the hub's own editor. */
   | {
       kind: "hubDraft";
@@ -227,7 +241,8 @@ export type ChatFolder = { id: string; name: string };
 export type ChatContext =
   | { kind: "page"; origin: ChatOrigin; page: string; count?: number | null }
   | { kind: "selection"; origin: ChatOrigin; count: number; noun: SelectionNoun; ids?: string[] }
-  | { kind: "named"; origin: ChatOrigin; name: string };
+  /** `templateId`: a document template open in its editor, whose text noddo AI may change. */
+  | { kind: "named"; origin: ChatOrigin; name: string; templateId?: string };
 
 /** The noun of a list that has a selection bar — "3 people selected", "2 documents selected". */
 export type SelectionNoun = "people" | "documents" | "tasks" | "salaries";

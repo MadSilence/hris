@@ -208,7 +208,8 @@
       "details": "Details"
     },
     "notFound": "Calendar not found",
-    "openAll": "Open calendars"
+    "openAll": "Open calendars",
+    "inbox": "Inbox"
   },
   "holidays": {
     "view": {
@@ -265,6 +266,9 @@
       "leave": "{count, plural, one {<b># person</b> has} other {<b># people</b> have}} time off {span, plural, one {that day} other {on these days}}",
       "leaveCounted": "{count, plural, one {<b># person</b> has} other {<b># people</b> have}} time off {span, plural, one {that day} other {on these days}}. It takes {days, plural, one {# more day} other {# more days}} from their balance",
       "loadError": "We can’t tell yet what this changes"
+    },
+    "change": {
+      "text": "<b>{added, plural, =0 {} one {# day added} other {# days added}}{moved, plural, =0 {} other {{added, plural, =0 {{moved, plural, one {# day moved} other {# days moved}}} other {, {moved} moved}}}}{removed, plural, =0 {} other {{both, plural, =0 {{removed, plural, one {# day removed} other {# days removed}}} other {, {removed} removed}}}} {today, select, yes {today} other {on {date}}}</b>{marked, select, yes { · marked on the calendar} other {}}{fewer, plural, =0 {} one { · # time off request now takes fewer days} other { · # time off requests now take fewer days}}"
     }
   },
   "people": {

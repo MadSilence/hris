@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: notification-emails
 owner: Ulia
 updated: 2026-12-30
@@ -44,3 +44,13 @@ None — tokens only, pictures drawn by `email-images.mjs` like the others.
 The daily email's stacked-strips picture and the merged line (avatar stack + text).
 ## Open questions
 None.
+
+---
+
+## Built
+- **Where to see it:** an email about something waiting for you, and the daily email.
+- **Differs from the design:**
+  - The footer has no postal address: the product does not hold one for the company.
+  - Areas in the daily email are ours where the frames have none: *Tasks*, *Roles and access*, *Agents & flows*, *Reports*, *Other*.
+  - An email is not sent when its question was answered before it went out.
+- **Images of the real screen:** none yet.

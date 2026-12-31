@@ -92,6 +92,8 @@ export type AskedOn = {
   count?: number | null;
   noun?: string;
   ids?: string[];
+  /** The document template open in the editor. */
+  templateId?: string | null;
 } | null;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -104,6 +106,9 @@ const selectedIds = (askedOn: AskedOn): string | null => {
   const noun = typeof askedOn?.noun === "string" && NOUNS.has(askedOn.noun) ? askedOn.noun : "rows";
   return `selected ${noun === "people" ? "personIds" : `${noun} ids`}: ${ids.join(", ")}`;
 };
+
+export const openTemplateOf = (askedOn: AskedOn): string | null =>
+  typeof askedOn?.templateId === "string" && UUID.test(askedOn.templateId) ? askedOn.templateId : null;
 
 /**
  * The per-turn part, sent as a system message after the person's question: who is asking, where, and today. It is
@@ -119,6 +124,7 @@ export const turnContext = (ctx: TurnContext, askedOn: AskedOn): string => {
     askedOn?.kind === "selection" && askedOn.count ? `rows selected: ${askedOn.count}` : null,
     askedOn?.kind === "selection" ? selectedIds(askedOn) : null,
     askedOn?.kind === "named" && askedOn.name ? `looking at: ${escape(askedOn.name)}` : null,
+    openTemplateOf(askedOn) ? "open in the editor: this document template; edit_document_template changes its text" : null,
   ].filter(Boolean);
   return `<context>\n${lines.join("\n")}\n</context>`;
 };

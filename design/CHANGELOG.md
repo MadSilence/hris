@@ -4,6 +4,14 @@ Newest first, one or two lines per round: what was built and what is shared acro
 differently from its drawing is only in its spec's "Built"; the product-wide differences from SPEC are
 `rules/DESIGN_SYSTEM.md` § 7. The longer text of older entries is in git.
 
+**2026-12-31**
+- Your package of 30 Dec on the inbox built: *Waiting on you* beside the updates, *Clear* and *History*, one number in the sidebar, the inbox and
+  Home; the daily email with one line per kind, *Emails sent*, the unsubscribe page. The stack on a phone waits for your frame 25.
+- Shared across the product: the name in the first column of a table is 600, headers and other cells stay (`UserChip` with `leading`,
+  `DocumentName`); "You approved {name}’s …" on every approval; a link that opens one task’s window.
+- Your package of 31 Dec: several policies assigned at once, a document for one person, a document for many people, details the signer fills in;
+  the list of templates, the editor, import and noddo’s draft. To read: Q-161, Q-162, Q-163.
+
 **2026-12-30**
 - Your package of 30 Dec and your answers built. Shared across the product: the role *All employees*, one name for each built-in field, first-time hints, archive at once with
   Undo, *Paused* and *Off* apart, "Outside the policy", a password of 12 characters. To read: Q-158, Q-159, Q-160.

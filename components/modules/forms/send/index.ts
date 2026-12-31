@@ -1,2 +1,4 @@
 export { SendFormDialog } from "./SendFormDialog";
-export { firstNameOf } from "./sendDraft";
+export { SendToField } from "./SendToField";
+export { SeeWhoList } from "./SeeWhoList";
+export { audienceOf, firstNameOf, hasAudience, type SendDraft } from "./sendDraft";

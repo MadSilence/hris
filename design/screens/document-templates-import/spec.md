@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: document-templates-import
 owner: Ulia
 updated: 2026-12-31
@@ -55,3 +55,11 @@ None.
 
 ## Open questions
 None.
+
+## Built
+- **Where to see it:** Settings › Documents › Templates › Import.
+- **Differs from the design:**
+  - Struck-out words stay as plain words, named under “Left out”.
+  - A file that is not a Word document and an empty one share one sentence.
+  - A failed import goes by itself after 7 days.
+- **Images of the real screen:** none yet.

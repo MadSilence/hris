@@ -91,7 +91,7 @@ describe("WaitingOnYou", () => {
       kind: "TIME_OFF_APPROVE",
       targetId: "r1",
       payload: { version: 4, acceptShortBalance: false, acceptRuleBreaks: false },
-      message: "Approved Anna’s time off",
+      message: "You approved Anna’s time off",
       invalidate: invalidateLeave,
     }));
 

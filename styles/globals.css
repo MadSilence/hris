@@ -328,6 +328,9 @@
   --color-link-page-text: var(--link-page-text);
   /* The public profile's stage: the company colour at 5 % on white. */
   --color-profile-stage: color-mix(in srgb, var(--accent) 5%, var(--surface-card));
+  /* The inbox's panel of what waits, and the track of its switch. */
+  --color-waiting-panel: color-mix(in srgb, var(--accent) 6%, var(--surface-card));
+  --color-waiting-track: color-mix(in srgb, var(--accent) 14%, var(--surface-card));
   /* The joiner's page: the day count and the icon circles, the company colour at 5 % on white. */
   --color-joiner-tint: color-mix(in srgb, var(--accent) 5%, var(--surface-card));
   /* The template editor's Day 1: lighter still, so the cards stay readable on it. */
@@ -389,6 +392,9 @@
   --radius-mark: 5px;
   /* Home only — the home redesign draws its own radii. */
   --radius-widget: 28px;
+  /* The inbox: a row of what waits, and an update. */
+  --radius-waiting-row: 18px;
+  --radius-update-row: 14px;
   --radius-ai-box: 18px;
   --radius-tint: 12px;
   /* The simple window: `DialogContent frame="simple"`. */
@@ -443,6 +449,9 @@
   /* The automations editor: a picked segment of a window's switch, and the small
      floating bar and date popover. */
   --shadow-segment: 0 1px 2px rgba(11, 11, 12, 0.08);
+  /* A place in a template's text whose window is open. */
+  --shadow-template-picked: 0 0 0 1px var(--accent), 0 0 0 4px var(--accent-muted);
+  --shadow-template-missing: 0 0 0 1.5px var(--status-pending-fill), 0 0 0 5px var(--status-pending-bg);
   --shadow-bar: 0 1px 2px rgba(11, 11, 12, 0.06), 0 4px 12px rgba(11, 11, 12, 0.06);
   /* A report card and the numbers plaque over Reports: softer than Home's widget. */
   --shadow-report: 0 1px 2px rgba(11, 11, 12, 0.05), 0 8px 24px rgba(11, 11, 12, 0.06);
@@ -668,6 +677,9 @@
   --text-record--line-height: 22px;
   /* The public profile: the name on the card (smaller when long), About, a column's heading, the local time. Set the
      family with `font-heading` for the first four. */
+  --text-template-chip: 14px;
+  --text-template-chip--line-height: 20px;
+  --text-template-chip--font-weight: 500;
   --text-profile-card-name: 34px;
   --text-profile-card-name--line-height: 40px;
   --text-profile-card-name--letter-spacing: -0.02em;
@@ -1279,6 +1291,48 @@
   height: 0;
   pointer-events: none;
 }
+
+/* A document template's text. It follows the printed page, not the interface's scale, and keeps italics: a contract
+   may need them. The room above a block is `--gap`; `--push` is what moves a block to the next page. */
+.template-prose { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; font-size: 14px; line-height: 23px; color: var(--text-primary); }
+.template-prose > * { grid-column: 1 / -1; min-width: 0; --gap: 10px; margin-top: calc(var(--gap) + var(--push, 0px)); }
+.template-prose > .template-signature { grid-column: auto; }
+.template-prose > .ProseMirror-gapcursor, .template-prose > .ProseMirror-trailingBreak { margin-top: 0; }
+.template-prose > h1 + * { --gap: 16px; }
+.template-prose > h2 + * { --gap: 8px; }
+.template-prose > h3 + * { --gap: 4px; }
+.template-prose > table + *, .template-prose > .tableWrapper + *, .template-prose > hr + *, .template-prose > hr { --gap: 16px; }
+.template-prose > h2 { --gap: 24px; }
+.template-prose > h3, .template-prose > .template-signature { --gap: 20px; }
+.template-prose > *:first-child { --gap: 0px; }
+.template-prose h1 { font-family: var(--font-heading); font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.02em; }
+.template-prose h2 { font-size: 18px; line-height: 26px; font-weight: 600; }
+.template-prose h3 { font-size: 15px; line-height: 22px; font-weight: 600; }
+.template-prose strong { font-weight: 600; }
+.template-prose em { font-style: italic; }
+.template-prose u { text-decoration: underline; text-underline-offset: 2px; }
+.template-prose mark { background: var(--accent-muted); color: inherit; border-radius: var(--radius-tag); padding: 0 2px; }
+.template-prose ul { list-style: disc; padding-left: 22px; }
+.template-prose ol { list-style: decimal; padding-left: 22px; }
+.template-prose li + li { margin-top: 4px; }
+.template-prose blockquote { border-left: 2px solid var(--border-strong); padding-left: 14px; color: var(--text-secondary); }
+.template-prose hr { border: 0; border-top: 1px solid var(--border-divider); }
+.template-prose table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.template-prose th, .template-prose td { border-bottom: 1px solid var(--border-divider); padding: 8px 12px 8px 0; vertical-align: top; text-align: left; font-weight: 400; }
+.template-prose th { font-weight: 600; }
+.template-prose .selectedCell { background: var(--accent-subtle); }
+.template-prose hr.ProseMirror-selectednode, .template-prose table.ProseMirror-selectednode { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-tag); }
+.template-prose > .template-changed { background: var(--accent-subtle); border-radius: var(--radius-control); box-shadow: -10px 0 0 var(--accent-subtle), 10px 0 0 var(--accent-subtle); }
+.template-prose > .template-changed [data-chip] { background: var(--surface-card); }
+/* Old words a change by noddo AI would replace. */
+.template-prose > .template-struck { color: var(--text-tertiary); text-decoration: line-through; }
+/* A document being read: how far is not known, so the line passes by. */
+@keyframes template-reading { from { transform: translateX(-100%); } to { transform: translateX(200%); } }
+.template-reading { animation: template-reading 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .template-reading { animation: none; } }
+/* A block being dragged, off the page: the browser takes its picture. */
+.template-lifted { position: fixed; top: -9999px; left: 0; padding: 8px 14px; background: var(--surface-card); border-radius: var(--radius-control); box-shadow: var(--shadow-4); transform: rotate(1.5deg); }
+.template-prose .is-empty::before { content: attr(data-placeholder); color: var(--text-disabled); float: left; height: 0; pointer-events: none; }
 
 /* ── The profile's Notes tab ────────────────────────────────────────────────
    The composer is TipTap, so its blocks are styled here, as the hub's are; a note's view is drawn from the JSON with

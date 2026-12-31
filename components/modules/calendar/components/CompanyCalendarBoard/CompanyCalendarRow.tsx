@@ -209,7 +209,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="flex min-w-0 flex-col">
-              <PersonName id={u.id} name={name} className="truncate text-body font-medium text-primary" />
+              <PersonName id={u.id} name={name} className="truncate text-body font-semibold text-primary" />
               {u.jobName ? <span className="truncate text-hint text-tertiary">{u.jobName}</span> : null}
             </span>
           </TooltipTrigger>

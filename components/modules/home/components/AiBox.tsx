@@ -8,7 +8,6 @@ import { Icon } from "@/components/desact/icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useGlobalSearch } from "@/components/modules/search/hooks";
-import { NEEDS_ACTION_INBOX_HREF } from "@/components/modules/notifications/utils/inboxFilters";
 import { cn } from "@/lib/cn";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
 import {
@@ -106,7 +105,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
         { key: "whos-out", label: t("ai.actions.whosOut"), run: () => router.push("/calendar") },
         userId ? { key: "my-time-off", label: t("ai.actions.myTimeOff"), run: () => router.push(`/organization/people/${userId}/time-off`) } : null,
         { key: "my-tasks", label: t("ai.actions.myTasks"), run: () => router.push("/tasks") },
-        { key: "inbox", label: t("ai.actions.inbox"), run: () => router.push(NEEDS_ACTION_INBOX_HREF) },
+        { key: "inbox", label: t("ai.actions.inbox"), run: () => router.push("/inbox") },
         onEditHome ? { key: "edit-home", label: t("ai.actions.editHome"), run: onEditHome } : null,
       ].filter((a): a is { key: string; label: string; run: () => void } => a !== null),
     [requestTimeOff, router, t, userId, onEditHome],

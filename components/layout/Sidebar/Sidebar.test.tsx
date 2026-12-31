@@ -174,7 +174,7 @@ describe("the lists of the sidebar", () => {
       const [open, setOpen] = useState(false);
       return (
         <>
-          <PhoneBar sections={items} profileId={ME} companyName="Acme" unread={3} onMenu={() => setOpen(true)} />
+          <PhoneBar sections={items} profileId={ME} companyName="Acme" waiting={3} onMenu={() => setOpen(true)} />
           <AppSidebar topItems={items} groupLabels={labels} bottomItems={[]} profile={{ id: "u1", name: "Anna Petrova" }}
             onSearch={onSearch} onSignOut={jest.fn()} menuOpen={open} onMenuOpenChange={setOpen} collapsed />
         </>
@@ -185,7 +185,7 @@ describe("the lists of the sidebar", () => {
       const user = userEvent.setup();
       render(<Phone />);
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Inbox, 3 unread" })).toHaveAttribute("href", "/inbox");
+      expect(screen.getByRole("link", { name: "Inbox, 3 waiting on you" })).toHaveAttribute("href", "/inbox");
       await user.click(screen.getByRole("button", { name: "Open menu" }));
       const close = within(screen.getByRole("dialog")).getByRole("button", { name: "Close" });
       expect(close).toHaveFocus();

@@ -345,7 +345,9 @@
     "formIntro": "Here’s a draft form. Check it in the editor — it’s saved only from there.",
     "templateIntro": "Here’s a draft template. Check it in the editor — it’s saved only from there.",
     "hubIntro": "Here’s a draft for the hub. Check it in the editor — it’s published only from there.",
-    "policyIntro": "Here’s a draft policy. Check it in the policy window — it’s saved only from there."
+    "policyIntro": "Here’s a draft policy. Check it in the policy window — it’s saved only from there.",
+    "documentIntro": "Here’s a draft. Check it in the editor and publish it there.",
+    "templateChanged": "{count, plural, one {Changed one paragraph. It’s marked in the text, keep it or undo it there.} other {Changed # paragraphs. They’re marked in the text, keep or undo each one there.}}"
   },
   "draftCard": {
     "drafted": "Drafted by AI — review it in the editor",
@@ -737,5 +739,19 @@
     "byClient": "{client} prepared this outside noddo. Nothing changes until you apply it here.",
     "byUnknown": "An assistant you connected prepared this outside noddo. Nothing changes until you apply it here.",
     "byPanel": "noddo prepared this in a chat. Nothing changes until you apply it."
+  },
+  "documentCard": {
+    "drafted": "Drafted by AI. Check it in the editor",
+    "draft": "Draft",
+    "published": "Published",
+    "sections": "The document’s sections",
+    "blanks": "{count, plural, one {# blank} other {# blanks}}",
+    "summary": "{fields, plural, =0 {No fields} one {# field} other {# fields}} · {signatures, plural, =0 {no signatures} one {# signature} other {# signatures}}{blanks, plural, =0 {} one { · # blank to fill} other { · # blanks to fill}}",
+    "dismiss": "Dismiss",
+    "dismissed": "{name}: dismissed",
+    "dismissedToast": "Draft dismissed",
+    "openInEditor": "Open in editor",
+    "opening": "Opening…",
+    "open": "Open"
   }
 }

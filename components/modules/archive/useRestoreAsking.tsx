@@ -20,7 +20,8 @@ export type RestorableResource =
   | "forms"
   | "reviews/forms"
   | "lifecycle/templates"
-  | "time-off/policies";
+  | "time-off/policies"
+  | "documents/templates";
 
 type Target = { id: string; name: string };
 

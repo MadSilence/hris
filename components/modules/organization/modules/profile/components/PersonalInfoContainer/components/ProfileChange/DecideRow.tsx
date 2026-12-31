@@ -37,7 +37,7 @@ export const DecideRow: React.FC<{
       </div>
       <span className="flex gap-2">
         <Button type="button" variant="secondary" size="sm" disabled={busy} onClick={() => setDeclining(true)}>{t("asks.decline")}</Button>
-        <Button type="button" variant="approve" size="sm" loading={busy} onClick={() => void approve(userId, [change.id])}>{t("asks.approve")}</Button>
+        <Button type="button" variant="approve" size="sm" loading={busy} onClick={() => void approve({ userId, firstName, what: midSentence(label), ids: [change.id] })}>{t("asks.approve")}</Button>
       </span>
       {declining && (
         <DeclineChangeDialog

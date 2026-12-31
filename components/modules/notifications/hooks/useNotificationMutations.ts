@@ -1,66 +1,43 @@
 import { useMutation } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import type { ActionResult } from "@/lib/errors/withActionError";
 import {
-  deleteNotificationAction,
-  markAllNotificationsReadAction,
-  markAllNotificationsSeenAction,
-  markNotificationReadAction,
-  restoreNotificationAction,
-  setNotificationStarredAction,
+  clearInboxDayAction,
+  clearNotificationsAction,
+  deleteTestItemsAction,
+  moveNotificationsBackAction,
 } from "@/components/modules/notifications/actions/notificationActions";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
+import type { InboxDay } from "@/models/notifications";
 
-const throwOnError = <T,>(result: ActionResult<T>): ActionResult<T> => {
-  unwrapAction(result);
-  return result;
-};
-
-export const useMarkNotificationRead = () => {
+/** Clear, clear a day, move back: each resolves once the lists are read again, so nothing it hid flashes back. */
+export const useClearNotifications = () => {
   const invalidate = useInvalidateNotifications();
   return useMutation({
-    mutationFn: async (id: string) => throwOnError(await markNotificationReadAction(id)),
+    mutationFn: async (ids: string[]) => unwrapAction(await clearNotificationsAction(ids)),
     onSuccess: invalidate,
   });
 };
 
-export const useMarkAllNotificationsRead = () => {
+export const useClearInboxDay = () => {
   const invalidate = useInvalidateNotifications();
   return useMutation({
-    mutationFn: async () => throwOnError(await markAllNotificationsReadAction()),
+    mutationFn: async (day: Pick<InboxDay, "from" | "to">): Promise<string[]> => unwrapAction(await clearInboxDayAction(day)) ?? [],
     onSuccess: invalidate,
   });
 };
 
-export const useMarkAllNotificationsSeen = () => {
+export const useMoveNotificationsBack = () => {
   const invalidate = useInvalidateNotifications();
   return useMutation({
-    mutationFn: async () => throwOnError(await markAllNotificationsSeenAction()),
+    mutationFn: async (ids: string[]) => unwrapAction(await moveNotificationsBackAction(ids)),
     onSuccess: invalidate,
   });
 };
 
-export const useSetNotificationStarred = () => {
+export const useDeleteTestItems = () => {
   const invalidate = useInvalidateNotifications();
   return useMutation({
-    mutationFn: async (vars: { id: string; starred: boolean }) =>
-      throwOnError(await setNotificationStarredAction(vars.id, vars.starred)),
-    onSuccess: invalidate,
-  });
-};
-
-export const useDeleteNotification = () => {
-  const invalidate = useInvalidateNotifications();
-  return useMutation({
-    mutationFn: async (id: string) => throwOnError(await deleteNotificationAction(id)),
-    onSuccess: invalidate,
-  });
-};
-
-export const useRestoreNotification = () => {
-  const invalidate = useInvalidateNotifications();
-  return useMutation({
-    mutationFn: async (id: string) => throwOnError(await restoreNotificationAction(id)),
+    mutationFn: async (automationId: string | null) => unwrapAction(await deleteTestItemsAction(automationId)),
     onSuccess: invalidate,
   });
 };

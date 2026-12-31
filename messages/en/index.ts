@@ -24,6 +24,7 @@ import automationsList from "./automationsList.json";
 import automationsEditor from "./automationsEditor.json";
 import automationsSettings from "./automationsSettings.json";
 import automationsRuns from "./automationsRuns.json";
+import documentTemplates from "./documentTemplates.json";
 import reviews from "./reviews.json";
 import roles from "./roles.json";
 import settings from "./settings.json";
@@ -32,6 +33,7 @@ import structure from "./structure.json";
 import hub from "./hub.json";
 import demo from "./demo.json";
 import signing from "./signing.json";
+import documentSendings from "./documentSendings.json";
 import leave from "./leave.json";
 import notes from "./notes.json";
 import publicProfile from "./publicProfile.json";
@@ -71,6 +73,7 @@ const en = {
   automationsEditor,
   automationsSettings,
   automationsRuns,
+  documentTemplates,
   reviews,
   roles,
   settings,
@@ -79,6 +82,7 @@ const en = {
   hub,
   demo,
   signing,
+  documentSendings,
   leave,
   notes,
   publicProfile,

@@ -2,31 +2,22 @@
 
 import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 import { hrisNotificationsService } from "@/api/modules/notifications/services";
-import type { NotificationChannel } from "@/models/notifications";
+import type { InboxDay, NotificationChannel } from "@/models/notifications";
 
-export async function markNotificationReadAction(id: string): Promise<ActionResult> {
-  return runAction("markNotificationReadAction", () => hrisNotificationsService.markRead(id));
+export async function clearNotificationsAction(ids: string[]): Promise<ActionResult> {
+  return runAction("clearNotificationsAction", () => hrisNotificationsService.clear(ids));
 }
 
-export async function markAllNotificationsReadAction(): Promise<ActionResult> {
-  return runAction("markAllNotificationsReadAction", () => hrisNotificationsService.markAllRead());
+export async function clearInboxDayAction(day: Pick<InboxDay, "from" | "to">): Promise<ActionResult<string[]>> {
+  return runAction("clearInboxDayAction", () => hrisNotificationsService.clearDay(day));
 }
 
-export async function markAllNotificationsSeenAction(): Promise<ActionResult> {
-  return runAction("markAllNotificationsSeenAction", () => hrisNotificationsService.markAllSeen());
+export async function moveNotificationsBackAction(ids: string[]): Promise<ActionResult> {
+  return runAction("moveNotificationsBackAction", () => hrisNotificationsService.moveBack(ids));
 }
 
-export async function setNotificationStarredAction(id: string, starred: boolean): Promise<ActionResult> {
-  return runAction("setNotificationStarredAction", () => hrisNotificationsService.setStarred(id, starred));
-}
-
-export async function deleteNotificationAction(id: string): Promise<ActionResult> {
-  return runAction("deleteNotificationAction", () => hrisNotificationsService.remove(id));
-}
-
-/** Undo of a delete (a reversal: the delete tells nobody, so it is sent at once and this puts it back). */
-export async function restoreNotificationAction(id: string): Promise<ActionResult> {
-  return runAction("restoreNotificationAction", () => hrisNotificationsService.restore(id));
+export async function deleteTestItemsAction(automationId: string | null): Promise<ActionResult> {
+  return runAction("deleteTestItemsAction", () => hrisNotificationsService.deleteTestItems(automationId));
 }
 
 export async function setNotificationPreferenceAction(

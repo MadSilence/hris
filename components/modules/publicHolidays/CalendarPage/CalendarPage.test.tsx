@@ -349,6 +349,29 @@ describe("the Details tab", () => {
   });
 });
 
+describe("opened from an update in the inbox", () => {
+  const change = { added: 1, moved: 1, removed: 0, fewer: 2, marked: ["2026-06-24"], on: "2026-05-04T08:00:00Z" };
+
+  it("opens on the changed year, says what changed and rings its days alone", () => {
+    store.years[2026] = [
+      aHoliday({ holidayDate: "2026-06-24", endDate: "2026-06-24" }),
+      aHoliday({ id: "h2", name: "New Year", holidayDate: "2026-01-01", endDate: "2026-01-01" }),
+    ];
+    render(<CalendarPage calendarId="cal" change={change} />);
+    expect(screen.getByText(/marked on the calendar/).closest("[role=note]")).toHaveTextContent(
+      /^1 day added, 1 moved on .*4 May.* · marked on the calendar · 2 time off requests now take fewer days$/,
+    );
+    const ringed = [...document.querySelectorAll("td button.ring-accent")].map((day) => day.getAttribute("aria-label"));
+    expect(ringed).toEqual([expect.stringMatching(/^Midsummer, .*24 June/)]);
+  });
+
+  it("shows no strip and no ring otherwise", () => {
+    open();
+    expect(screen.queryByText(/marked on the calendar/)).not.toBeInTheDocument();
+    expect(document.querySelectorAll("td button.ring-accent")).toHaveLength(0);
+  });
+});
+
 it("says so when there is no such calendar", () => {
   store = { ...store, calendar: undefined, error: new NotFoundError("gone") };
   open();

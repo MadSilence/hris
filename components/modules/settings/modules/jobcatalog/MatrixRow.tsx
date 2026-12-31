@@ -56,7 +56,7 @@ export const MatrixRow: React.FC<{
       style={{ gridTemplateColumns: useSettingsTracks() }}
       className={cn(MATRIX_ROW, fresh && "bg-accent-subtle", linked && "hover:bg-accent-subtle")}
     >
-      <span role="rowheader" className="min-w-0 truncate text-record font-medium">
+      <span role="rowheader" className="min-w-0 truncate text-record font-semibold">
         {linked ? (
           <Link
             href={`${JOB_CATALOG_HREF}/${role.id}`}

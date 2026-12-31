@@ -150,6 +150,7 @@ export const settingsGroups: SettingsMenuGroup[] = [
     icon: File02Icon,
     feature: true,
     items: [
+      { labelKey: "settingsMenu.items.documentTemplates", href: "/settings/people/document-templates", grants: [{ resource: "PEOPLE.DOCUMENT_TEMPLATES", action: "MANAGE" }] },
       { labelKey: "settingsMenu.items.documents", href: "/settings/people/documents", resources: ["PEOPLE.DOCUMENT_CATEGORIES"] },
     ],
   },

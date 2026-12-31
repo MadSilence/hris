@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { useTranslations } from "next-intl";
 import { SignatureIcon, UserIcon } from "@hugeicons/core-free-icons";
 
@@ -12,6 +13,7 @@ import { useFittedTable, type TableColumn } from "@/components/ui/FittedColumns"
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { PersonName } from "@/components/ui/PersonName";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { mergeByDue, SendingTableRow, useDocumentSendings } from "@/components/modules/documentSendings";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionSignings } from "../../hooks/useDocumentsSection";
@@ -31,6 +33,23 @@ import {
 } from "./sectionPieces";
 
 const COLUMNS: TableColumn[] = [NAME_FIT, PERSON_FIT, PERSON_FIT, DATE_FIT, STATUS_FIT];
+/** With a sending listed, "3 didn’t get it · See who" stands beside a name, and the status is longer. */
+const COLUMNS_WITH_SENDINGS: TableColumn[] = [{ ...NAME_FIT, cap: 520 }, PERSON_FIT, PERSON_FIT, DATE_FIT, { ...STATUS_FIT, cap: 180 }];
+
+/** A due date, and how far it is. */
+function DueCell({ iso }: { iso: string }) {
+  const t = useTranslations("signing");
+  const dates = useShortDates();
+  const days = daysUntil(iso);
+  return (
+    <span className="flex flex-col tabular-nums">
+      <span className="text-body text-primary">{dates.date(iso)}</span>
+      <span className={cn("text-hint", days < 0 ? "text-status-declined-text" : days <= 3 ? "text-status-pending-text" : "text-tertiary")}>
+        {days < 0 ? t("section.daysAgo", { count: -days }) : t("section.inDays", { count: days })}
+      </span>
+    </span>
+  );
+}
 
 /** What is out for signature, and whose turn it is. */
 export function SigningView({
@@ -46,13 +65,18 @@ export function SigningView({
   onSendAction?: () => void;
 }) {
   const t = useTranslations("signing");
-  const dates = useShortDates();
   const signings = useSectionSignings(filters, true);
-  const fit = useFittedTable(COLUMNS, signings.data, [signings.data]);
+  const sendings = useDocumentSendings(filters);
+  const isLoading = signings.isLoading || sendings.isLoading;
+  const rows = React.useMemo(
+    () => mergeByDue(sendings.data ?? [], signings.data ?? [], (r) => (r.envelope.status === "SENT" ? r.envelope.expiresAt : null)),
+    [sendings.data, signings.data],
+  );
+  const fit = useFittedTable(sendings.data?.length ? COLUMNS_WITH_SENDINGS : COLUMNS, isLoading ? undefined : rows, [rows, isLoading]);
 
-  if (signings.isError) return <SectionFailed error={signings.error} onRetryAction={() => void signings.refetch()} />;
-  const rows = signings.data ?? [];
-  if (!signings.isLoading && rows.length === 0) {
+  const failed = signings.isError ? signings : sendings.isError ? sendings : null;
+  if (failed) return <SectionFailed error={failed.error} onRetryAction={() => void failed.refetch()} />;
+  if (!isLoading && rows.length === 0) {
     // Nothing out — and the way to send one, through the document picker.
     return (
       <SectionEmpty
@@ -81,11 +105,12 @@ export function SigningView({
         </TableRow>
       </TableHeader>
       <TableBody>
-        {signings.isLoading ? <SkeletonRows /> : rows.map((r) => {
+        {isLoading ? <SkeletonRows /> : rows.map((row) => {
+          if ("sending" in row) return <SendingTableRow key={row.sending.id} sending={row.sending} due={<DueCell iso={row.sending.expiresAt} />} />;
+          const r = row.signing;
           const e = r.envelope;
           const steps = [...new Set(e.signers.map((s) => s.order))].sort((a, b) => a - b);
           const turn = e.signers.find((s) => s.status === "PENDING");
-          const days = daysUntil(e.expiresAt);
           return (
             <TableRow key={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && onOpenAction(r)}>
               <TableCell {...stickyColumn("name")}>
@@ -120,12 +145,7 @@ export function SigningView({
               </TableCell>
               <TableCell>
                 {e.status === "SENT" ? (
-                  <span className="flex flex-col tabular-nums">
-                    <span className="text-body text-primary">{dates.date(e.expiresAt)}</span>
-                    <span className={cn("text-hint", days < 0 ? "text-status-declined-text" : days <= 3 ? "text-status-pending-text" : "text-tertiary")}>
-                      {days < 0 ? t("section.daysAgo", { count: -days }) : t("section.inDays", { count: days })}
-                    </span>
-                  </span>
+                  <DueCell iso={e.expiresAt} />
                 ) : (
                   <span className="text-tertiary">—</span>
                 )}

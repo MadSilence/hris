@@ -1,75 +1,58 @@
 {
   "inbox": {
     "title": "Inbox",
-    "unread": "{count} unread",
-    "caughtUp": "You're all caught up",
-    "markAllRead": "Mark all as read",
-    "preferences": "Notification preferences",
-    "allCategories": "All categories",
-    "star": "Star",
-    "unstar": "Unstar",
-    "filters": {
-      "all": "All",
-      "unread": "Unread",
-      "starred": "Starred",
-      "needsAction": "Needs action"
+    "history": "History",
+    "settings": "Settings",
+    "day": {
+      "TODAY": "Today",
+      "YESTERDAY": "Yesterday",
+      "WEEK": "This week",
+      "EARLIER": "Earlier"
+    },
+    "time": {
+      "now": "now",
+      "minutes": "{count} min",
+      "hours": "{count}h",
+      "yesterday": "1d"
+    },
+    "clear": "Clear",
+    "clearAll": "Clear all",
+    "clearAllOf": "Clear all: {day}",
+    "cleared": "Notification cleared",
+    "clearedMany": "{count, plural, one {# notification cleared} other {# notifications cleared}}",
+    "moveToInbox": "Move to Inbox",
+    "moved": "Moved to Inbox",
+    "test": "Test",
+    "testItems": {
+      "line": "{count, plural, one {# test item} other {# test items}} from {named, select, yes {“{flow}”} other {a flow that isn’t saved yet}} {count, plural, one {is} other {are}} here",
+      "delete": "Delete test items",
+      "confirmTitle": "Delete test items?",
+      "confirmLine": "{count, plural, one {# item} other {# items}} from the test run will be deleted for good.",
+      "confirm": "Delete",
+      "deleted": "Test items deleted"
     },
     "empty": {
-      "unread": "No unread notifications",
-      "starred": "No starred notifications",
-      "needsAction": "Nothing needs your action",
-      "category": "Nothing in this category",
-      "none": "Nothing to check",
-      "noneLine": "We’ll tell you when something needs your yes."
+      "title": "You’re all caught up",
+      "line": "New notifications will show up here."
     },
-    "dateGroup": {
-      "today": "Today",
-      "yesterday": "Yesterday",
-      "week": "This week",
-      "earlier": "Earlier"
+    "nothingWaiting": {
+      "title": "Nothing is waiting on you",
+      "line": "Requests and tasks for you will show up here."
     },
-    "timeAgo": {
-      "justNow": "just now",
-      "minutes": "{count} min ago",
-      "hours": "{count}h ago",
-      "days": "{count}d ago"
+    "historyEmpty": {
+      "title": "Nothing here yet",
+      "line": "Notifications you clear or answer are kept here."
     },
-    "deleted": "Notification deleted"
-  },
-  "categories": {
-    "APPROVALS": "Approvals",
-    "ORG_CHANGES": "Org changes",
-    "DOCUMENTS": "Documents",
-    "TASKS": "Tasks",
-    "POLICIES": "Policies",
-    "SYSTEM": "System",
-    "COMPANY_NEWS": "Company news"
-  },
-  "actions": {
-    "approve": "Approve",
-    "approvalSent": "Approved {task}{hasPerson, select, yes { for {person}} other {}}",
-    "cancellationApprovedFor": "Approved {name}’s cancellation",
-    "approveAnyway": "Approve anyway",
-    "approveCancellation": "Approve cancellation",
-    "decline": "Decline",
-    "outcomes": {
-      "approved": "Approved",
-      "approvedByYou": "You approved · waiting for the rest of the chain",
-      "rejected": "Declined",
-      "cancelled": "Canceled",
-      "cancellationApproved": "Cancellation approved",
-      "leaveStays": "The time off stays",
-      "replaced": "Asked again in a newer request",
-      "movedOn": "Waiting on somebody else now"
+    "error": {
+      "title": "We couldn’t load your inbox",
+      "line": "Something went wrong on our side. Try again in a moment."
     },
-    "markDone": "Mark done",
-    "taskOutcomes": {
-      "done": "Done",
-      "cancelled": "No longer needed",
-      "reassigned": "Given to somebody else",
-      "signed": "Signed",
-      "declined": "Declined",
-      "closed": "Closed"
+    "outcome": {
+      "APPROVED": "Approved",
+      "DECLINED": "Declined",
+      "SIGNED": "Signed",
+      "AGREED": "Agreed",
+      "DONE": "Done"
     }
   },
   "fallback": {
@@ -284,7 +267,7 @@
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} TASK_CANCEL {{target} wasn't canceled} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} TIME_OFF_POLICY_ARCHIVE {{target} wasn't archived} FORM_ARCHIVE {{target} wasn't archived} PROCESS_TEMPLATE_ARCHIVE {{target} wasn't archived} REVIEW_FORM_ARCHIVE {{target} wasn't archived} AUTOMATION_ARCHIVE {{target} wasn't archived} PEOPLE_VIEW_DELETE {The People view {target} wasn't deleted} CALENDAR_VIEW_DELETE {The calendar view {target} wasn't deleted} ATTENDANCE_VIEW_DELETE {The attendance view {target} wasn't deleted} HOLIDAY_CALENDAR_REMOVE {The holiday calendar {target} wasn't removed} HOLIDAY_CALENDAR_PICK {{target}'s holiday calendar wasn't changed} HUB_POST_PUBLISH {{target} wasn't published} HUB_POST_UNPUBLISH {{target} wasn't unpublished} DOCUMENT_REQUEST {The document request to {target} wasn't sent} PROFILE_DETAILS_REQUEST {The request for details to {target} wasn't sent} REPORT_UNSHARE {{target} is still shared} AUTOMATION_TURN_ON {{target} wasn't turned on} AUTOMATION_TURN_OFF {{target} wasn't turned off} SIGNING_REMIND {The reminder to sign {target} wasn't sent} TIME_OFF_APPROVE_ANYWAY {Your approval of {target}'s leave wasn't applied} TIME_OFF_REQUEST_CANCEL {Your time off request wasn't canceled} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} TASK_CANCEL {{target} wasn't canceled} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} TIME_OFF_POLICY_ARCHIVE {{target} wasn't archived} FORM_ARCHIVE {{target} wasn't archived} PROCESS_TEMPLATE_ARCHIVE {{target} wasn't archived} REVIEW_FORM_ARCHIVE {{target} wasn't archived} AUTOMATION_ARCHIVE {{target} wasn't archived} DOCUMENT_TEMPLATE_ARCHIVE {{target} wasn't archived} PEOPLE_VIEW_DELETE {The People view {target} wasn't deleted} CALENDAR_VIEW_DELETE {The calendar view {target} wasn't deleted} ATTENDANCE_VIEW_DELETE {The attendance view {target} wasn't deleted} HOLIDAY_CALENDAR_REMOVE {The holiday calendar {target} wasn't removed} HOLIDAY_CALENDAR_PICK {{target}'s holiday calendar wasn't changed} HUB_POST_PUBLISH {{target} wasn't published} HUB_POST_UNPUBLISH {{target} wasn't unpublished} DOCUMENT_REQUEST {The document request to {target} wasn't sent} PROFILE_DETAILS_REQUEST {The request for details to {target} wasn't sent} PROFILE_CHANGE_APPROVE {Your approval of {target}'s profile change wasn't applied} REPORT_UNSHARE {{target} is still shared} AUTOMATION_TURN_ON {{target} wasn't turned on} AUTOMATION_TURN_OFF {{target} wasn't turned off} SIGNING_REMIND {The reminder to sign {target} wasn't sent} TIME_OFF_APPROVE_ANYWAY {Your approval of {target}'s leave wasn't applied} TIME_OFF_REQUEST_CANCEL {Your time off request wasn't canceled} other {Your answer wasn't applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -491,7 +474,6 @@
     },
     "hoursReminded": {
       "title": "Log your hours",
-      "kind": "Reminder",
       "message": "{count, plural, one {You have no hours on {days}.} other {You have # days with no hours, {days}.}} Log them before the period closes."
     },
     "requestUnanswered": {
@@ -513,17 +495,123 @@
     "leaveChanged": {
       "title": "Your time off changed",
       "message": "{hasActor, select, yes {{actor}} other {An administrator}} changed your {hasPolicy, select, yes {{policy}} other {time off}}. It is now {dates}.{waits, select, yes { It waits for approval.} other {}}"
+    },
+    "profileChangeAnswered": {
+      "title": "A profile change you answered",
+      "message": "{name} asked to change their profile."
+    },
+    "profileFinished": {
+      "title": "You finished your profile",
+      "message": "Every detail you were asked for is there."
+    },
+    "holidaysChanged": {
+      "title": "Public holidays of {country} changed",
+      "message": "{added, plural, =0 {} one {# day added} other {# days added}}{moved, plural, =0 {} other {{added, plural, =0 {{moved, plural, one {# day moved} other {# days moved}}} other {, {moved} moved}}}}{removed, plural, =0 {} other {{both, plural, =0 {{removed, plural, one {# day removed} other {# days removed}}} other {, {removed} removed}}}}"
     }
   },
   "unsubscribe": {
-    "title": "You won't get these emails",
-    "body": "{categories} emails are off. Your inbox still shows everything.",
+    "title": "You won’t get these emails",
+    "body": "<b>{categories}</b> emails are off. Your inbox still shows everything.",
     "bodyNothing": "Nothing changed: these emails ask you to act or are about your account, so they always go.",
     "working": "Switching them off…",
     "undo": "Undo",
-    "undone": "These emails are back on.",
+    "undoneTitle": "These emails are back on",
+    "undone": "You get <b>{categories}</b> emails again.",
     "settings": "Email settings",
-    "invalidTitle": "This link no longer works",
-    "invalidBody": "Log in and change what you get by email in your notification settings."
+    "close": "You can close this page.",
+    "invalidTitle": "This link doesn’t work",
+    "invalidBody": "It may be out of date. Log in to change what you get by email.",
+    "goToLogin": "Go to login"
+  },
+  "waiting": {
+    "title": "Waiting on you",
+    "view": "How to show what waits",
+    "list": "List",
+    "stack": "Stack",
+    "approve": "Approve",
+    "approveAnyway": "Approve anyway",
+    "decline": "Decline",
+    "approved": "Approved",
+    "declined": "Declined",
+    "done": "Done",
+    "sign": "Sign",
+    "readAndAgree": "Read and agree",
+    "writeReview": "Write review",
+    "logHours": "Log hours",
+    "upload": "Upload",
+    "markDone": "Mark done",
+    "fillIn": "Fill in",
+    "continue": "Continue",
+    "review": "Review",
+    "open": "Open",
+    "timeOff": "<b>{name}</b> wants {amount}{hasType, select, yes { of {type}} other {}}",
+    "cancellation": "<b>{name}</b> wants to cancel {amount}{hasType, select, yes { of {type}} other {}}",
+    "youDecideFor": "you decide for {name}",
+    "decidesNext": "{name} decides next",
+    "against": "against the policy",
+    "automation": "<b>{task}</b> needs approval",
+    "flow": "Flow “{flow}”",
+    "profileChange": "<b>{name}</b> wants to change {what}",
+    "agree": "<b>{page}</b> {updated, select, yes {was updated} other {needs your agreement}}",
+    "signDocument": "{hasSender, select, yes {<b>{sender}</b> sent a document to sign} other {<b>A document</b> to sign}}",
+    "hours": "<b>{count, plural, one {# day} other {# days}}</b> {count, plural, one {has} other {have}} no hours logged",
+    "form": "{hasSender, select, yes {<b>{sender}</b> sent you a form} other {<b>A form</b> to fill in}}",
+    "document": "{hasSender, select, yes {<b>{sender}</b> asked for a document} other {<b>A document</b> to upload}}",
+    "documentFor": "for {policy}",
+    "details": "{hasSender, select, yes {<b>{sender}</b> asked for your details} other {<b>Your details</b> to fill in}}",
+    "peers": "<b>{name}</b> picked peers for a review",
+    "task": "<b>{task}</b>{about, select, onboarding { for {person}’s onboarding} offboarding { for {person}’s offboarding} ownOnboarding { for your onboarding} ownOffboarding { for your offboarding} person { for {person}} other {}}",
+    "profile": "<b>Finish your profile</b>",
+    "answered": "{answered} of {total} questions answered",
+    "noDueDate": "No due date",
+    "wasDue": "Was due {date}",
+    "dueToday": "{verb, select, sign {Sign by today} agree {Agree by today} write {Write by today} by {Due today} other {Due today}}",
+    "due": "{verb, select, sign {Sign by {date}} agree {Agree by {date}} write {Write by {date}} by {By {date}} other {Due {date}}}",
+    "dueInside": "{verb, select, sign {sign by {date}} agree {agree by {date}} write {write by {date}} by {by {date}} other {due {date}}}",
+    "undelivered": "{count, plural, one {<b>1 person</b>} other {<b># people</b>}} didn’t get {document}",
+    "sentTo": "Sent to {reached} of {total}",
+    "seeWho": "See who",
+    "dismiss": "Clear"
+  },
+  "updates": {
+    "approvedTimeOff": "<b>{name}</b> approved your time off",
+    "declinedTimeOff": "<b>{name}</b> declined your time off",
+    "canceledRequest": "<b>{name}</b> canceled a time off request",
+    "post": "<b>{name}</b> posted in Company news",
+    "selfReview": "<b>{name}</b> finished a self-review",
+    "joins": "<b>{name}</b> joins your team",
+    "firstDay": "First day {date}",
+    "leaves": "<b>{name}</b> leaves your team",
+    "lastDay": "Last day {date}",
+    "manager": "<b>{name}</b> is now your manager",
+    "documentAdded": "<b>{name}</b> added a document for you",
+    "everyoneSigned": "<b>Everyone signed</b> {title}",
+    "signatures": "{count} of {count} signatures",
+    "daysExpire": "<b>{amount} {unit, select, HOURS {{count, plural, one {hour} other {hours}}} other {{count, plural, one {day} other {days}}}}</b>{hasPolicy, select, yes { of {policy}} other {}} {count, plural, one {expires} other {expire}} soon",
+    "useBy": "Use {count, plural, one {it} other {them}} by {date}",
+    "reviewShared": "{hasActor, select, yes {<b>{actor}</b> shared a review with you} other {<b>A review</b> was shared with you}}",
+    "flowPaused": "<b>{flow}</b> flow was paused",
+    "wantedTimeOff": "<b>{name}</b> wanted {amount}{hasType, select, yes { of {type}} other {}}",
+    "wantedToCancel": "<b>{name}</b> wanted to cancel time off",
+    "sentToSign": "{hasActor, select, yes {<b>{actor}</b> sent a document to sign} other {<b>A document</b> to sign}}",
+    "pageUpdated": "<b>{page}</b> needed your agreement",
+    "sentForm": "<b>{form}</b> to fill in",
+    "askedDocument": "<b>{name}</b> asked for a document",
+    "taskNamed": "<b>{task}</b>{hasPerson, select, yes { for {person}} other {}}",
+    "profileChange": "<b>{name}</b> wanted to change their profile",
+    "profileFinished": "<b>You finished your profile</b>",
+    "approvalNeeded": "<b>{task}</b> needed approval",
+    "pausedWhy": "{reason, select, OWNER_LEFT {Its owner left the company} OWNER_LACKS_RIGHT {Its owner can’t manage agents and flows any more} TARGET_GONE {It points to something that’s gone} other {It can’t run}}",
+    "holidays": "Public holidays of <b>{country}</b> changed",
+    "holidayDays": "{added, plural, =0 {} one {# day added} other {# days added}}{moved, plural, =0 {} other {{added, plural, =0 {{moved, plural, one {# day moved} other {# days moved}}} other {, {moved} moved}}}}{removed, plural, =0 {} other {{both, plural, =0 {{removed, plural, one {# day removed} other {# days removed}}} other {, {removed} removed}}}}"
+  },
+  "categories": {
+    "APPROVALS": "Approvals",
+    "ORG_CHANGES": "Org changes",
+    "DOCUMENTS": "Documents",
+    "TASKS": "Tasks",
+    "POLICIES": "Policies",
+    "SYSTEM": "System",
+    "COMPANY_NEWS": "Company news"
   }
 }

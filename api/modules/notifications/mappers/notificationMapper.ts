@@ -11,15 +11,7 @@ export class NotificationMapper {
       targetId: dto.targetId ?? null,
       sourceType: dto.sourceType ?? null,
       sourceId: dto.sourceId ?? null,
-      source: dto.source
-        ? {
-            type: dto.source.type,
-            id: dto.source.id,
-            status: dto.source.status ?? null,
-            open: dto.source.open,
-            details: dto.source.details ?? null,
-          }
-        : null,
+      outcome: dto.outcome ?? null,
     };
   }
 
