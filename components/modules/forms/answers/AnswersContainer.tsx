@@ -15,12 +15,11 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { triggerExportDownload } from "@/components/modules/settings/shared/ExportDataModal";
 import { TagChip } from "@/components/ui/TagChip";
-import { useDisplayLocale } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import type { QuestionSummary, Sending, SendingPerson } from "@/models/forms";
+import type { QuestionSummary, SendingPerson } from "@/models/forms";
 import { firstNameOf } from "../send";
 import { useInvalidateForms, usePersonAnswers, useSending, useSendingPeople, useSendingSummary } from "../hooks";
-import { FormIconTile } from "../shared";
+import { FormIconTile, useSendingName } from "../shared";
 import { AllAnswersWindow } from "./AllAnswersWindow";
 import { AnswersStats } from "./AnswersStats";
 import { answeredOnly, remindableCount } from "./answersMath";
@@ -34,17 +33,6 @@ type Tab = "summary" | "people";
 const ToForms: React.FC = () => {
   const t = useTranslations("forms");
   return <BackLink parent={{ href: "/forms/sent", label: t("layout.title") }} />;
-};
-
-/** "Team pulse · December" when the same form went out more than once, as Sent names it. */
-const useSendingTitle = (sending: Sending | undefined): string => {
-  const t = useTranslations("forms");
-  const locale = useDisplayLocale();
-  if (!sending) return "";
-  const { row } = sending;
-  if (!row.repeated) return row.name;
-  const month = new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(row.sentAt));
-  return t("sendingName", { name: row.name, month });
 };
 
 /**
@@ -63,7 +51,8 @@ export const AnswersContainer: React.FC<{ sendingId: string }> = ({ sendingId })
   const mayRead = sending.data?.mayRead === true;
   const summary = useSendingSummary(sendingId, mayRead);
   const people = useSendingPeople(sendingId, mayRead);
-  const title = useSendingTitle(sending.data);
+  const nameOf = useSendingName();
+  const title = sending.data ? nameOf(sending.data.row) : "";
 
   const [tab, setTab] = React.useState<Tab>("summary");
   const [openQuestion, setOpenQuestion] = React.useState<QuestionSummary | null>(null);

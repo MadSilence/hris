@@ -20,6 +20,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
@@ -73,6 +74,7 @@ export function SigningScreen({
   backHref,
   backLabel,
   brand,
+  impersonated = false,
 }: {
   party: SigningParty;
   envelope: EnvelopeDTO;
@@ -83,6 +85,8 @@ export function SigningScreen({
   backLabel: string;
   /** A guest's or a joiner's page wears the company's name; the app's own screen does not. */
   brand?: SigningBrand | null;
+  /** Somebody else logged in as the signer: the document is read, and nothing is signed or declined for them. */
+  impersonated?: boolean;
 }) {
   const t = useTranslations("signing");
   const dates = useShortDates();
@@ -95,6 +99,8 @@ export function SigningScreen({
   const [codeError, setCodeError] = React.useState<string | null>(null);
   const [codeInvalid, setCodeInvalid] = React.useState(false);
   const [code, setCode] = React.useState<string | null>(null);
+  // Counts the codes asked for: each new one starts with empty boxes.
+  const [codeRound, setCodeRound] = React.useState(0);
   const [formError, setFormError] = React.useState<string | null>(null);
   const [comment, setComment] = React.useState("");
   const [commentError, setCommentError] = React.useState<string | null>(null);
@@ -103,7 +109,7 @@ export function SigningScreen({
 
   const you: EnvelopeSignerDTO | null = envelope.signers.find((s) => s.id === youSignerId) ?? null;
   const open = envelope.status === "SENT";
-  const yourTurn = open && you?.status === "PENDING";
+  const yourTurn = open && you?.status === "PENDING" && !impersonated;
   const waiting = open && you?.status === "WAITING";
   const firstPending = envelope.signers.find((s) => s.status === "PENDING");
   const company = brand?.companyName ?? null;
@@ -203,9 +209,13 @@ export function SigningScreen({
 
   const resend = async () => {
     clearCode();
+    setCodeRound((n) => n + 1);
     const r = await sendSigningCodeAction(party, token.current);
     if (r.status !== ActionStatus.SUCCESS) setCodeError(r.errorMessage ?? null);
   };
+
+  const codeRefusal = (r: { code?: string; errorMessage?: string }) =>
+    r.code === errorCodes.document.ENVELOPE_CODE_INVALID ? t("code.wrong") : (r.errorMessage ?? t("code.wrong"));
 
   // The sixth digit checks the code here; a wrong one keeps the step, its digits red.
   const checkCode = async (typed: string) => {
@@ -220,7 +230,7 @@ export function SigningScreen({
       return;
     }
     setCodeInvalid(true);
-    setCodeError(r.code === errorCodes.document.ENVELOPE_CODE_INVALID ? t("code.wrong") : (r.errorMessage ?? t("code.wrong")));
+    setCodeError(codeRefusal(r));
   };
 
   const finish = async () => {
@@ -235,10 +245,10 @@ export function SigningScreen({
       setStep("signed");
       return;
     }
-    if (r.code === errorCodes.document.ENVELOPE_CODE_INVALID) {
+    if (r.code === errorCodes.document.ENVELOPE_CODE_INVALID || r.code === errorCodes.auth.EMAIL_CODE_EXPIRED) {
       // The code went stale while the signature was being drawn: back to a fresh one.
       setCodeInvalid(true);
-      setCodeError(t("code.wrong"));
+      setCodeError(codeRefusal(r));
       setStep("code");
       return;
     }
@@ -378,7 +388,7 @@ export function SigningScreen({
                 : t("code.bodyNoEmail")}
             </p>
             <div className="mt-4.5">
-              <CodeBoxes invalid={codeInvalid} disabled={checking} onEditAction={clearCode} onCompleteAction={checkCode} />
+              <CodeBoxes key={codeRound} invalid={codeInvalid} disabled={checking} onEditAction={clearCode} onCompleteAction={checkCode} />
             </div>
             {codeError && <p className="mt-2.5 text-hint text-danger" role="alert">{codeError}</p>}
             <button
@@ -454,7 +464,7 @@ export function SigningScreen({
             <h2 className="mt-4.5 text-section-title text-primary">{t("decline.title")}</h2>
             <p className="mt-2.5 text-body text-secondary">{t("decline.body", { name: senderName })}</p>
             <div className="mt-6.5 flex flex-col gap-1.5">
-              <Label htmlFor="decline-comment">{t("decline.comment")}</Label>
+              <Label htmlFor="decline-comment">{t("decline.comment")}<RequiredMark /></Label>
               <Textarea
                 id="decline-comment"
                 value={comment}
@@ -495,7 +505,15 @@ export function SigningScreen({
       default:
         return (
           <div className="flex h-full flex-col">
-            {waiting ? (
+            {impersonated && open ? (
+              <div className="flex gap-2.5 rounded-card bg-status-info-bg px-3.5 py-3">
+                <Icon icon={InformationCircleIcon} size="sm" className="mt-0.5 text-status-info-icon" />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <b className="text-body font-semibold text-primary">{t("states.onlyThePerson", { name: you?.name ?? "" })}</b>
+                  <span className="text-label font-normal text-secondary">{t("states.onlyThePersonBody")}</span>
+                </span>
+              </div>
+            ) : waiting ? (
               // No title — a blue note on top, then who signs.
               <div className="flex gap-2.5 rounded-card bg-status-info-bg px-3.5 py-3">
                 <Icon icon={Clock01Icon} size="sm" className="mt-0.5 text-status-info-icon" />

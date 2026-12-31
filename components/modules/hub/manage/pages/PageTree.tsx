@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { createPortal } from "react-dom";
@@ -48,7 +49,6 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import type { TreePage, TreeSection } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import {
-  firstNameOf,
   hubIcon,
   IconTile,
   PersonAvatar,
@@ -178,7 +178,7 @@ const PageRow: React.FC<{
             <PersonAvatar person={page.owner} />
             <PersonName
               id={page.owner.id}
-              name={firstNameOf(page.owner.name)}
+              name={firstWordOf(page.owner.name)}
               title={page.owner.name}
               className="truncate"
             />

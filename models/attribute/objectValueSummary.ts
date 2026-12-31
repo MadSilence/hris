@@ -1,4 +1,5 @@
 import type { useTranslations } from "next-intl";
+import { formatMoney as writeMoney } from "@/components/modules/salary/lib/money";
 import { displayLocale, formatDisplayDate, type DateFormatter } from "@/lib/date";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import { catalogLabel, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
@@ -21,13 +22,7 @@ function formatMoney(record: ObjectRecord, locale?: string): string {
   if (!amount) return "";
   const n = Number(amount);
   if (Number.isNaN(n)) return currency ? `${amount} ${currency}` : amount;
-  if (/^[A-Z]{3}$/.test(currency)) {
-    try {
-      return new Intl.NumberFormat(locale ?? displayLocale(), { style: "currency", currency }).format(n);
-    } catch {
-      // An unknown ISO code: fall through to the plain form rather than lose the value.
-    }
-  }
+  if (/^[A-Z]{3}$/.test(currency)) return writeMoney({ amount: n, currency }, { locale, cents: true });
   const formatted = new Intl.NumberFormat(locale ?? displayLocale()).format(n);
   return currency ? `${formatted} ${currency}` : formatted;
 }
@@ -43,7 +38,7 @@ export function addressLines(record: ObjectRecord, locale?: string): string[] {
 }
 
 /**
- * One line for a MONEY, ADDRESS or OBJECT value, for a table cell or a file. MONEY reads "€48,000.00"; ADDRESS its
+ * One line for a MONEY, ADDRESS or OBJECT value, for a table cell or a file. MONEY reads "€48,000", its cents only when it has them; ADDRESS its
  * lines as the profile has them; OBJECT shows its one record's values, or "N entries" for several. `locale` is the page's
  * (`useDisplayLocale()`).
  */

@@ -15,7 +15,6 @@ import { FormError } from "@/components/feedback/FormError";
 import { Illustration } from "@/components/illustrations";
 import { useLeaveTypes } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes";
 import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
-import { grantToSend } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment";
 import { useAskTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
@@ -121,7 +120,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policie
       const { policyId, impact } = one;
       const { grant, switchPolicy } = picks[policyId];
       try {
-        await create.mutateAsync({ policyId, userId, effectiveFrom, effectiveTo: null, firstPeriodGrant: grantToSend(grant, impact), switchPolicy: Boolean(impact.sameType && switchPolicy) });
+        await create.mutateAsync({ policyId, userId, effectiveFrom, effectiveTo: null, firstPeriodGrant: grant, switchPolicy: impact.sameType ? switchPolicy : null });
         done.push(policyId);
       } catch (failure) {
         refused[policyId] = why(policyId, failure);

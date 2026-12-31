@@ -1,17 +1,17 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { SendingAudiencePreview } from "@/api/modules/documentSendings/dto";
-import type { DocumentTemplateDTO } from "@/api/modules/signing/dto";
+import type { DocumentTemplate, TemplateSigner } from "@/models/documentTemplates";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { partialMock } from "@/test/types";
 import { createSendingAction } from "../actions";
 import { SendToPeopleDialog } from "./SendToPeopleDialog";
 
-let mockTemplates: DocumentTemplateDTO[] = [];
+let mockTemplates: DocumentTemplate[] = [];
 let mockAudience: SendingAudiencePreview | undefined;
 const mockInvalidate = jest.fn();
 
-jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({ useDocumentTemplates: () => ({ data: mockTemplates }) }));
+jest.mock("@/components/modules/settings/modules/documentTemplates/hooks/useDocumentTemplates", () => ({ useDocumentTemplates: () => ({ data: mockTemplates }) }));
 jest.mock("@/components/modules/signing/hooks/useSigning", () => ({ useInvalidateSigning: () => mockInvalidate }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn() }));
 jest.mock("../actions", () => ({ createSendingAction: jest.fn() }));
@@ -28,13 +28,14 @@ jest.mock("@/components/modules/forms/send", () => ({
   ),
 }));
 
-const template = (id: string, over: Partial<NonNullable<DocumentTemplateDTO["published"]>>, archivedAt: string | null = null) =>
-  partialMock<DocumentTemplateDTO>({
+const PERSON: TemplateSigner = { key: "p", kind: "PERSON", userId: null, label: null, order: 1 };
+const template = (id: string, over: Partial<NonNullable<DocumentTemplate["published"]>>, archivedAt: string | null = null) =>
+  partialMock<DocumentTemplate>({
     id,
     name: id,
     archivedAt,
     signerNames: { kate: "Kate Taylor" },
-    published: { number: 1, at: "2026-12-01T10:00:00Z", byName: null, requiresQes: false, envelopeExpiryDays: 30, signers: [{ key: "p", kind: "PERSON", order: 1 }], ...over },
+    published: { number: 1, at: "2026-12-01T10:00:00Z", byName: null, requiresQes: false, envelopeExpiryDays: 30, signers: [PERSON], ...over },
   });
 
 const open = () => {
@@ -53,8 +54,8 @@ beforeEach(() => {
   mockAudience = { count: 245, people: [] };
   mockTemplates = [
     template("Car policy", {}),
-    template("Agreement", { signers: [{ key: "p", kind: "PERSON", order: 1 }, { key: "k", kind: "USER", userId: "kate", order: 2 }] }),
-    template("With a guest", { signers: [{ key: "p", kind: "PERSON", order: 1 }, { key: "g", kind: "GUEST", order: 2, label: "Landlord" }] }),
+    template("Agreement", { signers: [PERSON, { key: "k", kind: "USER", userId: "kate", label: null, order: 2 }] }),
+    template("With a guest", { signers: [PERSON, { key: "g", kind: "GUEST", userId: null, order: 2, label: "Landlord" }] }),
     template("Nobody signs", { signers: [] }),
     template("On paper", { requiresQes: true }),
     template("Archived", {}, "2026-12-02T10:00:00Z"),
@@ -67,8 +68,8 @@ it("offers only what somebody signs in noddo, each with who signs it", () => {
   fireEvent.click(screen.getByRole("combobox", { name: "Document" }));
   expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
     expect.stringMatching(/^AgreementThe person, then Kate Taylor/),
-    expect.stringMatching(/^Car policyThe person signs/),
-    expect.stringMatching(/^With a guestThe person, then a guest/),
+    expect.stringMatching(/^Car policyThe person/),
+    expect.stringMatching(/^With a guestThe person, then someone outside the company/),
   ]);
 });
 
@@ -84,7 +85,7 @@ it("sends to everybody chosen, closes at once and says it is on its way", async 
   const { onCloseAction } = open();
   pick(/Car policy/);
   press("To everyone");
-  expect(screen.getByText("The person signs · 30 days to sign")).toBeInTheDocument();
+  expect(screen.getByText("The person · 30 days to sign")).toBeInTheDocument();
   press("Send to 245 people");
   await waitFor(() => expect(onCloseAction).toHaveBeenCalled());
   expect(createSendingAction).toHaveBeenCalledWith({

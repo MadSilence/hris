@@ -9,7 +9,6 @@ import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { useHint } from "@/components/modules/hints";
 import { cn } from "@/lib/cn";
 import { useShortDates, useTimeFormatter, nextDay } from "@/lib/date";
@@ -356,7 +355,7 @@ export const LogFace: FC<{
         </div>
         <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} idPrefix="attendance-log" fromError={fromLine(error)} />
         <div className="flex flex-col gap-2">
-          <Label htmlFor="attendance-note">{t("log.note")}<OptionalMark /></Label>
+          <Label htmlFor="attendance-note">{t("log.note")}</Label>
           <Textarea id="attendance-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
         </div>
         {leftOut.map((line) => (
@@ -404,7 +403,7 @@ export const AddTimeForm: FC<{
     >
       <TimeRanges ranges={ranges} onChange={onRanges} tried={tried} firstRemovable idPrefix="attendance-add" fromError={fromLine(error)} />
       <div className="flex flex-col gap-2">
-        <Label htmlFor="attendance-add-note">{t("log.note")}<OptionalMark /></Label>
+        <Label htmlFor="attendance-add-note">{t("log.note")}</Label>
         <Textarea id="attendance-add-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
       </div>
       <FormError message={formLine(error, true)} />
@@ -522,7 +521,7 @@ export const EditFace: FC<{
           fromError={fromLine(error)}
         />
         <div className="flex flex-col gap-2">
-          <Label htmlFor="attendance-edit-note">{t("log.note")}<OptionalMark /></Label>
+          <Label htmlFor="attendance-edit-note">{t("log.note")}</Label>
           <Textarea id="attendance-edit-note" rows={2} className="min-h-18" value={note} onChange={(event) => onNote(event.target.value)} />
         </div>
         <NoticeBlock notice={notice} />

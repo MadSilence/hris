@@ -297,12 +297,6 @@
     "whoHint": "Set on the template.",
     "timeToSign": "Time to sign",
     "templateProblem": "This template can’t be used as it is: open it in Settings and fix it.",
-    "kind": {
-      "PERSON": "The person",
-      "MANAGER": "Their manager",
-      "USER": "A named person",
-      "GUEST": "A guest"
-    },
     "templateHintIn": "The document is made for the person when the step runs, and filed in their Documents under {category}.",
     "daysCount": "{count, plural, one {# day} other {# days}}",
     "fromTemplate": "from the template"
@@ -424,6 +418,7 @@
     "generic": "Check this field.",
     "removed": "What this pointed to is gone. Pick another.",
     "conditionGone": "Everything a condition here names was deleted. Change it or take it out.",
+    "notSignable": "This template can’t be sent to sign: it isn’t published, nobody signs it, or it is signed on paper. Pick another, or fix it in Settings.",
     "formGone": "This form is archived or deleted. Pick another, or unarchive it.",
     "policyGone": "This policy is off, a draft, archived or deleted. Pick another, or turn this one on.",
     "unknownField": "This uses a field that doesn’t exist: {fields}.",

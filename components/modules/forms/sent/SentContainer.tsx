@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -19,6 +20,7 @@ import { closeSendingAction, moveSendingDueAction, reopenSendingAction } from ".
 import { useInvalidateForms, useSendings } from "../hooks";
 import { DueDateDialog } from "./DueDateDialog";
 import { SentRow } from "./SentRow";
+import { useSendingName } from "../shared";
 import { filterSendings, groupByMonth, isOpen, needsNewDate, statusOf, type SentFilter } from "./sentRows";
 
 export const sendingHref = (id: string) => `/forms/sent/${id}`;
@@ -47,13 +49,7 @@ export function SentContainer() {
     const text = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(`${month}-01T00:00:00`));
     return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
   };
-  const nameOf = (row: SendingRow) =>
-    row.repeated
-      ? t("sendingName", {
-          name: row.name,
-          month: new Intl.DateTimeFormat(locale, { month: "long" }).format(new Date(row.sentAt)),
-        })
-      : row.name;
+  const nameOf = useSendingName();
   const formatDate = (iso: string, weekday = false) => dates.date(iso, { weekday });
 
   const remind = (row: SendingRow) =>
@@ -62,7 +58,7 @@ export function SentContainer() {
       targetId: row.id,
       message:
         row.to === "PERSON" && row.person
-          ? t("sent.remindedOne", { name: row.person.name.split(/\s+/)[0] })
+          ? t("sent.remindedOne", { name: firstWordOf(row.person.name) })
           : t("sent.remindedMany", { count: row.remindable }),
       invalidate,
     });

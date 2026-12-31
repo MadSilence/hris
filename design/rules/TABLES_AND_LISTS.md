@@ -115,6 +115,9 @@ Worth repeating here: it is a **switch between two views**, not an "also include
 means an archived list is a first-class screen and needs its own empty state ("Nothing archived"),
 which is the case § 3 would otherwise miss.
 
+**The live list where everything is archived** says "No active {things}" / "All of them are archived", with the usual way to create one.
+"Yet" is only for a list where nothing was ever made.
+
 The Settings lists of structure, places, jobs and roles open a window instead; the same § 5 says how.
 
 ## 5. Lists inside a card

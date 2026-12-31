@@ -61,14 +61,8 @@
   "due": {
     "byStartDay": "By the start day",
     "byLastDay": "By the last day",
-    "onStartDay": "On the start day",
-    "onLastDay": "On the last day",
     "dayOne": "Day 1",
-    "lastDay": "Last day",
-    "beforeStart": "{count, plural, one {# day} other {# days}} before start",
-    "afterStart": "{count, plural, one {# day} other {# days}} after start",
-    "beforeLastDay": "{count, plural, one {# day} other {# days}} before the last day",
-    "afterLastDay": "{count, plural, one {# day} other {# days}} after the last day"
+    "lastDay": "Last day"
   },
   "phase": {
     "BEFORE_START": "Before start",
@@ -89,11 +83,8 @@
     "addTask": "Add task",
     "taskTitle": "Task title",
     "taskCount": "{count, plural, one {# task} other {# tasks}}",
-    "waitsFor": "Waits for {names}",
-    "needsPerson": "Needs a person who can take it",
     "unarchive": "Unarchive",
     "templateActions": "Template actions",
-    "namedProblem": "{name}: {problem}",
     "iHaveReadIt": "I have read it",
     "attachAndMarkDone": "Attach and mark done",
     "answersNotSent": "The answers could not be sent.",
@@ -104,46 +95,15 @@
   },
   "processDetail": {
     "title": "{type} for <link>{name}</link>",
-    "fromTemplate": "From {template}",
     "starts": "Starts {date}",
     "lastDay": "Last day {date}",
-    "managerLine": "{leaving, select, yes {Offboarding} other {Onboarding}} manager: {name}",
-    "linkActive": "Joiner's link active",
-    "noLink": "No active joiner's link",
-    "markComplete": "Mark as finished",
     "actions": "Process actions",
-    "changeManager": "{leaving, select, yes {Change offboarding manager} other {Change onboarding manager}}",
-    "sendNewLink": "Send a new link",
-    "newLinkSent": "A new link was sent.",
-    "cancelProcess": "Cancel process",
-    "drift": "{leaving, select, yes {The last working day} other {The start date}} moved from {from} to {to}.",
-    "datesRecalculated": "Dates recalculated.",
-    "recalculate": "Recalculate dates",
-    "driftNone": "No open task changes date.",
-    "driftChanges": "{count, plural, one {# open task would move} other {# open tasks would move}}: {list}",
-    "driftChange": "{title} ({from} → {to})",
     "tasks": "Tasks",
-    "noTasks": "This process has no tasks.",
-    "completeBody": "Tasks still open are canceled, and nothing more is scheduled.",
-    "cancelBody": "The process ends without being finished. Tasks still open are canceled; what was done stays done.",
-    "revoke": "Revoke",
-    "revokeBody": "The link that was sent stops working at once. Send a new link to give access again.",
-    "documentsKept": "{count, plural, one {# document stays} other {# documents stay}} in {name}'s file.",
-    "answersKept": "{count, plural, one {# answered questionnaire stays} other {# answered questionnaires stay}} on {name}'s Forms tab.",
-    "historyKept": "The history of what happened is kept.",
     "impactFailed": "We could not work out what this removes. The history of what happened is kept either way.",
     "impactLoading": "Working out what this removes…",
-    "cancelTaskBody": "“{title}” will not be done. A task waiting for it opens now, as if it were done.",
-    "change": "Change",
-    "chooseSomebody": "Choose somebody.",
-    "managerHint": "{leaving, select, yes {Their open tasks as offboarding manager move to the new one.} other {Their open tasks as onboarding manager move to the new one.}}"
+    "change": "Change"
   },
   "processTask": {
-    "giveTitle": "Give the task a title.",
-    "chooseAssignee": "Choose who does it.",
-    "editTask": "Edit task",
-    "addDescription": "Its person hears about it at once. It is dated from this process, so moving the process's date moves it too.",
-    "editDescription": "A new assignee hears about it; what the task asks for stays as it is.",
     "due": "Due"
   },
   "taskList": {
@@ -204,42 +164,25 @@
     "hasProblems": "Names somebody who cannot take a task"
   },
   "addTask": {
-    "enterTitle": "Enter a title.",
     "titlePlaceholder": "Order a laptop",
-    "kindLegend": "Kind of task",
-    "pickDocument": "Pick a document",
     "signTitle": "Sign: {document}"
   },
   "canvas": {
-    "blockLabel": "{title}, {day}, {lane}",
-    "blockLabelWaits": "{title}, {day}, {lane}, waits for {count, plural, one {# task} other {# tasks}}",
-    "waitsForAnother": "Waits for another task",
-    "dragToConnect": "Drag to the task that waits for this one",
-    "byLastDayColumn": "By last day",
     "week": "Week {number}",
     "month": "Month {number}",
-    "weekTo": "to {day}",
     "namedPerson": "Named person",
     "nobodyChosen": "Nobody chosen",
     "laneLeft": "Has left",
     "laneBlocked": "Account blocked",
     "laneNotStarted": "Not started",
-    "addTaskFor": "Add task for {lane}",
     "addPerson": "Add person",
     "addPersonTitle": "Add a person to the timeline",
-    "addPersonHint": "Somebody named — HR, IT, a team lead. A named person makes the template depend on them.",
-    "dayLane": "{day} · {lane}"
+    "addPersonHint": "Somebody named — HR, IT, a team lead. A named person makes the template depend on them."
   },
   "draftProblems": {
     "noName": "Give the template a name.",
-    "noTitle": "A task has no title.",
-    "chooseAssignee": "{title}: choose who does it.",
-    "chooseFields": "{title}: choose the fields to fill in.",
     "chooseCategory": "{title}: choose the category of the file it requires.",
-    "attachMaterial": "{title}: attach a file or a link to acknowledge.",
-    "chooseTemplate": "“{title}”: pick a document to sign.",
-    "signByPerson": "“{title}”: a Sign task is the person’s own — move it to their lane.",
-    "chooseForm": "{title}: choose the form it sends."
+    "signByPerson": "“{title}”: a Sign task is the person’s own — move it to their lane."
   },
   "kindConfig": {
     "fields": "Fields",
@@ -262,30 +205,8 @@
     "loadingTemplates": "Loading…",
     "noDocumentMatch": "No document by that name",
     "signers": "Signs: {list}",
-    "signerKind": {
-      "PERSON": "The person",
-      "MANAGER": "Their manager",
-      "USER": "A named person",
-      "GUEST": "A guest"
-    },
-    "signsSentence": "{first} signs.",
-    "signsThen": "{first} signs, then {rest}.",
     "noTemplatesTitle": "No document templates yet",
     "noTemplatesBody": "Make one in Settings, then pick it here.",
-    "signerKindFirst": {
-      "PERSON": "The person",
-      "MANAGER": "Their manager",
-      "USER": "A named person",
-      "GUEST": "A guest"
-    },
-    "signerKindMid": {
-      "PERSON": "the person",
-      "MANAGER": "their manager",
-      "USER": "a named person",
-      "GUEST": "a guest"
-    },
-    "thenJoin": ", then ",
-    "andJoin": " and ",
     "form": "Form",
     "searchForms": "Search forms",
     "loadingForms": "Loading forms…",
@@ -295,41 +216,16 @@
   },
   "sidePanel": {
     "label": "Task details",
-    "closePanel": "Close panel",
     "description": "Task description",
-    "addDescription": "Add a description",
     "when": "When",
     "days": "Days",
-    "daysBeforeStart": "Days before start",
-    "daysBeforeLastDay": "Days before the last day",
-    "daysAfterStart": "Days after start",
-    "daysAfterLastDay": "Days after the last day",
-    "whenHint": "{day}. Calendar days; a date on a weekend stays where it falls.",
-    "assigneeProblem": "{problem}. Choose somebody else.",
-    "accessProblem": "{problem} for anybody. Grant it, or give the task to somebody who can.",
-    "namedHint": "A named person makes the template depend on them; the start of a process asks again if they have left.",
-    "waitsFor": "Waits for",
-    "noOthers": "There are no other tasks to wait for.",
-    "waitsForTask": "Waits for {title}",
-    "circle": "Waits for this task already, so it would make a circle",
-    "waitsHint": "Until those are done, this task shows as waiting and its assignee is not told."
+    "assigneeProblem": "{problem}. Choose somebody else."
   },
   "editor": {
-    "introOnboarding": "The tasks an onboarding starts with, once the new person has logged in — theirs appear in their Tasks.",
-    "introOffboarding": "The tasks an offboarding starts with, counted from the last working day — handing over, returning equipment, the exit interview.",
-    "howTo": "Click a day in a person's row to add a task there; drag a task to move it in time or give it to somebody else; drag from a task's right edge to another task to make that one wait for it. Add Person puts somebody named on the timeline. Changes are saved as you make them, and processes already started keep their own copy.",
     "moved": "{title} moved to {day}, {lane}.",
-    "circleRefused": "That arrow would make the tasks wait for each other in a circle, so it was not added.",
-    "nowWaits": "{dependent} now waits for {predecessor}.",
-    "theTask": "The task",
-    "theOtherTask": "the other task",
-    "backTo": "{type, select, ONBOARDING {Back to Onboarding Templates} other {Back to Offboarding Templates}}",
     "templateName": "Template name",
-    "typeTemplate": "{type, select, ONBOARDING {Onboarding Template} other {Offboarding Template}}",
     "view": "View",
-    "timeline": "Timeline",
     "list": "List",
-    "thisTask": "This task",
     "leaveTitle": "Leave before it is saved?",
     "leaveFailed": "The last changes could not be saved: {error}",
     "leaveSaving": "The last changes are still being saved.",
@@ -340,10 +236,7 @@
   },
   "preview": {
     "title": "Preview · {name}",
-    "untitledTemplate": "Untitled template",
-    "sampleName": "Alex",
-    "description": "The person's Tasks, as they will see them in the app. Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent.",
-    "nothingForPerson": "Nothing here is the person's to do: every task is for somebody else. Add one in their row of the timeline."
+    "description": "The person's Tasks, as they will see them in the app. Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent."
   },
   "listView": {
     "emptyTitle": "No tasks yet",
@@ -540,7 +433,6 @@
     "moreInCell": "{count, plural, other {# more on {phase}}}",
     "showFewer": "Show fewer",
     "addTaskIn": "Add task for {person} · {phase}",
-    "dragHandle": "Drag to move",
     "cardLabel": "{title}, {day}, {person}",
     "emptyTitle": "No tasks yet",
     "emptyBody": "Hover a day in someone’s row and add a task. Or ask noddo AI on the right to draft them.",
@@ -561,6 +453,7 @@
       "NO_FIELDS": "Add a field to finish it",
       "NO_FORM": "Pick a form to finish it",
       "NO_DOCUMENT_TEMPLATE": "Pick a document to finish it",
+      "DOCUMENT_NOT_SIGNABLE": "Its document can’t be signed here",
       "NO_MATERIAL": "Add something to read to finish it"
     },
     "missing": {
@@ -571,6 +464,7 @@
       "NO_FIELDS": "Add a field",
       "NO_FORM": "Pick a form",
       "NO_DOCUMENT_TEMPLATE": "Pick a document",
+      "DOCUMENT_NOT_SIGNABLE": "This document can’t be sent to sign: it isn’t published, nobody signs it, or it is signed on paper",
       "NO_MATERIAL": "Add something to read"
     },
     "draftNote": "{missing}. Until then this task is a draft and is left out of new processes.",
@@ -587,7 +481,6 @@
       "QUESTIONNAIRE": "Questions to answer.",
       "SIGN": "The person signs a document made from a template."
     },
-    "taskWindow": "Task",
     "untitled": "Untitled task",
     "addDescription": "Add a description",
     "description": "Description",
@@ -607,10 +500,8 @@
     "dayOffHint": "If it falls on a day off for the person doing it, it moves to the working day before.",
     "noOthers": "There are no other tasks to wait for.",
     "removeWait": "Stop waiting for {title}",
-    "circle": "Waits for this task already",
     "deleteTask": "Delete task",
     "signHint": "The title comes from the document. It is always the person’s own task. The document is made and sent when the task opens.",
-    "mentorOffboarding": "An offboarding has no mentor.",
     "handbookPage": "Handbook page",
     "pickPage": "Pick a published page",
     "noPageMatch": "No published page matches",
@@ -637,8 +528,7 @@
       "managerRole": "{type, select, OFFBOARDING {Offboarding manager} other {Onboarding manager}}",
       "yourTask": "Your task · {title} · {date}",
       "yourTaskNoDate": "Your task · {title}",
-      "youManage": "You manage this one",
-      "columnLabel": "{type, select, OFFBOARDING {Offboarding} other {Onboarding}}: {count}"
+      "youManage": "You manage this one"
     },
     "filter": {
       "team": "Team",

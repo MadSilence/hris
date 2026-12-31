@@ -144,6 +144,13 @@ export function SortHeader({
   );
 }
 
+/** A focused row opens on Enter; Enter on a control inside it is that control's. */
+export const onRowEnter = (open: () => void) => (event: React.KeyboardEvent<HTMLElement>) => {
+  if (event.key !== "Enter" || event.target !== event.currentTarget) return;
+  event.preventDefault();
+  open();
+};
+
 /**
  * A row opens on one click, but not when the click came from a control inside it or from a menu portalled
  * out of it (React bubbles a portal's clicks through the row).

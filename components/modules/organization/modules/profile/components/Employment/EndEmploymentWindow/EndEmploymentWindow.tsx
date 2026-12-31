@@ -178,7 +178,7 @@ export const EndEmploymentWindow: React.FC<{
               <div className="min-w-0">
                 <Label htmlFor="end-last-day" className="mb-2 block">
                   {t("profile.employment.fields.lastDay")}
-                  <RequiredMark/>
+                  <RequiredMark/><RequiredMark />
                 </Label>
                 <DatePicker
                   id="end-last-day"

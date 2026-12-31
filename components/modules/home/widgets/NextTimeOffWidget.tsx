@@ -7,13 +7,12 @@ import { Calendar03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { threeLetterMonths, useDisplayLocale, useShortDates } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { daysBetween, threeLetterMonths, useDisplayLocale, useShortDates } from "@/lib/date";
 import { dayAmountArgs, type TimeOffPolicy } from "@/models/timeOff";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
 import { useMyPublicHolidays } from "@/components/modules/home/hooks";
-import { isoDateInZone } from "@/lib/zonedTime";
 import { useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import {
@@ -28,9 +27,6 @@ import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRe
 
 /** A type's name reads in the countdown only while it is short: "days to your parental leave", not a sentence. */
 const MAX_TYPE_NAME = 24;
-
-const daysBetween = (from: string, to: string) =>
-  Math.round((new Date(`${to}T12:00:00Z`).getTime() - new Date(`${from}T12:00:00Z`).getTime()) / 86_400_000);
 
 type Next = { kind: "LEAVE" | "HOLIDAY"; start: string; end: string; name: string | null; amount: number | null; inHours?: boolean; href: string };
 
@@ -59,7 +55,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
   const dates = useShortDates();
   const locale = useDisplayLocale();
   const { userId } = useCurrentUser();
-  const settings = useUserSettings();
+  const today = useCompanyToday();
   const requests = useTimeOffRequestsByUser({ userId: userId ?? "" });
   const policies = useTimeOffPolicies();
   const holidays = useMyPublicHolidays(userId ?? undefined);
@@ -89,7 +85,6 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
     );
   }
 
-  const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const policyMap = new Map<string, TimeOffPolicy>((policies.data ?? []).map((p) => [p.id, p]));
   const candidates: Next[] = [
     ...(requests.data ?? [])

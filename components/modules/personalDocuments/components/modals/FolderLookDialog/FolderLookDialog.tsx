@@ -7,6 +7,7 @@ import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, D
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -112,7 +113,7 @@ export const FolderLookDialog: React.FC<Props> = (props) => {
 
           {creating && (
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="folder-name">{tCommon("fields.name")}</Label>
+              <Label htmlFor="folder-name">{tCommon("fields.name")}<RequiredMark /></Label>
               <Input
                 id="folder-name"
                 autoFocus

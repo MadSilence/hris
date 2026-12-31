@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Add01Icon, FileExportIcon, InformationCircleIcon } from "@hugeicons/core-free-icons";
@@ -10,10 +11,10 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, Dialog
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { PeoplePicker } from "@/components/ui/PeoplePicker";
 import { useUser } from "@/components/hooks/useUser/useUser";
@@ -26,7 +27,7 @@ import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
 import { brokenFields, MessageField } from "@/components/modules/textfields";
 import { useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
 import { useNoteFields } from "../hooks/useNoteFields";
-import { firstNameOf, isFlagged, useFileNote } from "./askingForFile";
+import { isFlagged, useFileNote } from "./askingForFile";
 import { ExpiryCell } from "./ExpiryPieces";
 import { FileTypeTile } from "./DocumentPieces";
 
@@ -62,7 +63,7 @@ export function RequestDocumentsWindow({
   const fetched = useDocumentsContent({ userId: one ?? "", folderId: null });
   const choices = React.useMemo(() => (fetched.data?.documents ?? []).filter((d) => !d.signedAt), [fetched.data?.documents]);
   const { data: oneUser } = useUser(one ?? "");
-  const firstName = !one ? "" : oneUser ? givenName(oneUser) : one === person?.id ? firstNameOf(person.name) : "";
+  const firstName = !one ? "" : oneUser ? givenName(oneUser) : one === person?.id ? firstWordOf(person.name) : "";
 
   // The ticks belong to one person: picking another starts from their flagged files.
   const [tickedFor, setTickedFor] = React.useState<{ owner: string; ids: Set<string> } | null>(null);
@@ -161,7 +162,7 @@ export function RequestDocumentsWindow({
           }}
         >
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="request-who">{t("requests.who")}</Label>
+            <Label htmlFor="request-who">{t("requests.who")}<RequiredMark /></Label>
             <PeoplePicker
               id="request-who"
               chip="avatar"
@@ -180,7 +181,7 @@ export function RequestDocumentsWindow({
 
           {several && (
             <div className="flex min-w-0 flex-col gap-1.5">
-              <Label htmlFor="request-many-what">{t("requests.whatShouldThey")}</Label>
+              <Label htmlFor="request-many-what">{t("requests.whatShouldThey")}<RequiredMark /></Label>
               <Input
                 id="request-many-what"
                 value={manyTitle}
@@ -256,12 +257,12 @@ export function RequestDocumentsWindow({
 
           <div className="flex w-[270px] max-w-full flex-col gap-1.5">
             <Label htmlFor="request-due">
-              {t("requests.dueBy")}<OptionalMark />
+              {t("requests.dueBy")}
             </Label>
             <DatePicker id="request-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label id="request-note">{t("requests.note")}<OptionalMark /></Label>
+            <Label id="request-note">{t("requests.note")}</Label>
             <MessageField
               aria-labelledby="request-note"
               readers={one ? "one" : "people"}

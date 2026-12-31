@@ -369,7 +369,7 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
         onComplete={(each, documentId) => actions.complete(each, { documentId, quiet: true })}
         onChanged={invalidate}
         onOpenTask={setTaskId}
-        can={{ moveDue: running && can.canMoveDue, reassign: running && can.canReassign, cancel: editable }}
+        can={{ moveDue: running && can.canMoveDue && Boolean(task?.canMoveDue), reassign: running && can.canReassign, cancel: editable }}
         onMoveDue={moveDue}
         onReassign={reassign}
         onCancelTask={(each) =>

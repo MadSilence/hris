@@ -23,12 +23,16 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/ho
 jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [{ id: "cat-contracts", name: "Contracts" }] }),
 }));
-jest.mock("@/components/modules/documents/hooks/useDocumentsSection", () => ({
+jest.mock("@/components/modules/settings/modules/documentTemplates/hooks/useDocumentTemplates", () => ({
   useDocumentTemplates: () => ({
     isLoading: false,
     data: [{
-      id: "tpl-1", name: "Employment contract", published: { number: 1 }, archivedAt: null, envelopeExpiryDays: 30, problems: [],
-      signers: [{ key: "employee", kind: "PERSON", order: 1 }, { key: "manager", kind: "MANAGER", order: 2 }],
+      id: "tpl-1", name: "Employment contract", archivedAt: null, envelopeExpiryDays: 5, problems: [], signerNames: {},
+      signers: [{ key: "guest", kind: "GUEST", order: 1 }],
+      published: {
+        number: 1, envelopeExpiryDays: 30, requiresQes: false,
+        signers: [{ key: "employee", kind: "PERSON", order: 1 }, { key: "manager", kind: "MANAGER", order: 2 }],
+      },
     }],
   }),
 }));

@@ -111,7 +111,7 @@ export const SettingsContainer: React.FC = () => {
     try {
       const next = unwrapAction(await updateHubSettingsAction({ ...write, version }));
       queryClient.setQueryData(hubQueryKeys.settings, next);
-      void queryClient.invalidateQueries({ queryKey: ["HUB", "HOME"] });
+      void queryClient.invalidateQueries({ queryKey: hubQueryKeys.homeRoot });
       setDraft({});
       elsewhere.clear();
       return true;

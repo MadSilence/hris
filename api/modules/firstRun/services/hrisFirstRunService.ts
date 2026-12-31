@@ -26,9 +26,9 @@ export type FirstRunState = {
 
 /**
  * Whether the session cookie is an impersonation (the `imp` claim). Not a security check — `decodeJwt` verifies
- * nothing; it only keeps an actor out of the welcome, which belongs to the person it greets.
+ * nothing; it only keeps an actor out of what belongs to the person alone: their welcome, their signature.
  */
-const isImpersonatingSession = async (): Promise<boolean> => {
+export const isImpersonatingSession = async (): Promise<boolean> => {
   try {
     const token = (await cookies()).get(ACCESS_COOKIE)?.value;
     return token ? Boolean((decodeJwt(token) as { imp?: boolean }).imp) : false;

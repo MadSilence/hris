@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { PersonName } from "@/components/ui/PersonName";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -342,7 +343,7 @@ function AdjustRatingDialog({ session, row, onCloseAction, onDoneAction }: {
                 onChange={(e) => setReason(e.target.value)} placeholder={t("calibration.adjust.reasonPlaceholder")} />
               <FieldError>{tried && !reason.trim() ? tCommon("validation.required") : null}</FieldError>
               <p className="text-hint text-tertiary">
-                {t("calibration.adjust.reasonHint", { name: row.subject.name.split(" ")[0] })}
+                {t("calibration.adjust.reasonHint", { name: firstWordOf(row.subject.name) })}
               </p>
             </div>
           </div>

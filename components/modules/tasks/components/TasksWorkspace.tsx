@@ -1,12 +1,11 @@
 "use client";
 
 import * as React from "react";
-import type { Task } from "@/models/lifecycle";
+import { isOneTick, type Task } from "@/models/lifecycle";
 import { useTaskActions } from "../hooks/useTaskActions";
 import { TaskBoard } from "./TaskBoard";
 import type { TaskWho } from "./TaskCard";
 import { TaskDialog } from "./TaskDialog";
-import { isOneTick } from "./TaskPieces";
 
 export const JUST_ADDED_MS = 2400;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { localToday } from "@/lib/date";
+import { isoToday, momentDay } from "@/lib/date";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -216,11 +216,11 @@ export const ManagePostRowView: React.FC<{ post: ManagePostRow; onEdit: (id: str
   const router = useRouter();
   const audience = useRowAudience();
   const dates = useHubDates();
-  const today = localToday().toDateString();
+  const today = isoToday();
   const when = post.publishedAt ?? post.createdAt;
   // Somebody else's post opens to be read, once it is out.
   const open = post.canChange ? () => onEdit(post.id) : post.status === "PUBLISHED" ? () => router.push(`/hub/news/${post.id}`) : undefined;
-  const date = when && new Date(when).toDateString() === today ? t("manage.today") : dates.short(when);
+  const date = when && momentDay(when) === today ? t("manage.today") : dates.short(when);
   const meta = compact
     ? post.status === "DRAFT"
       ? t("manage.meta.onlyYou")

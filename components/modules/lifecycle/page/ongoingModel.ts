@@ -1,4 +1,4 @@
-import { momentDay } from "@/lib/date";
+import { byMonth } from "@/lib/date";
 import { AttributeType } from "@/models/attribute";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import type { ProcessSummary, ProcessType } from "@/models/lifecycle";
@@ -85,14 +85,7 @@ export const byType = <T extends { type: ProcessType }>(rows: T[]): Record<Proce
 /** Finished processes by the month they closed, the latest first. */
 export const groupByMonth = (rows: ProcessSummary[]): { month: string; rows: ProcessSummary[] }[] => {
   const sorted = [...rows].sort((a, b) => (b.closedAt ?? "").localeCompare(a.closedAt ?? ""));
-  const groups: { month: string; rows: ProcessSummary[] }[] = [];
-  for (const row of sorted) {
-    const month = momentDay(row.closedAt ?? row.createdAt).slice(0, 7);
-    const last = groups[groups.length - 1];
-    if (last && last.month === month) last.rows.push(row);
-    else groups.push({ month, rows: [row] });
-  }
-  return groups;
+  return byMonth(sorted, (row) => row.closedAt ?? row.createdAt);
 };
 
 /** Done tasks: the server's count, or what is left when it sends none. */

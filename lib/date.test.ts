@@ -14,6 +14,8 @@ import {
   formatTimeOfDay,
   isoToDate,
   momentDay,
+  momentTyped,
+  typedMoment,
   parseMoment,
   parseTypedDate,
   readerDateStyle,
@@ -431,6 +433,36 @@ describe("a moment from the API", () => {
   it("names the reader's day of a moment", () => {
     const at = new Date(Date.UTC(2026, 11, 11, 23, 43));
     expect(momentDay("2026-12-11T23:43:00")).toBe(dateToISO(at));
+  });
+});
+
+describe("whose clock a moment is read by", () => {
+  afterEach(() => resetDisplayPreferences());
+  // Already the 27th in Kiritimati (UTC+14), still the 26th in New York.
+  const moment = "2026-12-26T23:30:00Z";
+
+  it("is the company's for a reader with no zone of their own, in every style", () => {
+    setDisplayPreferences({ timeZone: null, companyTimeZone: "Pacific/Kiritimati" });
+    expect(momentDay(moment)).toBe("2026-12-27");
+    expect(formatDisplayDate(moment, { language: "en" })).toBe("27.12.2026");
+    expect(formatShortDate(moment, { language: "en", hideYear: true })).toBe("27 Dec");
+    expect(formatLongDate(moment, { language: "en" })).toBe("27 December 2026");
+    expect(formatTime(moment, { language: "en" })).toBe("13:30");
+    expect(formatTimeOfDay("09:00", { language: "en" })).toMatch(/^0?9:00$/);
+  });
+
+  it("is the reader's own where they chose one", () => {
+    setDisplayPreferences({ timeZone: "America/New_York", companyTimeZone: "Pacific/Kiritimati" });
+    expect(momentDay(moment)).toBe("2026-12-26");
+    expect(formatShortDate(moment, { language: "en", hideYear: true })).toBe("26 Dec");
+    expect(formatTime(moment, { language: "en" })).toBe("18:30");
+  });
+
+  it("reads what is typed on the same clock, a clock change included", () => {
+    setDisplayPreferences({ timeZone: "America/New_York" });
+    expect(momentTyped("2026-12-27", "09:00").toISOString()).toBe("2026-12-27T14:00:00.000Z");
+    expect(momentTyped("2026-03-08", "09:00").toISOString()).toBe("2026-03-08T13:00:00.000Z");
+    expect(typedMoment(new Date("2026-12-27T14:00:00Z"))).toEqual({ date: "2026-12-27", time: "09:00" });
   });
 });
 

@@ -87,7 +87,7 @@ None.
 The two Air 13 frames are drawn at 1470 × 956 inside the 1710 × 1112 picture: measure them from the frame’s top-left; the window values are the full-size ones × 0.86.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

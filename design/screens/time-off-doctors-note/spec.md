@@ -64,7 +64,7 @@ None — RequestBox, the Do card and the tab row exist. New: a dot on a profile 
 Nothing happens by itself if the note never comes (decided): the request stays open and the reminder email goes out once a day.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

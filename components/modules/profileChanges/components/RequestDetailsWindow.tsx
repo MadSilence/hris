@@ -17,7 +17,6 @@ import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
@@ -173,11 +172,11 @@ export function RequestDetailsWindow({ userIds, person, onCloseAction }: {
                 </fieldset>
 
                 <div className="flex w-[270px] max-w-full flex-col gap-1.5">
-                  <Label htmlFor={dueId}>{t("request.due")}<OptionalMark /></Label>
+                  <Label htmlFor={dueId}>{t("request.due")}</Label>
                   <DatePicker id={dueId} value={due} onChange={setDue} min={today} placeholder={t("request.noDue")} />
                 </div>
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <Label htmlFor={noteId}>{t("request.note")}<OptionalMark /></Label>
+                  <Label htmlFor={noteId}>{t("request.note")}</Label>
                   <Textarea id={noteId} className="min-h-[72px]" maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.currentTarget.value)} />
                 </div>
                 <FormError message={formError} />

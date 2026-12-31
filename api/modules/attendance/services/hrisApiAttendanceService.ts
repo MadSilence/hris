@@ -70,6 +70,7 @@ export class HrisApiAttendanceService {
       cursor: body.cursor ?? null,
       limit: body.limit ?? null,
       missingOnly: body.missingOnly ?? null,
+      groupBy: body.groupBy ?? null,
     });
   }
 

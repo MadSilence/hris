@@ -62,15 +62,17 @@ export const laterPredecessor = (items: DraftItem[], item: DraftItem): DraftItem
 
 /**
  * The first thing an unfinished task lacks — the backend's own order, so the card says what the saved template
- * will say. Null for a finished task.
+ * will say. Null for a finished task. `signable`: the document templates that can go out for signature, null while they
+ * load.
  */
-export const draftReasonOf = (i: DraftItem): DraftReason | null => {
+export const draftReasonOf = (i: DraftItem, signable: ReadonlySet<string> | null = null): DraftReason | null => {
   if (!i.title.trim()) return "NO_TITLE";
   if (i.assigneeKind === "SPECIFIC_USER" && !i.assigneeUserId) return "NO_PERSON";
   if (i.kind === "FILL_FIELDS" && i.attributeIds.length === 0) return "NO_FIELDS";
   if (i.kind === "ACKNOWLEDGE" && i.materials.length === 0) return "NO_MATERIAL";
   if (i.kind === "QUESTIONNAIRE" && !i.formId) return "NO_FORM";
   if (i.kind === "SIGN" && !i.templateId) return "NO_DOCUMENT_TEMPLATE";
+  if (i.kind === "SIGN" && i.templateId && signable && !signable.has(i.templateId)) return "DOCUMENT_NOT_SIGNABLE";
   return null;
 };
 

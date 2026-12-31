@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { SIGN_IN_OVERVIEW_QK } from "@/components/modules/identity/hooks/useIdentity";
 import { useQuery } from "@tanstack/react-query";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
@@ -178,7 +179,7 @@ const SetUpDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, o
   // Somebody with no password (Google, Microsoft, the company's provider) confirms it is them by step-up instead.
   const { internalApiClient } = useAppDataContext();
   const ways = useQuery<{ hasPassword: boolean }>({
-    queryKey: ["ME", "SIGN_IN"],
+    queryKey: SIGN_IN_OVERVIEW_QK,
     queryFn: () => internalApiClient.get<{ hasPassword: boolean }>("/me/sign-in"),
     enabled: open,
   });

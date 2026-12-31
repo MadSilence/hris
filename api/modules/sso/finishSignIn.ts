@@ -29,6 +29,28 @@ export const secondStepPath = (mfa: "CHALLENGE" | "ENROL", returnTo: string | nu
   return `${mfa === "ENROL" ? "/login/set-up-two-step" : "/login/second-step"}${query}`;
 };
 
+type SignedIn = { kind: "mfa"; mfa: "CHALLENGE" | "ENROL"; challengeToken: string } | { kind: "session"; tokens: Parameters<typeof setSessionCookies>[1] };
+
+/**
+ * How every sign-in ends, whichever way it began: the session's cookies and the page the person was going to, or the
+ * second step's challenge and its route. `answer` makes the response for that path — a redirect, or JSON for a form.
+ */
+export const endSignIn = (
+  result: SignedIn,
+  { company, returnTo, answer }: { company: string | null | undefined; returnTo: string | null | undefined; answer: (path: string) => NextResponse },
+): NextResponse => {
+  const page = safeReturnPath(returnTo);
+  if (result.kind === "mfa") {
+    const res = answer(secondStepPath(result.mfa, page));
+    setMfaChallengeCookie(res, result.challengeToken, result.mfa);
+    return res;
+  }
+  const res = answer(page);
+  setSessionCookies(res, result.tokens);
+  if (company) rememberCompany(res, company);
+  return res;
+};
+
 /**
  * Turns the IdP's answer into a redirect on this company's host: a session's cookies and the page the person
  * was going to; the second step's challenge and the login page in that state; or, for Connect, back to
@@ -36,17 +58,9 @@ export const secondStepPath = (mfa: "CHALLENGE" | "ENROL", returnTo: string | nu
  */
 export const finishSignIn = (origin: string, subdomain: string, result: SsoOutcome): NextResponse => {
   const to = (path: string) => NextResponse.redirect(new URL(path, origin), 303);
-  let res: NextResponse;
-  if (result.kind === "linked") {
-    res = to("/preferences?sso=connected");
-  } else if (result.kind === "mfa") {
-    res = to(secondStepPath(result.mfa, result.returnTo));
-    setMfaChallengeCookie(res, result.challengeToken, result.mfa);
-  } else {
-    res = to(safeReturnPath(result.returnTo));
-    setSessionCookies(res, result.tokens);
-    rememberCompany(res, subdomain);
-  }
+  const res = result.kind === "linked"
+    ? to("/preferences?sso=connected")
+    : endSignIn(result, { company: subdomain, returnTo: result.returnTo, answer: to });
   dropSsoState(res);
   return res;
 };

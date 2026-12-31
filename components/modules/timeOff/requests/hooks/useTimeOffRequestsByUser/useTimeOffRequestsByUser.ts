@@ -1,8 +1,7 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import {
   assertTimeOffId,
   getTimeOffRequestsByUserQueryKey,
-  TIME_OFF_QUERY_KEY,
 } from "@/components/modules/timeOff/utils";
 import { timeOffRequestsService } from "@/components/modules/timeOff/requests/services/timeOffRequestsService";
 
@@ -27,14 +26,4 @@ export const useTimeOffRequestsByUser = ({
     },
     enabled: Boolean(userId && userId !== "undefined"),
   });
-};
-
-export const useInvalidateTimeOffRequestsQuery = () => {
-  const queryClient = useQueryClient();
-
-  return () => {
-    void queryClient.invalidateQueries({
-      queryKey: [TIME_OFF_QUERY_KEY, "requests"],
-    });
-  };
 };

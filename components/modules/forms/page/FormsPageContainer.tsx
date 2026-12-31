@@ -21,6 +21,7 @@ import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/f
 import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { deleteFormAction, duplicateFormAction, unarchiveFormAction } from "../actions";
 import { useArchivedForms, useForms, useInvalidateForms } from "../hooks";
+import { useFormTitle } from "../shared";
 import { SendFormDialog } from "../send";
 import { FormCard } from "./FormCard";
 import { FormInUseDialog } from "./FormInUseDialog";
@@ -70,8 +71,9 @@ export function FormsPageContainer() {
   const all = useMemo(() => data ?? [], [data]);
   const groups = useMemo(() => (showArchived ? [] : groupForms(all, query, category)), [all, query, category, showArchived]);
   const archivedShown = useMemo(() => (showArchived ? archivedForms(all, query, category) : []), [all, query, category, showArchived]);
+  const titleOf = useFormTitle();
   const allNames = useMemo(() => [...(active.data ?? []), ...(archive.data ?? [])].map((x) => x.name), [active.data, archive.data]);
-  const copyName = (f: FormSummary) => freeCopyName(t("page.copyName", { name: f.name }), allNames);
+  const copyName = (f: FormSummary) => freeCopyName(t("page.copyName", { name: titleOf(f.name) }), allNames);
 
   const restoreFlow = useRestoreAsking({
     resource: "forms",
@@ -220,7 +222,7 @@ export function FormsPageContainer() {
 
       <ConfirmActionModal
         isOpen={confirm?.kind === "delete"}
-        title={confirm ? t("page.delete.title", { name: confirm.form.name }) : ""}
+        title={confirm ? t("page.delete.title", { name: titleOf(confirm.form.name) }) : ""}
         description={t("page.delete.description")}
         cancelLabel={t("page.delete.keep")}
         confirmLabel={t("page.delete.confirm")}
@@ -233,7 +235,7 @@ export function FormsPageContainer() {
       </ConfirmActionModal>
       <ConfirmActionModal
         isOpen={confirm?.kind === "duplicate"}
-        title={confirm ? t("page.duplicate.title", { name: confirm.form.name }) : ""}
+        title={confirm ? t("page.duplicate.title", { name: titleOf(confirm.form.name) }) : ""}
         description={confirm ? t("page.duplicate.description", { copy: copyName(confirm.form) }) : ""}
         confirmLabel={t("page.duplicate.confirm")}
         isLoading={busy}

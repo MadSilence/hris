@@ -16,7 +16,8 @@ import { DayHeader } from "./DayHeader";
 import { DayRow, weekHours } from "./DayRow";
 import { useDayColumns } from "./useDayColumns";
 
-export type GridGroup = { key: string; name: string | null; rows: AttendanceReportRow[] };
+/** `count`: how many the group has in the whole report, the pages not loaded yet included. */
+export type GridGroup = { key: string; name: string | null; rows: AttendanceReportRow[]; count?: number };
 
 type Props = {
   /** Every day of the period, in order — the header is drawn from them before any row arrives. */
@@ -35,7 +36,6 @@ type Props = {
   onOpen: (row: AttendanceReportRow) => void;
   /** A day with no hours, for a reader who may log for the person; without it such a day opens the row. */
   onLogDay?: (row: AttendanceReportRow, day: AttendanceLogDay) => void;
-  canLogFor?: (row: AttendanceReportRow) => boolean;
   /** The Missing hours tab: Remind per row, Remind all over the column. */
   onRemind?: (row: AttendanceReportRow) => void;
   onRemindAll?: () => void;
@@ -204,7 +204,7 @@ const SkeletonRows: FC<{ days: number; column: number }> = ({ days, column }) =>
  * it, the period's total on the right. Names and totals stay in view while the days scroll sideways.
  */
 export const AttendanceGrid: FC<Props> = ({
-  dates, today, groups, noGroupName, variant, isLoading, refreshing = false, hasNextPage, isFetchingNextPage, onLoadMore, onOpen, onLogDay, canLogFor,
+  dates, today, groups, noGroupName, variant, isLoading, refreshing = false, hasNextPage, isFetchingNextPage, onLoadMore, onOpen, onLogDay,
   onRemind, onRemindAll, reminding, empty,
 }) => {
   const t = useTranslations("attendance");
@@ -298,7 +298,7 @@ export const AttendanceGrid: FC<Props> = ({
                   >
                     <GroupBandLabel
                       title={group.name ?? noGroupName ?? t("grid.noTeam")}
-                      count={group.rows.length}
+                      count={group.count ?? group.rows.length}
                       collapsed={folded.has(group.key)}
                     />
                   </button>
@@ -313,7 +313,7 @@ export const AttendanceGrid: FC<Props> = ({
                   totalW={totalW}
                   variant={variant}
                   onOpen={openRow}
-                  onLogDay={onLogDay && (canLogFor?.(row) ?? true) ? logRowDay : undefined}
+                  onLogDay={onLogDay ? logRowDay : undefined}
                   onRemind={remindRow}
                   reminding={reminding?.has(row.person.id) ?? false}
                   refreshing={refreshing}

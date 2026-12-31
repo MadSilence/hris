@@ -17,7 +17,6 @@ import {
 } from "@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions";
 import { withStepUpAction } from "@/components/modules/mfa/stepUp";
 import { resetUserMfaAction } from "@/components/modules/mfa/actions";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
  * The small windows Manage account opens over itself: Block and Unblock with an optional reason, Reset two-step login
@@ -147,7 +146,7 @@ function SimpleAccessWindow({
     >
       {(kind === "BLOCK" || kind === "UNBLOCK") && (
         <div className="space-y-1.5">
-          <Label htmlFor="account-access-reason">{t("profile.access.reason")}<OptionalMark /></Label>
+          <Label htmlFor="account-access-reason">{t("profile.access.reason")}</Label>
           <Textarea
             id="account-access-reason"
             value={reason}

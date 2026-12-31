@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
-import { dateToISO, parseMoment, useDateFormatter, useDisplayLocale, useTimeFormatter } from "@/lib/date";
+import { useDateFormatter, useDisplayLocale, useTimeFormatter, isoToday, momentDay } from "@/lib/date";
 import { formatAccountStatus } from "@/models/user/status";
 import type { User } from "@/models/user/User";
 import { shortDayName, weeklyHours, workingDaysText } from "@/components/modules/organization/modules/profile/lib/workSchedule";
@@ -112,7 +112,7 @@ export const DerivedValue: React.FC<{ user: User; rowKey: PlainRowKey }> = ({ us
       );
     case "lastLogin": {
       const at = user.lastLoginAt;
-      const today = dateToISO(new Date()) === dateToISO(parseMoment(at));
+      const today = momentDay(at) === isoToday();
       return (
         <span suppressHydrationWarning>
           {today

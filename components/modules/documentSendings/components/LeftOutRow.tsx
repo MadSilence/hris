@@ -20,7 +20,8 @@ import { errorCodes } from "@/lib/errors/codes";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { retryPersonAction, type RetryResult } from "../actions";
 import { useSendingFields } from "../hooks";
-import { fieldKeysOf, useFieldLabel, useLeftOutReason } from "../lib/leftOutReason";
+import { useFieldLabel } from "@/components/modules/settings/modules/documentTemplates/hooks";
+import { fieldKeysOf, useLeftOutReason } from "../lib/leftOutReason";
 
 const isBlank = (value: unknown) => value === undefined || value === null || (typeof value === "string" ? value.trim() === "" : Array.isArray(value) && value.length === 0);
 
@@ -59,7 +60,7 @@ const FillIn: React.FC<{
     return (
       <div ref={body} className="flex flex-col gap-1.5 text-label font-normal text-secondary">
         {blocked.map((field) => {
-          const words = { field: labelOf(field.key, field.name) };
+          const words = { field: field.name ?? labelOf(field.key) };
           return (
             <p key={field.key}>
               {field.state === "UNKNOWN" ? t("unknown", words) : field.state === "HIDDEN" ? t("hidden", words) : field.fill === "ELSEWHERE" ? t("elsewhere", words) : t("notAllowed", words)}
@@ -98,7 +99,7 @@ const FillIn: React.FC<{
   return (
     <div ref={body} className="flex flex-col gap-3">
       {lacking.map((field, i) => {
-        const label = labelOf(field.key, field.name);
+        const label = field.name ?? labelOf(field.key);
         const error = errorOf(field.key);
         const inputId = `${id}-${i}`;
         const change = (value: unknown) => {

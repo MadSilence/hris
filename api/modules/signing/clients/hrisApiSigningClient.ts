@@ -4,7 +4,6 @@ import type {
   DocumentRequestPayload,
   DocumentRequestResult,
   DocumentRequestRow,
-  DocumentTemplateDTO,
   DrawingHolder,
   DrawingLink,
   DrawingPickup,
@@ -187,11 +186,6 @@ export class HrisApiSigningClient {
   /** A document's date and description; `clearExpiresOn` removes the date. */
   updateDetails(documentId: string, body: { expiresOn?: string | null; clearExpiresOn?: boolean; description?: string | null }) {
     return hrisApiClient.patch<unknown, typeof body>(`/documents/${documentId}`, body);
-  }
-
-  // ── templates (the read the automation step and the process task pick from) ──
-  templates() {
-    return hrisApiClient.get<DocumentTemplateDTO[]>(`/documents/templates`);
   }
 
   // ── requests ──

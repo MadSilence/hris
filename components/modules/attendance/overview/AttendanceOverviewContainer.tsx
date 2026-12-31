@@ -22,7 +22,7 @@ import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useShortDates, dateToISO } from "@/lib/date";
-import { profileTab } from "@/components/modules/salary/page/SalaryTable";
+import { profileTab } from "@/models/user/profileTab";
 import { useUserFields } from "@/components/modules/organization/hooks/useUserFields/useUserFields";
 import {
   useAttendanceReport,
@@ -90,7 +90,8 @@ export const AttendanceOverviewContainer: React.FC = () => {
   const dates = useMemo(() => (payWindow ? daysBetween(payWindow.from, payWindow.to) : []), [payWindow]);
 
   const question = { ...(payWindow ?? { from: "", to: "", expectedUntil: null }), q: view.query, filters: view.filters };
-  const report = useAttendanceReport({ ...question, missingOnly: view.tab === "missing" }, Boolean(payWindow));
+  const groupBy = view.group === "none" ? null : view.group === "team" ? "TEAM" : "DEPARTMENT";
+  const report = useAttendanceReport({ ...question, missingOnly: view.tab === "missing", groupBy }, Boolean(payWindow));
   const rows = useMemo(
     () => (report.data?.pages ?? []).flatMap((page) => page.items).map((row) => (held.has(row.person.id) ? { ...row, remindedToday: true } : row)),
     [report.data, held],
@@ -140,7 +141,9 @@ export const AttendanceOverviewContainer: React.FC = () => {
       userIds,
     };
     // Who Remind all reaches: everyone with a missing day not reminded today; past the loaded page, the tab's count.
-    const waiting = rows.filter((r) => (r.totals.missingDays ?? 0) > 0 && !r.remindedToday);
+    // Somebody in two teams has a row under each and gets one reminder.
+    const waiting = [...new Map(rows.map((r) => [r.person.id, r])).values()]
+      .filter((r) => (r.totals.missingDays ?? 0) > 0 && !r.remindedToday);
     const count = report.hasNextPage ? missingTotal ?? waiting.length : waiting.length;
     if (!single && count === 0) {
       showSuccess(t("remind.everyoneAlready"));
@@ -175,7 +178,7 @@ export const AttendanceOverviewContainer: React.FC = () => {
 
   if (report.error instanceof ForbiddenError || period.error instanceof ForbiddenError) return <AccessDenied/>;
 
-  const groups = groupRows(rows, view.group);
+  const groups = groupRows(rows);
   const empty = view.tab === "missing" && !narrowed
     ? <EmptyState scene="attendance" title={t("grid.nothingMissingTitle")} description={t("grid.nothingMissingDescription")} />
     : narrowed

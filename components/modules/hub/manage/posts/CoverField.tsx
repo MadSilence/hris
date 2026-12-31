@@ -9,7 +9,6 @@ import { NodRing } from "@/components/desact/nod";
 import { hubFileUrl } from "@/models/hub";
 import { cn } from "@/lib/cn";
 import { HUB_IMAGE_ACCEPT, uploadHubImage } from "../../document";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /**
  * A post's optional cover, with Replace and Remove on hover. Images go up as hub files (≤ 10 MB, png, jpeg, gif, webp;
@@ -85,7 +84,6 @@ export const CoverField: React.FC<{ value: string | null; onChange: (fileId: str
         {busy ? <NodRing size="sm" /> : <Icon icon={Image01Icon} size="md" className="text-tertiary" />}
         <span>
           {t("post.addCover")}
-          <OptionalMark />
         </span>
       </button>
       {picker}

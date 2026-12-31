@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FieldError } from "@/components/desact/field-error";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { cn } from "@/lib/cn";
 
 /*
@@ -22,8 +23,7 @@ export const FieldStack: React.FC<{ children: React.ReactNode; className?: strin
 export const PartDivider: React.FC = () => <div role="separator" className="-mx-5 h-px bg-divider" />;
 
 /**
- * A label over a control, the hint under it; the error replaces the hint. `required` is kept for the
- * callers' sake and draws nothing.
+ * A label over a control, the hint under it; the error replaces the hint.
  */
 export const Field: React.FC<{
   label?: React.ReactNode;
@@ -34,11 +34,12 @@ export const Field: React.FC<{
   error?: string | null;
   children: React.ReactNode;
   className?: string;
-}> = ({ label, htmlFor, labelId, hint, error, children, className }) => (
+}> = ({ label, htmlFor, labelId, required, hint, error, children, className }) => (
   <div className={cn("flex min-w-0 flex-col gap-2", className)}>
     {label != null && (
       <Label htmlFor={htmlFor} className="mb-0 text-label">
         <span id={labelId}>{label}</span>
+        {required && <RequiredMark />}
       </Label>
     )}
     {children}

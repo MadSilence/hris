@@ -30,6 +30,7 @@ export type BulkEditRequest = {
 export type BulkEditBlockedTarget = {
   userId: string;
   firstName?: string | null;
+  preferredName?: string | null;
   lastName?: string | null;
   email: string;
 };

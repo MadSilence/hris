@@ -175,6 +175,7 @@ export type DraftReason =
   | "NO_FIELDS"
   | "NO_FORM"
   | "NO_DOCUMENT_TEMPLATE"
+  | "DOCUMENT_NOT_SIGNABLE"
   | "NO_MATERIAL";
 
 export type Template = {
@@ -285,6 +286,8 @@ export type Task = {
     value?: Record<string, string> | null;
     /** On the home address: the person's public holidays follow its country. */
     countryGivesHolidays?: boolean;
+    /** The reader's own change of it waits for approval. */
+    asks?: boolean;
     /** How its value is written; a done task keeps what it was filled in with. */
     unit?: string | null;
     decScale?: number | null;
@@ -352,6 +355,11 @@ export type PersonProcessSummary = {
   lastDay: string | null;
   finishedOn: string | null;
 };
+
+const OPEN_PROCESS: ReadonlySet<ProcessStatus> = new Set(["PLANNED", "IN_PROGRESS", "PARTIALLY_FAILED"]);
+
+/** Planned or going on; one with a failed start still is, until somebody finishes or cancels it. */
+export const isOpenProcess = (process: { status: ProcessStatus }) => OPEN_PROCESS.has(process.status);
 
 /** `GET /users/{userId}/tasks`: the open and waiting tasks about one person the reader may see. */
 export type PersonTasks = {
@@ -657,6 +665,10 @@ export const EDITABLE_TASK_KINDS = TASK_KINDS.filter(
 /** A to-do that names a category requires a file of it, which closes it. */
 export const requiresFile = (task: { kind: TaskKind; category?: Ref | null; categoryName?: string | null }) =>
   task.kind === "TODO" && Boolean(task.category ?? task.categoryName);
+
+/** A task closed in one tick, with nothing to fill, attach or answer; any other opens its window. */
+export const isOneTick = (task: Pick<Task, "kind" | "category">): boolean =>
+  (task.kind === "TODO" && !requiresFile(task)) || task.kind === "ACKNOWLEDGE";
 
 /** What a template may name — LINE_MANAGER is an automation's, never offered here. */
 export const ASSIGNEE_KINDS: TemplateAssigneeKind[] = ["TARGET", "ONBOARDING_MANAGER", "MENTOR", "SPECIFIC_USER"];

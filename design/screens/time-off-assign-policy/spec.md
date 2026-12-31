@@ -67,7 +67,7 @@ None.
 "Open Time off settings" is shown only to someone who may open Settings › Time off; otherwise the empty state has no button.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

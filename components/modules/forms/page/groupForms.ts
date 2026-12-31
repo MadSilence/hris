@@ -1,6 +1,6 @@
 import { FORM_CATEGORIES, type FormCategory, type FormSummary } from "@/models/forms";
 
-/** Two rows of four: a group shows this many until its own chip is picked. */
+/** Two rows of four: a group shows this many until its own chip is picked. "No category" has no chip, so it shows all. */
 export const GROUP_LIMIT = 8;
 
 /** `category` null is the last group, "No category": forms nobody has filed yet. */
@@ -23,7 +23,7 @@ export const groupForms = (forms: FormSummary[], query: string, only: FormCatego
   return categories
     .map((category) => {
       const all = found.filter((f) => f.category === category).sort(byName);
-      const limited = only === null && all.length > GROUP_LIMIT;
+      const limited = only === null && category !== null && all.length > GROUP_LIMIT;
       return { category, total: all.length, forms: limited ? all.slice(0, GROUP_LIMIT) : all, more: limited };
     })
     .filter((g) => g.total > 0);

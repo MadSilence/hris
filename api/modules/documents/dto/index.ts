@@ -125,13 +125,6 @@ export type UploadDocumentArgs = {
   expiresOn?: string | null;
 };
 
-/** `PATCH /documents/{id}` — partial; `clearExpiresOn` removes the date. */
-export type UpdateDocumentDetailsRequest = {
-  description?: string | null;
-  expiresOn?: string | null;
-  clearExpiresOn?: boolean;
-};
-
 export type RenameDocumentRequest = {
   name: string;
 };

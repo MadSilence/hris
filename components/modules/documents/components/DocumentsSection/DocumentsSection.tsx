@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import Link from "next/link";
@@ -220,7 +221,7 @@ export function DocumentsSection({ initialView }: { initialView: View }) {
         getDownloadUrl={documentService.getPersonalDocumentDownloadUrl}
         fetchDocument={documentService.fetchPersonalDocument}
         onCloseAction={() => setPreview(null)}
-        personFirstName={preview?.personName?.split(" ")[0] ?? null}
+        personFirstName={firstWordOf(preview?.personName) || null}
       />
       {asking && (
         <RequestDocumentsDialog

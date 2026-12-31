@@ -23,7 +23,7 @@ import { FileTypeTile } from "@/components/modules/documents/components/Document
 import { cn } from "@/lib/cn";
 import { formatBytes } from "../../../utils/formatBytes";
 import type { DocumentVisibility } from "@/api/modules/documents/dto";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
@@ -391,7 +391,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
         {categories.length > 0 && (
           <div className="space-y-2">
             <Label>
-              {t("documents.upload.category")}<OptionalMark />
+              {t("documents.upload.category")}
             </Label>
 
             <SearchableSelect
@@ -414,7 +414,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
         <div className="space-y-2">
           <Label htmlFor="upload-valid-until">
             {tSigning("expiry.validUntil")}
-            {!needsDate && <><OptionalMark /></>}
+            {needsDate && <RequiredMark />}
           </Label>
           <DatePicker
             id="upload-valid-until"

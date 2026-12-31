@@ -16,6 +16,7 @@ import {
 import { FieldError } from "@/components/desact/field-error";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { RemovedItem } from "@/models/hub";
@@ -211,7 +212,7 @@ const RestoreDialog: React.FC<{ page: RemovedItem; action: string; onClose: () =
         </DialogTitle>
         <DialogDescription className="mt-2">{t("removed.restoreLine")}</DialogDescription>
         <div className="mt-5 flex flex-col gap-1.5">
-          <Label htmlFor={fieldId}>{t("manage.pages.section")}</Label>
+          <Label htmlFor={fieldId}>{t("manage.pages.section")}<RequiredMark /></Label>
           <SearchableSelect
             id={fieldId}
             options={(tree.data?.sections ?? []).map((s) => ({ value: s.id, label: s.name }))}

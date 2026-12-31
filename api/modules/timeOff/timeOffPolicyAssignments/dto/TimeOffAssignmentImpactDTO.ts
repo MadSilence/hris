@@ -42,5 +42,6 @@ export interface TimeOffAssignmentFirstPeriodDTO {
 export interface AffectedPersonDTO {
   userId: string;
   firstName: string | null;
+  preferredName: string | null;
   lastName: string | null;
 }

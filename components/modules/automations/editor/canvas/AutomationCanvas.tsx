@@ -33,7 +33,7 @@ import {
 } from "@/components/modules/automations/model/tree";
 import type { AutomationDefinition, AutomationStepType, StepSpec } from "@/models/automations";
 import { TokenText, useAutomationWords } from "../seams";
-import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
+import { useDocumentTemplates, useWhoSigns } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { cardKeyCommand, isTypingTarget, type CardCommand, type RunCardState } from "../state/editorLogic";
 import { edgeTypes, type ConnectorFlowEdge } from "./ConnectorEdge";
 import {
@@ -247,21 +247,14 @@ function CanvasInner(props: AutomationCanvasProps) {
   const [movingId, setMovingId] = React.useState<string | null>(null);
 
   // A signing step's meta is its template's: who signs in order and the days to sign.
-  const tSettings = useTranslations("automationsSettings");
+  const whoSigns = useWhoSigns();
   const hasSign = allSteps(definition).some((s) => s.type === "SIGN_DOCUMENT");
-  const { data: templates } = useDocumentTemplates(hasSign);
+  const { data: templates } = useDocumentTemplates(false, hasSign);
   const signMeta = (step: StepSpec): string | null => {
     if (step.type !== "SIGN_DOCUMENT") return null;
     const template = templates?.find((x) => x.id === step.documents?.[0]);
     if (!template) return null;
-    const signers = [...(template.signers ?? [])]
-      .sort((a, b) => (a.order ?? 1) - (b.order ?? 1))
-      .map((x, i) => {
-        const name = x.label?.trim() || tSettings(`sign.kind.${x.kind}`);
-        return i === 0 ? name : name.charAt(0).toLocaleLowerCase() + name.slice(1);
-      });
-    const who = signers.length === 0 ? "" : signers.length === 1 ? signers[0] : t("canvas.signersInOrder", { first: signers[0], then: signers.slice(1).join(", ") });
-    return t("canvas.signMeta", { signers: who, days: template.envelopeExpiryDays });
+    return t("canvas.signMeta", { signers: whoSigns(template).text, days: (template.published ?? template).envelopeExpiryDays });
   };
   // The words hook hands out a new object on every render; what the cards say is kept only when it changes, or the
   // nodes would be rebuilt — and React Flow's state set — on every render, for ever.

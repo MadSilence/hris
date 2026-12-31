@@ -96,6 +96,8 @@
     "closedBody": "It was canceled, declined or it ran out of time. There’s nothing to sign now.",
     "deadLink": "This link doesn’t work",
     "deadLinkBody": "It may be out of date or already used. Open the newest email from {company}, or ask them for a new link.",
+    "onlyThePerson": "Only {name} can sign this",
+    "onlyThePersonBody": "You are logged in as them. You can read the document, not sign or decline it.",
     "impersonating": "A signature is the person’s own act. Log in as yourself to sign."
   },
   "copy": {

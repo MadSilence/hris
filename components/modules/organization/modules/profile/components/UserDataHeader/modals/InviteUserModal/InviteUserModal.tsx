@@ -19,6 +19,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { DatePicker, dateToISO } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -147,7 +148,7 @@ export function InviteUserModal({
         <div className="space-y-4 py-2">
           {!hasEmail && (
             <div className="space-y-1.5">
-              <Label htmlFor="invite-email">{tAuth("fields.workEmail")}</Label>
+              <Label htmlFor="invite-email">{tAuth("fields.workEmail")}<RequiredMark /></Label>
               <Input
                 id="invite-email"
                 name="email"

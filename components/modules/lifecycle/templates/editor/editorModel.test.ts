@@ -141,6 +141,13 @@ describe("a draft task", () => {
     expect(draftReasonOf(item("x"))).toBeNull();
   });
 
+  it("is one whose document nobody can sign here, once the templates are known", () => {
+    const sign = item("x", { kind: "SIGN", templateId: "contract" });
+    expect(draftReasonOf(sign)).toBeNull();
+    expect(draftReasonOf(sign, new Set(["contract"]))).toBeNull();
+    expect(draftReasonOf(sign, new Set(["other"]))).toBe("DOCUMENT_NOT_SIGNABLE");
+  });
+
   it("is on the link page when it is the new person's and due before day 1", () => {
     expect(onLinkPage("ONBOARDING", item("x", { offsetDays: -3 }))).toBe(true);
     expect(onLinkPage("ONBOARDING", item("x", { dueKind: "BEFORE_START", offsetDays: null }))).toBe(true);

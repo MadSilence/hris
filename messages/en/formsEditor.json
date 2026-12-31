@@ -90,7 +90,7 @@
     "stars": "Stars",
     "lowLabel": "Label for 1",
     "highLabel": "Label for 5",
-    "endLabel": "Label (optional)"
+    "endLabel": "Label"
   },
   "field": {
     "find": "Find a field",

@@ -129,7 +129,7 @@ Overlap of approval rules: "Someone in two rules: picked people come first, then
 A person belongs to one department (decided) — see the tasks.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

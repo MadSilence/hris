@@ -36,7 +36,6 @@ jest.mock("@/components/modules/attendance/grid", () => ({
     </>
   ),
 }));
-jest.mock("@/components/modules/salary/page/SalaryTable", () => ({ profileTab: () => "/" }));
 jest.mock("@/components/audience/FilterPopover", () => ({ FilterPopover: () => null }));
 jest.mock("@/components/ui/SavedViews", () => ({
   ShareFilterChips: () => null, ShareViewButton: () => null, ShareViewPill: () => null, ViewsRow: () => null, shareChipClass: "",

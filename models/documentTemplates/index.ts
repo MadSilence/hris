@@ -70,6 +70,18 @@ export type DocumentTemplate = {
   writing: boolean;
 };
 
+/** Documents can be made from it: published, and not put away. */
+export const isTemplateInUse = (template: Pick<DocumentTemplate, "published" | "archivedAt">): boolean =>
+  Boolean(template.published) && !template.archivedAt;
+
+/** What can go out for signature: in use, signed by somebody, and signed in noddo rather than on paper. */
+export const canBeSigned = (template: Pick<DocumentTemplate, "published" | "archivedAt">): boolean =>
+  isTemplateInUse(template) && (template.published?.signers.length ?? 0) > 0 && !template.published?.requiresQes;
+
+/** The guests a published template asks to sign, in their order. */
+export const guestsOf = (template: DocumentTemplate | null): TemplateSigner[] =>
+  (template?.published?.signers ?? []).filter((signer) => signer.kind === "GUEST");
+
 export const LEFT_OUT_KINDS = [
   "IMAGES",
   "HEADER",

@@ -1,11 +1,4 @@
-import { dateToISO, isoToDate } from "@/lib/date";
-
-/** `yyyy-MM-dd` moved by a number of days, through local dates (no UTC shift across a DST change). */
-const addDays = (iso: string, days: number) => {
-  const d = isoToDate(iso);
-  d.setDate(d.getDate() + days);
-  return dateToISO(d);
-};
+import { addDays, dateToISO, isoToDate } from "@/lib/date";
 
 /** The same day of the month a number of months away, kept inside that month (31 Jan → 28 Feb). */
 const addMonths = (iso: string, months: number) => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { saveBlob } from "@/lib/saveBlob";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
@@ -74,12 +75,7 @@ export function SignedCopy({ token, company, logoUrl }: { token: string; company
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
-      const url = URL.createObjectURL(await r.blob());
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "signed.pdf";
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+      saveBlob(await r.blob(), "signed.pdf");
     } catch (error) {
       if (isRefusal(error)) setFailed(true);
       else showError(error);

@@ -1,5 +1,5 @@
 import type { Task } from "@/models/lifecycle";
-import { momentDay, type WeekDayIndex } from "@/lib/date";
+import { type WeekDayIndex, addDays } from "@/lib/date";
 
 /**
  * Where a task sits: four columns (Overdue, Today, Tomorrow, This week to Sunday), then Coming up grouped by next
@@ -21,17 +21,6 @@ export type TaskBuckets = {
 };
 
 const utc = (iso: string): Date => new Date(`${iso.slice(0, 10)}T00:00:00Z`);
-
-/** The day `days` after `iso` (before, when negative). */
-export const addDays = (iso: string, days: number): string => {
-  const d = utc(iso);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-
-/** Whole days from `from` to `to`. */
-export const daysBetween = (from: string, to: string): number =>
-  Math.round((utc(to).getTime() - utc(from).getTime()) / 86_400_000);
 
 /** The last day of `iso`'s week in a company whose week starts on `weekStartsOn` (0 = Sunday) — the day itself when it is. */
 export const weekEndOf = (iso: string, weekStartsOn: WeekDayIndex = 1): string => {
@@ -112,18 +101,3 @@ export const bucketTasks = (tasks: Task[], today: string, weekStartsOn: WeekDayI
 };
 
 export const comingUpCount = (groups: ComingUpGroup[]): number => groups.reduce((n, g) => n + g.tasks.length, 0);
-
-/**
- * Done tasks grouped by the month they were done in, the latest first as the server sends them: "This month" for
- * `today`'s month, then each month by name — another year carries its year (the Completed list).
- */
-export const groupByMonth = (tasks: Task[]): { month: string; tasks: Task[] }[] => {
-  const groups: { month: string; tasks: Task[] }[] = [];
-  for (const task of tasks) {
-    const month = task.completedAt ? momentDay(task.completedAt).slice(0, 7) : "";
-    const last = groups[groups.length - 1];
-    if (last && last.month === month) last.tasks.push(task);
-    else groups.push({ month, tasks: [task] });
-  }
-  return groups;
-};

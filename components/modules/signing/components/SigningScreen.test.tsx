@@ -69,6 +69,17 @@ describe("the signing screen (documents-signing)", () => {
     await waitFor(() => expect(screen.getByRole("document", { name: "Employment contract 2026" })).toBeInTheDocument());
   });
 
+  it("lets somebody logged in as the signer only read", () => {
+    const e = envelope();
+    render(
+      <SigningScreen party={{ kind: "member", envelopeId: e.id }} envelope={e} youSignerId="meryem" senderName="Lena Novak"
+                     backHref="/dashboard" backLabel="Back to Home" impersonated />,
+    );
+    expect(screen.getByText("Only Meryem Alaoui can sign this")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Sign/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Decline" })).not.toBeInTheDocument();
+  });
+
   it("Sign sends the code to the signer's email and asks for it", async () => {
     screenFor(envelope());
     fireEvent.click(screen.getByRole("button", { name: /Sign/ }));
@@ -158,6 +169,21 @@ describe("the code step", () => {
     expect(screen.getByLabelText("Digit 1")).toHaveValue("0");
     expect(actions.checkSigningCodeAction).toHaveBeenCalledWith({ kind: "member", envelopeId: "env-1" }, "000000", expect.any(String));
     expect(actions.signAction).not.toHaveBeenCalled();
+  });
+
+  it("an expired code says so, and a new one starts with empty boxes", async () => {
+    (actions.checkSigningCodeAction as jest.Mock).mockImplementation(async () => ({
+      status: "ERROR", code: "AUTH00023", errorMessage: "This code has expired. Send a new one.",
+    }));
+    screenFor(envelope());
+    fireEvent.click(screen.getByRole("button", { name: /Sign/ }));
+    await screen.findByText("Check your email");
+    fireEvent.change(screen.getByLabelText("Digit 1"), { target: { value: "123456" } });
+    expect(await screen.findByText("This code has expired. Send a new one.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Send a new code" }));
+    await waitFor(() => expect(screen.getByLabelText("Digit 1")).toHaveValue(""));
+    expect(screen.queryByText("This code has expired. Send a new one.")).not.toBeInTheDocument();
   });
 });
 

@@ -1,13 +1,14 @@
 import * as React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { TaskDialog } from "./TaskDialog";
-import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
+import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
+import { showSuccess } from "@/lib/errors/errorToast";
 import { aTask } from "@/test/fixtures/lifecycleProcess";
 import type { Task, TaskResult } from "@/models/lifecycle";
 
 jest.mock("@/components/modules/signing/hooks/useSigning", () => ({ useEnvelopesForPerson: () => ({ data: [] }) }));
 jest.mock("@/components/modules/signing/actions/senderActions", () => ({ remindSigningAction: jest.fn() }));
-jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAttributesAction", () => ({ updateUserAttributesAction: jest.fn() }));
+jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction", () => ({ updateUserAction: jest.fn() }));
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({ decideAutomationApprovalAction: jest.fn() }));
 jest.mock("@/components/modules/personalDocuments/services/documentService", () => ({
   documentService: { uploadPersonalDocument: jest.fn() },
@@ -202,7 +203,7 @@ describe("TaskDialog", () => {
       kind: "FILL_FIELDS", title: "Add your home address", canComplete: true, processId: null, processType: null,
       source: "HOME_ADDRESS", fields: [address], ...over,
     });
-    const save = updateUserAttributesAction as jest.Mock;
+    const save = updateUserAction as jest.Mock;
 
     beforeEach(() => save.mockReset().mockResolvedValue({ status: "SUCCESS" }));
 
@@ -225,7 +226,7 @@ describe("TaskDialog", () => {
       fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
       await waitFor(() => expect(handlers.onClose).toHaveBeenCalled());
       expect(save).toHaveBeenCalledWith({
-        userId: "anna", values: { home: [{ city: "Vilnius", line2: "Flat 4", country: "LT" }] },
+        userId: "anna", attributes: { home: [{ city: "Vilnius", line2: "Flat 4", country: "LT" }] },
       });
     });
 
@@ -243,7 +244,7 @@ describe("TaskDialog", () => {
   });
 
   describe("optional fields", () => {
-    const save = updateUserAttributesAction as jest.Mock;
+    const save = updateUserAction as jest.Mock;
     const nickname = { id: "nick", name: "Nickname", type: "TEXT", filled: false, isRequired: false, options: [] };
     beforeEach(() => save.mockReset().mockResolvedValue({ status: "SUCCESS" }));
 
@@ -252,6 +253,15 @@ describe("TaskDialog", () => {
       fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
       await waitFor(() => expect(handlers.onComplete).toHaveBeenCalled());
       expect(save).not.toHaveBeenCalled();
+    });
+
+    it("one that needs approval is saved, and said to be waiting", async () => {
+      const handlers = open(aTask({ kind: "FILL_FIELDS", canComplete: true, fields: [{ ...nickname, asks: true }] }));
+      fireEvent.change(screen.getByLabelText("Nickname"), { target: { value: "Ann" } });
+      fireEvent.click(screen.getByRole("button", { name: "Save and mark done" }));
+      await waitFor(() => expect(handlers.onClose).toHaveBeenCalled());
+      expect(save).toHaveBeenCalledWith({ userId: "anna", attributes: { nick: "Ann" } });
+      expect(showSuccess).toHaveBeenCalledWith("Saved. Nickname is waiting for approval");
     });
 
     it("a required one still has to be given", () => {

@@ -20,7 +20,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { useShortDates } from "@/lib/date";
+import { useShortDates, isoToday, momentDay } from "@/lib/date";
 import { noteLinkPath, type Note } from "@/models/notes";
 import {
   createNoteAction,
@@ -41,11 +41,6 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 /** "First 3, then Show 2 more pinned". */
 const PINNED_SHOWN = 3;
 const SEARCH_DEBOUNCE_MS = 250;
-
-const localDay = (iso: string): string => {
-  const d = new Date(iso);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 
 /** The hairline label of a group: "Pinned", "Today", "Thu, 19 Nov". */
 const GroupLabel: React.FC<{ children: React.ReactNode }> = ({ children }) => (
@@ -236,15 +231,15 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   };
 
   // ── groups ──
-  const today = localDay(new Date().toISOString());
+  const today = isoToday();
   const dayLabel = (iso: string): string => {
-    if (localDay(iso) === today) return t("list.today");
+    if (momentDay(iso) === today) return t("list.today");
     return dates.date(iso, { weekday: true });
   };
   const days = React.useMemo(() => {
     const out: { day: string; notes: Note[] }[] = [];
     for (const note of items) {
-      const day = localDay(note.createdAt);
+      const day = momentDay(note.createdAt);
       const last = out[out.length - 1];
       if (last && last.day === day) last.notes.push(note);
       else out.push({ day, notes: [note] });

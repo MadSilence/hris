@@ -1,5 +1,6 @@
 "use client";
 
+import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {
@@ -170,6 +171,6 @@ export const useInvalidateReviews = () => {
     queryClient.invalidateQueries({ queryKey: reviewQueryKeys.calibrationsRoot }),
     queryClient.invalidateQueries({ queryKey: reviewQueryKeys.calibrationRoot }),
     queryClient.invalidateQueries({ queryKey: reviewQueryKeys.resultsRoot }),
-    queryClient.invalidateQueries({ queryKey: ["MY_TASKS"] }),
+    queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
   ]);
 };

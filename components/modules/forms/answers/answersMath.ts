@@ -1,14 +1,8 @@
+import { daysBetween } from "@/lib/date";
 import type { AnswerCount, FileAnswer, QuestionSummary, Sending, SendingPerson } from "@/models/forms";
 
 /** A whole per cent; nothing of nothing is 0, not NaN. */
 export const percent = (part: number, whole: number): number => (whole > 0 ? Math.round((part / whole) * 100) : 0);
-
-/** Days from one ISO day to another, counted on the calendar, not in hours. */
-export const daysBetween = (fromIso: string, toIso: string): number => {
-  const [fy, fm, fd] = fromIso.slice(0, 10).split("-").map(Number);
-  const [ty, tm, td] = toIso.slice(0, 10).split("-").map(Number);
-  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
-};
 
 export type DueWhen = { kind: "today" } | { kind: "tomorrow" } | { kind: "inDays"; days: number } | { kind: "passed" };
 

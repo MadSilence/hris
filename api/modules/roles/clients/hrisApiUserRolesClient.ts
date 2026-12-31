@@ -11,10 +11,6 @@ export class HrisApiUserRolesClient {
     return hrisApiClient.get<RoleDTO[]>(`${this.USERS_BASE}/${userId}/roles`);
   }
 
-  public async assignRole(userId: string, roleId: string): Promise<void> {
-    await hrisApiClient.post<void>(`${this.USERS_BASE}/${userId}/roles/assign`, { roleId });
-  }
-
   /** Gives and takes together: a refusal of any role leaves the person's roles as they were. */
   public async changeRoles(userId: string, give: string[], take: string[]): Promise<void> {
     await hrisApiClient.post<void>(`${this.USERS_BASE}/${userId}/roles/change`, { give, take });

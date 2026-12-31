@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -24,11 +25,11 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
-import { requiresFile, type Ref, type Task, type TaskSource } from "@/models/lifecycle";
+import { type Ref, type Task, type TaskSource } from "@/models/lifecycle";
 
 /** The first name a card says: the server's, else the first word of the name. */
 export const firstNameOf = (ref: Pick<Ref, "name" | "firstName"> | null | undefined): string =>
-  ref?.firstName?.trim() || (ref?.name ?? "").trim().split(/\s+/)[0] || "";
+  ref?.firstName?.trim() || firstWordOf(ref?.name);
 
 export const Face: React.FC<{ person: Ref | null | undefined; size?: 18 | 20; className?: string }> = ({ person, size = 18, className }) => (
   <PersonAvatar
@@ -63,10 +64,6 @@ export const useSourceLabel = () => {
   return (source: TaskSource | undefined): string | null =>
     !source || source === "MANUAL" || source === "HOME_ADDRESS" ? null : t(`source.${source}`);
 };
-
-/** A task closed in one tick, with nothing to fill, attach or answer; any other opens its window. */
-export const isOneTick = (task: Task): boolean =>
-  (task.kind === "TODO" && !requiresFile(task)) || task.kind === "ACKNOWLEDGE";
 
 /**
  * The left slot: a tick where the reader can do the task; the assignee's face where somebody else does it; an

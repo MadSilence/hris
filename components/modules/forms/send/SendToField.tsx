@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Cancel01Icon, FilterHorizontalIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
@@ -98,7 +99,7 @@ export const SendToField: React.FC<{
   return (
     <div className="flex flex-col gap-2">
       <label htmlFor={fieldId} className="text-label font-medium text-primary">
-        {t("send.to")}
+        {t("send.to")}<RequiredMark />
       </label>
       <div ref={rowRef} className={cn("flex items-start gap-2", stacked && "flex-wrap")}>
         <div className={cn("min-w-0 flex-1", stacked && "basis-full")}>

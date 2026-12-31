@@ -94,7 +94,7 @@ Exact values of every element (position, size, font, colour with its token, bord
 The country list has 37 countries: Albania, Austria, Belgium, Bulgaria, Croatia, Cyprus, Czechia, Denmark, Estonia, Finland, France, Georgia, Germany, Greece, Hungary, Ireland, Italy, Latvia, Lithuania, Luxembourg, Malta, Moldova, Montenegro, Netherlands, Norway, Poland, Portugal, Romania, Serbia, Slovakia, Slovenia, Spain, Sweden, Switzerland, Ukraine, United Kingdom, United States. Decided by Ulia on 22 Dec: no Russia, Belarus, Armenia, Azerbaijan, Kazakhstan, Kyrgyzstan, Tajikistan, Turkmenistan, Uzbekistan, Iceland; Kosovo, North Macedonia, Bosnia and Herzegovina not at first. Every country in the list has its set ready at launch — no placeholders. The policies inside the sample sets (names, numbers of days) are sample data; the real sets come from the country research.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

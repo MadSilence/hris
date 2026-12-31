@@ -1,5 +1,5 @@
 import { EVERYONE_AUDIENCE, type HubAudience, type PostEdit, type PostWrite } from "@/models/hub";
-import { dateToISO } from "@/lib/date";
+import { isoToday, momentTyped, nextDay, typedMoment } from "@/lib/date";
 import { EMPTY_DOC, isEmptyDoc, parseDoc, serializeDoc } from "../../document/doc";
 
 /** What the post editor holds while the author writes. Posts have no type. */
@@ -50,23 +50,18 @@ export const validatePost = (draft: PostDraft): PostErrors => (draft.title.trim(
 /** A schedule needs a date and a time in the future. */
 export const validateSchedule = (date: string, time: string, now: Date = new Date()): PostErrors["publishAt"] | undefined => {
   if (!date || !/^\d{2}:\d{2}$/.test(time)) return "required";
-  return new Date(`${date}T${time}:00`).getTime() <= now.getTime() ? "past" : undefined;
+  return momentTyped(date, time).getTime() <= now.getTime() ? "past" : undefined;
 };
 
 /** What Schedule opens on: the time the post already has while it is ahead, or tomorrow at nine. */
 export const scheduleStart = (publishAt: string | null, now: Date = new Date()): { date: string; time: string } => {
   const set = publishAt ? new Date(publishAt) : null;
-  if (set && set.getTime() > now.getTime()) {
-    const two = (n: number) => String(n).padStart(2, "0");
-    return { date: dateToISO(set), time: `${two(set.getHours())}:${two(set.getMinutes())}` };
-  }
-  const tomorrow = new Date(now);
-  tomorrow.setDate(tomorrow.getDate() + 1);
-  return { date: dateToISO(tomorrow), time: "09:00" };
+  if (set && set.getTime() > now.getTime()) return typedMoment(set);
+  return { date: nextDay(isoToday(now)), time: "09:00" };
 };
 
-/** The moment to send: the author's local date and time, as an instant with its offset. */
-export const publishAtOf = (date: string, time: string): string => new Date(`${date}T${time}:00`).toISOString();
+/** The moment to send: the date and time on the author's clock, as an instant. */
+export const publishAtOf = (date: string, time: string): string => momentTyped(date, time).toISOString();
 
 /** Typed text, a title, a cover — anything the author would lose by closing. */
 export const isPostDirty = (draft: PostDraft, initial: PostDraft): boolean =>

@@ -3,17 +3,16 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
-import { useShortDates, momentDay } from "@/lib/date";
+import { addDays, useShortDates, momentDay } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import type { Task } from "@/models/lifecycle";
-import { lifecycleQueryKeys, useMyTasks } from "@/components/modules/lifecycle/hooks";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
-import { isoDateInZone } from "@/lib/zonedTime";
+import { isOneTick, type Task } from "@/models/lifecycle";
+import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { useMyTasks } from "@/components/modules/lifecycle/hooks";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import {
   BigNumber,
   TWO_LINE_ROW,
@@ -27,16 +26,6 @@ import {
 import type { HomeWidgetProps } from "./catalogue";
 import { homePlaceOf } from "./waitingOnYouDeck";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
-
-/** A task Home can close in one tick: nothing to fill, attach or answer. Everything else opens on /tasks. */
-export const TICKABLE_KINDS = new Set<Task["kind"]>(["TODO", "ACKNOWLEDGE"]);
-
-const addDays = (iso: string, days: number) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 
 /** Overdue: past the due date and still open. `dueReached` alone is also true on the due day itself. */
 export const isOverdueTask = (task: Pick<Task, "dueReached" | "dueDate">, today: string): boolean =>
@@ -54,7 +43,7 @@ const byDue = (a: Task, b: Task) => {
 /** Ticks a task done, held on the server with Undo; the server already reads it as done, so re-reading the lists is enough. */
 export const useTickTask = () => {
   const t = useTranslations("home");
-  const queryClient = useQueryClient();
+  const invalidate = useInvalidateTasks();
   return (task: Task, back?: { onTakenBack: () => void; onSettled: () => void }): Promise<boolean> =>
     holdWithUndo({
       ...back,
@@ -63,11 +52,7 @@ export const useTickTask = () => {
       // A task ticked on Home has nothing attached.
       payload: { documentId: null },
       message: t("myTasks.done"),
-      invalidate: () =>
-        Promise.all([
-          queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
-          queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] }),
-        ]),
+      invalidate,
     });
 };
 
@@ -98,7 +83,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
   const router = useRouter();
-  const settings = useUserSettings();
+  const today = useCompanyToday();
   const query = useMyTasks(true);
   const tickTask = useTickTask();
   // Ticked and on its way to the server; done once the hold answers and the list is read again.
@@ -113,7 +98,6 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
       }),
     );
   };
-  const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const { userId } = useCurrentUser();
   const weekAgo = addDays(today, -6);
   const weekAhead = addDays(today, 7);
@@ -183,7 +167,7 @@ export const MyTasksWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
         : from
           ? t("myTasks.from", { when, from })
           : when;
-    const tickable = TICKABLE_KINDS.has(task.kind) && task.status !== "WAITING";
+    const tickable = isOneTick(task) && task.status !== "WAITING";
     return (
       <li key={task.id} className="flex items-center gap-2.5 py-[9px]">
         <TaskCheck

@@ -97,7 +97,6 @@ export class HrisApiSigningService {
 
   updateDetails = (documentId: string, body: { expiresOn?: string | null; clearExpiresOn?: boolean; description?: string | null }) =>
     hrisApiSigningClient.updateDetails(documentId, body);
-  templates = async () => hrisApiSigningClient.templates();
   request = (body: DocumentRequestPayload) => hrisApiSigningClient.request(body);
   noteFields = (body: NoteFieldsPayload) => hrisApiSigningClient.noteFields(body);
   uploadForRequest = (taskId: string, file: File, expiresOn: string | null) =>

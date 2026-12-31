@@ -31,12 +31,17 @@ export const dateToISO = (date: Date): string =>
 /** `yyyy-MM-dd` → local midnight. */
 export const isoToDate = (iso: string): Date => new Date(`${iso}T00:00:00`);
 
+const DAY_MS = 86_400_000;
+const utcDay = (iso: string): number => Date.parse(`${iso.slice(0, 10)}T00:00:00Z`);
+
+/** The `yyyy-MM-dd` `days` after another (before it, when negative). */
+export const addDays = (iso: string, days: number): string => new Date(utcDay(iso) + days * DAY_MS).toISOString().slice(0, 10);
+
 /** The day after a `yyyy-MM-dd`. */
-export const nextDay = (iso: string): string => {
-  const date = isoToDate(iso);
-  date.setDate(date.getDate() + 1);
-  return dateToISO(date);
-};
+export const nextDay = (iso: string): string => addDays(iso, 1);
+
+/** Whole days from one `yyyy-MM-dd` to another. */
+export const daysBetween = (from: string, to: string): number => Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
 
 /** Minutes from midnight as a clock's text: 540 → `09:00`; past a day's end it stays at `23:59`. */
 export const clockOfMinutes = (minutes: number): string => {
@@ -58,12 +63,65 @@ export const parseMoment = (value: string | Date): Date => {
   return new Date(HAS_ZONE.test(text) || !text.includes("T") ? text : `${text}Z`);
 };
 
+/** The zone when the browser knows it: a stored one that has left the tz database must not break the page. */
+export const knownZone = (zone: string | null | undefined): string | undefined => {
+  if (!zone) return undefined;
+  try {
+    dateTimeFormat("en-GB", { timeZone: zone });
+    return zone;
+  } catch {
+    return undefined;
+  }
+};
+
+/** The calendar day of a moment in a zone, `yyyy-MM-dd`; the browser's day without one it knows. */
+export const dayIn = (at: Date, zone: string | null | undefined): string => {
+  const timeZone = knownZone(zone);
+  if (!timeZone) return dateToISO(at);
+  const { day, month, year } = numericParts(at, timeZone);
+  return `${year}-${month}-${day}`;
+};
+
+/** The zone moments are read in: the reader's own, else the company's. Undefined is the browser's, until either is known. */
+const readerZone = (): string | undefined => knownZone(preferences.timeZone) ?? knownZone(preferences.companyTimeZone);
+
 /** The reader's `yyyy-MM-dd` of a moment from the API; a bare calendar date comes back as it was. */
 export const momentDay = (value: string): string => {
   const text = value.trim();
   if (CALENDAR_DATE.test(text)) return text;
   const date = parseMoment(text);
-  return Number.isNaN(date.getTime()) ? text.slice(0, 10) : dateToISO(date);
+  return Number.isNaN(date.getTime()) ? text.slice(0, 10) : dayIn(date, readerZone());
+};
+
+/** Rows by the month of the reader's clock (`yyyy-MM`), in the order they come; "" for a row with no moment. */
+export const byMonth = <T>(rows: T[], momentOf: (row: T) => string | null | undefined): { month: string; rows: T[] }[] => {
+  const groups: { month: string; rows: T[] }[] = [];
+  for (const row of rows) {
+    const at = momentOf(row);
+    const month = at ? momentDay(at).slice(0, 7) : "";
+    const last = groups[groups.length - 1];
+    if (last && last.month === month) last.rows.push(row);
+    else groups.push({ month, rows: [row] });
+  }
+  return groups;
+};
+
+const clockIn = (at: Date, zone: string | undefined): string =>
+  dateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", ...(zone ? { timeZone: zone } : {}) }).format(at);
+
+/** A moment as the reader would type it: their day and `HH:mm`. */
+export const typedMoment = (at: Date): { date: string; time: string } => ({ date: dayIn(at, readerZone()), time: clockIn(at, readerZone()) });
+
+/** The moment the reader's clock shows this day and `HH:mm` — the inverse of {@link typedMoment}. */
+export const momentTyped = (date: string, time: string): Date => {
+  const wanted = Date.parse(`${date}T${time}:00Z`);
+  const drift = (at: number) => {
+    const shown = typedMoment(new Date(at));
+    return wanted - Date.parse(`${shown.date}T${shown.time}:00Z`);
+  };
+  // Twice: the first guess may stand on the other side of a clock change.
+  const near = wanted + drift(wanted);
+  return new Date(near + drift(near));
 };
 
 /** `yyyy-MM-dd` from separate numbers (the month as in `Date`, zero-based). */
@@ -153,16 +211,7 @@ export const resetDisplayPreferences = (): void => {
  * (leave, going out sick), use `useCompanyToday`.
  */
 export const isoToday = (now: Date = new Date()): string => {
-  const timeZone = preferences.timeZone ?? preferences.companyTimeZone;
-  if (!timeZone) return dateToISO(now);
-  try {
-    const parts = new Intl.DateTimeFormat("en-GB", { timeZone, year: "numeric", month: "numeric", day: "numeric" }).formatToParts(now);
-    const part = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((p) => p.type === type)?.value);
-    return partsToISO(part("year"), part("month") - 1, part("day"));
-  } catch {
-    // A stored zone that has left the tz database must not break the page.
-    return dateToISO(now);
-  }
+  return dayIn(now, readerZone());
 };
 
 /** The same day as a local date, for the calendar maths that takes one. */
@@ -235,7 +284,7 @@ export type DateFormatter = (value: string | Date | null | undefined, options?: 
 
 /**
  * A date as a person reads it — the one place a display format is chosen. A calendar date is never moved by a zone;
- * only an instant is. Pass `language` during render ({@link useDateFormatter}, or `languageOf(await getLocale())` on
+ * only a moment is, and a moment is a string from the API: a `Date` is the day its own components name. Pass `language` during render ({@link useDateFormatter}, or `languageOf(await getLocale())` on
  * the server); without it the language comes from `LocaleBridge`, right only for browser code outside React.
  */
 export const formatDisplayDate: DateFormatter = (value, options) => {
@@ -243,12 +292,12 @@ export const formatDisplayDate: DateFormatter = (value, options) => {
 
   // A bare `yyyy-MM-dd` is a calendar date, not an instant: parsing it through `new Date` reads it
   // as midnight UTC and shows the previous day to anyone west of Greenwich.
-  const isCalendarDate = typeof value === "string" && CALENDAR_DATE.test(value.trim());
+  const isMoment = typeof value === "string" && !CALENDAR_DATE.test(value.trim());
   const date = parseMoment(value);
 
   if (Number.isNaN(date.getTime())) return typeof value === "string" ? value : "";
 
-  const zone = isCalendarDate ? undefined : preferences.timeZone ?? undefined;
+  const zone = isMoment ? readerZone() : undefined;
   const shape = styleParts(options?.dateStyle ?? preferences.dateStyle).numeric;
   // A reader who chose "16 Dec 2026" reads words where a table would write digits.
   const style = options?.style === "numeric" || !options?.style ? (shape === "WORDS" ? "medium" : "numeric") : options.style;
@@ -413,7 +462,12 @@ export type ShortDateOptions = {
   dateStyle?: DateStyle;
 };
 
-const toCalendarDate = parseMoment;
+/** The day a value falls on, as a local date: a moment's by the reader's clock, a `Date`'s its own. */
+const toCalendarDate = (value: string | Date): Date => {
+  if (value instanceof Date) return value;
+  const at = parseMoment(value);
+  return Number.isNaN(at.getTime()) ? at : isoToDate(momentDay(value));
+};
 
 const monthName = (date: Date, locale: string, width: "short" | "long" = "short") =>
   threeLetterMonths(dateTimeFormat(locale, { month: width }).format(date).replace(/\.$/, ""));
@@ -600,15 +654,16 @@ export const formatAgo = (
   const minutes = Math.floor((now.getTime() - at.getTime()) / 60_000);
   if (minutes < 60) return labels.minutes(Math.max(minutes, 1));
   if (minutes < 60 * 24) return labels.hours(Math.floor(minutes / 60));
-  const days = calendarDaysBetween(at, now);
+  const day = dayIn(at, readerZone());
+  const days = daysBetween(day, dayIn(now, readerZone()));
   if (days <= 1) return labels.yesterday;
-  if (days < 7) return weekdayName(at, shapes(options).locale);
-  return formatShortDate(at, { language: options?.language, dateStyle: options?.dateStyle, today: now });
+  if (days < 7) return weekdayName(isoToDate(day), shapes(options).locale);
+  return formatShortDate(day, { language: options?.language, dateStyle: options?.dateStyle, today: now });
 };
 
 /**
  * A time of day on the company's clock: 12-hour for a US company on an English page, else 24-hour (backend twin:
- * `DateStyle.time`). Without `timeZone`, the browser's zone.
+ * `DateStyle.time`). Without `timeZone`, the reader's zone.
  */
 export type TimeOptions = { language?: string; dateStyle?: DateStyle; timeZone?: string | null; withZone?: boolean };
 
@@ -622,8 +677,11 @@ export const formatTime = (value: string | Date | null | undefined, options?: Ti
   if (value == null || value === "") return "";
   const date = parseMoment(value);
   if (Number.isNaN(date.getTime())) return "";
+  return clockText(date, knownZone(options?.timeZone) ?? readerZone(), options);
+};
+
+const clockText = (date: Date, zone: string | undefined, options?: TimeOptions): string => {
   const twelve = twelveHourClock(options);
-  const zone = options?.timeZone ?? undefined;
   return dateTimeFormat(wordsLocale(options?.dateStyle, options?.language), {
     hour: "numeric",
     minute: "2-digit",
@@ -641,8 +699,7 @@ export const formatTimeOfDay = (value: string | null | undefined, options?: Omit
   if (value == null || value === "") return "";
   const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(value.trim());
   if (!match) return value;
-  const date = new Date(2000, 0, 1, Number(match[1]), Number(match[2]));
-  return formatTime(date, options);
+  return clockText(new Date(2000, 0, 1, Number(match[1]), Number(match[2])), undefined, options);
 };
 
 /** {@link formatTime} and {@link formatTimeOfDay} in the page's language and the company's clock — for render. */

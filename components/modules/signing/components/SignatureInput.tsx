@@ -10,6 +10,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 import { cn } from "@/lib/cn";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -131,7 +132,7 @@ export const SignatureInput = React.forwardRef<
       {mode === "type" ? (
         <>
           <div className="mt-3.5 flex flex-col gap-1.5">
-            <Label htmlFor="signature-name">{t("signature.fullName")}</Label>
+            <Label htmlFor="signature-name">{t("signature.fullName")}<RequiredMark /></Label>
             <Input id="signature-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
           </div>
           <div className="mt-2.5 flex flex-col gap-0.5 rounded-card bg-mist px-3.5 py-3">

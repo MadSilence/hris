@@ -497,10 +497,9 @@ const humanise = (code: string | null): string => {
  */
 const formatWhen = (
   iso: string,
-  date: (value: Date) => string,
-  time: (value: Date) => string,
+  date: (value: string) => string,
+  time: (value: string) => string,
 ): string => {
-  const at = parseMoment(iso);
-  if (Number.isNaN(at.getTime())) return iso;
-  return `${date(at)}, ${time(at)}`;
+  if (Number.isNaN(parseMoment(iso).getTime())) return iso;
+  return `${date(iso)}, ${time(iso)}`;
 };

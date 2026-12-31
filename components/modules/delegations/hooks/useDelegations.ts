@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { DelegationsDTO, PersonDelegateDTO } from "@/api/modules/delegations/dto";
 
@@ -14,11 +14,6 @@ export const useDelegations = (enabled = true) => {
     queryFn: () => internalApiClient.get<DelegationsDTO>("/me/delegations"),
     enabled,
   });
-};
-
-export const useInvalidateDelegations = () => {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: DELEGATIONS_QK });
 };
 
 export const personDelegateQK = (userId: string) => ["PERSON_DELEGATE", userId] as const;

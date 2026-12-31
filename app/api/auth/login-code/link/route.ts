@@ -2,13 +2,11 @@ import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { setMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
-import { rememberCompany } from "@/api/modules/companyAddress";
-import { secondStepPath } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/sso";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
-import { EMAIL_CODE_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
-import { APP_HOME, companyOfRequest, requestOrigin } from "@/lib/companyAddress";
+import { EMAIL_CODE_COOKIE, LOGIN_NEXT_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
+import { companyOfRequest, requestOrigin } from "@/lib/companyAddress";
 
 /**
  * `GET <company>/api/auth/login-code/link?token=…` — "Log in with one click" in the login-code email. It works only in the browser that
@@ -20,22 +18,18 @@ export const GET = async (req: NextRequest) => {
   const to = (path: string) => NextResponse.redirect(new URL(path, origin), 303);
   if (!company) return to("/login");
   const store = await cookies();
+  const returnTo = store.get(LOGIN_NEXT_COOKIE)?.value;
   try {
     const result = await hrisAuthSessionService.loginCodeLogIn(
       { subdomain: company, linkToken: req.nextUrl.searchParams.get("token") ?? "", browserToken: store.get(EMAIL_CODE_COOKIE)?.value ?? "" },
       store.get(TRUSTED_DEVICE_COOKIE)?.value,
     );
-    if (result.kind === "mfa") {
-      const res = to(secondStepPath(result.mfa, APP_HOME));
-      setMfaChallengeCookie(res, result.challengeToken, result.mfa);
-      return res;
-    }
-    const res = to(APP_HOME);
-    setSessionCookies(res, result.tokens);
-    rememberCompany(res, company);
+    const res = endSignIn(result, { company, returnTo, answer: to });
+    res.cookies.set({ name: LOGIN_NEXT_COOKIE, value: "", httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });
     return res;
   } catch (error) {
     const otherBrowser = error instanceof ApiError && error.code === errorCodes.auth.EMAIL_CODE_OTHER_BROWSER;
-    return to(otherBrowser ? "/login?code=other-browser" : "/login?code=expired");
+    const next = returnTo ? `&next=${encodeURIComponent(returnTo)}` : "";
+    return to(`/login?code=${otherBrowser ? "other-browser" : "expired"}${next}`);
   }
 };

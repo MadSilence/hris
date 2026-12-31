@@ -13,7 +13,6 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useRejectTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest";
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
@@ -114,7 +113,7 @@ export const DeclineLeaveDialog: React.FC<{
         <form noValidate className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void decline(); }}>
           <div>
             <Label htmlFor={commentId} className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-              {t("decline.comment")}<OptionalMark />
+              {t("decline.comment")}
             </Label>
             <Textarea
               maxLength={LEAVE_TEXT_MAX}

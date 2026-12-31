@@ -111,7 +111,7 @@ const sameOrEmptied = (value: string, before: string) => value === before || val
 
 const textInput = (type?: "email"): React.FC<EditorProps<string>> => {
   const TextInput: React.FC<EditorProps<string>> = ({ label, value, onChange, invalid }) => (
-    <Input type={type} aria-label={label} aria-invalid={invalid || undefined} value={value} onChange={(e) => onChange(e.target.value)} />
+    <Input type={type} maxLength={type ? undefined : 255} aria-label={label} aria-invalid={invalid || undefined} value={value} onChange={(e) => onChange(e.target.value)} />
   );
   return TextInput;
 };

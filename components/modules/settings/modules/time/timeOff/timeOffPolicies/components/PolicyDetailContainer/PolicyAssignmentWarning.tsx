@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { displayName, type NameParts } from "@/models/user/personName";
 import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact/useTimeOffAssignmentImpact";
 
 type Props = {
@@ -15,12 +16,12 @@ type Props = {
 const NAMES_SHOWN = 5;
 
 const names = (
-  people: { firstName?: string | null; lastName?: string | null }[],
+  people: NameParts[],
   t: ReturnType<typeof useTranslations<"timeOff">>,
 ): string => {
   const shown = people
     .slice(0, NAMES_SHOWN)
-    .map((p) => `${p.firstName ?? ""} ${p.lastName ?? ""}`.trim())
+    .map(displayName)
     .filter(Boolean);
   const rest = people.length - shown.length;
   return rest > 0 ? t("policies.assignmentWarning.namesMore", { names: shown.join(", "), rest }) : shown.join(", ");

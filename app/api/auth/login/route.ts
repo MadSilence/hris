@@ -1,9 +1,8 @@
+import { endSignIn } from "@/api/modules/sso";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { authRoutes } from "@/api/modules/auth/routes/authRoutes";
-import { setMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
-import { rememberCompany } from "@/api/modules/companyAddress";
 import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest } from "@/lib/companyAddress";
 
@@ -24,15 +23,10 @@ export const POST = withErrorMiddleware(async (req) => {
         subdomain,
     }, trustedDevice);
 
-    if (result.kind === "mfa") {
-        const res = NextResponse.json({ ok: true, next: "mfa", mfa: result.mfa }, { status: 200 });
-        setMfaChallengeCookie(res, result.challengeToken, result.mfa);
-        return res;
-    }
-
-    // Both tokens: the refresh token arrives as a `Set-Cookie` addressed to this server; without it nothing renews.
-    const res = NextResponse.json({ ok: true }, { status: 200 });
-    setSessionCookies(res, result.tokens);
-    rememberCompany(res, subdomain);
-    return res;
+    return endSignIn(result, {
+        company: subdomain,
+        returnTo: null,
+        // The login form knows where it goes next; it is only told whether a second step stands in between.
+        answer: () => NextResponse.json(result.kind === "mfa" ? { ok: true, next: "mfa", mfa: result.mfa } : { ok: true }),
+    });
 });

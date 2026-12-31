@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -12,7 +13,7 @@ import { Textarea } from "@/components/desact/textarea";
 import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
-import { OptionalMark, RequiredLabel } from "@/components/ui/RequiredLabel";
+import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
 import { UserPickerField, type PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
@@ -43,7 +44,7 @@ export const validateAddTask = (
 const picked = (person: AddTaskPerson, label?: string): PickedUser => {
   // The field shows first + last ("Emma Brown (you)"); split at the first space so a face without a photo keeps both initials.
   const shown = label ?? person.name;
-  const first = shown.split(" ")[0] ?? shown;
+  const first = firstWordOf(shown);
   return { id: person.id, firstName: first, lastName: shown.slice(first.length).trim(), avatarUrl: person.avatarUrl ?? null };
 };
 
@@ -180,7 +181,7 @@ export const AddTaskDialog: React.FC<{
     else onClose();
   };
 
-  const title = own || onPage || !subject ? t("add.title") : t("add.titleFor", { name: subject.firstName || subject.name.split(" ")[0] });
+  const title = own || onPage || !subject ? t("add.title") : t("add.titleFor", { name: subject.firstName || firstWordOf(subject.name) });
 
   return (
     <>
@@ -210,7 +211,7 @@ export const AddTaskDialog: React.FC<{
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="add-task-description">{t("add.description")}<OptionalMark /></Label>
+              <Label htmlFor="add-task-description">{t("add.description")}</Label>
               <Textarea
                 id="add-task-description"
                 className="h-20 min-h-20 resize-none"

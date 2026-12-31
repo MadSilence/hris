@@ -7,28 +7,12 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/desact/button";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import type { PostCard } from "@/models/hub";
 import { useHubHome, useHubPosts } from "../hooks";
 import { HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
 import { useFeedScope } from "./HomeParts";
 import { FeedScopeSwitch } from "./HubHomeContainer";
 import BackLink from "@/components/layout/BackLink";
-import { parseMoment, localToday } from "@/lib/date";
-
-type MonthGroup = { key: string; posts: PostCard[] };
-
-/** Posts by the month they went out, newest first — the order the list already has. */
-export const groupByMonth = (posts: PostCard[]): MonthGroup[] => {
-  const groups: MonthGroup[] = [];
-  for (const post of posts) {
-    const date = post.publishedAt ? parseMoment(post.publishedAt) : null;
-    const key = date && !Number.isNaN(date.getTime()) ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}` : "unknown";
-    const last = groups[groups.length - 1];
-    if (last && last.key === key) last.posts.push(post);
-    else groups.push({ key, posts: [post] });
-  }
-  return groups;
-};
+import { byMonth, isoToday } from "@/lib/date";
 
 /**
  * All news: For me / Everyone, search, the pinned post, then the posts by month — 20 at a time, the next 20 as
@@ -49,7 +33,7 @@ export const NewsContainer: React.FC = () => {
   const home = useHubHome(scope);
   const pinned = !q ? items.find((p) => p.pinned) ?? (scope === "FOR_ME" ? home.data?.pinned ?? null : null) : null;
   const rest = pinned ? items.filter((p) => p.id !== pinned.id) : items;
-  const groups = groupByMonth(rest);
+  const groups = byMonth(rest, (post) => post.publishedAt);
   const searched = Boolean(q);
 
   React.useEffect(() => {
@@ -62,13 +46,12 @@ export const NewsContainer: React.FC = () => {
     return () => observer.disconnect();
   }, [posts]);
 
-  const now = localToday();
-  const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const monthTitle = (group: MonthGroup) => {
-    if (group.key === thisMonth) return t("news.thisMonth");
-    const first = group.posts[0]?.publishedAt;
-    if (!first) return "";
-    return new Date(first).getFullYear() === now.getFullYear() ? dates.month(first) : dates.monthYear(first);
+  const today = isoToday();
+  const monthTitle = ({ month }: { month: string }) => {
+    if (!month) return "";
+    if (month === today.slice(0, 7)) return t("news.thisMonth");
+    const first = `${month}-01`;
+    return month.slice(0, 4) === today.slice(0, 4) ? dates.month(first) : dates.monthYear(first);
   };
 
   return (
@@ -117,10 +100,10 @@ export const NewsContainer: React.FC = () => {
               </div>
             )}
             {groups.map((group) => (
-              <section key={group.key} className="flex flex-col gap-1">
+              <section key={group.month} className="flex flex-col gap-1">
                 <h2 className="text-hint font-medium text-tertiary">{monthTitle(group)}</h2>
                 <ul className="flex flex-col">
-                  {group.posts.map((post) => (
+                  {group.rows.map((post) => (
                     <NewsRow key={post.id} post={post} withSave />
                   ))}
                 </ul>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useMessages, useTranslations } from "next-intl";
-import { dateToISO, useShortDates, useTimeFormatter } from "@/lib/date";
+import { dayIn, knownZone, nextDay, useShortDates, useTimeFormatter } from "@/lib/date";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import type { AutomationRun, AutomationRunStatus } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
@@ -31,31 +31,6 @@ export const toInstant = (value: string | null | undefined): Date | null => {
   const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value);
   const date = new Date(hasZone ? value : `${value}Z`);
   return Number.isNaN(date.getTime()) ? null : date;
-};
-
-/**
- * The calendar day of a moment in a zone, as `YYYY-MM-DD`; in the browser's zone without one. A zone the browser does
- * not know reads as the browser's too.
- */
-export const dayIn = (date: Date, timeZone: string | null | undefined): string => {
-  if (!timeZone) return dateToISO(date);
-  try {
-    const parts = new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(date);
-    const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-    return `${part("year")}-${part("month")}-${part("day")}`;
-  } catch {
-    return dateToISO(date);
-  }
-};
-
-const knownZone = (timeZone: string | null | undefined): string | undefined => {
-  if (!timeZone) return undefined;
-  try {
-    new Intl.DateTimeFormat("en", { timeZone });
-    return timeZone;
-  } catch {
-    return undefined;
-  }
 };
 
 const str = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value : null);
@@ -128,9 +103,7 @@ export const useRunWords = () => {
     const iso = dayIn(date, zone);
     const today = dayIn(now, zone);
     if (iso === today) return "today";
-    const yesterday = new Date(`${today}T12:00:00Z`);
-    yesterday.setUTCDate(yesterday.getUTCDate() - 1);
-    if (iso === yesterday.toISOString().slice(0, 10)) return "yesterday";
+    if (nextDay(iso) === today) return "yesterday";
     return null;
   };
 

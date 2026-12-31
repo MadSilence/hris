@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useShortDates } from "@/lib/date";
+import { useShortDates, daysBetween, isoToday } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { labelOfChange } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
@@ -10,14 +10,6 @@ import type { ChangeRow, DataBlock, Place, RowValue } from "../../model/blocks";
 
 /** People rows shown before "Show all". */
 export const PEOPLE_SHOWN = 5;
-
-const daysBetween = (fromIso: string, toIso: string) =>
-  Math.round((Date.parse(`${toIso}T00:00:00Z`) - Date.parse(`${fromIso}T00:00:00Z`)) / 86_400_000);
-
-const todayIso = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
 
 /**
  * Every word a block says, from the catalogue, and the block as plain text — the version Copy puts on the clipboard
@@ -33,7 +25,7 @@ export const useAnswerWords = () => {
       !v ? "" : v.kind === "text" ? v.text : dates.range(v.start, v.end ?? v.start, { weekday: !v.end || v.end === v.start });
     const place = (p: Place) => (p.kind === "theirTimeOff" ? t("link.theirTimeOff", { name: p.name ?? "" }) : t(`link.${p.kind}`));
     const change = (row: ChangeRow) => labelOfChange(tCommon, row as unknown as ScheduledChange);
-    const lateBy = (due: string) => Math.max(1, daysBetween(due, todayIso()));
+    const lateBy = (due: string) => Math.max(1, daysBetween(due, isoToday()));
     const hidden = (count: number) => t("hidden", { count });
     const days = (amount: number) => ({ count: amount, amount: formatDayAmount(amount) });
 

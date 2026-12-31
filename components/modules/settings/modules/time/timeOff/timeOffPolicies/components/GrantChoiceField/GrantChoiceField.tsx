@@ -12,7 +12,8 @@ const CHOICES: TimeOffGrantChoice[] = ["PRORATED", "WHOLE_PERIOD", "NEXT_PERIOD"
 export const GrantChoiceField: FC<{
   label: string;
   hint?: string;
-  value: TimeOffGrantChoice;
+  /** Null draws nothing chosen. */
+  value: TimeOffGrantChoice | null;
   onChange: (value: TimeOffGrantChoice) => void;
   /** What a choice comes to, written under it. */
   describe?: (choice: TimeOffGrantChoice) => string | null;
@@ -23,7 +24,7 @@ export const GrantChoiceField: FC<{
     <div className="space-y-2">
       <p id={`${id}-label`} className="text-body font-medium text-primary">{label}</p>
       {hint ? <p className="text-hint text-tertiary">{hint}</p> : null}
-      <RadioGroup value={value} onValueChange={(v) => onChange(v as TimeOffGrantChoice)} aria-labelledby={`${id}-label`}>
+      <RadioGroup value={value ?? ""} onValueChange={(v) => onChange(v as TimeOffGrantChoice)} aria-labelledby={`${id}-label`}>
         {CHOICES.map((choice) => {
           const itemId = `${id}-${choice}`;
           return (

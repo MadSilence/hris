@@ -230,7 +230,7 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
           <PasswordField id="set-password" label={tAuth("fields.password")} value={password}
                          onChange={(v) => { setPassword(v); setFieldError(undefined); }}
                          error={isPasswordTooShort(password) ? undefined : fieldError}
-                         invalid={Boolean(fieldError)} describedBy="set-password-rule" compact autoComplete="new-password" />
+                         invalid={Boolean(fieldError)} describedBy="set-password-rule" compact required autoComplete="new-password" />
           <PasswordRuleTicks id="set-password-rule" value={password} />
           <FormError message={error} />
           <DialogFooter>

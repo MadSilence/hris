@@ -1,5 +1,6 @@
 "use client";
 
+import { saveBlob } from "@/lib/saveBlob";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import QRCode from "qrcode";
@@ -130,14 +131,7 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
 
   if (codes) {
     const text = codes.join("\n");
-    const download = () => {
-      const url = URL.createObjectURL(new Blob([`${text}\n`], { type: "text/plain" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = "backup-codes.txt";
-      a.click();
-      URL.revokeObjectURL(url);
-    };
+    const download = () => saveBlob(new Blob([`${text}\n`], { type: "text/plain" }), "backup-codes.txt");
     return (
       <AuthSplit brand={brand}>
         <AuthHeading title={t("setUp.codesTitle")} lead={t("setUp.codesLead")} />

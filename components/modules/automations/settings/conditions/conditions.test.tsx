@@ -4,7 +4,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { Segment } from "@/models/segment/Segment";
 import type { EventCondition } from "@/models/automations";
 import { ConditionBuilder } from "./ConditionBuilder";
-import { blankRow, rowComplete, segmentFromRows, rowsFromSegment, segmentFromTree, treeFromSegment, type ConditionRow } from "./segmentRows";
+import { blankRow, rowComplete, type ConditionRow } from "@/components/audience/conditionRow";
+import { segmentFromRows, rowsFromSegment, segmentFromTree, treeFromSegment } from "./segmentRows";
 import { fromTree, toTree, isFlatAnd, comparisons, eventFromTree, treeFromEvent, type EventLeaf } from "./eventConditionModel";
 import { emptyTree } from "./conditionTree";
 

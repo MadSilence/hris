@@ -4,7 +4,7 @@ import type { TimeOffAssignmentSameTypeDTO } from "@/api/modules/timeOff/timeOff
 import { SwitchPolicyDialog } from "./SwitchPolicyDialog";
 
 const emma: TimeOffAssignmentSameTypeDTO = {
-  people: 1, person: { userId: "u1", firstName: "Emma", lastName: "Stone" }, policies: ["Annual leave"], left: 12, unit: TimeOffPolicyUnit.Days,
+  people: 1, person: { userId: "u1", firstName: "Emma", lastName: "Stone", preferredName: null }, policies: ["Annual leave"], left: 12, unit: TimeOffPolicyUnit.Days,
 };
 const several: TimeOffAssignmentSameTypeDTO = { ...emma, people: 3, person: null, left: null };
 const open = (same: Partial<TimeOffAssignmentSameTypeDTO> = {}, over: Partial<React.ComponentProps<typeof SwitchPolicyDialog>> = {}) => {

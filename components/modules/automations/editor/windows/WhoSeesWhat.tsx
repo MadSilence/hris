@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon, CheckListIcon, InboxIcon, Mail01Icon, UserIcon, ViewIcon } from "@hugeicons/core-free-icons";
@@ -12,8 +13,6 @@ import { hasConditions } from "@/models/segment/Segment";
 import { usePlaceholderLabel } from "../seams";
 import { OTHERWISE } from "@/components/modules/automations/model/tree";
 import { initialsOf } from "@/models/user/personName";
-
-const firstName = (name: string | null | undefined) => (name ?? "").trim().split(/\s+/)[0] ?? "";
 
 const roleOf = (step: StepSpec): RecipientKind | null => step.assignee?.kind ?? step.recipients?.[0]?.kind ?? null;
 
@@ -77,8 +76,8 @@ export const WhoSeesWhat: React.FC<{
   // "by 17 Dec": the template's days to sign, counted from today.
   const signBy = step.type === "SIGN_DOCUMENT" && example?.dueDate ? shortDates.date(example.dueDate) : null;
   const role = roleOf(step);
-  const recipient = firstName(example?.recipients?.[0]?.name) || t("whoSeesWhat.someone");
-  const person = firstName(example?.person?.name) || t("whoSeesWhat.someone");
+  const recipient = firstWordOf(example?.recipients?.[0]?.name) || t("whoSeesWhat.someone");
+  const person = firstWordOf(example?.person?.name) || t("whoSeesWhat.someone");
   const withRole = (place: string) => (role ? t("whoSeesWhat.withRole", { place, role: t(`whoSeesWhat.role.${role}`) }) : place);
 
   const body = (): React.ReactNode => {

@@ -1,8 +1,8 @@
 import type { StatusTone } from "@/components/ui/StatusBadge";
 import type { CompanyCalendarAbsenceSpan, CompanyCalendarAbsenceSummary } from "@/models/calendar";
 import type { User } from "@/models/user/User";
-import type { PersonProcessSummary } from "@/models/lifecycle";
-import { dateToISO, isoToDate, localToday } from "@/lib/date";
+import { isOpenProcess, type PersonProcessSummary } from "@/models/lifecycle";
+import { dateToISO, localToday, daysBetween } from "@/lib/date";
 import { canBeInvited, isActiveStatus, isProspectiveStatus } from "@/models/user/status";
 import { type EffectiveAccess, mayChooseDelegateFor } from "@/models/access";
 import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
@@ -30,14 +30,6 @@ const policyOf = (absence: CompanyCalendarAbsenceSpan) => ({
   color: absence.policyName || absence.leaveTypeName ? absence.policyColor ?? null : null,
 });
 
-const daysBetween = (fromIso: string, toIso: string): number =>
-  Math.round((Date.UTC(...ymd(toIso)) - Date.UTC(...ymd(fromIso))) / 86_400_000);
-
-const ymd = (iso: string): [number, number, number] => {
-  const d = isoToDate(iso.slice(0, 10));
-  return [d.getFullYear(), d.getMonth(), d.getDate()];
-};
-
 /**
  * The person's processes as the slot knows them. Starts, Last day and "Onboarding · 4 of 12" are only for a reader with
  * `PEOPLE.LIFECYCLE_PROCESSES` VIEW on this person (the server's answer). Left out, Starts and Last day show for
@@ -47,7 +39,7 @@ export type HeaderProcessView = { seesProcesses: boolean; processes: PersonProce
 
 /** A running onboarding — the one process the slot counts ("Onboarding · 4 of 12"). */
 const runningOnboarding = (processes: PersonProcessSummary[]) =>
-  processes.find((p) => p.type === "ONBOARDING" && p.status !== "COMPLETED" && p.status !== "CANCELLED" && p.total > 0);
+  processes.find((p) => p.type === "ONBOARDING" && isOpenProcess(p) && p.total > 0);
 
 export const nameStatusOf = (
   user: Pick<User, "status" | "hireDate" | "terminationDate">,
@@ -133,7 +125,7 @@ export const processStartsOf = (
   const s = person.menuStatus;
   // One open process of a type at a time: the start window would only refuse a second.
   const running = (type: PersonProcessSummary["type"]) =>
-    processes.some((p) => p.type === type && (p.status === "PLANNED" || p.status === "IN_PROGRESS"));
+    processes.some((p) => p.type === type && isOpenProcess(p));
   return {
     onboarding: may && (s === "draft" || s === "joining" || s === "active") && !running("ONBOARDING"),
     offboarding: may && (s === "active" || s === "inactive") && Boolean(person.terminationDate) && !running("OFFBOARDING"),

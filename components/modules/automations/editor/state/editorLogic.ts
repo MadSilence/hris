@@ -155,6 +155,7 @@ export const firingOverVolume = (check: Pick<AutomationCheck, "messagesPerFiring
 
 export type NeedsKey =
   | "trigger"
+  | "notSignable"
   | "assignee"
   | "approver"
   | "recipients"
@@ -180,6 +181,7 @@ export const needsKey = (problem: AutomationProblem, step: StepSpec | null): Nee
   if (!problem.stepId) return "trigger";
   // The text is there; a field in it is not one the flow knows, so "Add a title" would send the author looking for a hole.
   if (problem.code === errorCodes.automation.UNKNOWN_PLACEHOLDER) return "placeholder";
+  if (problem.code === errorCodes.automation.TEMPLATE_NOT_SIGNABLE) return "notSignable";
   switch (problem.field) {
     case "assignee":
       return step?.type === "REQUEST_APPROVAL" ? "approver" : "assignee";

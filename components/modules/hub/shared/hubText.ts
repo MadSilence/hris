@@ -3,7 +3,7 @@
 import { useCallback } from "react";
 import { useTranslations } from "next-intl";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { formatDisplayDate, useDisplayLanguage, useDisplayLocale, useShortDates, useTimeFormatter } from "@/lib/date";
+import { formatDisplayDate, isoToDate, momentDay, useDisplayLanguage, useDisplayLocale, useShortDates, useTimeFormatter } from "@/lib/date";
 import type { AudienceLabel } from "@/models/hub";
 
 /**
@@ -58,12 +58,12 @@ export const useHubDates = () => {
     time: (value: string | null | undefined) => formatTime(value ?? null),
     month: (value: string | null | undefined) => {
       if (!value) return "";
-      const date = new Date(value);
+      const date = isoToDate(momentDay(value));
       return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(locale, { month: "long" }).format(date);
     },
     monthYear: (value: string | null | undefined) => {
       if (!value) return "";
-      const date = new Date(value);
+      const date = isoToDate(momentDay(value));
       return Number.isNaN(date.getTime()) ? "" : new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(date);
     },
   };
@@ -71,6 +71,3 @@ export const useHubDates = () => {
 
 /** A count on the agree call-out: up to 99, then "99+". */
 export const capCount = (n: number): string => (n > 99 ? "99+" : String(n));
-
-/** The first word of a name: "Anna" of "Anna Petrova". */
-export const firstNameOf = (name: string | null | undefined): string => (name ?? "").trim().split(/\s+/)[0] ?? "";

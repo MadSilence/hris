@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -56,8 +57,6 @@ export const stepsFrom = (envelope: EnvelopeDTO): Draft[][] => {
   }
   return [...byOrder.values()];
 };
-
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 /** "People partner · Vilnius" — the job and the office a picker reads from the directory's extras. */
 const jobAndOffice = (u: UserRefDTO): string | null => {
@@ -177,7 +176,7 @@ export function SendForSignatureDialog({
       return;
     }
     // Who signs first, by first name — "Sent for signature. Meryem signs first".
-    const first = (steps[0] ?? []).map((d) => firstName(d.kind === "user" ? d.name : d.guestName));
+    const first = (steps[0] ?? []).map((d) => firstWordOf(d.kind === "user" ? d.name : d.guestName));
     const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(first);
     showSuccess(first.length ? t("send.sentFirst", { names, count: first.length }) : t("send.sent"));
     onSentAction(result.data);

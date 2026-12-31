@@ -7,6 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FieldError } from "@/components/desact/field-error";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import {
@@ -423,7 +424,7 @@ const ViewNamePopover: FC<{
         <p className="font-heading text-card-title text-primary">{title}</p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={fieldId} className="text-label text-primary">
-            {t("savedViews.name")}
+            {t("savedViews.name")}<RequiredMark />
           </Label>
           <Input
             id={fieldId}

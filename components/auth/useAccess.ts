@@ -43,15 +43,6 @@ function saveToStorage(etag: string, payload: EffectiveAccess) {
   }
 }
 
-// Clears cached access and forces re-login. Only for places that know the session is gone —
-// ordinary 401s are judged by the API client, which probes before throwing anyone out.
-export function forceReauthRedirect() {
-  clearPermissionsStorage();
-  if (typeof window !== "undefined" && window.location.pathname !== "/login") {
-    window.location.href = "/login";
-  }
-}
-
 async function fetchMeAccess(internalApiClient: InternalApiClient): Promise<EffectiveAccess | null> {
   const path = typeof window !== "undefined" ? window.location.pathname : "";
   if (path === "/login" || path.startsWith("/auth")) return null;

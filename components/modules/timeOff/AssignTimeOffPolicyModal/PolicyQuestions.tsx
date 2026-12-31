@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { TimeOffPolicyUnit, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { InlineAlert } from "@/components/desact/alert";
 import { FieldError } from "@/components/desact/field-error";
-import { grantToSend } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
+import { grantUnchosen } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/GrantChoiceField";
 import { useTimeOffAssignmentImpact } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { formatShortDate, useDisplayLanguage } from "@/lib/date";
@@ -76,7 +76,7 @@ export const PolicyQuestions: FC<{
             fill={false}
             disabled={disabled}
             aria-labelledby={`${id}-running`}
-            value={grantToSend(answers.grant, impact) ?? first.policyChoice}
+            value={answers.grant ?? grantUnchosen(impact, first.policyChoice)}
             onChange={(grant) => onAnswer({ grant })}
             options={[
               ...(share ? [{ value: "PRORATED" as const, label: t("share", { amount: share }) }] : []),

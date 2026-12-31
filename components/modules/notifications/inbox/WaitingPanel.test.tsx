@@ -22,7 +22,6 @@ jest.mock("@/components/modules/home/widgets/WaitingOnYouWidget", () => ({
   useAnswers: () => ({ approve: mockApprove, markDone: jest.fn() }),
   DecisionDeck: ({ deck }: { deck: DeckCard[] }) => <p>deck of {deck.length}</p>,
 }));
-jest.mock("@/components/modules/home/widgets/MyTasksWidget", () => ({ TICKABLE_KINDS: new Set(["TODO"]) }));
 jest.mock("@/components/modules/profileChanges", () => ({ DeclineChangeDialog: () => null, useFieldNames: () => ({ list: () => "" }) }));
 jest.mock("@/components/modules/organization/modules/profile/components/DetailsRequest", () => ({ FinishProfileWindow: () => null }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({

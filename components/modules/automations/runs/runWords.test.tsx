@@ -4,7 +4,8 @@ import { CompanyDataContext, type CompanyDataContextValue } from "@/components/p
 import type { AutomationRun } from "@/models/automations";
 import { partialMock } from "@/test/types";
 import { resetDisplayPreferences, setDisplayPreferences } from "@/lib/date";
-import { dayIn, parseReason, useRunWords } from "./runWords";
+import { dayIn } from "@/lib/date";
+import { parseReason, useRunWords } from "./runWords";
 import { useVersionWords } from "./VersionsWindow";
 import { versionChanges } from "./versionSummary";
 

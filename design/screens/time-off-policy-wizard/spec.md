@@ -111,7 +111,7 @@ The titles of R1, R1b, R2, R2b still say "Idea" on the board: they are the appro
 **Fit on a MacBook Air 13:** Time at work with every rule is 902–914 high at full size, so it is made smaller with the screen (86 %) — frames TT-38c, TT-38d; the rule is in the package README.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

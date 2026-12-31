@@ -71,7 +71,7 @@ All of them: `words.md`. With values: "Archived {n}", "{n} fields", "{n} problem
 The list card has radius 24, as in `settings-home`; template cards 16, the window 20 (SPEC § 8). Type: card title 15/22 600, body 14/20, hint 13/18 (§ 5). The rest: `measurements/document-templates-list/`.
 
 ## Changes to SPEC
-- **The name in the first column is 600**, in this list and in every table of the product (Ulia, 30 Dec). SPEC § 13.5 has 500. The other lists: BN-1 in `2-fixes/FIXES.md`.
+- **The name in the first column is 600**, in this list and in every table of the product (Ulia, 30 Dec). SPEC § 13.5 has 500.
 
 ## New components
 None. The ready template card is the card of `forms-page` with two lines.

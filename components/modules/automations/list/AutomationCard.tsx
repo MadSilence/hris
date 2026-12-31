@@ -26,7 +26,7 @@ import { AutomationIcon, AutomationStatusBadge, stoppedByItself, triggerLineIcon
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useBrokenWords } from "../brokenWords";
 import type { AutomationSummary } from "@/models/automations";
-import { formatShortDate, useDateStyle, useDisplayLanguage, parseMoment } from "@/lib/date";
+import { formatShortDate, useDateStyle, useDisplayLanguage } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { automationsHref, isPausedOwner, menuFor, pauseFixFor, type MenuItem, type PauseFix } from "./listModel";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
@@ -181,7 +181,7 @@ const LastLabel: React.FC<{ automation: AutomationSummary }> = ({ automation }) 
       // The status chip already says Draft.
       label = null;
       at = automation.updatedAt
-        ? t("card.draftEdited", { date: formatShortDate(parseMoment(automation.updatedAt), { language, dateStyle }) })
+        ? t("card.draftEdited", { date: formatShortDate(automation.updatedAt, { language, dateStyle }) })
         : null;
       break;
     case "PAUSED":

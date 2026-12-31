@@ -15,7 +15,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { showActionError, showError, showSuccess } from "@/lib/errors/errorToast";
-import { useShortDates, useTimeFormatter, parseMoment } from "@/lib/date";
+import { isoToday, momentDay, parseMoment, useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -37,7 +37,7 @@ import {
 } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/AccountAccessModal";
 import type { PersonSessionDTO, SignInProvider } from "@/api/modules/userAccount/dto";
 import type { User } from "@/models/user/User";
-import { deviceOf } from "./deviceOf";
+import { deviceOf } from "@/components/modules/sessions/components/deviceOf";
 import {
   useAccountOverview,
   useInvalidateManageAccount,
@@ -124,9 +124,8 @@ export function ManageAccountDialog({ open, onCloseAction, user, fullName, onCha
 
   const seenWhen = (session: PersonSessionDTO): string => {
     const seen = parseMoment(session.lastSeenAt);
-    const now = new Date();
-    if (now.getTime() - seen.getTime() < ACTIVE_NOW_MS) return t("profile.manageAccount.sessions.activeNow");
-    if (seen.toDateString() === now.toDateString()) {
+    if (Date.now() - seen.getTime() < ACTIVE_NOW_MS) return t("profile.manageAccount.sessions.activeNow");
+    if (momentDay(session.lastSeenAt) === isoToday()) {
       return t("profile.manageAccount.sessions.today", { time: time(session.lastSeenAt) });
     }
     return dateTime(session.lastSeenAt);

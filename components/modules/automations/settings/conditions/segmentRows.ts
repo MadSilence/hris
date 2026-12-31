@@ -1,6 +1,6 @@
 import type { FilterDTO } from "@/models/user/fields";
 import type { Segment, SegmentCondition } from "@/models/segment/Segment";
-import { isListOperator, isNegativeOperator, isValuelessOperator, type AudienceOperator } from "@/components/audience/fieldCatalog";
+import { filterToRow, rowComplete, rowToFilter, type ConditionRow } from "@/components/audience/conditionRow";
 import {
   isPlainAnd,
   nextGroupId,
@@ -13,64 +13,9 @@ import {
 } from "./conditionTree";
 
 /**
- * One condition of the builder while it is being written, and the mapping between the builder's tree and the
- * `Segment`. A plain "and" list is written as the flat `filters` every reader has always understood; only "or" or a
- * nested group is written as `group`, with `filters` empty. A row becomes a filter only once it is complete. Pure: no
- * React.
+ * The mapping between the builder's tree and the `Segment`. A plain "and" list is written as the flat `filters` every
+ * reader has always understood; only "or" or a nested group is written as `group`, with `filters` empty. Pure: no React.
  */
-export type ConditionRow = {
-  id: number;
-  key: string;
-  op: AudienceOperator | null;
-  value: string;
-  valueTo: string;
-  values: string[];
-  includeEmpty: boolean;
-};
-
-export const isMultiOp = (op: AudienceOperator | null): boolean => isListOperator(op);
-export const isRangeOp = (op: AudienceOperator | null): boolean => op === "between";
-
-let seq = 1;
-export const nextRowId = (): number => seq++;
-
-export const blankRow = (): ConditionRow => ({
-  id: nextRowId(),
-  key: "",
-  op: null,
-  value: "",
-  valueTo: "",
-  values: [],
-  includeEmpty: false,
-});
-
-export const rowComplete = (r: ConditionRow): boolean => {
-  if (!r.key || !r.op) return false;
-  if (isValuelessOperator(r.op)) return true;
-  if (isMultiOp(r.op)) return r.values.length > 0;
-  if (isRangeOp(r.op)) return r.value.trim().length > 0 && r.valueTo.trim().length > 0;
-  return r.value.trim().length > 0;
-};
-
-export const rowToFilter = (r: ConditionRow): FilterDTO => {
-  const op = r.op as AudienceOperator;
-  // Only an exclusion carries `includeEmpty`, so a positive filter's payload stays as it always was.
-  const base: FilterDTO = isNegativeOperator(op) ? { field: r.key, op, includeEmpty: r.includeEmpty } : { field: r.key, op };
-  if (isValuelessOperator(op)) return base;
-  if (isMultiOp(op)) return { ...base, values: r.values };
-  if (isRangeOp(op)) return { ...base, value: r.value, valueTo: r.valueTo };
-  return { ...base, value: r.value };
-};
-
-export const filterToRow = (f: FilterDTO): ConditionRow => ({
-  id: nextRowId(),
-  key: f.field,
-  op: f.op,
-  value: f.value ?? "",
-  valueTo: f.valueTo ?? "",
-  values: f.values ?? [],
-  includeEmpty: f.includeEmpty === true,
-});
 
 const joinerOf = (kind: SegmentCondition["kind"]): Joiner => (kind === "ANY" ? "OR" : "AND");
 const kindOf = (joiner: Joiner): "ALL" | "ANY" => (joiner === "OR" ? "ANY" : "ALL");

@@ -28,6 +28,7 @@ export function PasswordField({
   compact = false,
   invalid = false,
   describedBy,
+  required = false,
 }: {
   id: string;
   label: string;
@@ -44,7 +45,7 @@ export function PasswordField({
   /** Marked wrong with no words of its own: the line `describedBy` names says why. */
   invalid?: boolean;
   describedBy?: string;
-  /** Kept for the callers: a password field is always required, so it is never marked "Optional". */
+  /** Stars the label. A sign-in screen leaves it out: everything there has to be filled. */
   required?: boolean;
 }) {
   const t = useTranslations("auth");
@@ -52,7 +53,7 @@ export function PasswordField({
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-baseline justify-between gap-3">
-        <RequiredLabel htmlFor={id} required>{label}</RequiredLabel>
+        <RequiredLabel htmlFor={id} required={required}>{label}</RequiredLabel>
         {aside}
       </div>
       <div className="relative">

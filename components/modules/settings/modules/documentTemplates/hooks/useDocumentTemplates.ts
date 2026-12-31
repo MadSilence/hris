@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { NotFoundError } from "@/components/clients/exceptions";
-import type { DocumentTemplate, TemplateField, TemplateImpact, TemplateImport, TemplateReadiness, TemplateVersion } from "@/models/documentTemplates";
+import { isTemplateInUse, type DocumentTemplate, type TemplateField, type TemplateImpact, type TemplateImport, type TemplateReadiness, type TemplateVersion } from "@/models/documentTemplates";
 
 const ROOT = "DOCUMENT_TEMPLATES";
 
@@ -58,7 +58,7 @@ export const useTemplateImports = () => {
 /** What a document can be made from: published and not archived, by name. */
 export const usePublishedTemplates = (enabled: boolean): DocumentTemplate[] => {
   const { data } = useDocumentTemplates(false, enabled);
-  return useMemo(() => (data ?? []).filter((t) => t.published && !t.archivedAt), [data]);
+  return useMemo(() => (data ?? []).filter(isTemplateInUse), [data]);
 };
 
 /** One template; null asks for none. */

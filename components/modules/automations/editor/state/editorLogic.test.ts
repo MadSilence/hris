@@ -111,6 +111,8 @@ describe("missing details", () => {
     expect(needsKey({ stepId: "s2", field: "unheardOf", code: "", message: "" }, email)).toBe("other");
     // A wrong field in a title is not a missing title.
     expect(needsKey({ stepId: "s2", field: "title", code: "AU00005", message: "@fullName" }, email)).toBe("placeholder");
+    // A template is chosen; it is the template that cannot be sent.
+    expect(needsKey({ stepId: "s2", field: "documents", code: "AU00029", message: "" }, email)).toBe("notSignable");
   });
 
   it("orders them as the cards are drawn, and Show next walks them round", () => {

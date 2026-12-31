@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { addDays, isoToday } from "@/lib/date";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -42,10 +43,7 @@ export const StatTile: React.FC<{ label: string; value: React.ReactNode; hint: s
 export const useOverviewHints = () => {
   const t = useTranslations("hub");
   const dates = useHubDates();
-  const lastMonth = new Date();
-  lastMonth.setDate(1);
-  lastMonth.setMonth(lastMonth.getMonth() - 1);
-  const month = dates.month(lastMonth.toISOString());
+  const month = dates.month(addDays(`${isoToday().slice(0, 7)}-01`, -1));
   return (o: Overview) => {
     const diff = o.postsThisMonth - o.postsLastMonth;
     return {

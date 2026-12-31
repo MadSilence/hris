@@ -1,3 +1,4 @@
+import { byMonth } from "@/lib/date";
 import type { SendingRow } from "@/models/forms";
 
 export type SentFilter = "ALL" | "OPEN" | "CLOSED";
@@ -28,15 +29,7 @@ export const needsNewDate = (row: SendingRow, today: string) => row.dueOn !== nu
 /** Rows by the month they went out in, newest first; the key is `YYYY-MM` of the reader's own clock. */
 export const groupByMonth = (rows: SendingRow[]): { month: string; rows: SendingRow[] }[] => {
   const sorted = [...rows].sort((a, b) => b.sentAt.localeCompare(a.sentAt));
-  const groups: { month: string; rows: SendingRow[] }[] = [];
-  for (const row of sorted) {
-    const d = new Date(row.sentAt);
-    const month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    const last = groups[groups.length - 1];
-    if (last && last.month === month) last.rows.push(row);
-    else groups.push({ month, rows: [row] });
-  }
-  return groups;
+  return byMonth(sorted, (row) => row.sentAt);
 };
 
 export const filterSendings = (rows: SendingRow[], filter: SentFilter, query: string): SendingRow[] => {

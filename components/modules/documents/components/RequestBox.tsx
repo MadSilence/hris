@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -22,7 +23,7 @@ import { cn } from "@/lib/cn";
 import type { Task } from "@/models/lifecycle";
 import { uploadForRequestAction } from "../actions";
 import { FileTypeTile } from "./DocumentPieces";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/personalDocuments/components/modals/UploadDocumentForm";
@@ -184,7 +185,7 @@ function UploadForRequestDialog({
     }
   };
 
-  const asker = task.requestedBy?.name?.trim().split(/\s+/)[0] ?? null;
+  const asker = firstWordOf(task.requestedBy?.name) || null;
 
   // Uploading is an act, not a save: leaving with a file picked only offers to discard it.
   const dirty = file !== null || date !== "";
@@ -285,7 +286,7 @@ function UploadForRequestDialog({
             </div>
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="request-date">
-                {t("requests.upload.validUntil")}{!needsDate && <OptionalMark />}
+                {t("requests.upload.validUntil")}{needsDate && <RequiredMark />}
               </Label>
               <DatePicker
                 id="request-date"

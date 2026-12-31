@@ -1,3 +1,4 @@
+import { firstWordOf } from "@/models/user/personName";
 import type { FilterDTO } from "@/models/user/fields";
 import type { FormAudience, FormPerson, SendRequest } from "@/models/forms";
 
@@ -72,7 +73,4 @@ export const filterLabel = (words: (string | null | undefined)[]): string | null
 };
 
 /** A person's first name for a toast, from the full name the server sends. */
-export const firstNameOf = (person: Pick<FormPerson, "name"> | null | undefined): string | null => {
-  const first = (person?.name ?? "").trim().split(/\s+/)[0];
-  return first ? first : null;
-};
+export const firstNameOf = (person: Pick<FormPerson, "name"> | null | undefined): string | null => firstWordOf(person?.name) || null;

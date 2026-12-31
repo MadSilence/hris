@@ -15,7 +15,7 @@ import {
   usePersonEmails,
 } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/ManageAccountDialog/useManageAccount";
 import { StatusBadge, type StatusTone } from "@/components/ui/StatusBadge";
-import { formatShortDate, parseMoment, useDateStyle, useDisplayLanguage, useTimeFormatter } from "@/lib/date";
+import { formatShortDate, useDateStyle, useDisplayLanguage, useTimeFormatter, isoToday, momentDay, nextDay } from "@/lib/date";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import type { EmailLine } from "@/models/email";
 
@@ -138,13 +138,9 @@ const useWhen = () => {
   const language = useDisplayLanguage();
   const dateStyle = useDateStyle();
   return (moment: string, near = true): string => {
-    const day = parseMoment(moment);
-    if (near) {
-      const today = new Date();
-      if (day.toDateString() === today.toDateString()) return t("today", { time: time(moment) });
-      today.setDate(today.getDate() - 1);
-      if (day.toDateString() === today.toDateString()) return t("yesterday");
-    }
+    const day = momentDay(moment);
+    if (near && day === isoToday()) return t("today", { time: time(moment) });
+    if (near && nextDay(day) === isoToday()) return t("yesterday");
     return formatShortDate(day, { weekday: true, language, dateStyle });
   };
 };

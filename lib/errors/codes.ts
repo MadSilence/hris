@@ -41,6 +41,7 @@ export const errorCodes = {
   automation: {
     UNKNOWN_PLACEHOLDER: "AU00005",
     TARGET_GONE: "AU00006",
+    TEMPLATE_NOT_SIGNABLE: "AU00029",
     UNSUPPORTED_TARGET: "AU00015",
   },
   common: {
@@ -57,6 +58,7 @@ export const errorCodes = {
     COMPANY_NAME_MISSING: "C00004",
     COMPANY_ADDRESS_INVALID: "C00006",
     COMPANY_NAME_INVALID: "C00007",
+    COMPANY_NAME_WEB_ADDRESS: "C00008",
   },
   companySetup: {
     COMPANY_SETUP_ALREADY_COMPLETED: "CST0001",

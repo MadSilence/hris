@@ -38,7 +38,7 @@ export const PublishWindow: React.FC<{ onPublish: (note: string | null) => Promi
           </DialogHeader>
           <div className="mt-5 flex flex-col gap-2">
             <Label htmlFor={id}>
-              {t("note")} <span className="font-normal text-tertiary">{t("optional")}</span>
+              {t("note")}
             </Label>
             <Textarea id={id} rows={2} maxLength={500} placeholder={t("notePlaceholder")} value={note} onChange={(event) => setNote(event.currentTarget.value)} />
           </div>

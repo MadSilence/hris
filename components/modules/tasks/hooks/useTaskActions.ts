@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { daysBetween } from "@/lib/date";
 import { useTranslations } from "next-intl";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showActionError, showSuccess } from "@/lib/errors/errorToast";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { moveTaskDueAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { Task } from "@/models/lifecycle";
-import { daysBetween } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { useInvalidateTasks } from "./useTasksQueries";
 

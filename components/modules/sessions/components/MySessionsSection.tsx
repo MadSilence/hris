@@ -17,13 +17,14 @@ import { showError } from "@/lib/errors/errorToast";
 import type { SessionDTO } from "@/api/modules/sessions/dto";
 import { useEndMyOtherSessions, useEndMySession, useMySessions } from "@/components/modules/sessions/hooks";
 import { describeUserAgent } from "./describeUserAgent";
+import { deviceOf } from "./deviceOf";
 
 /** A phone, a laptop or a desk machine, read off the browser's own description; an outside AI client has its own mark. */
 const deviceIcon = (s: SessionDTO): IconSvgElement => {
   if (s.authMethod === "OAUTH_CLIENT") return AiMagicIcon;
-  const ua = s.userAgent ?? "";
-  if (/iPhone|iPad|Android/.test(ua)) return SmartPhone01Icon;
-  return /Mac OS X/.test(ua) ? LaptopIcon : ComputerIcon;
+  const { device } = deviceOf(s.userAgent);
+  if (device === "iPhone" || device === "iPad" || device === "Android") return SmartPhone01Icon;
+  return device === "Mac" ? LaptopIcon : ComputerIcon;
 };
 
 /**

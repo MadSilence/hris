@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -7,6 +8,7 @@ import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, D
 import { ConfirmCancelModal, submitFormIn, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { FormError } from "@/components/feedback/FormError";
@@ -17,7 +19,6 @@ import { useShortDates } from "@/lib/date";
 import type { Note, NoteCandidate } from "@/models/notes";
 import { noteFirstLine, noteOneLine, parseNote } from "../editor/noteDoc";
 import { useNotePeople } from "../hooks/useNotesQueries";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { pronounSelect } from "@/models/user/pronouns";
 
 /**
@@ -105,7 +106,7 @@ export const MakeTaskDialog: React.FC<{
           </figure>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="note-task-title">{t("task.task")}</Label>
+            <Label htmlFor="note-task-title">{t("task.task")}<RequiredMark /></Label>
             <Input id="note-task-title" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus maxLength={200} />
           </div>
 
@@ -127,7 +128,7 @@ export const MakeTaskDialog: React.FC<{
               </div>
               <div className="flex min-w-0 flex-col gap-2">
                 <Label htmlFor="note-task-due">
-                  {t("task.due")}<OptionalMark />
+                  {t("task.due")}
                 </Label>
                 <DatePicker id="note-task-due" value={due} onChange={setDue} placeholder={t("task.noDueDate")} clearable />
               </div>
@@ -135,7 +136,7 @@ export const MakeTaskDialog: React.FC<{
             {chosen && !chosen.canSeeNotes && (
               <p className="text-label font-normal text-secondary">
                 {t("task.cannotSee", {
-                  name: chosen.name.split(" ")[0] ?? chosen.name,
+                  name: firstWordOf(chosen.name),
                   person: personName,
                   // The chosen person's own pronouns — "They’ll" when not said.
                   pronoun: pronounSelect(chosen.pronouns),

@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -27,11 +28,8 @@ import { cn } from "@/lib/cn";
 import type { EnvelopeDTO, EnvelopeSignerDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
 import { cancelSigningAction } from "../actions";
 import { useSigningHistory } from "../hooks/useSigning";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 const DAY = 86_400_000;
-const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
 /** "Signing · 1 of 3", or how it ended — the pill on the document's row. */
 export function SigningPill({ envelope }: { envelope: EnvelopeDTO }) {
   const t = useTranslations("signing");
@@ -218,7 +216,7 @@ export function SigningPanel({
             </div>
             <TimeBar share={1} over />
             <p className="text-hint text-tertiary">
-              {pending ? t("panel.didntSignInTime", { name: firstName(pending.name) }) : t("panel.declinedBody")}
+              {pending ? t("panel.didntSignInTime", { name: firstWordOf(pending.name) }) : t("panel.declinedBody")}
             </p>
             {sendAgain}
           </>
@@ -421,7 +419,7 @@ export function CancelSigningDialog({
   const [comment, setComment] = React.useState("");
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
-  const signed = envelope.signers.filter((s) => s.status === "SIGNED").map((s) => firstName(s.name));
+  const signed = envelope.signers.filter((s) => s.status === "SIGNED").map((s) => firstWordOf(s.name));
   const body = signed.length
     ? t("cancel.bodySigned", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(signed), count: signed.length })
     : t("cancel.body");
@@ -448,7 +446,7 @@ export function CancelSigningDialog({
         <p className="text-body text-secondary">{body}</p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="cancel-comment">
-            {t("cancel.commentLabel")}<OptionalMark />
+            {t("cancel.commentLabel")}
           </Label>
           <Textarea id="cancel-comment" value={comment} placeholder={t("cancel.placeholder")} onChange={(e) => setComment(e.target.value)} />
         </div>

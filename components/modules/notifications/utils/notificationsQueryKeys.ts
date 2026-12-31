@@ -10,4 +10,5 @@ export const getNotificationPreferencesQueryKey = () => [NOTIFICATIONS_QUERY_KEY
 /** What waits on the reader (`/me/actions`) — under the notifications prefix, so answering an inbox line refreshes it. */
 export const getWaitingOnMeQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "waiting"] as const;
 
-export const getWaitingCountQueryKey = () => [NOTIFICATIONS_QUERY_KEY, "waiting-count"] as const;
+/** The number beside Inbox — under what it counts, so whatever refreshes the list refreshes it. */
+export const getWaitingCountQueryKey = () => [...getWaitingOnMeQueryKey(), "count"] as const;

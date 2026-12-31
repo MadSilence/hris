@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useRouter } from "next/navigation";
@@ -57,7 +58,7 @@ const canStart = (u: UserRefDTO) => u.status !== "TERMINATED";
 const PEOPLE_EXTRAS = ["job", "team", "hireDate"];
 
 const picked = (ref: { id: string; name: string; avatarUrl?: string | null }): PickedUser => {
-  const first = ref.name.split(" ")[0] ?? ref.name;
+  const first = firstWordOf(ref.name);
   return { id: ref.id, firstName: first, lastName: ref.name.slice(first.length).trim(), avatarUrl: ref.avatarUrl ?? null };
 };
 const fullName = (person: PickedUser) => displayName(person) || person.email || "";

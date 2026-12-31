@@ -53,7 +53,7 @@ jest.mock("@/components/modules/automations/runs", () => ({ useRunWords: () => (
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave" }] }),
 }));
-jest.mock("./MyTasksWidget", () => ({ TICKABLE_KINDS: new Set(), useTickTask: () => jest.fn() }));
+jest.mock("./MyTasksWidget", () => ({ useTickTask: () => jest.fn() }));
 jest.mock("@/components/ui/PersonName", () => ({ PersonName: ({ children }: { children?: ReactNode }) => <>{children}</> }));
 
 const context = (over: Partial<TimeOffDecisionContext>) =>

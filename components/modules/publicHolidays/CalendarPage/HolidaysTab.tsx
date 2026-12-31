@@ -11,7 +11,7 @@ import { SettingsSheet } from "@/components/modules/settings/shared/SettingsShee
 import { useCalendarHolidays, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { HolidayYear, YearStepper, type YearDay } from "@/components/modules/publicHolidays/HolidayYear";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { formatShortDate, parseMoment, useDateStyle, useDisplayLanguage } from "@/lib/date";
+import { formatShortDate, useDateStyle, useDisplayLanguage, isoToday, momentDay } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
@@ -155,8 +155,8 @@ const ChangeStrip: FC<{ change: HolidayChange }> = ({ change }) => {
   const t = useTranslations("holidays.holidays.change");
   const language = useDisplayLanguage();
   const dateStyle = useDateStyle();
-  const day = parseMoment(change.on);
-  const today = day.toDateString() === new Date().toDateString();
+  const day = momentDay(change.on);
+  const today = day === isoToday();
   const { added, moved, removed, fewer, marked } = change;
   return (
     <div role="note" className="flex min-h-12 items-center gap-2.5 rounded-popover bg-accent-subtle px-4.5 py-3 text-body text-secondary">

@@ -23,6 +23,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FieldError } from "@/components/desact/field-error";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -386,7 +387,7 @@ const AdjustForm: FC<{
     >
       <div className="flex items-start gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="adjust-days">{t("history.days")}</Label>
+          <Label htmlFor="adjust-days">{t("history.days")}<RequiredMark /></Label>
           <div className="flex items-center gap-2">
             <SegmentedControl
               aria-label={t("history.days")}
@@ -403,7 +404,7 @@ const AdjustForm: FC<{
           <FieldError>{tried && !valid ? t("history.amountRequired") : null}</FieldError>
         </div>
         <div className="flex w-39 shrink-0 flex-col gap-1.5">
-          <Label htmlFor="adjust-date">{t("history.date")}</Label>
+          <Label htmlFor="adjust-date">{t("history.date")}<RequiredMark /></Label>
           <DatePicker
             id="adjust-date"
             value={effectiveDate}
@@ -416,7 +417,7 @@ const AdjustForm: FC<{
           <FieldError>{dateError ?? (tried && !effectiveDate ? tCommon("validation.required") : null)}</FieldError>
         </div>
         <div className="flex flex-1 flex-col gap-1.5">
-          <Label htmlFor="adjust-reason">{t("history.reason")}</Label>
+          <Label htmlFor="adjust-reason">{t("history.reason")}<RequiredMark /></Label>
           <Input id="adjust-reason" value={reason} onChange={(e) => setReason(e.currentTarget.value)} disabled={adjust.isPending} />
           <FieldError>{tried && !reason.trim() ? t("history.reasonRequired") : null}</FieldError>
         </div>

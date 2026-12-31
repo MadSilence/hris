@@ -54,11 +54,11 @@ export const useFieldLabel = () => {
 export const useSignerWho = () => {
   const t = useTranslations("documentTemplates.signers");
   return React.useCallback(
-    (signer: Pick<TemplateSigner, "kind" | "userId">, names: Record<string, string>, place: "first" | "later" = "first"): string => {
+    (signer: Pick<TemplateSigner, "kind" | "userId"> & { label?: string | null }, names: Record<string, string>, place: "first" | "later" = "first"): string => {
       if (signer.kind === "PERSON") return t("person", { place });
       if (signer.kind === "MANAGER") return t("manager", { place });
       if (signer.kind === "GUEST") return t("guest", { place });
-      return (signer.userId && names[signer.userId]) || t("someone", { place });
+      return (signer.userId && names[signer.userId]) || signer.label?.trim() || t("someone", { place });
     },
     [t],
   );

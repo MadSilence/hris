@@ -58,7 +58,7 @@ The days are counted for each time off (as drawn). Paying by a percent that chan
 **Fit on a MacBook Air 13:** the opened sick leave with both lines is 942 high at full size, so it is made smaller with the screen (86 %) — frame TT-38e; the rule is in the package README.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

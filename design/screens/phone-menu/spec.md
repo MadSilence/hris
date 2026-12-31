@@ -58,7 +58,6 @@ No slide or bounce: the sheet appears as sheets do in the product now, and at on
 | The person | Menu | The account menu, as shipped | No |
 | Inbox | Bar | Opens the inbox | No |
 
-`phone-menu-working.html` opens and closes, to try it on a phone.
 
 ## Changes to SPEC
 - The bar's title is 17 px 600: SPEC has no such size.

@@ -40,7 +40,7 @@ jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({
   AssignmentHistoryList: () => null,
   HistoryToggle: () => null,
 }));
-jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null, grantToSend: () => null }));
+jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null }));
 jest.mock(
   "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact",
   () => ({ useAskTimeOffAssignmentImpact: () => mockAsk }),

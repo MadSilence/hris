@@ -1,8 +1,0 @@
-1-settings/DB4-SidebarBottom: 66 elements, 2 custom icons
-1-settings/JC2-EmptyOutline0: 88 elements, 2 custom icons
-1-settings/ONF2-TrailOnly: 11 elements, 3 custom icons
-1-settings/SG1c-GroupHint: 153 elements, 2 custom icons
-1-settings/SG2a-TwoButtons: 272 elements, 2 custom icons
-2-time-off/TO-PAR-Years: 48 elements, 2 custom icons
-3-forms/FO-UX-NoDue: 100 elements, 1 custom icons
-4-company-hub/HB-UX-SaveRow: 48 elements, 0 custom icons

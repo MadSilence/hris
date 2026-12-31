@@ -8,13 +8,12 @@ import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { hubIcon } from "@/components/modules/hub/shared";
 import { agreementLineKey } from "@/components/modules/home/widgets/waitingOnYouDeck";
 import { KIND_ICON, finishFields, useChangeLine } from "@/components/modules/home/widgets/WaitingOnYouWidget";
-import { TICKABLE_KINDS } from "@/components/modules/home/widgets/MyTasksWidget";
 import { useFieldNames } from "@/components/modules/profileChanges";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { momentDay, useDisplayLocale, useShortDates } from "@/lib/date";
 import { dayAmountArgs } from "@/models/timeOff";
-import type { Task } from "@/models/lifecycle";
+import { isOneTick, type Task } from "@/models/lifecycle";
 import { withoutTestMark, type WaitingItem } from "./waitingItems";
 
 type Face = { name: string; avatarUrl?: string | null };
@@ -113,7 +112,7 @@ export const useWaitingWords = () => {
       face: null, icon: ClipboardIcon,
       title: t.rich("waiting.task", { task: title, about, person: subject, b: Bold }),
       detail: task.dueDate ? withDay(null, task.dueDate, "due") : t("waiting.noDueDate"),
-      action: TICKABLE_KINDS.has(task.kind) ? { kind: "tick" } : go(t("waiting.open")),
+      action: isOneTick(task) ? { kind: "tick" } : go(t("waiting.open")),
     };
   };
 

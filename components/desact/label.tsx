@@ -6,8 +6,8 @@ import * as LabelPrimitive from "@radix-ui/react-label";
 import { cn } from "@/lib/cn";
 
 /*
- * A field's label sits above it, always; the placeholder never replaces it. An optional field says "Optional" after
- * the label (`OptionalMark`), and nothing marks a required one.
+ * A field's label sits above it, always; the placeholder never replaces it. A field that must be filled carries the star
+ * (`RequiredMark`); an optional one says nothing.
  */
 function Label({ className, ...props }: React.ComponentProps<typeof LabelPrimitive.Root>) {
   return (

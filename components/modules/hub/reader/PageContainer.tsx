@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -15,7 +16,6 @@ import { agreeToPageAction } from "../actions";
 import { HubDocumentView } from "../document";
 import { useHubPage, useInvalidateHub } from "../hooks";
 import {
-  firstNameOf,
   HubBreadcrumbs,
   HubPage,
   HubReadError,
@@ -27,7 +27,7 @@ import {
   useAudienceLabel,
   useHubDates,
 } from "../shared";
-import { AgreeBar } from "./AgreeBar";
+import { AgreeBar, AGREED_LINE_MS } from "./AgreeBar";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /** The blocks that are new to a reader who agreed to an older version. */
@@ -153,14 +153,14 @@ export const PageContainer: React.FC<{ id: string; preview?: boolean }> = ({ id,
               <AgreeBar
                 dueOn={page.request.dueOn}
                 overdue={page.request.overdue}
-                ownerFirstName={firstNameOf(page.owner?.name) || t("page.owner")}
+                ownerFirstName={firstWordOf(page.owner?.name) || t("page.owner")}
                 onAgree={async () => {
                   const result = unwrapAction(await agreeToPageAction({ pageId: page.id, revisionId: page.revisionId ?? "" }));
                   // The bar shows its own quiet line first; the meta line and the hub's counters follow.
                   setTimeout(() => {
                     setAgreedNow(result.agreedAt);
                     void invalidate();
-                  }, 5000);
+                  }, AGREED_LINE_MS);
                   return result;
                 }}
               />

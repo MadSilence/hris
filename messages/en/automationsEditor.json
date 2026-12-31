@@ -112,8 +112,7 @@
     "addQuestion": "Add a question",
     "skippedIfFails": "Skipped if it fails",
     "skippedWith": "Skipped if step {number} is skipped",
-    "signMeta": "{signers} · {days, plural, one {# day} other {# days}} to sign",
-    "signersInOrder": "{first}, then {then}"
+    "signMeta": "{signers} · {days, plural, one {# day} other {# days}} to sign"
   },
   "sentence": {
     "label": "In short",
@@ -137,6 +136,7 @@
     "task": "Choose the task to wait for",
     "field": "Choose a field",
     "documents": "Choose a template",
+    "notSignable": "Its document can’t be signed here",
     "survey": "Choose a survey",
     "placeholder": "Fix a field in the text",
     "other": "Add the missing details",

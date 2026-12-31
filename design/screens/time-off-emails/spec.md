@@ -61,7 +61,7 @@ None.
 The doctor's note reminder goes out once a day until the file is uploaded. Subjects: "Your time off is approved: Mon 30 Nov – Fri 4 Dec" · "Your time off wasn’t approved: Mon 30 Nov – Fri 4 Dec" · "Please upload your doctor’s note".
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

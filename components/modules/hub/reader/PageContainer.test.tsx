@@ -9,7 +9,6 @@ jest.mock("../document", () => ({
 }));
 jest.mock("./AgreeBar", () => ({ AgreeBar: () => null }));
 jest.mock("../shared", () => ({
-  firstNameOf: () => "Anna",
   HubBreadcrumbs: () => null,
   HubPage: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   HubReadError: () => null,

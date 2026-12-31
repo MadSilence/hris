@@ -10,6 +10,7 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, Dialog
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { ApiError } from "@/components/clients/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
@@ -90,7 +91,7 @@ export const ImportWindow: React.FC<{ onClose: () => void }> = ({ onClose }) => 
           <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <form onSubmit={(event) => void fromGoogle(event)} className="mt-5 flex flex-col gap-2">
-          <Label htmlFor={linkId}>{t("link")}</Label>
+          <Label htmlFor={linkId}>{t("link")}<RequiredMark /></Label>
           <div className="flex gap-2">
             <Input
               id={linkId}

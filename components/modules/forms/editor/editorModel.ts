@@ -136,9 +136,6 @@ export const conditionCandidates = (questions: FormQuestion[], id: string): Form
   return questions.slice(0, Math.max(index, 0)).filter((q) => canBeCondition(q) && conditionAnswers(q).length > 0);
 };
 
-export const replaceQuestion = (questions: FormQuestion[], next: FormQuestion): FormQuestion[] =>
-  keepConditionsValid(questions.map((q) => (q.id === next.id ? next : q)));
-
 /** Changes one question as it is now in the list, so two quick edits never undo each other. */
 export const patchQuestion = (
   questions: FormQuestion[],

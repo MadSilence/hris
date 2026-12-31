@@ -15,7 +15,8 @@ import { TaskDialog, useTasksPage } from "@/components/modules/tasks";
 import { useTaskActions } from "@/components/modules/tasks/hooks/useTaskActions";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { cn } from "@/lib/cn";
-import { daysUntil, useShortDates, isoToday } from "@/lib/date";
+import { daysBetween, useShortDates } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import type { MyProcess, TaskKind } from "@/models/lifecycle";
 import { initialsOf } from "@/models/user/personName";
 
@@ -70,10 +71,10 @@ const MyProcessCard: React.FC<{ mine: MyProcess }> = ({ mine }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
   const [openId, setOpenId] = React.useState<string | null>(null);
+  const today = useCompanyToday();
   const offboarding = mine.type === "OFFBOARDING";
-  const days = mine.anchorDate ? daysUntil(mine.anchorDate) : null;
+  const days = mine.anchorDate ? daysBetween(today, mine.anchorDate) : null;
   const long = mine.anchorDate ? dates.long(mine.anchorDate, { weekday: true, hideYear: true }) : null;
-  const today = isoToday();
   const isLate = (dueDate: string | null) => Boolean(dueDate) && (dueDate ?? "") < today;
   const next = [...mine.next].sort((a, b) => Number(isLate(b.dueDate)) - Number(isLate(a.dueDate)));
   const oneHelper = !offboarding && mine.manager && mine.mentor && mine.manager.id === mine.mentor.id;

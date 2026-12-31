@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -23,8 +24,6 @@ import { useFieldLabel, useTemplateReadiness, useWhoSigns } from "../hooks";
 import { DocumentPage } from "./DocumentPage";
 import { GuestsWindow } from "./GuestsWindow";
 import { canBeTyped } from "./typedValues";
-
-const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 
 /** What stops the document, the worst first: nobody here can fill a hidden field, and a gone one is the template's. */
 type Lack = { kind: "gone" | "hidden" | "notAllowed" | "elsewhere" | "empty"; fields: TemplateField[] };
@@ -135,7 +134,7 @@ export const MakeDocumentWindow: React.FC<{
     setAskingGuests(false);
     if (result.status !== ActionStatus.SUCCESS || !result.data) return setFailed(result.errorMessage ?? t("noPdf"));
     const step = Math.min(...result.data.signers.map((s) => s.order));
-    const first = result.data.signers.filter((s) => s.order === step).map((s) => (s.userId === person.id ? person.firstName : firstNameOf(s.name)));
+    const first = result.data.signers.filter((s) => s.order === step).map((s) => (s.userId === person.id ? person.firstName : firstWordOf(s.name)));
     showSuccess(tSigning("sentFirst", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(first), count: first.length }));
     onMade();
     onClose();

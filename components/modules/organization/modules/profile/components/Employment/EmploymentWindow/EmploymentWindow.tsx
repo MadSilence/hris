@@ -316,7 +316,7 @@ export const EmploymentWindow: React.FC<{
                   disabled={busy || jobs.isLoading}
                 />
               </Field>
-              <Field id={f("department")} label={t("profile.employment.fields.department")} required>
+              <Field id={f("department")} label={t("profile.employment.fields.department")}>
                 <ReferencePick
                   id={f("department")}
                   source="departments"
@@ -326,7 +326,7 @@ export const EmploymentWindow: React.FC<{
                   disabled={busy}
                 />
               </Field>
-              <Field id={f("team")} label={t("profile.employment.fields.team")} required>
+              <Field id={f("team")} label={t("profile.employment.fields.team")}>
                 <Combobox
                   id={f("team")}
                   multiple
@@ -338,7 +338,7 @@ export const EmploymentWindow: React.FC<{
                   disabled={busy}
                 />
               </Field>
-              <Field id={f("manager")} label={t("profile.employment.fields.manager")} required>
+              <Field id={f("manager")} label={t("profile.employment.fields.manager")}>
                 <UserPickerField
                   id={f("manager")}
                   value={values.manager}
@@ -347,7 +347,7 @@ export const EmploymentWindow: React.FC<{
                   disabled={busy}
                 />
               </Field>
-              <Field id={f("office")} label={t("profile.employment.fields.office")} required>
+              <Field id={f("office")} label={t("profile.employment.fields.office")}>
                 <ReferencePick
                   id={f("office")}
                   source="offices"

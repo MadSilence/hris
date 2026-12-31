@@ -11,10 +11,10 @@ import { TokenTextField } from "../tokens/TokenTextField";
 import { DaysInput, Field, FieldStack, MistNote } from "../parts/parts";
 import { errorFor } from "../parts/problems";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
-import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
+import { stepsOf, useDocumentTemplates, useSignerWho } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { StepPartProps } from "./stepPartProps";
-import { isTemplateInUse } from "@/api/modules/signing/dto";
+import { canBeSigned } from "@/models/documentTemplates";
 
 /** Send a notification: who gets it, and the message with field tokens. */
 export const NotifyFields: React.FC<StepPartProps> = ({ step, catalog, problems, onStep, event, placeholders }) => {
@@ -184,10 +184,14 @@ export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) 
   const t = useTranslations("automationsSettings");
   const ids = { template: React.useId() };
   const { data: templates = [] } = useDocumentTemplates();
-  const usable = templates.filter((x) => isTemplateInUse(x) || x.id === step.documents?.[0]);
+  const usable = templates.filter((x) => canBeSigned(x) || x.id === step.documents?.[0]);
   const chosen = templates.find((x) => x.id === step.documents?.[0]) ?? null;
-  const error = errorFor(t, problems, "documents");
-  const signers = [...(chosen?.signers ?? [])].sort((a, b) => (a.order ?? 1) - (b.order ?? 1));
+  // Said at once, not only when the flow is turned on: one that already runs is warned here and nowhere stopped.
+  const error = errorFor(t, problems, "documents") ?? (chosen && !canBeSigned(chosen) ? t("problems.notSignable") : null);
+  // What is published is what goes out; the draft until then.
+  const source = chosen?.published ?? chosen;
+  const signers = stepsOf(source?.signers ?? []).flat();
+  const who = useSignerWho();
   const { data: categories = [] } = useDocumentCategories();
   const category = chosen?.categoryId ? categories.find((c) => c.id === chosen.categoryId)?.name ?? null : null;
   return (
@@ -195,6 +199,7 @@ export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) 
       <Field
         label={t("sign.template")}
         htmlFor={ids.template}
+        required
         error={error}
         hint={category ? t("sign.templateHintIn", { category }) : t("sign.templateHint")}
       >
@@ -214,21 +219,21 @@ export const SignFields: React.FC<StepPartProps> = ({ step, problems, onStep }) 
       {chosen && (
         <>
           {/* Read only — who signs and how long they have are the template's. */}
-          <Field label={t("sign.who")} hint={t("sign.whoHint")}>
+          {signers.length > 0 && <Field label={t("sign.who")} hint={t("sign.whoHint")}>
             <ol className="flex flex-col rounded-popover bg-subtle px-3 py-2">
-              {signers.map((s, i) => (
+              {signers.map((s) => (
                 <li key={s.key} className="flex min-h-8 items-center gap-2.5 text-body text-primary">
                   <span className="flex size-5 shrink-0 items-center justify-center rounded-pill bg-mist text-hint font-semibold text-secondary">
-                    {s.order ?? i + 1}
+                    {s.order}
                   </span>
-                  <span className="truncate">{s.label?.trim() ? s.label : t(`sign.kind.${s.kind}`)}</span>
+                  <span className="truncate">{who(s, chosen.signerNames)}</span>
                 </li>
               ))}
             </ol>
-          </Field>
+          </Field>}
           <Field label={t("sign.timeToSign")}>
             <div className="flex h-9 items-center justify-between gap-2 rounded-popover bg-subtle px-3">
-              <span className="text-body text-primary">{t("sign.daysCount", { count: chosen.envelopeExpiryDays })}</span>
+              <span className="text-body text-primary">{t("sign.daysCount", { count: (chosen.published ?? chosen).envelopeExpiryDays })}</span>
               <span className="text-hint text-tertiary">{t("sign.fromTemplate")}</span>
             </div>
           </Field>

@@ -226,7 +226,7 @@ function DetailsStep({ email, rootDomain, onExpired }: { email: string; rootDoma
   const field = (name: "firstName" | "lastName", autoComplete: string) => (
     <div className="flex flex-col gap-2">
       <RequiredLabel htmlFor={`trial-${name}`} required>{t(`registration.${name}`)}</RequiredLabel>
-      <Input id={`trial-${name}`} autoComplete={autoComplete} value={values[name]} onChange={(e) => set(name)(e.currentTarget.value)}
+      <Input id={`trial-${name}`} maxLength={255} autoComplete={autoComplete} value={values[name]} onChange={(e) => set(name)(e.currentTarget.value)}
              aria-invalid={Boolean(errors[name])} className="h-11" />
       <FieldError>{errors[name]}</FieldError>
     </div>
@@ -307,7 +307,7 @@ function ProviderDetailsStep({ draft, rootDomain, onExpired }: { draft: Provider
   const field = (name: keyof typeof values, autoComplete: string) => (
     <div className="flex flex-col gap-2">
       <RequiredLabel htmlFor={`trial-${name}`} required>{t(`registration.${name}`)}</RequiredLabel>
-      <Input id={`trial-${name}`} autoComplete={autoComplete} value={values[name]} onChange={(e) => set(name)(e.currentTarget.value)}
+      <Input id={`trial-${name}`} maxLength={255} autoComplete={autoComplete} value={values[name]} onChange={(e) => set(name)(e.currentTarget.value)}
              aria-invalid={Boolean(errors[name])} className="h-11" />
       <FieldError>{errors[name]}</FieldError>
     </div>

@@ -70,7 +70,7 @@ None.
 A change that lowers something never takes away what a person already has: balances stay, the new number is used from each person’s next period.
 
 ## Open questions
-None in `QUESTIONS.md`. What the product must get for this screen is in `../../TASKS-time-off.md`.
+None in `QUESTIONS.md`.
 
 ---
 

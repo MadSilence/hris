@@ -265,13 +265,6 @@ export class HrisApiUsersClient {
     await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/unlock`);
   }
 
-  public async updateUserAttributes(
-    id: string,
-    values: Record<string, unknown>
-  ): Promise<void> {
-    await hrisApiClient.post<void>(`${this.BASE_PATH}/${id}/attributes`, { values });
-  }
-
   public async searchUsers(
     args: UsersSearchArgs
   ): Promise<{ items: User[]; nextCursor?: string | null }> {

@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLocale, useTranslations } from "next-intl";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { LANGUAGE_NAMES, languageOf, languagesOffered, type Language } from "@/i18n/locales";
 
 import { Button } from "@/components/desact/button";
@@ -192,7 +193,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
       {step === 0 ? (
         <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="setup-industry" className="text-label text-primary">{t("setup.industry.label")}</label>
+            <label htmlFor="setup-industry" className="text-label text-primary">{t("setup.industry.label")}<RequiredMark /></label>
             <SearchableSelect
               id="setup-industry"
               options={INDUSTRIES.map((option) => ({ value: option.value, label: t(`setup.industry.options.${option.key}`) }))}
@@ -210,7 +211,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="setup-size" className="text-label text-primary">{t("setup.size.label")}</label>
+            <label htmlFor="setup-size" className="text-label text-primary">{t("setup.size.label")}<RequiredMark /></label>
             <SearchableSelect
               id="setup-size"
               options={SIZE_BANDS.map((band) => ({ value: band.value, label: t(`setup.size.options.${band.key}`) }))}
@@ -229,7 +230,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="setup-country" className="text-label text-primary">{t("setup.country.label")}</label>
+            <label htmlFor="setup-country" className="text-label text-primary">{t("setup.country.label")}<RequiredMark /></label>
             <CountryPicker
               id="setup-country"
               countries={countries.data ?? []}
@@ -256,7 +257,7 @@ export const CompanySetupContainer: React.FC<{ companyName: string | null }> = (
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="setup-language" className="text-label text-primary">{t("setup.language.label")}</label>
+            <label htmlFor="setup-language" className="text-label text-primary">{t("setup.language.label")}<RequiredMark /></label>
             <SearchableSelect
               id="setup-language"
               options={languagesOffered(language).map((code) => ({ value: code, label: LANGUAGE_NAMES[code] }))}

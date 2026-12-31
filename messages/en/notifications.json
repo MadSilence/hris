@@ -61,8 +61,6 @@
     "somebody": "Somebody",
     "aPerson": "a person",
     "APerson": "A person",
-    "aRole": "a role",
-    "ARole": "A role",
     "aDocument": "a document",
     "ATask": "A task",
     "aTask": "a task",
@@ -143,19 +141,6 @@
     "requestRepriced": {
       "title": "Time off re-priced",
       "message": "{forDecider, select, yes {{requester}’s request {dates}} other {Your {hasPolicy, select, yes {{policy} request} other {time off}} {dates}}} was counted again and now costs {unit, select, HOURS {{count, plural, one {{amount} hour} other {{amount} hours}}} other {{count, plural, one {{amount} day} other {{amount} days}}}}{hasPrevious, select, yes { instead of {unit, select, HOURS {{previousCount, plural, one {{previous} hour} other {{previous} hours}}} other {{previousCount, plural, one {{previous} day} other {{previous} days}}}}} other {}}.{wentNegative, select, yes { The balance is below zero now.} other {}}"
-    },
-    "roleAssigned": {
-      "title": "Role assigned",
-      "message": "You were given {hasRole, select, yes {the {role} role} other {a role}}{hasActor, select, yes { by {actor}} other {}}."
-    },
-    "roleRemoved": {
-      "title": "Role removed",
-      "message": "{hasRole, select, yes {The {role} role} other {A role}} was taken from you{hasActor, select, yes { by {actor}} other {}}."
-    },
-    "roleHoldersChanged": {
-      "title": "Role holders changed",
-      "added": "{who} gave {role} to {hasPerson, select, yes {{person}} other {{count, plural, one {# person} other {# people}}}}.",
-      "removed": "{who} took {role} from {hasPerson, select, yes {{person}} other {{count, plural, one {# person} other {# people}}}}."
     },
     "managerChanged": {
       "title": "Manager changed",
@@ -277,13 +262,6 @@
     "invitationFailed": {
       "title": "Invitation not sent",
       "message": "The invitation scheduled for {target} could not be sent. Open {pronoun, select, she {her} he {his} other {their}} profile to invite {pronoun, select, she {her} he {him} other {them}} again."
-    },
-    "roleAccessChanged": {
-      "title": "Role access changed",
-      "withActor": "{actor} changed the {what, select, fieldAccess {field access} other {permissions}} of {role}.",
-      "withoutActor": "The {what, select, fieldAccess {field access} other {permissions}} of {role} changed.",
-      "fieldWithActor": "{actor} changed the access to {field} on {role}.",
-      "fieldWithoutActor": "The access to {field} on {role} changed."
     },
     "accountLocked": {
       "title": "Account locked",

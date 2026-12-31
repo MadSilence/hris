@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
+import { isImpersonatingSession } from "@/api/modules/firstRun/services/hrisFirstRunService";
 import { SigningScreen } from "@/components/modules/signing/components/SigningScreen";
 import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
 import { ErrorState } from "@/components/feedback/ErrorState";
@@ -32,6 +33,7 @@ export default async function SignDocumentPage({ params }: Props) {
         senderName={envelope.sentByName ?? ""}
         backHref="/dashboard"
         backLabel={t("signed.home")}
+        impersonated={await isImpersonatingSession()}
       />
     );
   } catch (error) {

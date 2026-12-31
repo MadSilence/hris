@@ -4,14 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/cn";
-import { useShortDates } from "@/lib/date";
-import type { ProcessSummary } from "@/models/lifecycle";
+import { addDays, useShortDates } from "@/lib/date";
+import { isOpenProcess, type ProcessSummary } from "@/models/lifecycle";
 import { useLifecycleProcesses } from "@/components/modules/lifecycle/hooks";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Calendar03Icon, Login03Icon } from "@hugeicons/core-free-icons";
 import { PROCESS_VISUALS } from "@/components/modules/tasks/components/processVisuals";
-import { isoDateInZone } from "@/lib/zonedTime";
 import {
   CounterPill,
   PersonFace,
@@ -28,19 +27,11 @@ import type { HomeWidgetProps } from "./catalogue";
 
 const CHIP = "leading-5 font-medium";
 
-const IN_FLIGHT = new Set<ProcessSummary["status"]>(["PLANNED", "IN_PROGRESS", "PARTIALLY_FAILED"]);
-
 /** The bar's colour by process type; the same tokens the Tasks tab's process lines use. */
 const BAR = {
   ONBOARDING: PROCESS_VISUALS.ONBOARDING.bar,
   OFFBOARDING: PROCESS_VISUALS.OFFBOARDING.bar,
 } as const satisfies Record<ProcessSummary["type"], string>;
-
-const addDays = (iso: string, days: number) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 
 /**
  * Whether a row reads "starts {date}": an onboarding whose day is still ahead. Never an offboarding — its
@@ -53,11 +44,10 @@ export const startsAhead = (p: Pick<ProcessSummary, "type" | "anchorDate">, toda
 export const ProcessesWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const t = useTranslations("home");
   const dates = useShortDates();
-  const settings = useUserSettings();
+  const today = useCompanyToday();
   const query = useLifecycleProcesses(false);
-  const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const open = (query.data ?? [])
-    .filter((p) => IN_FLIGHT.has(p.status))
+    .filter(isOpenProcess)
     .sort((a, b) => b.overdueTaskCount - a.overdueTaskCount || a.anchorDate.localeCompare(b.anchorDate));
   const overdue = open.filter((p) => p.overdueTaskCount > 0).length;
   const title = t("widgets.processes.title");

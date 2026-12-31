@@ -29,8 +29,8 @@ import {
   SettingsValue,
 } from "@/components/modules/settings/shared/SettingsSheet";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
-import { isTemplateInUse } from "@/api/modules/signing/dto";
+import { useDocumentTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
+import { isTemplateInUse } from "@/models/documentTemplates";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDateFormatter, useDisplayLanguage } from "@/lib/date";
@@ -77,7 +77,7 @@ const LegalEntityDetails: React.FC<{ entity: LegalEntity }> = ({ entity }) => {
   const id = React.useId();
   const { access } = useAccess();
   const canEdit = canAccess({ access, resource: "ORG.LEGAL_ENTITY", action: "EDIT" }) && !entity.archived;
-  const templates = useDocumentTemplates(canEdit);
+  const templates = useDocumentTemplates(false, canEdit);
 
   const update = useUpdateLegalEntityAction();
   const form = useUnitForm({

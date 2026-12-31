@@ -8,7 +8,6 @@ import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
@@ -69,7 +68,7 @@ export const DeclineChangeDialog: React.FC<{
         <form noValidate className="grid gap-5" onSubmit={(e) => { e.preventDefault(); void decline(); }}>
           <div>
             <Label htmlFor={commentId} className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-              {t("decline.comment")}<OptionalMark />
+              {t("decline.comment")}
             </Label>
             <Textarea
               maxLength={COMMENT_MAX}

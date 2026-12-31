@@ -42,7 +42,7 @@ export const useAttendanceLog = (userId: string | null, period: AttendancePeriod
  * whole report covers.
  */
 export const useAttendanceReport = (
-  params: AttendancePeriod & { q: string; filters: FilterDTO[]; missingOnly?: boolean },
+  params: AttendancePeriod & { q: string; filters: FilterDTO[]; missingOnly?: boolean; groupBy?: "TEAM" | "DEPARTMENT" | null },
   enabled = true,
 ) => {
   const { internalApiClient } = useAppDataContext();
@@ -58,6 +58,7 @@ export const useAttendanceReport = (
       cursor: (pageParam as string | null) ?? null,
       limit: REPORT_PAGE,
       missingOnly: params.missingOnly ?? null,
+      groupBy: params.groupBy ?? null,
     } satisfies AttendanceReportRequest),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,

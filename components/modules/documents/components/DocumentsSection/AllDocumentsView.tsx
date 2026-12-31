@@ -1,8 +1,8 @@
 "use client";
 
+import { useToggleStar } from "@/components/modules/personalDocuments/hooks/document/useToggleStar";
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useQueryClient } from "@tanstack/react-query";
 import { Download01Icon, SignatureIcon, StarIcon } from "@hugeicons/core-free-icons";
 
 import type { DocumentDTO } from "@/api/modules/documents/dto";
@@ -11,8 +11,6 @@ import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
-import { starPersonalDocumentAction } from "@/components/modules/personalDocuments/actions/document/starPersonalDocumentAction";
-import { unstarPersonalDocumentAction } from "@/components/modules/personalDocuments/actions/document/unstarPersonalDocumentAction";
 import { documentService } from "@/components/modules/personalDocuments/services/documentService";
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 import { useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
@@ -20,9 +18,9 @@ import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
-import { type SectionFilters, sectionKeys, useSectionDocuments } from "../../hooks/useDocumentsSection";
+import { type SectionFilters, useSectionDocuments } from "../../hooks/useDocumentsSection";
 import { isFlagged, isSendable, RequestNewItem, SendForSignatureItem } from "../askingForFile";
-import { DocumentName, FileTypeTile, isRowClick, SortHeader, VisibilityCell } from "../DocumentPieces";
+import { DocumentName, FileTypeTile, isRowClick, onRowEnter, SortHeader, VisibilityCell } from "../DocumentPieces";
 import { ExpiryCell } from "../ExpiryPieces";
 import {
   CategoryCell,
@@ -73,7 +71,6 @@ export function AllDocumentsView({
   const tOrg = useTranslations("organization");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
-  const queryClient = useQueryClient();
   const documents = useSectionDocuments(filters, sort.by, sort.asc);
   const fit = useFittedTable(COLUMNS, documents.data, [documents.data, selected]);
 
@@ -83,10 +80,7 @@ export function AllDocumentsView({
       <SortHeader label={label} active={sort.by === by} ascending={sort.asc} onClick={() => sortBy(by)} />
     </TableHead>
   );
-  const toggleStar = async (d: DocumentDTO) => {
-    const r = d.isStarred ? await unstarPersonalDocumentAction({ documentId: d.id }) : await starPersonalDocumentAction({ documentId: d.id });
-    if (r.status === "SUCCESS") void queryClient.invalidateQueries({ queryKey: sectionKeys.all });
-  };
+  const toggleStar = useToggleStar();
 
   if (documents.isError) return <SectionFailed error={documents.error} onRetryAction={() => void documents.refetch()} />;
   const rows = documents.data?.pages.flatMap((p) => p.rows) ?? [];
@@ -135,12 +129,7 @@ export function AllDocumentsView({
               data-state={selected.has(r.document.id) ? "selected" : undefined}
               className="group/row h-12 cursor-pointer"
               onClick={(e) => isRowClick(e) && onOpenAction(r)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" && e.target === e.currentTarget) {
-                  e.preventDefault();
-                  onOpenAction(r);
-                }
-              }}
+              onKeyDown={onRowEnter(() => onOpenAction(r))}
             >
               <TableCell className="w-10" data-row-control {...stickyColumn("check")}>
                 <Checkbox
@@ -173,7 +162,7 @@ export function AllDocumentsView({
               <TableCell className="text-right" data-row-control>
                 <RowQuickActions
                   document={r.document}
-                  onToggleStar={() => void toggleStar(r.document)}
+                  onToggleStar={() => toggleStar(r.document)}
                   onSend={r.mayAsk && isSendable(r.document, r.outForSignature) ? () => onSendAction(r) : undefined}
                   onRequest={r.mayAsk && isFlagged(r.document)
                     ? () => onAskAction(r)

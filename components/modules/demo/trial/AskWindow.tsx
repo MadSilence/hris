@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
@@ -24,7 +25,7 @@ import { cn } from "@/lib/cn";
 import type { TrialCall, TrialView } from "@/models/demo";
 import { sendTrialNoteAction, trialCallLinkAction } from "../actions/trialActions";
 import { NeetoCalEmbed } from "./NeetoCalEmbed";
-import { firstName, isoDayIn, videoKind, zoneCity } from "./trialFormat";
+import { isoDayIn, videoKind, zoneCity } from "./trialFormat";
 import { initialsOf } from "@/models/user/personName";
 
 export type AskView = "call" | "note" | "booked" | "sent";
@@ -84,7 +85,7 @@ function useCallWords() {
 function CallView({ view, onNote, onBooked }: { view: TrialView; onNote: () => void; onBooked: () => void }) {
   const t = useTranslations("demo.trial.window");
   const [token, setToken] = useState<string | null | undefined>(undefined);
-  const name = firstName(view.person.name);
+  const name = firstWordOf(view.person.name);
 
   useEffect(() => {
     let live = true;
@@ -129,7 +130,7 @@ function BookedView({ view, email, onDone }: { view: TrialView; email: string; o
   const t = useTranslations("demo.trial.window");
   const callWords = useCallWords();
   const call = view.ask?.call ?? null;
-  const name = firstName(view.person.name);
+  const name = firstWordOf(view.person.name);
   const words = call ? callWords(call) : null;
   return (
     <>
@@ -179,7 +180,7 @@ function NoteView({
 }) {
   const t = useTranslations("demo.trial.window");
   const tCommon = useTranslations("common");
-  const name = firstName(view.person.name);
+  const name = firstWordOf(view.person.name);
   const start = t("noteStart", { name });
   const [text, setText] = useState(start);
   const [error, setError] = useState<string | null>(null);
@@ -258,7 +259,7 @@ function NoteView({
 
 function SentView({ view, note, email, onDone }: { view: TrialView; note: string; email: string; onDone: () => void }) {
   const t = useTranslations("demo.trial.window");
-  const name = firstName(view.person.name);
+  const name = firstWordOf(view.person.name);
   return (
     <>
       <Header view={view} badge={Tick02Icon} title={t("sentTitle", { name })} line={t("sentLine", { email })} />

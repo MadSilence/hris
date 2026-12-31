@@ -22,7 +22,7 @@ import { SettingsCell, SettingsList, SettingsRow, SettingsSheet } from "@/compon
 import UserChip from "@/components/modules/settings/shared/UserChip/UserChip";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { useDateFormatter, useShortDates } from "@/lib/date";
-import { AssignGrantField, grantToSend } from "../GrantChoiceField";
+import { AssignGrantField } from "../GrantChoiceField";
 import { SwitchPolicyDialog } from "../SwitchPolicyDialog";
 import { AdjustBalancesDialog } from "./AdjustBalancesDialog";
 import { PolicyAssignmentWarning } from "./PolicyAssignmentWarning";
@@ -218,7 +218,7 @@ export const PolicyPeopleTab: FC<{ policy: TimeOffPolicy; isArchived: boolean }>
           setQuestion({
             same: known.sameType,
             effectiveFrom,
-            answer: (switchPolicy) => add({ firstPeriodGrant: grantToSend(grant, known), switchPolicy }),
+            answer: (switchPolicy) => add({ firstPeriodGrant: grant, switchPolicy }),
           });
           return true;
         }}

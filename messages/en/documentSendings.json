@@ -23,28 +23,6 @@
     "needGuestName": "Enter their name",
     "needGuestEmail": "Enter their email"
   },
-  "signers": {
-    "alone": {
-      "PERSON": "The person signs",
-      "MANAGER": "Their manager signs",
-      "USER": "{name} signs",
-      "GUEST": "A guest signs"
-    },
-    "first": {
-      "PERSON": "The person",
-      "MANAGER": "Their manager",
-      "USER": "{name}",
-      "GUEST": "A guest"
-    },
-    "next": {
-      "PERSON": "the person",
-      "MANAGER": "their manager",
-      "USER": "{name}",
-      "GUEST": "a guest"
-    },
-    "then": "{before}, then {after}",
-    "somebody": "Somebody"
-  },
   "preview": {
     "empty": "Pick a document to see it here",
     "nobody": "Add people to see what each of them gets",
@@ -155,25 +133,5 @@
     "keep": "Keep it",
     "confirm": "Cancel signing",
     "done": "Signing canceled"
-  },
-  "fields": {
-    "firstName": "First name",
-    "lastName": "Last name",
-    "fullName": "Full name",
-    "email": "Work email",
-    "startDate": "Start date",
-    "lastWorkingDay": "Last working day",
-    "probationEnd": "Probation end",
-    "contractEnd": "Contract end",
-    "dateOfBirth": "Date of birth",
-    "employmentType": "Employment type",
-    "jobTitle": "Job",
-    "department": "Department",
-    "office": "Office",
-    "legalEntity": "Legal entity",
-    "managerName": "Line manager",
-    "salaryMonthly": "Monthly salary",
-    "salaryHourly": "Hourly salary",
-    "salaryCurrency": "Salary currency"
   }
 }

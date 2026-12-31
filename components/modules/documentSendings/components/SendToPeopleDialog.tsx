@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { File02Icon, SentIcon } from "@hugeicons/core-free-icons";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { Button } from "@/components/desact/button";
@@ -11,7 +12,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError, referenceFor } from "@/components/feedback/FormError";
 import { audienceOf, hasAudience, SeeWhoList, SendToField, type SendDraft } from "@/components/modules/forms/send";
-import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
+import { useDocumentTemplates, useWhoSigns } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
 import { Combobox } from "@/components/ui/Combobox";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
@@ -22,7 +23,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { createSendingAction } from "../actions";
 import { useSendingAudience } from "../hooks";
-import { canBeSigned, guestsOf, useSignersLine } from "../lib/templateSigners";
+import { canBeSigned, guestsOf } from "@/models/documentTemplates";
 import { CopyPreview } from "./CopyPreview";
 
 type To = Pick<SendDraft, "everyone" | "userIds" | "filters">;
@@ -44,7 +45,7 @@ export const SendToPeopleDialog: React.FC<{
   const tForms = useTranslations("formsAnswers");
   const tCommon = useTranslations("common");
   const invalidate = useInvalidateSigning();
-  const signersLine = useSignersLine();
+  const whoSigns = useWhoSigns();
   const templates = useDocumentTemplates();
   const usable = React.useMemo(
     () => (templates.data ?? []).filter(canBeSigned).sort((a, b) => a.name.localeCompare(b.name)),
@@ -128,11 +129,11 @@ export const SendToPeopleDialog: React.FC<{
                 <div className="-m-1 flex shrink-0 flex-col gap-6 p-1 md:w-[348px] md:overflow-y-auto">
                   <div className="flex flex-col gap-2">
                     <label htmlFor={documentId} className="text-label font-medium text-primary">
-                      {t("send.document")}
+                      {t("send.document")}<RequiredMark />
                     </label>
                     <Combobox
                       id={documentId}
-                      options={usable.map((x) => ({ value: x.id, label: x.name, description: signersLine(x) }))}
+                      options={usable.map((x) => ({ value: x.id, label: x.name, description: whoSigns(x).text }))}
                       value={templateId}
                       onChange={(next) => {
                         setRefusal(null);
@@ -150,7 +151,7 @@ export const SendToPeopleDialog: React.FC<{
                       <FieldError id={documentErrorId} className="mt-0">{documentError}</FieldError>
                     ) : template?.published ? (
                       <p className="text-label font-normal text-tertiary">
-                        {t("send.signersAndDays", { signers: signersLine(template), count: template.published.envelopeExpiryDays })}
+                        {t("send.signersAndDays", { signers: whoSigns(template).text, count: template.published.envelopeExpiryDays })}
                       </p>
                     ) : null}
                   </div>

@@ -1,10 +1,8 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { setMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
-import { rememberCompany } from "@/api/modules/companyAddress";
 import { backPage, dropCookie, failedPage, providerService } from "@/api/modules/provider";
-import { secondStepPath } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/sso";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
@@ -52,15 +50,7 @@ export const GET = async (req: NextRequest) => {
       const mark = result.purpose === "REAUTH" ? "confirmed" : "connected";
       return to(`${page}${page.includes("?") ? "&" : "?"}provider=${mark}`);
     }
-    if (result.kind === "mfa") {
-      const res = to(secondStepPath(result.mfa, result.returnTo));
-      setMfaChallengeCookie(res, result.challengeToken, result.mfa);
-      return res;
-    }
-    const res = to(safeReturnPath(result.returnTo));
-    setSessionCookies(res, result.tokens);
-    if (company) rememberCompany(res, company);
-    return res;
+    return endSignIn(result, { company, returnTo: result.returnTo, answer: to });
   } catch (error) {
     return failed(error instanceof ApiError && error.code === errorCodes.identity.PROVIDER_ACCOUNT_IN_USE);
   }

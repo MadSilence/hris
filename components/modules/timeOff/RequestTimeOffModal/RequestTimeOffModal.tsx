@@ -50,7 +50,6 @@ import { useTimeOffBusyDays } from "@/components/modules/settings/modules/time/t
 import { BookedDays } from "@/components/modules/timeOff/BookedDays";
 import { LeaveMonthGrid } from "@/components/modules/timeOff/LeaveMonthGrid";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { DayPartToggle } from "@/components/modules/timeOff/DayPartToggle";
 import {
   hasHalf,
@@ -717,7 +716,7 @@ export const RequestTimeOffModal: FC<Props> = ({
 
             <div className="mt-4">
               <Label htmlFor="req-reason" className="mb-1.5 gap-1.5 text-label font-medium text-secondary">
-                {t("request.note")}<OptionalMark />
+                {t("request.note")}
               </Label>
               <Textarea
                 id="req-reason"

@@ -13,7 +13,7 @@ import { isValuelessOperator, personOf, personOperand, type AudienceField, type 
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { useDateFormatter } from "@/lib/date";
 import { CompactMultiPick, CompactPick } from "./chrome";
-import { isMultiOp, isRangeOp, type ConditionRow } from "./segmentRows";
+import { isMultiOp, isRangeOp, type ConditionRow } from "@/components/audience/conditionRow";
 import { displayName } from "@/models/user/personName";
 
 /** A system yes/no field (On probation) has no option list; its two answers are ours. */

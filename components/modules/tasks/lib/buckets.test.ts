@@ -1,5 +1,6 @@
 import type { Task } from "@/models/lifecycle";
-import { addDays, bucketTasks, columnDays, columnOf, groupByMonth, isLate, nextMondayOf, weekEndOf } from "./buckets";
+import { addDays, byMonth } from "@/lib/date";
+import { bucketTasks, columnDays, columnOf, isLate, nextMondayOf, weekEndOf } from "./buckets";
 
 const task = (id: string, dueDate: string | null, over: Partial<Task> = {}): Task => ({
   id,
@@ -133,7 +134,7 @@ describe("isLate", () => {
   });
 });
 
-describe("groupByMonth", () => {
+describe("done tasks by month", () => {
   it("keeps the server's order, a group per month", () => {
     const done = [
       task("a", null, { status: "DONE", completedAt: "2026-11-23T10:00:00Z" }),
@@ -141,7 +142,7 @@ describe("groupByMonth", () => {
       task("c", null, { status: "DONE", completedAt: "2026-10-30T10:00:00Z" }),
       task("d", null, { status: "DONE", completedAt: "2025-12-18T10:00:00Z" }),
     ];
-    expect(groupByMonth(done).map((g) => [g.month, g.tasks.map((t) => t.id)])).toEqual([
+    expect(byMonth(done, (task) => task.completedAt).map((g) => [g.month, g.rows.map((t) => t.id)])).toEqual([
       ["2026-11", ["a", "b"]],
       ["2026-10", ["c"]],
       ["2025-12", ["d"]],
@@ -151,6 +152,6 @@ describe("groupByMonth", () => {
   it("puts a task done around midnight in the reader's month", () => {
     const done = [new Date(2026, 11, 1, 0, 30), new Date(2026, 10, 30, 23, 30)].map((at, i) =>
       task(`t${i}`, null, { status: "DONE", completedAt: at.toISOString() }));
-    expect(groupByMonth(done).map((g) => g.month)).toEqual(["2026-12", "2026-11"]);
+    expect(byMonth(done, (task) => task.completedAt).map((g) => g.month)).toEqual(["2026-12", "2026-11"]);
   });
 });

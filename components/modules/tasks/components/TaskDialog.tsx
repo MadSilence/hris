@@ -1,6 +1,7 @@
 "use client";
 
 import { PersonName } from "@/components/ui/PersonName";
+import { daysBetween } from "@/lib/date";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -19,14 +20,16 @@ import { requiresFile, type Ref, type Task } from "@/models/lifecycle";
 import type { PickedUser } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { documentService } from "@/components/modules/personalDocuments/services/documentService";
-import { updateUserAttributesAction } from "@/components/modules/organization/modules/profile/actions/updateUserAttributesAction";
+import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
+import { withStepUpAction } from "@/components/modules/mfa/stepUp";
+import { useFieldNames } from "@/components/modules/profileChanges/hooks";
 import { decideAutomationApprovalAction } from "@/components/modules/automations/actions/automationActions";
 import { FilePickButton } from "@/components/modules/lifecycle/shared/FilePickButton";
 import { isEmptyValue } from "@/models/attribute/attributeValue";
 import { TaskFieldInput, canFillInPlace, homeAddressFirst, lacksCountry } from "@/components/modules/lifecycle/tasks/TaskFieldInput";
 import { TaskMaterials } from "@/components/modules/lifecycle/tasks/TaskMaterials";
 import { openMaterialFile } from "@/components/modules/lifecycle/tasks/openMaterialFile";
-import { daysBetween, isLate } from "../lib/buckets";
+import { isLate } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { MoveDueMenu } from "./MoveDueMenu";
 import { PersonMenu } from "./PersonMenu";
@@ -83,6 +86,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
   const dates = useTaskDates();
   const sourceLabel = useSourceLabel();
   const resultPill = useResultPill();
+  const { savedWaiting } = useFieldNames();
   const source = task.processType ? tLifecycle(`processType.${task.processType}`) : sourceLabel(task.source);
   const sourceIcon = task.processType ? PROCESS_VISUALS[task.processType].icon : SOURCE_ICON[task.source ?? "MANUAL"];
   const waiting = task.status === "WAITING";
@@ -184,19 +188,23 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
               const leftBlank = fields.some((f) => isEmptyValue(values[f.id]));
               void run(async () => {
                 if (Object.keys(values).length > 0) {
-                  const res = await updateUserAttributesAction({ userId: task.subject.id, values });
+                  const res = await withStepUpAction(() => updateUserAction({ userId: task.subject.id, attributes: values }));
                   if (res.status !== ActionStatus.SUCCESS) {
                     setError(res.errorMessage ?? t("window.failed"));
                     return;
                   }
                 }
+                const waits = fields.filter((f) => f.asks && !isEmptyValue(values[f.id]));
+                const sayWaiting = () => showSuccess(savedWaiting(waits.map((f) => ({ label: f.name ?? "", systemKey: f.systemKey }))));
                 if (leftBlank) {
+                  if (waits.length > 0) sayWaiting();
                   const ok = await onComplete(task);
                   if (ok) onClose();
                   return ok;
                 }
                 // Every field given is what closes the task (the server's listener) — there is nothing to undo here.
-                showSuccess(t("toast.done"));
+                if (waits.length > 0) sayWaiting();
+                else showSuccess(t("toast.done"));
                 await onChanged();
                 onClose();
               });

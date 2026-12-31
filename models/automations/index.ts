@@ -112,7 +112,6 @@ export const AUTOMATION_PLACEHOLDERS = [
   "office",
   "department",
 ] as const;
-export type AutomationPlaceholder = (typeof AUTOMATION_PLACEHOLDERS)[number];
 
 // ── the definition ────────────────────────────────────────────────────────────────────────────
 
@@ -406,6 +405,8 @@ export type AutomationRunStep = {
   ranLate: boolean;
   result: Record<string, unknown>;
   finishedAt: string | null;
+  /** Another person may be named for it when it has failed. */
+  canReassign: boolean;
 };
 
 export type AutomationRun = {

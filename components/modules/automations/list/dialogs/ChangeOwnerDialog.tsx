@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { ArrowDown01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { useTranslations } from "next-intl";
@@ -54,7 +55,7 @@ export const ChangeOwnerDialog: React.FC<{
 
   const currentOwnerId = automation?.owner?.id ?? null;
   const people = (candidates.data ?? []).filter((person) => person.id !== currentOwnerId);
-  const firstName = picked?.name.split(/\s+/)[0] ?? "";
+  const firstName = firstWordOf(picked?.name);
 
   const pick = (person: OwnerCandidate) => {
     setPicked(person);

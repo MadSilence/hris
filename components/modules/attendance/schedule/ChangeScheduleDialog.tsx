@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Switch } from "@/components/desact/switch";
 import { FieldError } from "@/components/desact/field-error";
 import { DatePicker } from "@/components/ui/DatePicker";
@@ -195,7 +196,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="schedule-hours">{t("changeSchedule.hoursADay")}</Label>
+            <Label htmlFor="schedule-hours">{t("changeSchedule.hoursADay")}<RequiredMark /></Label>
             {perDay ? (
               <div className="grid grid-cols-4 gap-3">
                 {WEEKDAY_FIELDS.filter((f) => days.has(f.key)).map((field) => (
@@ -229,7 +230,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
           </div>
 
           <div className="flex flex-col gap-2">
-            <Label htmlFor="schedule-from">{t("changeSchedule.from")}</Label>
+            <Label htmlFor="schedule-from">{t("changeSchedule.from")}<RequiredMark /></Label>
             <DatePicker id="schedule-from" className="w-55" value={from} onChange={setFrom} withWeekday clearable={false} />
             <ClosedPeriodWarning from={from} closedUntil={company.closedUntil} />
             <FieldError>{tried && !from ? t("schedule.modal.fromRequired") : null}</FieldError>

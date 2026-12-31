@@ -1,5 +1,6 @@
 "use client";
 
+import { profileTab } from "@/models/user/profileTab";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -33,8 +34,6 @@ export const TOTAL_COLUMNS = `${SALARY_COLUMNS} 12px`;
 
 /** Person is held on the left while the table scrolls sideways; with no checkbox before it, it starts on the margin. */
 const PINNED = { "data-sticky": "name", style: { left: "calc(var(--edge) - 12px)" } } as const;
-
-export const profileTab = (id: string, tab: "salary" | "attendance") => `/organization/people/${id}/${tab}`;
 
 /**
  * The Salary page's table, in the People table's look through its shared `people-grid` styles. No checkboxes — the

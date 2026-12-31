@@ -70,7 +70,7 @@ export function RemovePasswordDialog({ open, provider, onClose, onDone }: Props)
           </DialogHeader>
           <PasswordField id="remove-password-current" label={tAuth("changePassword.currentPassword")} value={current}
                          onChange={(v) => { setCurrent(v); setFieldError(undefined); }}
-                         error={fieldError} autoComplete="current-password" compact autoFocus />
+                         error={fieldError} autoComplete="current-password" compact required autoFocus />
           <FormError message={error} />
           <DialogFooter>
             <DialogCancel onClick={onClose} disabled={busy}>{t("signIn.cancel")}</DialogCancel>

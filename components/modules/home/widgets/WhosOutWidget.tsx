@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { useDisplayLocale, useShortDates, useTimeFormatter, useWeekStartsOn } from "@/lib/date";
+import { addDays, useDisplayLocale, useShortDates, useTimeFormatter, useWeekStartsOn } from "@/lib/date";
 import { leaveClasses } from "@/lib/theme/leave";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import type { WhosOutAudience, WhosOutPerson } from "@/models/home";
@@ -60,11 +60,6 @@ const useAudience = (): [WhosOutAudience, (next: WhosOutAudience) => void] => {
   return [audience, choose];
 };
 
-const addDays = (iso: string, days: number) => {
-  const d = new Date(`${iso}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 /**
  * The five days the lanes draw: the first five of the company's week that holds `iso`, from its first day
  * (0 = Sunday … 6 = Saturday; Monday unless the company says otherwise).

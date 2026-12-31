@@ -9,7 +9,6 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
 import { FormError } from "@/components/feedback/FormError";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { cancelSendingAction } from "../actions";
 
@@ -49,7 +48,7 @@ export const CancelSendingDialog: React.FC<{
         <p className="text-body text-secondary">{t("body", { count: waiting, signed: sending.signed })}</p>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={commentId}>
-            {t("comment")}<OptionalMark />
+            {t("comment")}
           </Label>
           <Textarea id={commentId} value={comment} placeholder={t("placeholder")} onChange={(e) => setComment(e.target.value)} />
         </div>

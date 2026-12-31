@@ -11,7 +11,7 @@ import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 import { useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionExpiring } from "../../hooks/useDocumentsSection";
-import { DocumentName, FileTypeTile, isRowClick } from "../DocumentPieces";
+import { DocumentName, FileTypeTile, isRowClick, onRowEnter } from "../DocumentPieces";
 import { ExpiryCell } from "../ExpiryPieces";
 import {
   CategoryCell,
@@ -69,6 +69,7 @@ export function ExpiringView({
             tabIndex={0}
             className="group/row h-12 cursor-pointer"
             onClick={(e) => isRowClick(e) && onOpenAction(r)}
+            onKeyDown={onRowEnter(() => onOpenAction(r))}
           >
             <TableCell {...stickyColumn("name")}>
               <span className="flex min-w-0 items-center gap-3">

@@ -236,7 +236,6 @@
     "title": "Publish changes?",
     "hint": "New documents are made from this text. Documents already made stay as they are.",
     "note": "What changed",
-    "optional": "(optional)",
     "notePlaceholder": "Like “Bank account added”",
     "confirm": "Publish changes",
     "done": "Changes published",

@@ -631,7 +631,7 @@
       "expired": "This draft expired after 30 minutes. Data may have changed.",
       "askAgain": "Ask again",
       "edit": "Edit",
-      "comment": "Add a comment (optional)",
+      "comment": "Add a comment",
       "sentTo": "Request sent to {name}",
       "notChanged": "Not changed: {names}. {reason}",
       "from": "From",

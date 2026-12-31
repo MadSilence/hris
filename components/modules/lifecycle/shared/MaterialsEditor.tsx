@@ -13,7 +13,6 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { uploadLifecycleFileAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { Material } from "@/models/lifecycle";
 import { FilePickButton } from "./FilePickButton";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { tooLargeToSend } from "@/lib/errors/tooLargeToSend";
 
 const isWebAddress = (url: string) => {
@@ -110,7 +109,7 @@ export function MaterialsEditor({ idPrefix, materials, disabled, required, onCha
             <Label htmlFor={`${idPrefix}-link`} className="text-hint">{t("materials.link")}</Label>
             <Input id={`${idPrefix}-link`} placeholder="https://" value={url} onChange={(e) => { setUrl(e.target.value); setLinkError(null); }} disabled={busy} />
             <FieldError>{linkError}</FieldError>
-            <Label htmlFor={`${idPrefix}-link-name`} className="pt-1 text-hint">{t("materials.linkName")}<OptionalMark /></Label>
+            <Label htmlFor={`${idPrefix}-link-name`} className="pt-1 text-hint">{t("materials.linkName")}</Label>
             <Input id={`${idPrefix}-link-name`} value={name} onChange={(e) => setName(e.target.value)} disabled={busy} />
             <Button glyph="add" type="button" size="sm" variant="secondary" disabled={busy} onClick={addLink}>{t("materials.addLink")}</Button>
           </div>

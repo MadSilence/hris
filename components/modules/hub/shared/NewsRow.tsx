@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import { useHubDates, useRowAudience } from "./hubText";
 import { PersonAvatar, PostTile } from "./hubVisuals";
 import { SaveButton } from "./SaveButton";
-import { parseMoment } from "@/lib/date";
+import { momentDay } from "@/lib/date";
 
 /** "{author} · {audience}": a post row's meta. */
 export const usePostMeta = () => {
@@ -88,7 +88,7 @@ export const NewsRow: React.FC<{ post: PostCard; withSave?: boolean }> = ({ post
 export const PinnedPost: React.FC<{ post: PostCard; wide?: boolean }> = ({ post, wide = false }) => {
   const t = useTranslations("hub");
   const dates = useHubDates();
-  const day = post.publishedAt ? parseMoment(post.publishedAt).getDate() : null;
+  const day = post.publishedAt ? Number(momentDay(post.publishedAt).slice(8)) : null;
   const cover = wide ? "h-[148px] w-[220px]" : "h-[180px] w-[200px]";
   return (
     <article className="relative flex gap-5">

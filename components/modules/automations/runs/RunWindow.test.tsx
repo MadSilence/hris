@@ -81,6 +81,7 @@ const step = (stepId: string, status: AutomationRunStep["status"], extra: Partia
   ranLate: false,
   result: {},
   finishedAt: null,
+  canReassign: stepId === "s2",
   ...extra,
 });
 

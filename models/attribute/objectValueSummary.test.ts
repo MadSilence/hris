@@ -12,6 +12,12 @@ describe("objectValueSummary", () => {
     expect(out).not.toContain("{");
   });
 
+  it("writes cents only when there are some, as Salary does", () => {
+    const money = (amount: string) => objectValueSummary(t, AttributeType.MONEY, [{ amount, currency: "USD" }], null, "en-US");
+    expect(money("48000")).toBe("$48,000");
+    expect(money("24.25")).toBe("$24.25");
+  });
+
   it("keeps an unknown currency code rather than losing the value", () => {
     expect(objectValueSummary(t, AttributeType.MONEY, [{ amount: "10", currency: "ZZZ" }])).toContain("10");
   });

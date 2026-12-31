@@ -5,7 +5,7 @@ export const attendanceQueryKeys = {
   root: ["ATTENDANCE"] as const,
   log: (userId: string, period: AttendancePeriod) =>
     ["ATTENDANCE", "LOG", userId, period.from, period.to, period.expectedUntil ?? null] as const,
-  report: (params: AttendancePeriod & { q: string; filters: FilterDTO[]; missingOnly?: boolean }) =>
+  report: (params: AttendancePeriod & { q: string; filters: FilterDTO[]; missingOnly?: boolean; groupBy?: "TEAM" | "DEPARTMENT" | null }) =>
     ["ATTENDANCE", "REPORT", params] as const,
   payPeriod: (date: string | null) => ["ATTENDANCE", "PAY_PERIOD", date] as const,
   myWeek: ["ATTENDANCE", "MY_WEEK"] as const,

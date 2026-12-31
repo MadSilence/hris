@@ -48,7 +48,7 @@ it("says why each person was left out, and offers to fill in only what is missin
   expect(row("Chloe Evans").getByText("You can’t manage these documents")).toBeInTheDocument();
   expect(row("Chloe Evans").queryByRole("button")).not.toBeInTheDocument();
   expect(row("Jack Turner").getByText("Start date is empty")).toBeInTheDocument();
-  expect(row("Oliver King").getByText("Work email and Phone are empty")).toBeInTheDocument();
+  expect(row("Oliver King").getByText("Email and Phone are empty")).toBeInTheDocument();
   expect(row("Mary Johnson").getByRole("button", { name: "Send again" })).toBeInTheDocument();
 });
 
@@ -89,7 +89,7 @@ it("sends the reader to the profile for what cannot be typed here", () => {
   mockFields = [field({ key: "email", name: null, fill: "ELSEWHERE" })];
   open();
   press("Fill in for Jack Turner");
-  expect(screen.getByText("Fill in Work email in their profile first")).toBeInTheDocument();
+  expect(screen.getByText("Fill in Email in their profile first")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Open profile" })).toHaveAttribute("href", "/organization/people/jack/personal");
   expect(screen.queryByRole("button", { name: "Save and send" })).not.toBeInTheDocument();
 });

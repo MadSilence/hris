@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
@@ -21,7 +22,7 @@ import { givenName } from "@/models/user/personName";
 const pickedOf = (ref: Ref | null): PickedUser | null => {
   if (!ref) return null;
   const name = ref.name ?? "";
-  const first = name.split(" ")[0] ?? name;
+  const first = firstWordOf(name);
   return { id: ref.id, firstName: first, lastName: name.slice(first.length).trim(), avatarUrl: ref.avatarUrl ?? null };
 };
 

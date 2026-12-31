@@ -16,7 +16,7 @@ import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { hubIcon } from "@/components/modules/hub/shared";
 import { cn } from "@/lib/cn";
-import { useDisplayLocale, useShortDates, momentDay } from "@/lib/date";
+import { daysBetween, useDisplayLocale, useShortDates, momentDay } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { dayAmountArgs, type TimeOffDecisionContext, type TimeOffRequest } from "@/models/timeOff";
 import { leftOf } from "@/components/modules/timeOff/lib/balances";
@@ -29,7 +29,8 @@ import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalida
 import { useApproveLeave, type LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { getWaitingOnMeQueryKey } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import { useWaitingOnMe } from "@/components/modules/notifications/hooks/useWaitingOnMe";
-import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
+import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { isOneTick } from "@/models/lifecycle";
 import { useSaveHomeSettings } from "@/components/modules/home/hooks";
 import {
   FactChip,
@@ -43,7 +44,7 @@ import {
   WidgetSkeleton,
 } from "@/components/modules/home/components/WidgetCard";
 import { taskWindowHref } from "@/components/modules/tasks/lib/taskLink";
-import { TICKABLE_KINDS, useTickTask } from "./MyTasksWidget";
+import { useTickTask } from "./MyTasksWidget";
 import { agreementLineKey, buildDeck, cardKey, skipCard, type DeckCard } from "./waitingOnYouDeck";
 import type { HomeWidgetProps } from "./catalogue";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
@@ -161,12 +162,8 @@ export const useAnswers = () => {
   const approveLeave = useApproveLeave();
   const tickTask = useTickTask();
   const { approve: approveChange } = useAnswerProfileChanges();
-  // An automation's approval is a task: the one list and the reader's tasks.
-  const invalidateApproval = () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: getWaitingOnMeQueryKey() }),
-      queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
-    ]);
+  // An automation's approval is a task.
+  const invalidateApproval = useInvalidateTasks();
 
   return {
     /** `release`: when the reader takes the answer back, when the server has, and when its moment passed. */
@@ -282,10 +279,6 @@ export const useChangeLine = () => {
     return t("waitingOnYou.profileChange.value", { field: f.label, value: text ?? "" });
   }));
 };
-
-/** Whole days from `from` to `to`, both ISO dates. */
-const daysBetween = (from: string, to: string) =>
-  Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86_400_000);
 
 /**
  * A card's header: the person or the object, then what it is about. While a time-off card's context loads the name is
@@ -575,7 +568,7 @@ const DecisionCard: React.FC<{
       under = <p className="mt-0.5 truncate text-label font-normal text-tertiary">{t("waitingOnYou.assignedBy", { name: task.requestedBy.name })}</p>;
     }
     actions =
-      card.kind === "TASK" && !details && TICKABLE_KINDS.has(task.kind) ? (
+      card.kind === "TASK" && !details && isOneTick(task) ? (
         <Button glyph="complete" type="button" size="sm" tabIndex={tab} onClick={onDone}>
           {t("waitingOnYou.markDone")}
         </Button>
@@ -585,12 +578,15 @@ const DecisionCard: React.FC<{
             <Link href={hrefOf(card, leaveHref)}>{answered > 0 ? t("waitingOnYou.continue") : t("waitingOnYou.open")}</Link>
           ) : details ? (
             <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.fillIn")}</Link>
+          ) : card.kind === "TASK" && task.kind === "SIGN" && !task.envelopeId ? (
+            // Nothing was sent to sign yet: the task only opens.
+            <Link href={hrefOf(card, leaveHref)}>{t("waitingOnYou.open")}</Link>
           ) : card.kind === "TASK" && task.kind === "SIGN" ? (
             <Link href={hrefOf(card, leaveHref)}>
               <Icon icon={SignatureIcon} size="sm" />
               {t("waitingOnYou.sign")}
             </Link>
-          ) : note ? (
+          ) : card.kind === "TASK" && task.kind === "DOCUMENT" ? (
             <Link href={hrefOf(card, leaveHref)}>
               <Icon icon={Upload01Icon} size="sm" />
               {t("waitingOnYou.upload")}

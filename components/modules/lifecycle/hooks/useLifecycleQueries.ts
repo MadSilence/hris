@@ -15,6 +15,7 @@ import type {
   Template,
   TemplateSummary,
 } from "@/models/lifecycle";
+import { TASK_READS } from "@/components/modules/tasks/hooks/useTasksQueries";
 import { lifecycleQueryKeys } from "./lifecycleQueryKeys";
 
 export const useLifecycleTemplates = (type?: ProcessType | null, enabled = true) => {
@@ -121,9 +122,7 @@ export const useInvalidateLifecycle = () => {
   return () => Promise.all([
     queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.templatesRoot }),
     queryClient.invalidateQueries({ queryKey: ["LIFECYCLE_TEMPLATE"] }),
-    queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.processesRoot }),
-    queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.processRoot }),
-    queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
     queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.questionnairesRoot }),
+    ...TASK_READS.map((queryKey) => queryClient.invalidateQueries({ queryKey })),
   ]);
 };

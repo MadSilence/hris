@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FileImportIcon, InformationCircleIcon } from "@hugeicons/core-free-icons";
@@ -9,6 +10,7 @@ import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, D
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
@@ -23,8 +25,7 @@ import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { DocumentRequestPayload } from "@/api/modules/signing/dto";
 import { useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
-import { firstNameOf, useFileNote } from "./askingForFile";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
+import { useFileNote } from "./askingForFile";
 
 /** The field offers "The person" above People, and no roles: a request is uploaded by one person. */
 const WHO_CATALOG = { recipientKinds: ["PERSON" as const], roles: [] };
@@ -61,7 +62,7 @@ export function RequestDocumentsDialog({
   const [formError, setFormError] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
   const { data: personUser } = useUser(person.id);
-  const firstName = (personUser && givenName(personUser)) || firstNameOf(person.name);
+  const firstName = (personUser && givenName(personUser)) || firstWordOf(person.name);
 
   // The note follows the file until the reader writes their own.
   const suggestedNote = useFileNote();
@@ -130,7 +131,7 @@ export function RequestDocumentsDialog({
           }}
         >
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="request-who">{t("requests.who")}</Label>
+            <Label htmlFor="request-who">{t("requests.who")}<RequiredMark /></Label>
             <PeoplePicker
               id="request-who"
               chip="avatar"
@@ -150,12 +151,12 @@ export function RequestDocumentsDialog({
           </div>
           <div className="flex w-[250px] max-w-full flex-col gap-1.5">
             <Label htmlFor="request-due">
-              {t("requests.dueBy")}<OptionalMark />
+              {t("requests.dueBy")}
             </Label>
             <DatePicker id="request-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="request-note">{t("requests.note")}<OptionalMark /></Label>
+            <Label htmlFor="request-note">{t("requests.note")}</Label>
             <Textarea
               id="request-note"
               className="h-[72px] min-h-[72px]"

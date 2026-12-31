@@ -2,7 +2,6 @@
 
 import React from "react";
 import AppDataProvider from "@/components/providers/AppDataProvider/AppDataProvider";
-import NavigationUtilsProvider from "@/components/providers/NavigationUtilsProvider/NavigationUtilsProvider";
 import type { PublicEnvironmentConfig } from "@/config/env.types";
 import QueryClientProviderWrapper from "@/components/providers/QueryClientProviderWrapper/QueryClientProviderWrapper";
 import GlobalErrorProvider from "@/components/error/GlobalErrorProvider/GlobalErrorProvider";
@@ -20,7 +19,7 @@ const AppProviders: React.FC<AppProvidersProps> = ({ env, children }) => {
         <GlobalErrorProvider>
           {/* One provider for every tooltip, so moving from one to the next shows it without a second delay. */}
           <TooltipProvider>
-            <NavigationUtilsProvider>{children}</NavigationUtilsProvider>
+            {children}
           </TooltipProvider>
         </GlobalErrorProvider>
       </QueryClientProviderWrapper>

@@ -5,4 +5,5 @@ export * from "./formDraftHandoff";
 export * from "./formInNewTab";
 export * from "./useEditFormInNewTab";
 export * from "./useFormTitle";
+export * from "./useSendingName";
 export * from "./FormPreviewCard";

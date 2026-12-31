@@ -66,9 +66,6 @@ export const stepState = (step: AutomationRunStep): StepState | null => {
   }
 };
 
-/** Steps a person can mend in place when they fail: the ones that give somebody work. */
-const OWNED: ReadonlySet<string> = new Set(["CREATE_TASK", "START_REVIEW"]);
-
 const STATE_ICONS: Record<StepState, { icon: IconSvgElement; className: string }> = {
   DONE: { icon: CheckmarkCircle02Icon, className: "text-status-approved-icon" },
   WAITING: { icon: HourglassIcon, className: "text-status-pending-icon" },
@@ -321,7 +318,7 @@ const RunSteps: React.FC<RunStepsProps> = ({
                   >
                     {t("run.skipStep")}
                   </Button>
-                  {OWNED.has(step.actionType) && (
+                  {step.canReassign && (
                     <OwnerPicker busy={busy} onPick={(userId) => onReassign(step, userId)} />
                   )}
                 </div>

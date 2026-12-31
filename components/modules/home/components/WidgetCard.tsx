@@ -265,12 +265,3 @@ export const PersonFace: React.FC<{
   </Tooltip>
 );
 
-/** Text cut with … that shows its whole self in a tooltip. */
-export const Truncated: React.FC<{ text: string; className?: string }> = ({ text, className }) => (
-  <Tooltip>
-    <TooltipTrigger asChild>
-      <span className={cn("block min-w-0 truncate", className)}>{text}</span>
-    </TooltipTrigger>
-    <TooltipContent>{text}</TooltipContent>
-  </Tooltip>
-);

@@ -130,7 +130,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
   it("Email me a login code sends one to the typed address and asks for it", async () => {
     loginAction(jest.fn());
     const user = userEvent.setup();
-    render(<LoginContainer {...base} />);
+    render(<LoginContainer {...base} returnTo="/tasks" />);
 
     await user.click(screen.getByRole("button", { name: "Email me a login code" }));
     expect(screen.getByText("Enter your email.")).toBeInTheDocument();
@@ -139,7 +139,7 @@ describe("LoginContainer (sign-in-company-login)", () => {
     await user.type(screen.getByLabelText("Email"), "anna@acme.com");
     await user.click(screen.getByRole("button", { name: "Email me a login code" }));
 
-    expect(loginCodeSend).toHaveBeenCalledWith("anna@acme.com");
+    expect(loginCodeSend).toHaveBeenCalledWith("anna@acme.com", "/tasks");
     expect(await screen.findByRole("heading", { name: "Check your email" })).toBeInTheDocument();
   });
 

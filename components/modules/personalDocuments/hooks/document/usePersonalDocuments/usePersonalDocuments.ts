@@ -12,8 +12,7 @@ import { useDocumentsContent } from "../useDocumentsContent/useDocumentsContent"
 import { useDeletePersonalDocument } from "../useDeletePersonalDocument/useDeletePersonalDocument";
 import { useMoveDocument } from "../useMoveDocument/useMoveDocument";
 import { useRenameDocument } from "../useRenameDocument/useRenameDocument";
-import { useStarPersonalDocument } from "../useStarPersonalDocument/useStarPersonalDocument";
-import { useUnstarPersonalDocument } from "../useUnstarPersonalDocument/useUnstarPersonalDocument";
+import { useToggleStar } from "../useToggleStar";
 import {
   useCreateDocumentsFolder
 } from "@/components/modules/personalDocuments/hooks/documentsFolder/useCreateDocumentsFolder";
@@ -112,8 +111,7 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
   const deleteDocumentMutation = useDeletePersonalDocument();
   const moveDocumentMutation = useMoveDocument();
   const renameDocumentMutation = useRenameDocument();
-  const starDocumentMutation = useStarPersonalDocument();
-  const unstarDocumentMutation = useUnstarPersonalDocument();
+  const toggleStar = useToggleStar();
 
   const folders = React.useMemo(
     () => filterDocumentsFolders(data?.folders ?? [], search),
@@ -211,17 +209,6 @@ export function usePersonalDocuments({ userId }: UsePersonalDocumentsParams) {
     (documentId: string, name: string) =>
       renameDocumentMutation.mutateAsync({ userId, documentId, name }),
     [renameDocumentMutation, userId]
-  );
-
-  const toggleStar = React.useCallback(
-    async (doc: DocumentDTO) => {
-      if (doc.isStarred) {
-        await unstarDocumentMutation.mutateAsync({ documentId: doc.id });
-      } else {
-        await starDocumentMutation.mutateAsync({ documentId: doc.id });
-      }
-    },
-    [starDocumentMutation, unstarDocumentMutation]
   );
 
   const isEmpty = !isLoading && !error && folders.length === 0 && documents.length === 0;

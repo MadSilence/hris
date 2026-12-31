@@ -200,7 +200,7 @@ export default function BulkEditModal({ isOpen, onClose, target, count, fields, 
     doSubmit();
   };
 
-  const fullName = (b: { firstName?: string | null; lastName?: string | null; email: string }) =>
+  const fullName = (b: { firstName?: string | null; preferredName?: string | null; lastName?: string | null; email: string }) =>
     displayName(b) || b.email;
 
   const targetLabel = count == null ? t("bulkEdit.targetAll") : tCommon("people.count", { count });

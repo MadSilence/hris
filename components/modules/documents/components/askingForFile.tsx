@@ -9,8 +9,6 @@ import { Icon } from "@/components/desact/icon";
 import { RowAction } from "@/components/ui/RowActionsMenu";
 import { useShortDates } from "@/lib/date";
 
-export const firstNameOf = (name: string) => name.trim().split(/\s+/)[0] ?? name;
-
 /** What a file is called in a sentence — "your passport": its category, or its name without the extension. */
 const whatOf = (d: DocumentDTO) => (d.categoryName ?? d.name.replace(/\.[^.]+$/, "")).toLowerCase();
 

@@ -7,7 +7,8 @@ import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { ConditionGroup } from "@/components/audience/ConditionChrome";
 import type { Segment } from "@/models/segment/Segment";
 import { JoinerLine } from "./ConditionTreeEditor";
-import { rowToFilter, treeFromSegment, type ConditionRow } from "./segmentRows";
+import { rowToFilter, type ConditionRow } from "@/components/audience/conditionRow";
+import { treeFromSegment } from "./segmentRows";
 import { useFilterValueText } from "./ConditionValue";
 
 /**

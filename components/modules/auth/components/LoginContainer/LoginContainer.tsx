@@ -91,7 +91,7 @@ export function LoginCodeStep({ email, returnTo }: { email: string; returnTo: st
 
   const sendAgain = async (): Promise<string | null> => {
     try {
-      await auth.loginCodeSend(email);
+      await auth.loginCodeSend(email, returnTo);
       usedUp.current = false;
       return null;
     } catch (err) {
@@ -227,7 +227,7 @@ export function LoginForm({
               setSendingCode(true);
               setRefusal(null);
               try {
-                await auth.loginCodeSend(email.trim());
+                await auth.loginCodeSend(email.trim(), returnTo);
                 onCodeSent(email.trim());
               } catch (err) {
                 setRefusal(messageForError(err));

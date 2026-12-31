@@ -2,14 +2,12 @@ import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
 import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { Alert02Icon, Briefcase01Icon, Calendar03Icon, Clock01Icon, CalendarLock01Icon, CancelCircleIcon, CheckListIcon, CheckmarkCircle02Icon, FileTextIcon, FlashIcon, Location01Icon, Task01Icon, Notification01Icon, ShieldCheckIcon, SquareLock02Icon, TaskDone01Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { HELD_ACTION_KINDS, type HeldActionKind } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
 import { belowLimitHref } from "@/components/modules/calendar/lib/calendarUrlState";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { isLanguage } from "@/i18n/locales";
-import type { IconSvgElement } from "@/components/desact/icon";
 import { leaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { asHourOfDay, asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { pronounSelect } from "@/models/user/pronouns";
@@ -24,7 +22,6 @@ const processKind = (p: Record<string, unknown>): string =>
 export type NotificationPresentation = {
   title: string;
   message: string;
-  icon: IconSvgElement;
   href: string | null;
 };
 
@@ -204,7 +201,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.holidaysChanged.title", { country: str(p.country) }),
         message: t("presenter.holidaysChanged.message", holidayDays(p)),
-        icon: Calendar03Icon,
         // The calendar reads the change back from the notification to ring its days.
         href: str(p.calendarId) ? `/settings/time/public-holidays/${str(p.calendarId)}?change=${n.id}` : null,
       };
@@ -221,7 +217,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
         }),
-        icon: CalendarLock01Icon,
         href: n.targetType === "TIME_OFF_REQUEST" && str(n.targetId)
           ? requestOnHome(str(n.targetId))
           : ownTimeOff(p.requesterId),
@@ -236,7 +231,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
         }),
-        icon: CalendarLock01Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_RECORDED":
@@ -247,7 +241,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...dayArgs(p, str(p.amount), language),
           dates: dates(p, t, language),
         }),
-        icon: CalendarLock01Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_DECIDED_OVER_YOU":
@@ -258,7 +251,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           requester: str(p.requesterName) || t("fallback.anEmployee"),
           dates: dates(p, t, language),
         }),
-        icon: CheckmarkCircle02Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_REQUESTED":
@@ -275,7 +267,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           }),
           p.reason,
         ),
-        icon: CalendarLock01Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_CANCELLED":
@@ -286,14 +277,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           t("presenter.requestCancelled.message", { requester: str(p.requesterName) || t("fallback.anEmployee"), dates: dates(p, t, language) }),
           p.reason,
         ),
-        icon: CancelCircleIcon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_APPROVED":
       return {
         title: t("presenter.requestApproved.title"),
         message: t("presenter.requestApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p) }),
-        icon: CheckmarkCircle02Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_REJECTED":
@@ -307,14 +296,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasComment: has(p.comment ?? p.reason),
           comment: str(p.comment ?? p.reason).trim(),
         }),
-        icon: CancelCircleIcon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_APPROVED":
       return {
         title: t("presenter.cancellationApproved.title"),
         message: t("presenter.cancellationApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p, language) }),
-        icon: CheckmarkCircle02Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_DECLINED":
@@ -323,7 +310,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.cancellationDeclined.message", {
           ...leave(p), dates: dates(p, t, language), ...by(p), lapsed: yesNo(p.lapsed === true),
         }),
-        icon: CancelCircleIcon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_FILED_FOR_YOU":
@@ -332,7 +318,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.leaveFiledForYou.message", {
           ...leave(p), dates: dates(p, t, language), ...by(p), waits: yesNo(p.waits === true),
         }),
-        icon: CalendarLock01Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_CHANGED":
@@ -341,7 +326,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.leaveChanged.message", {
           ...leave(p), dates: dates(p, t, language), ...by(p), waits: yesNo(p.waits === true),
         }),
-        icon: CalendarLock01Icon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_CANCELLED":
@@ -358,7 +342,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           }),
           p.reason,
         ),
-        icon: CancelCircleIcon,
         href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_POLICY_ASSIGNED": {
@@ -372,7 +355,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: str(p.actorName)
           ? t("presenter.policyAssigned.withActor", { ...args, actor: str(p.actorName) })
           : t("presenter.policyAssigned.withoutActor", args),
-        icon: CalendarLock01Icon,
         href: ownTimeOff(p.userId),
       };
     }
@@ -387,7 +369,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: str(p.actorName)
           ? t("presenter.policyEnded.withActor", { ...args, actor: str(p.actorName) })
           : t("presenter.policyEnded.withoutActor", args),
-        icon: CalendarLock01Icon,
         href: ownTimeOff(p.userId),
       };
     }
@@ -402,7 +383,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           pronoun: pronounSelect(str(p.delegatorPronouns)),
           waiting: Number(p.waitingCount ?? 0) || 0,
         }),
-        icon: UserGroupIcon,
         href: "/preferences",
       };
     case "TIMEOFF_BALANCE_ADJUSTED": {
@@ -415,7 +395,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
             hasUntil: has(p.takeBy),
             until: sentenceDate(p.takeBy, language),
           }),
-          icon: CalendarLock01Icon,
           href: ownTimeOff(p.userId),
         };
       }
@@ -429,7 +408,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
             : t("presenter.balanceAdjusted.withoutActor", args),
           p.reason,
         ),
-        icon: CalendarLock01Icon,
         href: ownTimeOff(p.userId),
       };
     }
@@ -449,40 +427,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           previousCount: previous.count,
           previous: previous.amount,
         }),
-        icon: CalendarLock01Icon,
         href: n.targetType === "TIME_OFF_REQUEST" ? theRequest(n, p, p.userId) : ownTimeOff(p.userId),
-      };
-    }
-    case "ROLE_ASSIGNMENT_CREATED":
-      return {
-        title: t("presenter.roleAssigned.title"),
-        message: t("presenter.roleAssigned.message", { hasRole: has(p.roleName), role: str(p.roleName), ...by(p) }),
-        icon: ShieldCheckIcon,
-        href: ownProfile(p.userId),
-      };
-    case "ROLE_ASSIGNMENT_REMOVED":
-      return {
-        title: t("presenter.roleRemoved.title"),
-        message: t("presenter.roleRemoved.message", { hasRole: has(p.roleName), role: str(p.roleName), ...by(p) }),
-        icon: ShieldCheckIcon,
-        href: ownProfile(p.userId),
-      };
-    case "ROLE_HOLDERS_CHANGED": {
-      const roleId = str(p.roleId);
-      const args = {
-        who: str(p.actorName) || t("fallback.somebody"),
-        role: str(p.roleName) || t("fallback.aRole"),
-        hasPerson: has(p.personName),
-        person: str(p.personName),
-        count: Number(p.count) || 0,
-      };
-      return {
-        title: t("presenter.roleHoldersChanged.title"),
-        message: p.added === true || p.added === "true"
-          ? t("presenter.roleHoldersChanged.added", args)
-          : t("presenter.roleHoldersChanged.removed", args),
-        icon: Alert02Icon,
-        href: roleId ? `/settings/people/roles/${roleId}` : null,
       };
     }
     case "MANAGER_CHANGED": {
@@ -497,7 +442,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : actor
             ? t("presenter.managerChanged.removedWithActor", { actor })
             : t("presenter.managerChanged.removedWithoutActor"),
-        icon: UserGroupIcon,
         href: ownProfile(p.userId),
       };
     }
@@ -521,7 +465,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : actor
             ? t("presenter.orgUnit.unassignedWithActor", { ...unit, actor })
             : t("presenter.orgUnit.unassignedWithoutActor", unit),
-        icon: UserGroupIcon,
         href: ownProfile(p.userId),
       };
     }
@@ -537,7 +480,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : actor
             ? t("presenter.positionChanged.setWithActor", { actor, job })
             : t("presenter.positionChanged.setWithoutActor", { job }),
-        icon: Briefcase01Icon,
         href: ownProfile(p.userId),
       };
     }
@@ -549,7 +491,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           who: str(p.actorName) || t("fallback.somebody"),
           file: str(p.fileName) || t("fallback.aDocument"),
         }),
-        icon: FileTextIcon,
         href: userId ? `/organization/people/${userId}/documents` : null,
       };
     }
@@ -567,7 +508,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           person,
           ...dueOn(p.expiresOn, language),
         }),
-        icon: FileTextIcon,
         href: userId ? `/organization/people/${userId}/documents` : null,
       };
     }
@@ -579,7 +519,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           what: str(p.title) || t("fallback.aDocument"),
           ...dueOn(p.dueDate, language),
         }),
-        icon: FileTextIcon,
         href: "/tasks",
       };
     }
@@ -593,7 +532,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           form: str(p.formName) || t("fallback.aForm"),
           ...dueOn(p.dueDay, language),
         }),
-        icon: Task01Icon,
         href: recipientId ? `/forms/answer/${recipientId}` : "/tasks",
       };
     }
@@ -606,7 +544,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           who: str(p.actorName) || t("fallback.somebody"),
           what: str(p.title) || t("fallback.aDocument"),
         }),
-        icon: FileTextIcon,
         href: userId ? `/organization/people/${userId}/documents` : null,
       };
     }
@@ -640,7 +577,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasReason: reason ? "yes" : "no",
           reason,
         }),
-        icon: FileTextIcon,
         // A request to sign opens the signing screen, as Home's card does; the outcomes
         // open the documents of the person the envelope is about.
         href: n.type === "DOCUMENT_SIGNATURE_REQUESTED" && envelopeId ? `/documents/sign/${envelopeId}` : documentsHref,
@@ -655,7 +591,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           target: person,
           kind: processKind(p),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     }
@@ -671,7 +606,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasAssignee: has(p.assigneeName),
           assignee: str(p.assigneeName),
         }),
-        icon: Alert02Icon,
         href: processId ? `/processes/${processId}` : "/tasks",
       };
     }
@@ -684,7 +618,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         return {
           title: t("presenter.tasksAssigned.oneTitle"),
           message: t("presenter.tasksAssigned.assigned", { task: str(p.assignedTaskTitle), target: person, kind, ...due }),
-          icon: CheckListIcon,
           href: "/tasks",
         };
       }
@@ -693,7 +626,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         return {
           title: t("presenter.tasksAssigned.oneTitle"),
           message: t("presenter.tasksAssigned.opened", { task: str(p.openedTaskTitle), target: person, kind, ...due }),
-          icon: CheckListIcon,
           href: "/tasks",
         };
       }
@@ -705,7 +637,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           count,
           ...due,
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     }
@@ -715,7 +646,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.stepFailed.title", { kind }),
         message: t("presenter.stepFailed.message", { target: str(p.targetName) || t("fallback.APerson"), kind }),
-        icon: Alert02Icon,
         href: processId ? `/processes/${processId}` : null,
       };
     }
@@ -726,7 +656,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: str(p.ruleName) || t("fallback.automation"),
         message: str(p.text) || t("fallback.automationMessage"),
-        icon: FlashIcon,
         // A message naming a signed document opens that person's documents.
         href: str(p.documentUserId) ? `/organization/people/${str(p.documentUserId)}/documents` : ownProfile(p.personId),
       };
@@ -742,7 +671,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           rule: str(p.ruleName),
           ...dueOn(p.dueDate, language),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     }
@@ -756,7 +684,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           rule: str(p.ruleName) || t("fallback.anAutomation"),
           person: str(p.personName) || t("fallback.aPerson"),
         }),
-        icon: Alert02Icon,
         href: ruleId ? automationHref(ruleId, runId ? { run: runId } : undefined) : null,
       };
     }
@@ -769,7 +696,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           rule: str(p.ruleName) || t("fallback.anAutomation"),
           reason: pauseReason(p.reason),
         }),
-        icon: Alert02Icon,
         href: ruleId ? automationHref(ruleId) : null,
       };
     }
@@ -788,7 +714,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasDays: yesNo(hasDays),
           days: hasDays ? days : 0,
         }),
-        icon: Alert02Icon,
         href: ruleId ? automationHref(ruleId, runId ? { run: runId } : undefined) : null,
       };
     }
@@ -801,7 +726,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasPerson: has(p.personName),
           person: str(p.personName),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     }
@@ -811,7 +735,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.invitationFailed.title"),
         message: t("presenter.invitationFailed.message", { target: person, pronoun: pronounSelect(str(p.targetPronouns)) }),
-        icon: Alert02Icon,
         href: userId ? `/organization/people/${userId}` : null,
       };
     }
@@ -821,30 +744,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.datedRoleFailed.title"),
         message: t("presenter.datedRoleFailed.message", { hasRole: p.roleName ? "yes" : "no", role: str(p.roleName), target: person }),
-        icon: Alert02Icon,
         href: userId ? `/organization/people/${userId}` : null,
-      };
-    }
-    case "ROLE_ACCESS_CHANGED": {
-      const roleId = str(p.roleId);
-      const args = {
-        what: str(p.what) === "FIELD_ACCESS" ? "fieldAccess" : "permissions",
-        role: str(p.roleName) || t("fallback.ARole"),
-      };
-      const who = str(p.actorName);
-      const field = str(p.fieldName);
-      const namesField = field
-        ? (who
-          ? t("presenter.roleAccessChanged.fieldWithActor", { field, role: args.role, actor: who })
-          : t("presenter.roleAccessChanged.fieldWithoutActor", { field, role: args.role }))
-        : null;
-      return {
-        title: t("presenter.roleAccessChanged.title"),
-        message: namesField ?? (who
-          ? t("presenter.roleAccessChanged.withActor", { ...args, actor: who })
-          : t("presenter.roleAccessChanged.withoutActor", args)),
-        icon: Alert02Icon,
-        href: roleId ? `/settings/people/roles/${roleId}?tab=${args.what === "fieldAccess" ? "field-access" : "permissions"}` : null,
       };
     }
     case "ACCOUNT_LOCKED": {
@@ -854,7 +754,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.accountLocked.title"),
         message: t("presenter.accountLocked.message", { name: str(p.name) || t("fallback.somebody"), pronoun: pronounSelect(str(p.pronouns)) }),
-        icon: SquareLock02Icon,
         href: userId ? `/organization/people/${userId}/personal` : null,
       };
     }
@@ -881,7 +780,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.securityChanged.title"),
         message,
-        icon: SquareLock02Icon,
         href: securityUserId ? `/organization/people/${securityUserId}/personal` : "/settings/tech/login-and-sso",
       };
     }
@@ -894,7 +792,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.trialExtended.title"),
         message: t("presenter.trialExtended.message", { what, days, credits, hasUntil: yesNo(Boolean(until)), until }),
-        icon: CheckmarkCircle02Icon,
         href: "/settings/admin/subscription",
       };
     }
@@ -903,7 +800,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.outsideClientConnected.title"),
         message: t("presenter.outsideClientConnected.message", { client: str(p.clientName) || t("fallback.anApp") }),
-        icon: SquareLock02Icon,
         href: "/preferences",
       };
     case "ASSISTANT_BUDGET_LOW":
@@ -914,7 +810,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           trial: p.trial === true || str(p.trial) === "true" ? "true" : "false",
           percent: Number(p.percent ?? 80),
         }),
-        icon: Alert02Icon,
         href: null,
       };
     case "INTEGRATION_FAILING": {
@@ -926,7 +821,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           str(p.event) === "WEBHOOK_ENDPOINT_DISABLED"
             ? t("presenter.integrationFailing.webhookDisabled", { name })
             : t("presenter.integrationFailing.connectionBroken", { name }),
-        icon: Alert02Icon,
         href: null,
       };
     }
@@ -938,7 +832,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle: str(p.cycleName) || t("fallback.AReviewCycle"),
           ...dueOn(p.firstDueOn, language),
         }),
-        icon: TaskDone01Icon,
         href: "/reviews/me",
       };
     }
@@ -951,7 +844,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           subject: str(p.subjectName),
           cycle,
         }),
-        icon: TaskDone01Icon,
         href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -965,7 +857,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle,
           ...dueOn(p.dueDate, language),
         }),
-        icon: CalendarLock01Icon,
         href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -978,7 +869,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           subject: str(p.subjectName),
           cycle,
         }),
-        icon: CalendarLock01Icon,
         href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -986,7 +876,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.reviewReminder.title"),
         message: t("presenter.reviewReminder.message", { kind: reviewKind(p.kind), cycle }),
-        icon: Notification01Icon,
         href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1000,7 +889,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle: str(p.cycleName) || t("fallback.yourCycle"),
           due: sentenceDate(p.dueDate, language),
         }),
-        icon: Alert02Icon,
         href: str(p.cycleId) ? `/reviews/cycles/${str(p.cycleId)}` : "/reviews",
       };
     }
@@ -1012,7 +900,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           subject: str(p.subjectName) || t("fallback.aPerson"),
           cycle: str(p.cycleName) || t("fallback.yourCycle"),
         }),
-        icon: CancelCircleIcon,
         href: str(p.cycleId) ? `/reviews/cycles/${str(p.cycleId)}` : "/reviews",
       };
     }
@@ -1025,7 +912,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
-        icon: CheckmarkCircle02Icon,
         href: "/reviews/me",
       };
     }
@@ -1033,7 +919,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.reviewShared.title"),
         message: t("presenter.reviewShared.message", { cycle }),
-        icon: TaskDone01Icon,
         href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1041,7 +926,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.reviewAmended.title"),
         message: t("presenter.reviewAmended.message", { cycle }),
-        icon: TaskDone01Icon,
         href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1055,7 +939,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle,
           commented: yesNo(p.commented === true),
         }),
-        icon: CheckmarkCircle02Icon,
         href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1068,7 +951,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
-        icon: TaskDone01Icon,
         href: n.targetId ? `/reviews/nominations/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1078,7 +960,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: p.autoApproved === true
           ? t("presenter.reviewPeersApproved.auto", { cycle })
           : t("presenter.reviewPeersApproved.manual", { cycle }),
-        icon: CheckmarkCircle02Icon,
         href: n.targetId ? `/reviews/nominations/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1086,7 +967,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.reviewToApprove.title"),
         message: t("presenter.reviewToApprove.message", { subject: str(p.subjectName) || t("fallback.aPerson"), cycle }),
-        icon: TaskDone01Icon,
         href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1094,7 +974,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.reviewApproved.title"),
         message: t("presenter.reviewApproved.message", { subject: str(p.subjectName) || t("fallback.aPerson"), cycle }),
-        icon: CheckmarkCircle02Icon,
         href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1102,7 +981,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.reviewSentBack.title"),
         message: t("presenter.reviewSentBack.message", { subject: str(p.subjectName) || t("fallback.aPerson"), cycle }),
-        icon: Alert02Icon,
         href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
@@ -1119,7 +997,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...dueOn(p.dueOn, language),
           ...by(p),
         }),
-        icon: FileTextIcon,
         href: str(p.pageId) ? `/hub/handbook/${str(p.pageId)}` : "/hub/to-agree",
       };
     }
@@ -1135,7 +1012,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           more: Number(p.more) || 0,
           pageCount: Number(p.pageCount) || 1,
         }),
-        icon: Alert02Icon,
         href: str(p.userId) ? `/organization/people/${str(p.userId)}` : "/organization/people",
       };
     }
@@ -1147,7 +1023,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           author: str(p.authorName) || t("fallback.aPerson"),
           person: str(p.personName) || t("fallback.aPerson"),
         }),
-        icon: Notification01Icon,
         href: str(p.personId) && str(p.noteId) ? `/organization/people/${str(p.personId)}/notes?note=${str(p.noteId)}` : "/inbox",
       };
     // A task written by hand with Add task, and a due date somebody moved.
@@ -1163,7 +1038,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
             ? formatShortDate(days[0], { weekday: true, language })
             : formatShortRange(str(p.from), str(p.to), { language }),
         }),
-        icon: Clock01Icon,
         href: userId ? `/organization/people/${userId}/attendance?${query}` : "/",
       };
     }
@@ -1175,7 +1049,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasHolidays: has(p.holidaysOf),
           holidays: str(p.holidaysOf),
         }),
-        icon: Location01Icon,
         href: "/tasks",
       };
     case "TASK_ASSIGNED":
@@ -1188,7 +1061,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           author: str(p.authorName) || t("fallback.somebody"),
           ...dueOn(p.dueDate, language),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     case "TASK_DUE_MOVED":
@@ -1203,14 +1075,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasPrevious: has(p.previousDueDate),
           previous: sentenceDate(p.previousDueDate, language),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     case "LIFECYCLE_PROCESSES_YOURS":
       return {
         title: t("presenter.processesYours.title", { count: Number(p.processCount) || 1 }),
         message: t("presenter.processesYours.message", { person: str(p.personName) || t("fallback.somebody") }),
-        icon: CheckListIcon,
         href: "/processes",
       };
     case "TASKS_HANDED_OVER":
@@ -1222,7 +1092,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           count: Number(p.taskCount) || 1,
           ...dueOn(p.firstDueDate, language),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     case "PERSON_NOTE_TASK_ASSIGNED":
@@ -1235,14 +1104,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           author: str(p.authorName) || t("fallback.aPerson"),
           ...dueOn(p.dueDate, language),
         }),
-        icon: CheckListIcon,
         href: "/tasks",
       };
     case "HUB_POST_PUBLISHED":
       return {
         title: t("presenter.hubPostPublished.title"),
         message: t("presenter.hubPostPublished.message", { author: str(p.authorName) || t("fallback.aPerson"), title: str(p.postTitle) }),
-        icon: Notification01Icon,
         href: str(p.postId) ? postHref(str(p.postId)) : "/hub/news",
       };
     case "TEAM_MEMBER_JOINING":
@@ -1257,7 +1124,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           when: today ? "today" : str(p.when) === "PAST" ? "past" : "ahead",
           date: sentenceDate(p.date, language),
         }),
-        icon: UserGroupIcon,
         href: str(p.userId) ? `/organization/people/${str(p.userId)}` : null,
       };
     }
@@ -1271,7 +1137,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           person: str(p.personName),
           count: Number(p.count) || 1,
         }),
-        icon: UserGroupIcon,
         href: str(p.userId) ? `/organization/people/${str(p.userId)}` : "/organization/people",
       };
     case "LIFECYCLE_PROCESS_COMPLETED": {
@@ -1282,7 +1147,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           kind: str(p.processType) === "OFFBOARDING" ? "offboarding" : "onboarding",
           target: str(p.targetName) || t("fallback.aPerson"),
         }),
-        icon: CheckmarkCircle02Icon,
         href: processId ? `/processes/${processId}` : null,
       };
     }
@@ -1296,7 +1160,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           policy: str(p.policyName),
           date: sentenceDate(p.effectiveAt, language),
         }),
-        icon: Alert02Icon,
         href: policyId && leaveTypeId ? `/settings/time/leave-type/${leaveTypeId}/policies/${policyId}` : null,
       };
     }
@@ -1309,7 +1172,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           policy: str(p.policyName),
           count: Number(p.count) || 1,
         }),
-        icon: Alert02Icon,
         href: policyId ? belowLimitHref(policyId) : null,
       };
     }
@@ -1321,7 +1183,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...dayArgs(p, str(p.amount), language),
           date: sentenceDate(p.expiresOn, language),
         }),
-        icon: CalendarLock01Icon,
         href: ownTimeOff(p.userId),
       };
     }
@@ -1334,7 +1195,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasName: has(p.name),
           name: str(p.name),
         }),
-        icon: FileTextIcon,
         // Reports have no screen yet.
         href: null,
       };
@@ -1350,7 +1210,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: hasMessageForCode(code)
           ? messageForCode(code, undefined, Array.isArray(p.failureParams) ? p.failureParams.map(String) : undefined, isLanguage(language) ? language : undefined)
           : t("presenter.heldActionFailed.noReason"),
-        icon: Alert02Icon,
         href: heldTargetHref(kind, str(n.targetId) || str(p.targetId)),
       };
     }
@@ -1359,17 +1218,15 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.profileChangeAnswered.title"),
         message: t("presenter.profileChangeAnswered.message", { name: str(p.personName) }),
-        icon: UserGroupIcon,
         href: ownProfile(n.targetId),
       };
     case "PROFILE_FINISHED":
-      return { title: t("presenter.profileFinished.title"), message: t("presenter.profileFinished.message"), icon: CheckmarkCircle02Icon, href: ownProfile(n.targetId) };
+      return { title: t("presenter.profileFinished.title"), message: t("presenter.profileFinished.message"), href: ownProfile(n.targetId) };
     default:
       return {
         // An unknown type shows its own code, humanised — there is no text for it to translate.
         title: n.type.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()),
         message: "",
-        icon: Notification01Icon,
         // No destination is known for a type the presenter has no case for.
         href: null,
       };

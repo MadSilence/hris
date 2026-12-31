@@ -6,6 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { isoToday } from "@/lib/date";
@@ -53,7 +54,7 @@ export const DueDateDialog: FC<{
           }}
         >
           <div className="flex flex-col gap-2">
-            <Label htmlFor="sending-due">{t("sent.dueDialog.label")}</Label>
+            <Label htmlFor="sending-due">{t("sent.dueDialog.label")}<RequiredMark /></Label>
             <DatePicker id="sending-due" value={dueOn} onChange={setDueOn} min={isoToday()} withWeekday clearable={false} />
             <FieldError>{tried && !dueOn ? t("sent.dueDialog.required") : null}</FieldError>
           </div>

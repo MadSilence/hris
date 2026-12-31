@@ -1,5 +1,6 @@
 "use client";
 
+import { saveBlob } from "@/lib/saveBlob";
 import * as React from "react";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
@@ -137,12 +138,7 @@ export const BackupCodesSheet: React.FC<{
 
   const download = () => {
     const blob = new Blob([`${t("mfa.backupCodes.fileHeading")}\n\n${text}\n`], { type: "text/plain" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "backup-codes.txt";
-    a.click();
-    URL.revokeObjectURL(url);
+    saveBlob(blob, "backup-codes.txt");
   };
 
   return (

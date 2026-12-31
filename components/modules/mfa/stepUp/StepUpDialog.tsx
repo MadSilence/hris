@@ -21,14 +21,12 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { useMfaStatus } from "@/components/modules/mfa/hooks";
 import { stepUpAction } from "@/components/modules/mfa/actions";
 import { CodeField } from "@/components/modules/mfa/pieces";
+import { SIGN_IN_OVERVIEW_QK } from "@/components/modules/identity/hooks/useIdentity";
 import { registerStepUpDialog } from "./stepUp";
 import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { SignInOverviewDTO } from "@/api/modules/identity/services";
 import { messageForError } from "@/lib/errors/errorMessages";
-
-/** The same key the preferences section reads, so a change there is seen here. */
-const SIGN_IN_OVERVIEW_QK = ["ME", "SIGN_IN"] as const;
 
 /**
  * "Confirm it is you" — one dialog for every sensitive operation, mounted once in the

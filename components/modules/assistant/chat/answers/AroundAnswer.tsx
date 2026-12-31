@@ -133,8 +133,8 @@ export const LimitNote: React.FC<{ limit: LimitReached; className?: string }> = 
   if (limit.code === errorCodes.assistant.HOURLY_LIMIT) text = t("hour");
   else if (limit.code === errorCodes.assistant.DAILY_LIMIT && at !== null) {
     text = t("day", { time: time(new Date(at)), hours: Math.max(1, Math.ceil((at - Date.now()) / 3_600_000)) });
-  } else if (limit.code === errorCodes.assistant.PERSONAL_LIMIT && at !== null) text = t("share", { date: dates.date(new Date(at), { weekday: true }) });
-  else if (limit.code === errorCodes.assistant.BUDGET_SPENT && at !== null) text = t("budget", { date: dates.date(new Date(at), { weekday: true }) });
+  } else if (limit.code === errorCodes.assistant.PERSONAL_LIMIT && at !== null) text = t("share", { date: dates.date(new Date(at).toISOString(), { weekday: true }) });
+  else if (limit.code === errorCodes.assistant.BUDGET_SPENT && at !== null) text = t("budget", { date: dates.date(new Date(at).toISOString(), { weekday: true }) });
   else text = messageForCode(limit.code, undefined, limit.params);
   return (
     <p role="status" className={cn("flex items-start gap-2 rounded-popover bg-mist px-3 py-2.5 text-label font-normal text-secondary", className)}>

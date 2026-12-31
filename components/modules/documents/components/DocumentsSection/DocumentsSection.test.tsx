@@ -42,6 +42,7 @@ jest.mock("@/components/modules/documentSendings/hooks", () => ({
   useWhenSent: () => undefined,
 }));
 jest.mock("@/components/modules/documentSendings/actions", () => ({ dismissSendingAction: jest.fn() }));
+jest.mock("@/components/modules/personalDocuments/hooks/document/useToggleStar", () => ({ useToggleStar: () => jest.fn() }));
 jest.mock("@/components/modules/demo", () => ({ useIsDemo: () => false }));
 jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () => undefined }));
 jest.mock("@/components/ui/PersonAvatar", () => ({ PersonAvatar: () => null }));

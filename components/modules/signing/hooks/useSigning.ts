@@ -4,8 +4,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { EnvelopeDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
-import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
-import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
+import { TASK_READS } from "@/components/modules/tasks/hooks/useTasksQueries";
 import { timeOffDecisionsRoot } from "@/components/modules/timeOff/lib/requestQuery";
 
 /** The Documents section, the signings and Home's expiring list all sit under it. */
@@ -31,17 +30,8 @@ export const useSigningHistory = (documentId: string | null) =>
     enabled: Boolean(documentId),
   });
 
-/**
- * What a signing, a request or a file may open or close: tasks and the processes they stand in, a leave's note, and
- * the notifications with what waits on the reader.
- */
-const ASKED_OF_PEOPLE = [
-  lifecycleQueryKeys.myTasksRoot,
-  lifecycleQueryKeys.processesRoot,
-  lifecycleQueryKeys.processRoot,
-  timeOffDecisionsRoot,
-  [NOTIFICATIONS_QUERY_KEY],
-];
+/** What a signing, a request or a file may open or close: tasks, a leave's note, and what waits on the reader. */
+const ASKED_OF_PEOPLE = [...TASK_READS, timeOffDecisionsRoot];
 
 /** After a send, a remind, a cancel or a request: every signing list and history, and what people are asked to do. */
 export const useInvalidateSigning = () => {

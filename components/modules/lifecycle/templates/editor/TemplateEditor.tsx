@@ -52,6 +52,7 @@ import {
   type Lane,
   type TemplateDraft,
 } from "./draft";
+import { useSignableTemplates } from "./useSignableTemplates";
 import { draftReasonOf, firstDayOf, moveTask, type DropTarget } from "./editorModel";
 import { TemplateGrid } from "./TemplateGrid";
 import { AddTaskWindow } from "./AddTaskWindow";
@@ -109,6 +110,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
   const saving = useRef(false);
+  const signable = useSignableTemplates(Boolean(draft?.items.some((i) => i.kind === "SIGN")));
 
   // The draft starts from the template once, and again only after an archive or an unarchive changes it.
   useEffect(() => {
@@ -268,7 +270,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   }
 
   const drafts: DraftEntry[] = items.flatMap((i) => {
-    const reason = draftReasonOf(i);
+    const reason = draftReasonOf(i, signable);
     return reason
       ? [{ key: i.key, title: i.title.trim() || t("templateEditor.untitled"), person: laneById(laneIdOf(i)).label, reason }]
       : [];
@@ -337,6 +339,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       <TemplateGrid
         type={type}
         items={items}
+        signable={signable}
         lanes={lanes}
         readOnly={readOnly}
         onOpenAction={setOpenKey}

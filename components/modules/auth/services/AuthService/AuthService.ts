@@ -38,8 +38,8 @@ export class AuthService {
   }
 
   /** "Email me a login code": the same answer whether or not the address can log in here. */
-  public async loginCodeSend(email: string): Promise<{ ok: boolean }> {
-    return this.apiClient.post("/auth/login-code", { email });
+  public async loginCodeSend(email: string, next: string): Promise<{ ok: boolean }> {
+    return this.apiClient.post("/auth/login-code", { email, next });
   }
 
   /** The typed code; answers where the browser goes next (the app, or the second step). */

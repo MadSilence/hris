@@ -135,6 +135,8 @@ export type AttendanceReportRow = {
   teams?: { id: string; name: string }[];
   /** Their live department, for grouping; null when they have none or the reader may not read the field. */
   department?: { id: string; name: string } | null;
+  /** The group the row stands under when the grid is grouped; `id` null for those in none, `people` for the whole report. */
+  group?: { id: string | null; name: string | null; people: number } | null;
 };
 
 export type AttendanceReportPage = {
@@ -213,6 +215,8 @@ export type AttendanceReportRequest = AttendancePeriod & {
   limit?: number | null;
   /** Only the people with a missing day. */
   missingOnly?: boolean | null;
+  /** The rows under their teams or departments, a page at a time; none for one list. */
+  groupBy?: "TEAM" | "DEPARTMENT" | null;
 };
 
 export type AttendanceExportRequest = AttendancePeriod & {

@@ -1,13 +1,14 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import type { TimeOffAssignmentFirstPeriodDTO, TimeOffAssignmentSameTypeDTO } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto";
-import { AssignGrantField, grantToSend } from "./AssignGrantField";
+import { AssignGrantField } from "./AssignGrantField";
 
 let mockFirst: TimeOffAssignmentFirstPeriodDTO | null = null;
 let mockSame: TimeOffAssignmentSameTypeDTO | null = null;
+let mockSelected = 1;
 const same: TimeOffAssignmentSameTypeDTO = { people: 1, person: null, policies: ["Annual leave"], left: 3, unit: TimeOffPolicyUnit.Days };
 jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact", () => ({
-  useTimeOffAssignmentImpact: () => ({ data: { selected: 1, withoutApprover: [], withoutHireDate: [], firstPeriod: mockFirst, sameType: mockSame } }),
+  useTimeOffAssignmentImpact: () => ({ data: { selected: mockSelected, withoutApprover: [], withoutHireDate: [], firstPeriod: mockFirst, sameType: mockSame } }),
 }));
 
 const first: TimeOffAssignmentFirstPeriodDTO = {
@@ -45,11 +46,17 @@ describe("AssignGrantField", () => {
     mockSame = same;
     field();
     expect(screen.getByRole("radio", { name: /The share/ })).toBeChecked();
-    const impact = { selected: 1, withoutApprover: [], withoutHireDate: [], firstPeriod: first, sameType: same };
-    expect(grantToSend(null, impact)).toBe("PRORATED");
-    expect(grantToSend("WHOLE_PERIOD", impact)).toBe("WHOLE_PERIOD");
-    expect(grantToSend(null, { ...impact, sameType: null })).toBeNull();
     mockSame = null;
+  });
+
+  it("marks nothing where only some of them have one: each gets their own", () => {
+    mockFirst = { ...first, people: 3, policyChoice: "WHOLE_PERIOD" };
+    mockSame = same;
+    mockSelected = 3;
+    field();
+    for (const choice of screen.getAllByRole("radio")) expect(choice).not.toBeChecked();
+    mockSame = null;
+    mockSelected = 1;
   });
 
   it("gives a range when people would get different amounts", () => {

@@ -13,11 +13,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { cn } from "@/lib/cn";
 import { UserPickerField } from "@/components/modules/settings/shared/UserPickerField/UserPickerField";
-import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
+import { useDocumentTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { assigneeKindText } from "@/components/modules/lifecycle/i18n";
 import { displayName } from "@/models/user/personName";
 import { ASSIGNEE_KINDS, type ProcessType, type TemplateAssigneeKind } from "@/models/lifecycle";
 import { wouldCreateCycle, type DraftItem } from "./draft";
+import { useSignableTemplates } from "./useSignableTemplates";
 import { directionOf, draftReasonOf, dueText, onLinkPage, timingOf, type Direction } from "./editorModel";
 import { TaskKindConfigFields } from "./TaskKindConfigFields";
 import { TokenText } from "@/components/modules/automations/settings/tokens";
@@ -67,9 +68,10 @@ function TaskWindowBody({ item, items, type, readOnly, onChangeAction, onDeleteA
   React.useEffect(() => setDaysText(String(Math.abs(item.offsetDays ?? 0) || 1)), [item.key, item.offsetDays]);
   const [describing, setDescribing] = React.useState(Boolean(item.description));
   const [waitPicking, setWaitPicking] = React.useState(false);
-  const { data: documentTemplates } = useDocumentTemplates(item.kind === "SIGN");
+  const { data: documentTemplates } = useDocumentTemplates(false, item.kind === "SIGN");
 
-  const reason = draftReasonOf(item);
+  const signable = useSignableTemplates(item.kind === "SIGN");
+  const reason = draftReasonOf(item, signable);
   const untitled = t("templateEditor.untitled");
   const days = Number.parseInt(daysText, 10) || 1;
   const others = items.filter((i) => i.key !== item.key);

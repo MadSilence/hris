@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -278,7 +279,7 @@ export function WriteReviewContainer({ assignmentId }: { assignmentId: string })
         description={w.canAmend
             ? t("write.confirm.amend", { name: w.subject.name })
             : w.kind === "MANAGER"
-              ? t("write.confirm.manager", { name: w.subject.name.split(" ")[0] })
+              ? t("write.confirm.manager", { name: firstWordOf(w.subject.name) })
               : t("write.confirm.final")}
         confirmLabel={w.canAmend ? t("write.confirm.updateAndShare") : tCommon("actions.submit")}
         onCancelAction={() => setConfirmSubmit(false)}

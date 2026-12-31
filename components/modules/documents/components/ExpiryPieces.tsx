@@ -16,7 +16,6 @@ import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { updateDocumentExpiryAction } from "../actions";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 
 /** The Expires cell: the date, amber with an hourglass when soon, red when past, grey when valid, "—" with none. */
 export function ExpiryCell({ document }: { document: Pick<DocumentDTO, "expiresOn" | "expiryState"> }) {
@@ -86,7 +85,7 @@ export function EditExpiryDialog({
         </DialogHeader>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor="expiry-date">
-            {t("expiry.validUntil")}<OptionalMark />
+            {t("expiry.validUntil")}
           </Label>
           <DatePicker id="expiry-date" value={date} onChange={setDate} />
           <p className="text-hint text-tertiary">

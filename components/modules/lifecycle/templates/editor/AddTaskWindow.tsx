@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { Icon } from "@/components/desact/icon";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { cn } from "@/lib/cn";
@@ -47,7 +48,7 @@ export function AddTaskWindow({ open, where, onAddAction, onCancelAction }: {
           </DialogHeader>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="add-task-title">{t("templateEditor.title")}</Label>
+            <Label htmlFor="add-task-title">{t("templateEditor.title")}<RequiredMark /></Label>
             <Input
               id="add-task-title"
               name="title"

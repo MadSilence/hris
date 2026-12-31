@@ -10,11 +10,13 @@ import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { GrantChoiceField } from "./GrantChoiceField";
 
 /**
- * What to send: the choice, or, where somebody already has a policy of the type, the share for the time left, because the
- * old days and a whole year's new ones would add up to two years. Null leaves it to the policy.
+ * What happens while nobody chooses: whoever already has a policy of the type gets the share for the time left, everybody
+ * else what the policy says. Null when that is not one thing for all of them.
  */
-export const grantToSend = (chosen: TimeOffGrantChoice | null, impact: TimeOffAssignmentImpactDTO | undefined): TimeOffGrantChoice | null =>
-  chosen ?? (impact?.firstPeriod && impact.sameType ? "PRORATED" : null);
+export const grantUnchosen = (impact: TimeOffAssignmentImpactDTO, policyChoice: TimeOffGrantChoice): TimeOffGrantChoice | null => {
+  if (!impact.sameType || policyChoice === "PRORATED") return policyChoice;
+  return impact.sameType.people >= impact.selected ? "PRORATED" : null;
+};
 
 /**
  * At assigning: what people get for a period already running, with the days each choice comes to. Nothing is drawn when
@@ -33,7 +35,7 @@ export const AssignGrantField: FC<{
   const { args } = useDayAmount();
   const { data: impact } = useTimeOffAssignmentImpact({ policyId, userIds, effectiveFrom });
   const first = effectiveFrom ? impact?.firstPeriod : null;
-  if (!first) return null;
+  if (!impact || !first) return null;
 
   const amount = (value: number) => t(first.unit === TimeOffPolicyUnit.Hours ? "amount.hours" : "amount.days", args(value));
   const describe = (choice: TimeOffGrantChoice) => {
@@ -52,7 +54,7 @@ export const AssignGrantField: FC<{
   return (
     <GrantChoiceField
       label={t("policies.assignGrant.label", { people: first.people })}
-      value={grantToSend(value, impact) ?? first.policyChoice}
+      value={value ?? grantUnchosen(impact, first.policyChoice)}
       onChange={onChange}
       describe={describe}
     />

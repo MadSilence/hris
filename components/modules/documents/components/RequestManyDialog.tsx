@@ -6,6 +6,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
+import { RequiredMark } from "@/components/ui/RequiredLabel";
 import { brokenFields, MessageField } from "@/components/modules/textfields";
 import { useNoteFields } from "../hooks/useNoteFields";
 import { FieldError } from "@/components/desact/field-error";
@@ -17,7 +18,6 @@ import { useShortDates } from "@/lib/date";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import type { DocumentRequestPayload, DocumentRequestResult } from "@/api/modules/signing/dto";
 import { requestDocumentsAction } from "../actions";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import { ConfirmCancelModal, useConfirmDiscard } from "@/components/ui/ConfirmCancelModal";
 
 /** Whom to ask: picked rows, or everyone the People table holds for its filters ("Select all N matching"). */
@@ -160,7 +160,7 @@ export function RequestManyDialog({
             />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="request-many-what">{t("requests.whatDoYouNeed")}</Label>
+            <Label htmlFor="request-many-what">{t("requests.whatDoYouNeed")}<RequiredMark /></Label>
             <Input
               id="request-many-what"
               value={what}
@@ -174,11 +174,11 @@ export function RequestManyDialog({
             <FieldError>{whatError}</FieldError>
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="request-many-due">{t("requests.dueBy")}<OptionalMark /></Label>
+            <Label htmlFor="request-many-due">{t("requests.dueBy")}</Label>
             <DatePicker id="request-many-due" value={due} onChange={setDue} placeholder={t("requests.noDue")} />
           </div>
           <div className="flex flex-col gap-1.5">
-            <Label id="request-many-note">{t("requests.note")}<OptionalMark /></Label>
+            <Label id="request-many-note">{t("requests.note")}</Label>
             <MessageField
               aria-labelledby="request-many-note"
               readers={target.kind === "ids" && target.userIds.length === 1 ? "one" : "people"}

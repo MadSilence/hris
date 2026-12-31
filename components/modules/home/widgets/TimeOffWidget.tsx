@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { useCanAccess } from "@/components/auth/useAccess";
 import { AssignTimeOffPolicyModal } from "@/components/modules/timeOff/AssignTimeOffPolicyModal";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useUserSettings } from "@/components/modules/firstRun/hooks";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import {
@@ -25,7 +25,6 @@ import {
 import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
-import { isoDateInZone } from "@/lib/zonedTime";
 import { useRequestTimeOff } from "@/components/modules/home/components/HomeRequestTimeOff";
 import {
   BigNumber,
@@ -162,7 +161,7 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
   const { format: formatDayAmount } = useDayAmount();
   const leaveHref = useLeaveRequestHref();
   const { userId } = useCurrentUser();
-  const settings = useUserSettings();
+  const today = useCompanyToday();
   const balances = useEmployeeTimeOffBalancesByUser({ userId: userId ?? "" });
   const policies = useTimeOffPolicies();
   const requests = useTimeOffRequestsByUser({ userId: userId ?? "" });
@@ -191,7 +190,6 @@ export const TimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) => {
     );
   }
 
-  const today = isoDateInZone(new Date(), settings.data?.companyTimeZone);
   const order = new Map((policies.data ?? []).map((policy, i) => [policy.id, i]));
   const policyMap = new Map((policies.data ?? []).map((policy) => [policy.id, policy]));
   const vacationFirst = (balance: EmployeeTimeOffBalance) =>

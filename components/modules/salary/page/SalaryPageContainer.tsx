@@ -1,5 +1,6 @@
 "use client";
 
+import { profileTab } from "@/models/user/profileTab";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -55,7 +56,6 @@ import {
   SalaryGroupSection,
   SalarySkeletonRow,
   TOTAL_COLUMNS,
-  profileTab,
 } from "./SalaryTable";
 import { availableSalaryGroupings, groupSalaryRows, type SalaryGrouping } from "./salaryGrouping";
 import { useSalaryPageView, type SalaryPageView } from "./useSalaryPageView";

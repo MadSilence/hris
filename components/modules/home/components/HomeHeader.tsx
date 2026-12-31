@@ -10,9 +10,9 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useUserSettings } from "@/components/modules/firstRun/hooks";
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { cn } from "@/lib/cn";
-import { useShortDates } from "@/lib/date";
+import { dayIn, useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
-import { greetingFor, hourInZone, isoDateInZone } from "@/lib/zonedTime";
+import { greetingFor, hourInZone } from "@/lib/zonedTime";
 import { displayName, givenName, initialsOf } from "@/models/user/personName";
 
 const noSubscribe = () => () => {};
@@ -90,7 +90,7 @@ export const ProfileMenu: React.FC<{ style: HomeHeaderStyle }> = ({ style }) => 
 };
 
 /**
- * The date and "Good afternoon, Ulia": the greeting by the reader's own hour, the date the company's today. A long
+ * The date and "Good afternoon, Ulia": the hour and the date are the reader's own, the company's where they set no zone. A long
  * name wraps and is never cut. Drawn in the browser only — the hour is the reader's clock, so a server-rendered
  * greeting fails to hydrate. On the reader's work anniversary the years stand in for the hour. `faded` while the AI box is open over the row, not in the narrow layout.
  */
@@ -104,7 +104,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean; years
   const now = new Date();
   const companyZone = settings.data?.companyTimeZone ?? null;
   const hour = hourInZone(now, settings.data?.timeZone ?? companyZone);
-  const today = isoDateInZone(now, settings.data?.timeZone ?? companyZone);
+  const today = dayIn(now, settings.data?.timeZone ?? companyZone);
   const name = givenName(user ?? {}) || undefined;
 
   return (

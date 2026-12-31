@@ -26,7 +26,8 @@ A disagreement is a question in `QUESTIONS.md`, not an edit on the other side's 
 | `HANDOFF.md` | **The protocol** — how a design arrives, how it is built, how it comes back for review | both |
 | `SCREEN_SPEC_TEMPLATE.md` | The shape of a screen's spec | — |
 | `screens/<name>/` | One folder per screen or flow: `spec.md`, plus exported prototypes and images | the designers write the spec; the code side adds "Built" |
-| `briefs/` | **The owner's input before a screen is drawn** — what the product already does behind it, what is decided, ideas, the states to draw. A brief goes once its screens are built. `SCREENS_BRIEF.md`: Approvals and Export; `DOCUMENTS_TEMPLATES_BRIEF.md`: the template editor; `NOTIFICATIONS_BRIEF.md`: the inbox, *Needs action*, every notification type; `REVIEWS_BRIEF.md`: performance reviews, for their redesign; `INTEGRATIONS_BRIEF.md`: integrations, webhooks and outside AI clients; `DEMO_BRIEF.md`: the demo, the trial and *Go live*; `REPORTS_CAPABILITIES.md`: what the reports engine can do; `ERRORS_LOGS_UNDO_UX_AUDIT.md`: what to walk in the UX audit of errors, Undo and Logs | the code side, from the owner's answers |
+| `briefs/` | **The owner's input before a screen is drawn** — what the product already does behind it, what is decided, ideas, the states to draw. A brief goes once its screens are built. `SCREENS_BRIEF.md`: Approvals and Export; `NOTIFICATIONS_BRIEF.md`: the company's catalogue of notifications, with every type; `LEAVE_BALANCES_BRIEF.md`: balances by hand and from another system; `REVIEWS_BRIEF.md`: performance reviews, for their redesign; `INTEGRATIONS_BRIEF.md`: integrations, webhooks and outside AI clients; `DEMO_BRIEF.md`: the demo, the trial and *Go live*; `REPORTS_CAPABILITIES.md`: what the reports engine can do | the code side, from the owner's answers |
+| `UX_REVIEW_MODULES.md` | **The modules and where each one ends**, for the UX review of one module at a time | the code side |
 | `QUESTIONS.md` | Open questions, both directions | both |
 | `CHANGELOG.md` | One line per round: what was built, what is new across the product | the code side |
 
@@ -75,6 +76,8 @@ For every screen you deliver:
 Before starting, read design/CHANGELOG.md and design/QUESTIONS.md for what changed since the last
 time.
 ```
+
+**Sizes:** a desktop screen is checked at 1710 × 1112 and at 1470 × 956, a phone at 390.
 
 ## How this folder stays true
 

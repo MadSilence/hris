@@ -36,6 +36,9 @@ export const TRUSTED_DEVICE_COOKIE = "__Host-td";
  */
 export const EMAIL_CODE_COOKIE = "__Host-code";
 
+/** The page somebody was going to when they asked for a login code: the emailed link cannot carry it. */
+export const LOGIN_NEXT_COOKIE = "__Host-login-next";
+
 /** A registration whose code was right: the draft token, half an hour, httpOnly, the root's. */
 export const SIGNUP_DRAFT_COOKIE = "__Host-signup";
 

@@ -140,6 +140,7 @@ export function ChangePasswordModal({ open, onCloseAction, onRemovePasswordActio
       onChange={(value) => void formik.setFieldValue(name, value)}
       disabled={busy}
       compact
+      required
       {...(name === "password" && isPasswordTooShort(formik.values.password)
         ? { invalid: Boolean(formik.errors.password), describedBy: RULE_ID }
         : { error: formik.errors[name], describedBy: name === "password" ? RULE_ID : undefined })}

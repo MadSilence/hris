@@ -1,15 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { formatShortDate, useDateStyle, useDisplayLanguage, useDisplayLocale, useTimeFormatter, parseMoment } from "@/lib/date";
-
-const DAY_MS = 24 * 60 * 60 * 1000;
-
-const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate());
-
-/** Whole days from `then` to `now`, counted in calendar days of the reader's clock. */
-export const daysBetween = (then: Date, now: Date): number =>
-  Math.round((startOfDay(now).getTime() - startOfDay(then).getTime()) / DAY_MS);
+import { formatShortDate, useDateStyle, useDisplayLanguage, useDisplayLocale, useTimeFormatter, parseMoment, daysBetween, isoToday, momentDay } from "@/lib/date";
 
 /**
  * "today, 09:00" · "yesterday, 16:20" · "4 Nov" · "4 Nov 2025": for a card's footer (lowercase, inside a sentence) and
@@ -31,13 +23,13 @@ export const useWhen = () => {
     const hasTime = !/^\d{4}-\d{2}-\d{2}$/.test(value.trim());
     const date = parseMoment(value);
     if (Number.isNaN(date.getTime())) return "";
-    const days = daysBetween(date, now);
+    const days = daysBetween(momentDay(value), isoToday(now));
     if (hasTime && (days === 0 || days === 1)) {
       const time = formatTime(date, { withZone });
       if (days === 0) return standalone ? t("when.Today", { time }) : t("when.today", { time });
       return standalone ? t("when.Yesterday", { time }) : t("when.yesterday", { time });
     }
-    return formatShortDate(hasTime ? date : value, { language, today: now, dateStyle });
+    return formatShortDate(value, { language, today: now, dateStyle });
   };
 };
 

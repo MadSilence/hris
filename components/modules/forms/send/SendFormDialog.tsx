@@ -12,7 +12,6 @@ import { Icon } from "@/components/desact/icon";
 import { FormError, referenceFor } from "@/components/feedback/FormError";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { OptionalMark } from "@/components/ui/RequiredLabel";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { isoToday } from "@/lib/date";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
@@ -126,7 +125,6 @@ const SendWindow: React.FC<{
       <div className="flex flex-col gap-2">
         <label htmlFor={dueId} className="text-label font-medium text-primary">
           {t("send.dueBy")}
-          <OptionalMark />
         </label>
         <DatePicker
           id={dueId}
@@ -145,7 +143,6 @@ const SendWindow: React.FC<{
       <div className="flex flex-col gap-2">
         <label id={messageId} className="text-label font-medium text-primary">
           {t("send.message")}
-          <OptionalMark />
         </label>
         <MessageField
           aria-labelledby={messageId}

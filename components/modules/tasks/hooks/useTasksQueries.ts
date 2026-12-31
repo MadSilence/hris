@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
+import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
 import { NOTIFICATIONS_QUERY_KEY } from "@/components/modules/notifications/utils/notificationsQueryKeys";
 import type { CompletedTasksPage, PersonProcessSummary, PersonTasks, TaskResult, TasksPage, TasksView } from "@/models/lifecycle";
 
@@ -98,16 +98,18 @@ export const useTasksPageCompleted = (view: TasksView, person: string | null, as
   });
 };
 
-/** Everything a task's tick, move or creation can have changed: these lists, Home's My tasks, the process pages, the inbox. */
+/** Whatever shows a task: these lists, the header's slot, Home's My tasks, the process pages, and the inbox with its count. */
+export const TASK_READS = [
+  tasksQueryKeys.root,
+  tasksQueryKeys.processSummaryRoot,
+  lifecycleQueryKeys.myTasksRoot,
+  lifecycleQueryKeys.processRoot,
+  lifecycleQueryKeys.processesRoot,
+  [NOTIFICATIONS_QUERY_KEY],
+];
+
+/** After a task's tick, move or creation. */
 export const useInvalidateTasks = () => {
   const queryClient = useQueryClient();
-  return () =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: tasksQueryKeys.root }),
-      queryClient.invalidateQueries({ queryKey: tasksQueryKeys.processSummaryRoot }),
-      queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.myTasksRoot }),
-      queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.processRoot }),
-      queryClient.invalidateQueries({ queryKey: lifecycleQueryKeys.processesRoot }),
-      queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] }),
-    ]);
+  return () => Promise.all(TASK_READS.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 };

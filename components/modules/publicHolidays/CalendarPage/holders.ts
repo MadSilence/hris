@@ -1,3 +1,4 @@
+import { firstWordOf } from "@/models/user/personName";
 import { useTranslations } from "next-intl";
 import type { CalendarHolder } from "@/models/publicHolidays/holidayCalendars";
 
@@ -15,7 +16,7 @@ export const useWho = (holders: CalendarHolder[]) => {
   return {
     only,
     who: only ? only.name : t("count", { count: holders.length }),
-    firstName: only ? only.name.split(" ")[0] : null,
+    firstName: only ? firstWordOf(only.name) : null,
     ids: holders.map(({ person }) => person.id),
   };
 };

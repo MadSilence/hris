@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, ArrowRight01Icon, Clock01Icon, Rocket01Icon } from "@hugeicons/core-free-icons";
@@ -10,7 +11,7 @@ import { canAccess } from "@/models/access";
 import { useCompanyState, useTrial } from "@/components/modules/demo/hooks";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { TRIAL_ASK_DAYS, type TrialView } from "@/models/demo";
-import { firstName, isoDayIn } from "./trial/trialFormat";
+import { isoDayIn } from "./trial/trialFormat";
 
 export const GO_LIVE_HREF = "/settings/admin/subscription";
 
@@ -31,7 +32,7 @@ const useTrialText = () => {
         callTime: time(call.startsAt, { timeZone: call.timeZone ?? undefined }),
       });
     }
-    return view.ask?.note ? t("endsNote", { days, date, name: firstName(view.person.name) }) : t("ends", { days, date });
+    return view.ask?.note ? t("endsNote", { days, date, name: firstWordOf(view.person.name) }) : t("ends", { days, date });
   };
 };
 

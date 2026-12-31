@@ -16,6 +16,9 @@ const clean = (s?: string | null) => (s ?? "").trim();
 /** What the person goes by in place of their first name: the preferred name, else the first name. */
 export const givenName = (p: NameParts): string => clean(p.preferredName) || clean(p.firstName);
 
+/** The first name out of a name written whole; "" for none. Only where the parts are not sent: {@link givenName} otherwise. */
+export const firstWordOf = (name?: string | null): string => clean(name).split(/\s+/)[0];
+
 /** "Kate Wilson" for Katarzyna Wilson who goes by Kate; "" when there is no name at all. */
 export const displayName = (p: NameParts): string =>
   [givenName(p), clean(p.lastName)].filter(Boolean).join(" ");

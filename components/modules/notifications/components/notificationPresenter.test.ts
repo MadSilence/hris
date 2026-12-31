@@ -1,4 +1,3 @@
-import { SquareLock02Icon } from "@hugeicons/core-free-icons";
 import { translatorFor } from "@/test/nextIntl";
 import { presentNotification as present, type NotificationsTranslator } from "./notificationPresenter";
 import type { Notification } from "@/models/notifications";
@@ -45,8 +44,6 @@ const REGISTERED_TYPES = [
   "TIMEOFF_LEAVE_RECORDED",
   "TIMEOFF_DECIDED_OVER_YOU",
   "TIMEOFF_APPROVALS_DELEGATED",
-  "ROLE_ASSIGNMENT_CREATED",
-  "ROLE_ASSIGNMENT_REMOVED",
   "MANAGER_CHANGED",
   "TEAM_MEMBERS_MOVED",
   "ORG_UNIT_ASSIGNED",
@@ -59,8 +56,6 @@ const REGISTERED_TYPES = [
   "INVITATION_FAILED",
   "TIMEOFF_POLICY_CHANGE_FAILED",
   "DATED_ROLE_FAILED",
-  "ROLE_ACCESS_CHANGED",
-  "ROLE_HOLDERS_CHANGED",
   "ACCOUNT_LOCKED",
   "DOCUMENT_ADDED_TO_FILE",
   "DOCUMENT_EXPIRING_SOON",
@@ -108,16 +103,25 @@ const REGISTERED_TYPES = [
   "TASKS_HANDED_OVER",
   "LIFECYCLE_PROCESSES_YOURS",
   "HOME_ADDRESS_ASKED",
+  "ASSISTANT_BUDGET_LOW",
+  "INTEGRATION_FAILING",
+  "OUTSIDE_CLIENT_CONNECTED",
+  "SECURITY_CHANGED",
+  "TIMEOFF_CARRYOVER_EXPIRING",
+  "FORM_REMINDED",
+  "FORM_SENT",
+  "LIFECYCLE_PROCESS_COMPLETED",
+  "PUBLIC_HOLIDAYS_CHANGED",
+  "SHARED_WITH_YOU",
+  "TEAM_MEMBER_JOINING",
+  "TEAM_MEMBER_LEAVING",
+  "TRIAL_EXTENDED",
 ];
 
 describe("presentNotification", () => {
-  it("names the field when one field's access changed", () => {
-    const view = presentNotification(notification({ type: "ROLE_ACCESS_CHANGED", params: { what: "FIELD_ACCESS", roleName: "Manager", actorName: "Ann", fieldName: "Hire date" } }));
-    expect(view.message).toBe("Ann changed the access to Hire date on Manager.");
-  });
-
   it.each(REGISTERED_TYPES)("%s has its own text, not the humanised code", (type) => {
-    const view = presentNotification(notification({ type, params: {} }));
+    // How many days a holiday calendar changed by is the whole of its text.
+    const view = presentNotification(notification({ type, params: type === "PUBLIC_HOLIDAYS_CHANGED" ? { added: 1 } : {} }));
 
     expect(view.title).not.toBe(type.replaceAll("_", " ").toLowerCase());
     expect(view.message).not.toBe("");
@@ -214,35 +218,6 @@ describe("presentNotification", () => {
     });
   });
 
-  describe("ROLE_HOLDERS_CHANGED", () => {
-    it("names the one person, or counts a batch", () => {
-      const one = presentNotification(
-        notification({ type: "ROLE_HOLDERS_CHANGED", params: { roleId: "r1", roleName: "Admin", added: true, count: 1, personName: "Bo", actorName: "Ada" } }),
-      );
-      const many = presentNotification(
-        notification({ type: "ROLE_HOLDERS_CHANGED", params: { roleName: "Admin", added: false, count: 12, actorName: "Ada" } }),
-      );
-
-      expect(one.message).toBe("Ada gave Admin to Bo.");
-      expect(one.href).toBe("/settings/people/roles/r1");
-      expect(many.message).toBe("Ada took Admin from 12 people.");
-    });
-  });
-
-  describe("ROLE_ACCESS_CHANGED", () => {
-    it("opens the role on the tab that changed", () => {
-      const fields = presentNotification(
-        notification({ type: "ROLE_ACCESS_CHANGED", params: { roleId: "r1", roleName: "Manager", what: "FIELD_ACCESS", actorName: "Petr" } }),
-      );
-      const permissions = presentNotification(
-        notification({ type: "ROLE_ACCESS_CHANGED", params: { roleId: "r1", roleName: "Manager", what: "PERMISSIONS", actorName: "Petr" } }),
-      );
-
-      expect(fields.href).toBe("/settings/people/roles/r1?tab=field-access");
-      expect(permissions.href).toBe("/settings/people/roles/r1?tab=permissions");
-    });
-  });
-
   describe("HOME_ADDRESS_ASKED", () => {
     it("says whose holidays the person has meanwhile, when that is known", () => {
       const message = (params: Record<string, string>) =>
@@ -275,7 +250,6 @@ describe("presentNotification", () => {
       expect(view.message).toBe(
         "Ada Lovelace's account was locked after too many failed login attempts. Send them a password reset to unlock it.",
       );
-      expect(view.icon).toBe(SquareLock02Icon);
       expect(view.href).toBe("/organization/people/u42/personal");
     });
 

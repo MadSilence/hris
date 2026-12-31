@@ -1,9 +1,10 @@
+import { firstWordOf } from "@/models/user/personName";
 import { isBookingMessage } from "./NeetoCalEmbed";
-import { callIcs, callMinutes, firstName, isoDayIn, videoKind, zoneCity } from "./trialFormat";
+import { callIcs, callMinutes, isoDayIn, videoKind, zoneCity } from "./trialFormat";
 
 describe("the trial's formatting", () => {
   it("names the person by first name", () => {
-    expect(firstName("Ulia Smirnova")).toBe("Ulia");
+    expect(firstWordOf("Ulia Smirnova")).toBe("Ulia");
   });
 
   it("reads the call's day in the call's own zone", () => {

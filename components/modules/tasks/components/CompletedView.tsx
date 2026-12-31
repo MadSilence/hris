@@ -9,10 +9,9 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { TruncatedText } from "@/components/ui/DataTable";
 import type { CompletedTasksPage, Ref, Task } from "@/models/lifecycle";
-import { groupByMonth } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { DoneTick, Face, SOURCE_ICON, useSourceLabel } from "./TaskPieces";
-import { momentDay } from "@/lib/date";
+import { momentDay, byMonth } from "@/lib/date";
 
 export type CompletedColumn = "doneBy" | "person";
 
@@ -104,10 +103,10 @@ export const CompletedView: React.FC<{
           ))}
           <span>{t("completed.completedOn")}</span>
         </div>
-        {groupByMonth(items).map((group) => (
+        {byMonth(items, (task) => task.completedAt).map((group) => (
           <div key={group.month || "none"}>
             <p className="px-2 pt-5 pb-1 text-hint font-medium text-tertiary">{monthLabel(group.month)}</p>
-            {group.tasks.map((task) => {
+            {group.rows.map((task) => {
               const source = sourceLabel(task.source);
               return (
                 <div

@@ -16,8 +16,8 @@ import { MaterialsEditor } from "@/components/modules/lifecycle/shared/Materials
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { Combobox } from "@/components/ui/Combobox";
 import { FieldError } from "@/components/desact/field-error";
-import { useDocumentTemplates } from "@/components/modules/documents/hooks/useDocumentsSection";
-import { isTemplateInUse, type DocumentTemplateDTO } from "@/api/modules/signing/dto";
+import { useDocumentTemplates, useWhoSigns } from "@/components/modules/settings/modules/documentTemplates/hooks";
+import { canBeSigned } from "@/models/documentTemplates";
 import { QuestionnaireFormField } from "./QuestionnaireFormField";
 import { useHandbook } from "@/components/modules/hub/hooks";
 
@@ -228,38 +228,6 @@ function AskedFields({ fields, offered, chosenIds, lockedIds, disabled, onChange
 }
 
 /**
- * Who signs a template, in its steps: "The person, then their manager" in a dropdown
- * option, and "The person signs, then their manager." under the chosen one. People of one step are joined by "and".
- */
-export function useSignersText() {
-  const t = useTranslations("lifecycle");
-  const stepsOf = (template: Pick<DocumentTemplateDTO, "signers">, first: "signerKind" | "signerKindFirst") => {
-    const byOrder = new Map<number, string[]>();
-    const sorted = [...template.signers].sort((a, b) => (a.order ?? 1) - (b.order ?? 1));
-    sorted.forEach((s, i) => {
-      const order = s.order ?? 1;
-      const head = i === 0 || order === (sorted[0].order ?? 1);
-      const form = head ? first : "signerKindMid";
-      const name = s.label?.trim() ? s.label : t(`kindConfig.${form}.${s.kind}`);
-      byOrder.set(order, [...(byOrder.get(order) ?? []), name]);
-    });
-    return [...byOrder.values()].map((names) => names.join(t("kindConfig.andJoin")));
-  };
-  return Object.assign(
-    (template: Pick<DocumentTemplateDTO, "signers">) => stepsOf(template, "signerKind").join(t("kindConfig.thenJoin")),
-    {
-      sentence: (template: Pick<DocumentTemplateDTO, "signers">) => {
-        const [first, ...rest] = stepsOf(template, "signerKindFirst");
-        if (!first) return "";
-        return rest.length
-          ? t("kindConfig.signsThen", { first, rest: rest.join(t("kindConfig.thenJoin")) })
-          : t("kindConfig.signsSentence", { first });
-      },
-    },
-  );
-}
-
-/**
  * The Sign task's document: one template, searchable, each option with who signs; who signs is the template's, so
  * nothing else is asked. With no templates yet the list says so (no link to the templates editor yet).
  */
@@ -272,17 +240,17 @@ export function SignTemplateField({ idPrefix, templateId, disabled, onChange, er
 }) {
   const t = useTranslations("lifecycle");
   const { data: templates, isLoading } = useDocumentTemplates();
-  const signersText = useSignersText();
+  const whoSigns = useWhoSigns();
   const chosen = (templates ?? []).find((x) => x.id === templateId) ?? null;
-  const none = templates !== undefined && templates.filter(isTemplateInUse).length === 0;
+  const none = templates !== undefined && templates.filter(canBeSigned).length === 0;
   return (
     <div className="space-y-1.5">
       <RequiredLabel htmlFor={`${idPrefix}-template`} required>{t("kindConfig.document")}</RequiredLabel>
       <Combobox
         id={`${idPrefix}-template`}
         options={(templates ?? [])
-          .filter((x) => isTemplateInUse(x) || x.id === templateId)
-          .map((x) => ({ value: x.id, label: x.name, hint: signersText(x) }))}
+          .filter((x) => canBeSigned(x) || x.id === templateId)
+          .map((x) => ({ value: x.id, label: x.name, hint: whoSigns(x).text }))}
         value={templateId}
         onChange={onChange}
         placeholder={isLoading ? t("kindConfig.loadingTemplates") : t("kindConfig.pickDocument")}
@@ -298,7 +266,7 @@ export function SignTemplateField({ idPrefix, templateId, disabled, onChange, er
         invalid={Boolean(error)}
       />
       <FieldError>{error}</FieldError>
-      {chosen && !error && <p className="text-hint text-tertiary">{signersText.sentence(chosen)}</p>}
+      {chosen && !error && <p className="text-hint text-tertiary">{whoSigns(chosen).text}</p>}
     </div>
   );
 }

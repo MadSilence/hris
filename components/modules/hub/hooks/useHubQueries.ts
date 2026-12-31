@@ -32,6 +32,7 @@ import type {
 /** Every hub key starts with `HUB`, so one invalidation refreshes the whole module after a write. */
 export const hubQueryKeys = {
   root: ["HUB"] as const,
+  homeRoot: ["HUB", "HOME"] as const,
   home: (scope: FeedScope) => ["HUB", "HOME", scope] as const,
   posts: (scope: FeedScope, q: string) => ["HUB", "POSTS", scope, q] as const,
   post: (id: string) => ["HUB", "POST", id] as const,

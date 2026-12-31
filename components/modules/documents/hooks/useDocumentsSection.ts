@@ -4,7 +4,6 @@ import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-qu
 import { internalApiClient } from "@/components/clients/apiClient";
 import type {
   DocumentRequestRow,
-  DocumentTemplateDTO,
   SectionCounts,
   SectionDocumentsPage,
   SectionExpiringRow,
@@ -102,13 +101,4 @@ export const useSectionFacets = (personIds: string[], categoryIds: string[]) =>
       ),
     placeholderData: keepPreviousData,
     staleTime: 30_000,
-  });
-
-/** The company's document templates, for a signing step or a Sign task to pick one. */
-export const useDocumentTemplates = (enabled = true) =>
-  useQuery<DocumentTemplateDTO[]>({
-    queryKey: ["SIGNING", "TEMPLATES"],
-    queryFn: () => internalApiClient.get<DocumentTemplateDTO[]>("/documents/templates"),
-    enabled,
-    staleTime: 60_000,
   });

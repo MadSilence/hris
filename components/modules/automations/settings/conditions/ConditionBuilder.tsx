@@ -14,7 +14,8 @@ import { ConditionCard, PendingPick } from "@/components/audience/ConditionChrom
 import { ConditionValue } from "./ConditionValue";
 import { ConditionSummaryList } from "./ConditionSummary";
 import { MatchCount } from "./MatchCount";
-import { blankRow, sameFilters, segmentFromTree, treeFromSegment, type ConditionRow } from "./segmentRows";
+import { blankRow, type ConditionRow } from "@/components/audience/conditionRow";
+import { sameFilters, segmentFromTree, treeFromSegment } from "./segmentRows";
 import { treeOfRows, type ConditionTree } from "./conditionTree";
 import { ConditionTreeEditor } from "./ConditionTreeEditor";
 import { MistNote } from "../parts/parts";

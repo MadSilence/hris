@@ -124,6 +124,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
               <Input
                 id="person-first-name"
                 name="firstName"
+                maxLength={255}
                 value={formik.values.firstName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}
@@ -139,6 +140,7 @@ export function AddPersonModal({ open, onCloseAction }: Props) {
               <Input
                 id="person-last-name"
                 name="lastName"
+                maxLength={255}
                 value={formik.values.lastName}
                 onChange={formik.handleChange}
                 onBlur={formik.handleBlur}

@@ -1,5 +1,7 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
+import { saveBlob } from "@/lib/saveBlob";
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -28,7 +30,7 @@ import { AskWindow, type AskView } from "./AskWindow";
 import { PersonCard } from "./PersonCard";
 import { TipCards } from "./TipCards";
 import { TrialCard } from "./TrialCard";
-import { callIcs, callMinutes, downloadText, firstName, isoDayIn, videoKind } from "./trialFormat";
+import { callIcs, callMinutes, isoDayIn, videoKind } from "./trialFormat";
 import { initialsOf } from "@/models/user/personName";
 
 const ASK_VIEWS: readonly AskView[] = ["call", "note"];
@@ -129,11 +131,7 @@ function Hero({ view, email, onAsk }: { view: TrialView; email: string; onAsk: (
     const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: zone }).format(new Date(call.startsAt));
     const at = time(call.startsAt, { timeZone: zone });
     const addToCalendar = () =>
-      downloadText(
-        "noddo-call.ics",
-        callIcs(call, tWindow("icsTitle", { minutes, name: firstName(view.person.name) }), view.ask?.id ?? "call"),
-        "text/calendar",
-      );
+      saveBlob(new Blob([callIcs(call, tWindow("icsTitle", { minutes, name: firstWordOf(view.person.name) }), view.ask?.id ?? "call")], { type: "text/calendar" }), "noddo-call.ics");
     return (
       <StatusHero
         tone="accent"
@@ -180,7 +178,7 @@ function Hero({ view, email, onAsk }: { view: TrialView; email: string; onAsk: (
           icon: Mail01Icon,
           text: t("noteEyebrow", { date: ask.noteSentAt ? dates.date(isoDayIn(ask.noteSentAt), { weekday: true }) : "" }),
         }}
-        title={t("noteTitle", { name: firstName(view.person.name) })}
+        title={t("noteTitle", { name: firstWordOf(view.person.name) })}
         line={t("noteLine", { email: ask.requestedByEmail ?? email })}
         extra={
           <blockquote className="rounded-tint bg-card px-4 py-3 text-body whitespace-pre-line break-words text-secondary">

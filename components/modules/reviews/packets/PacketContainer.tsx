@@ -1,5 +1,6 @@
 "use client";
 
+import { firstWordOf } from "@/models/user/personName";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -48,7 +49,7 @@ export function PacketContainer({ participantId }: { participantId: string }) {
   // Somebody who runs cycles may share on the manager's behalf; the manager shares their own.
   const onBehalf = p.canShare && user?.id !== p.manager?.userId;
   const rating = p.finalRating != null ? p.scale.find((s) => s.value === p.finalRating) : null;
-  const firstName = p.subject.name.split(" ")[0];
+  const firstName = firstWordOf(p.subject.name);
   const managerName = p.manager?.name ?? null;
   const medium = (iso: string) => formatDisplayDate(iso, { style: "medium" });
   const facts = [

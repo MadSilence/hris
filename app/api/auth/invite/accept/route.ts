@@ -2,9 +2,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { setMfaChallengeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
-import { rememberCompany } from "@/api/modules/companyAddress";
-import { secondStepPath } from "@/api/modules/sso";
+import { endSignIn } from "@/api/modules/sso";
 import { TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest } from "@/lib/companyAddress";
 
@@ -18,13 +16,5 @@ export const POST = withErrorMiddleware(async (req) => {
   const company = companyOfRequest(req.headers);
   const trusted = (await cookies()).get(TRUSTED_DEVICE_COOKIE)?.value;
   const result = await hrisAuthSessionService.acceptInvite(String(payload?.token ?? ""), String(payload?.password ?? ""), trusted);
-  if (result.kind === "mfa") {
-    const res = NextResponse.json({ ok: true, next: secondStepPath(result.mfa, "/welcome") }, { status: 200 });
-    setMfaChallengeCookie(res, result.challengeToken, result.mfa);
-    return res;
-  }
-  const res = NextResponse.json({ ok: true, next: "/welcome" }, { status: 200 });
-  setSessionCookies(res, result.tokens);
-  if (company) rememberCompany(res, company);
-  return res;
+  return endSignIn(result, { company, returnTo: "/welcome", answer: (next) => NextResponse.json({ ok: true, next }) });
 });

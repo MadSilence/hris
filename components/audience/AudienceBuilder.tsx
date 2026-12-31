@@ -1,5 +1,6 @@
 "use client";
 
+import { blankRow, filterToRow, isMultiOp, isRangeOp, rowComplete, rowToFilter, type ConditionRow } from "@/components/audience/conditionRow";
 import React, { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { DecimalInput } from "@/components/ui/DecimalInput";
@@ -20,7 +21,6 @@ import {
   AudienceOperator,
   buildAudienceFields,
   fieldsByUse,
-  isListOperator,
   isNegativeOperator,
   isValuelessOperator,
   operatorWordKey,
@@ -75,57 +75,9 @@ type Props = {
   onUnfinishedChange?: (unfinished: boolean) => void;
 };
 
-type Row = {
-  id: number;
-  key: string;
-  op: AudienceOperator | null;
-  value: string;
-  valueTo: string;
-  values: string[];
-  includeEmpty: boolean;
-};
-
-const isMultiOp = (op: AudienceOperator) => isListOperator(op);
-const isRangeOp = (op: AudienceOperator) => op === "between";
-
-const rowComplete = (r: Row): boolean => {
-  if (!r.key || !r.op) return false;
-  if (isValuelessOperator(r.op)) return true;
-  if (isMultiOp(r.op)) return r.values.length > 0;
-  if (isRangeOp(r.op)) return r.value.trim().length > 0 && r.valueTo.trim().length > 0;
-  return r.value.trim().length > 0;
-};
-
 /** What is typed in a number field and is no number yet ("1,", "abc") is a condition not finished. */
-const numbersRead = (r: Row): boolean =>
+const numbersRead = (r: ConditionRow): boolean =>
   !r.op || isValuelessOperator(r.op) || [r.value, ...(isRangeOp(r.op) ? [r.valueTo] : [])].every((v) => /^-?\d+(\.\d+)?$/.test(v.trim()));
-
-const toFilter = (r: Row): FilterDTO => {
-  const op = r.op as AudienceOperator;
-  // Only sent where it means something, so a positive filter's payload stays as it was.
-  const base: FilterDTO = isNegativeOperator(op)
-    ? { field: r.key, op, includeEmpty: r.includeEmpty }
-    : { field: r.key, op };
-  if (isValuelessOperator(op)) return base;
-  if (isMultiOp(op)) return { ...base, values: r.values };
-  if (isRangeOp(op)) return { ...base, value: r.value, valueTo: r.valueTo };
-  return { ...base, value: r.value };
-};
-
-const fromFilter = (f: FilterDTO, id: number): Row => ({
-  id,
-  key: f.field,
-  op: f.op,
-  value: f.value ?? "",
-  valueTo: f.valueTo ?? "",
-  values: f.values ?? [],
-  includeEmpty: f.includeEmpty === true,
-});
-
-let SEQ = 1;
-const blankRow = (): Row => ({
-  id: SEQ++, key: "", op: null, value: "", valueTo: "", values: [], includeEmpty: false,
-});
 
 /**
  * The product's one filter design for a list of people: a flat AND list of condition cards. Include empty is one
@@ -162,22 +114,22 @@ export const AudienceBuilder: React.FC<Props> = ({
       ),
     [fields, access, inPeopleList, subUnits],
   );
-  const [rows, setRows] = useState<Row[]>(() =>
-    value.length || mayBeEmpty ? value.map((f) => fromFilter(f, SEQ++)) : [blankRow()],
+  const [rows, setRows] = useState<ConditionRow[]>(() =>
+    value.length || mayBeEmpty ? value.map((f) => filterToRow(f)) : [blankRow()],
   );
   // The row whose field list is open: a new condition opens it at once, and so does its operator or value pressed
   // before the field is picked.
   const [fieldOpenFor, setFieldOpenFor] = useState<number | null>(null);
 
-  const finished = (r: Row) =>
+  const finished = (r: ConditionRow) =>
     rowComplete(r) && (catalog.find((f) => f.key === r.key)?.valueSource !== "number" || numbersRead(r));
 
-  const commit = (next: Row[]) => {
+  const commit = (next: ConditionRow[]) => {
     setRows(next);
-    onChange(next.filter(finished).map(toFilter));
+    onChange(next.filter(finished).map(rowToFilter));
   };
 
-  const patch = (id: number, changes: Partial<Row>) =>
+  const patch = (id: number, changes: Partial<ConditionRow>) =>
     commit(rows.map((r) => (r.id === id ? { ...r, ...changes } : r)));
 
   const excluding = rows.filter((r) => r.op && isNegativeOperator(r.op));
@@ -352,9 +304,9 @@ const FootCheckbox: React.FC<{ checked: boolean; onChange: (next: boolean) => vo
 const ValueCell: React.FC<{
   field: AudienceField;
   dto: FieldDTO | null;
-  row: Row;
+  row: ConditionRow;
   extra?: AudienceOption[];
-  onPatch: (changes: Partial<Row>) => void;
+  onPatch: (changes: Partial<ConditionRow>) => void;
 }> = ({ field, dto, row, extra = [], onPatch }) => {
   const t = useTranslations("access");
   const tCommon = useTranslations("common");
@@ -468,8 +420,8 @@ const ValueCell: React.FC<{
  */
 const SummaryValue: React.FC<{
   field: AudienceField;
-  row: Row;
-  onPatch: (changes: Partial<Row>) => void;
+  row: ConditionRow;
+  onPatch: (changes: Partial<ConditionRow>) => void;
 }> = ({ field, row, onPatch }) => {
   const t = useTranslations("access");
   const relative = useRelativeDateWords();

@@ -1,3 +1,4 @@
+import { saveBlob } from "@/lib/saveBlob";
 import { ExportDataFormat } from "@/components/modules/settings/shared/ExportDataModal/ExportDataForm";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { showError } from "@/lib/errors/errorToast";
@@ -53,19 +54,8 @@ export const triggerExportPostDownload = async (
 };
 
 /** Hands the bytes to the browser under the name `Content-Disposition` gives, or the fallback. */
-export const saveResponse = async (response: Response, fallbackName: string): Promise<void> => {
-  const blob = await response.blob();
-  const objectUrl = URL.createObjectURL(blob);
-
-  const anchor = document.createElement("a");
-  anchor.href = objectUrl;
-  anchor.download = parseFilename(response.headers.get("content-disposition")) ?? fallbackName;
-  document.body.appendChild(anchor);
-  anchor.click();
-  anchor.remove();
-
-  URL.revokeObjectURL(objectUrl);
-};
+export const saveResponse = async (response: Response, fallbackName: string): Promise<void> =>
+  saveBlob(await response.blob(), parseFilename(response.headers.get("content-disposition")) ?? fallbackName);
 
 /** The client prepends `/api` itself; a call site that already wrote it must not get it twice. */
 const stripApiPrefix = (basePath: string): string =>
