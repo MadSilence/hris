@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
 /**
  * Finds words written into components rather than read from a catalogue (JSX text, text attributes and keys, strings
- * chosen in JSX); shared by the ratchet test and `npm run i18n:baseline`. Exempt with `i18n-exempt: <reason>` on the
+ * chosen in JSX). Exempt with `i18n-exempt: <reason>` on the
  * line or the line above.
  */
 const fs = require("fs");
@@ -126,23 +126,10 @@ const sourceFiles = () => {
   return out.filter((file) => !FOR_THE_MODEL.test(path.relative(ROOT, file).split(path.sep).join("/")));
 };
 
-/** `{ "components/…/X.tsx": count }` for every file that still has literal text, sorted by path. */
-const countLiterals = () => {
-  const counts = {};
-  for (const file of sourceFiles()) {
-    const n = scanFile(file).length;
-    if (n > 0) counts[path.relative(ROOT, file).split(path.sep).join("/")] = n;
-  }
-  return Object.fromEntries(Object.entries(counts).sort(([a], [b]) => a.localeCompare(b)));
-};
+/** Every literal text in the scanned folders, as `path:line  "text"`. */
+const literals = () =>
+  sourceFiles().flatMap((file) =>
+    scanFile(file).map((hit) => `${path.relative(ROOT, file).split(path.sep).join("/")}:${hit.line}  "${hit.text}"`),
+  );
 
-const BASELINE = path.join(__dirname, "baseline.json");
-
-module.exports = { ROOT, BASELINE, scanFile, countLiterals, looksLikeText };
-
-if (require.main === module) {
-  const counts = countLiterals();
-  fs.writeFileSync(BASELINE, JSON.stringify(counts, null, 2) + "\n");
-  const total = Object.values(counts).reduce((a, b) => a + b, 0);
-  console.log(`i18n baseline: ${total} literal texts in ${Object.keys(counts).length} files → ${path.relative(ROOT, BASELINE)}`);
-}
+module.exports = { scanFile, literals };

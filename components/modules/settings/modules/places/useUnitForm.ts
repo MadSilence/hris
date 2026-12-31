@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import type { ActionError } from "@/lib/errors/ActionError";

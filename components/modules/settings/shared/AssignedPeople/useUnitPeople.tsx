@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
