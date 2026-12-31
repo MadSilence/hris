@@ -15,8 +15,6 @@ let mockReader = "reader";
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockReader, impersonating: false }),
 }));
-jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: null }) }));
-jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
 jest.mock("@/components/modules/tasks", () => ({ PROCESS_VISUALS: { OFFBOARDING: {} }, useProcessSummary: () => ({ data: [] }) }));
 jest.mock("@/components/modules/lifecycle/start", () => ({ StartProcessModal: () => null }));
 jest.mock("@/components/modules/auth/impersonation/hooks/useStartImpersonation", () => ({ useStartImpersonation: () => ({ mutate: jest.fn() }) }));

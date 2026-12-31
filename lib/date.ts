@@ -40,6 +40,16 @@ export const addDays = (iso: string, days: number): string => new Date(utcDay(is
 /** The day after a `yyyy-MM-dd`. */
 export const nextDay = (iso: string): string => addDays(iso, 1);
 
+/** Every day of a span, its ends included; no end, or one before the start, is the one day. */
+export const daysOfSpan = (from: string, to?: string | null): string[] => {
+  const count = to && to > from ? daysBetween(from, to) : 0;
+  return Number.isNaN(count) ? [from] : Array.from({ length: count + 1 }, (_, i) => (i === 0 ? from : addDays(from, i)));
+};
+
+/** The first day of the week a `yyyy-MM-dd` is in; `weekStartsOn` as `Date.getDay()` counts. */
+export const startOfWeekISO = (iso: string, weekStartsOn: number): string =>
+  addDays(iso, -((isoToDate(iso).getDay() - weekStartsOn + 7) % 7));
+
 /** Whole days from one `yyyy-MM-dd` to another. */
 export const daysBetween = (from: string, to: string): number => Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
 
@@ -376,12 +386,13 @@ export const useDateStyle = (): DateStyle => {
   return useMemo(() => readerDateStyle(company, personal), [company, personal]);
 };
 
+/** The days of the week as the server names them, in `Date.getDay()` order. */
+export const WEEKDAYS: readonly string[] = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
+
 /**
  * The company's working week, shared by both calendars and matching the backend's day counting — never a hardcoded
  * Saturday/Sunday.
  */
-const DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
-
 export const DEFAULT_WORKING_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"];
 
 /**
@@ -390,16 +401,14 @@ export const DEFAULT_WORKING_DAYS = ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY
  */
 export const nonWorkingDayTest = (workingDays?: string[]) => {
   const working = new Set(workingDays?.length ? workingDays : DEFAULT_WORKING_DAYS);
-  return (d: Date) => !working.has(DAY_NAMES[d.getDay()]);
+  return (d: Date) => !working.has(WEEKDAYS[d.getDay()]);
 };
 
 export type WeekDayIndex = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-const WEEK_DAY_NAMES = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"] as const;
-
 /** `MONDAY` → 1, as `Date.getDay()` counts; anything missing or unknown → Monday, `CompanySettings`' own default. */
 export const weekStartsOnOf = (weekStartDay: string | null | undefined): WeekDayIndex => {
-  const index = WEEK_DAY_NAMES.indexOf((weekStartDay ?? "").toUpperCase() as (typeof WEEK_DAY_NAMES)[number]);
+  const index = WEEKDAYS.indexOf((weekStartDay ?? "").toUpperCase());
   return (index < 0 ? 1 : index) as WeekDayIndex;
 };
 
@@ -620,7 +629,7 @@ export const formatDayThisWeek = (value: string | Date | null | undefined, optio
   const today = dayStart(options?.today ?? localToday());
   if (options?.todayLabel && calendarDaysBetween(today, date) === 0) return options.todayLabel;
   const weekStartsOn = options?.weekStartsOn ?? 1;
-  const weekStart = new Date(today.getFullYear(), today.getMonth(), today.getDate() - ((today.getDay() - weekStartsOn + 7) % 7));
+  const weekStart = isoToDate(startOfWeekISO(dateToISO(today), weekStartsOn));
   const offset = calendarDaysBetween(weekStart, date);
   if (offset >= 0 && offset < 7) {
     const { locale } = shapes(options);

@@ -22,7 +22,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { showError } from "@/lib/errors/errorToast";
+import { showError, showSuccess } from "@/lib/errors/errorToast";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { ManagePostRow } from "@/models/hub";
 import {
@@ -116,7 +116,10 @@ export const usePostActions = () => {
       const created = await run(() => duplicateHubPostAction(post.id));
       router.push(`/hub/manage/posts?edit=${created.id}`);
     },
-    remove: (post: ManagePostRow) => run(() => deleteHubPostAction(post.id)),
+    remove: async (post: ManagePostRow) => {
+      await run(() => deleteHubPostAction(post.id));
+      showSuccess(t("manage.toasts.movedToTrash", { title: post.title || t("manage.untitled") }));
+    },
   };
 };
 
@@ -235,24 +238,26 @@ export const ManagePostRowView: React.FC<{ post: ManagePostRow; onEdit: (id: str
   return (
     <li
       data-row={post.id}
-      className={cn("relative flex items-center gap-4 border-b border-divider py-4 hover:bg-row-hover", open && "cursor-pointer")}
+      className={cn(
+        "group relative flex items-center border-t border-divider first:border-t-0",
+        compact ? "gap-3.5 py-3" : "gap-4 py-3.5",
+        open && "cursor-pointer",
+      )}
       onClick={open}
     >
-      <PostTile coverFileId={post.coverFileId} size={compact ? 48 : 56} alt={t("news.photo")} className="rounded-card" />
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <button type="button" className="flex min-w-0 text-left text-card-title text-primary" onClick={open}>
+      <PostTile coverFileId={post.coverFileId} size={40} alt={t("news.photo")} />
+      <div className={cn("flex min-w-0 flex-1 flex-col", compact && "gap-0.5")}>
+        <button type="button" className={cn("flex min-w-0 text-left text-primary group-hover:text-accent-text", compact ? "text-body font-medium" : "text-card-title font-medium")} onClick={open}>
           <TruncatedTitle title={post.title || t("manage.untitled")} />
         </button>
-        <span className="truncate text-hint text-tertiary">{meta}</span>
+        <span className={cn("truncate text-tertiary", compact ? "text-hint" : "text-label font-normal")}>{meta}</span>
       </div>
       {compact ? (
         <PostStatusPill post={post} withTime={false} />
       ) : (
-        <span className="flex w-[110px] shrink-0">
-          <PostStatusPill post={post} />
-        </span>
+        <PostStatusPill post={post} />
       )}
-      {!compact && <span className="w-14 shrink-0 text-right text-hint text-tertiary tabular-nums">{date}</span>}
+      {!compact && <span className="w-18 shrink-0 text-right text-label font-normal text-tertiary tabular-nums">{date}</span>}
       {!compact && <PostRowMenu post={post} onEdit={() => onEdit(post.id)} />}
     </li>
   );

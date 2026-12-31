@@ -9,5 +9,6 @@ export const salaryQueryKeys = {
   changes: (userId: string, year: number | null) => ["SALARY", "PERSON", userId, "CHANGES", year] as const,
   payPeriods: (userId: string, year: number | null) => ["SALARY", "PERSON", userId, "PAY_PERIODS", year] as const,
   overtime: (userId: string) => ["SALARY", "PERSON", userId, "OVERTIME"] as const,
+  companyOvertime: ["SALARY", "COMPANY_OVERTIME"] as const,
   page: ["SALARY", "PAGE"] as const,
 };

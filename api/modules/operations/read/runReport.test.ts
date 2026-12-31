@@ -110,6 +110,12 @@ describe("run_report", () => {
     expect(view.truncated).toBe(false);
   });
 
+  it("counts the groups the report itself cut off", async () => {
+    run.mockResolvedValue(result([row(0), row(1)], { groupsNotShown: 7 }));
+    const view = (await runOperation("mcp", "run_report", { measures: [{ id: "headcount" }] })) as View;
+    expect(view).toMatchObject({ totalRows: 9, truncated: true, groupsNotShown: 7 });
+  });
+
   it("says empty lists rather than leaving narrowing and coverage out", async () => {
     run.mockResolvedValue(result([row(0)]));
     const view = (await runOperation("mcp", "run_report", { measures: [{ id: "headcount" }] })) as View;

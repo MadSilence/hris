@@ -36,7 +36,7 @@ jest.mock("@/components/hooks/useWaitingOnMe", () => ({
     data: { requests: [request("r1", "2026-11-01"), request("r2", "2026-11-02"), request("r3", "2026-11-03")] },
   }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual Leave" }] }),
 }));
 jest.mock("@/components/modules/reviews/hooks", () => ({ useMyReviews: () => ({ data: { toWrite: [] } }) }));

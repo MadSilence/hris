@@ -1,11 +1,11 @@
 ---
 slug: export
 title: Export
-summary: Download the People table, or another list, as a CSV or XLSX file that shows exactly what you see on screen.
+summary: Download the People table or another list as you see it, or export your company’s data in one file.
 audience: [admin]
-routes: ["/organization/people"]
+routes: ["/organization/people", "/settings/general/export"]
 keywords: [export, download, csv, xlsx, excel, spreadsheet]
-updated: 2026-12-25
+updated: 2026-12-31
 ---
 
 You can download the people you are looking at, and many other lists in noddo, as a spreadsheet.
@@ -20,6 +20,14 @@ You can download the people you are looking at, and many other lists in noddo, a
 The file contains the people in the table, in the same order. A **Status** column is always included, even if you hid it, so a former employee is never mistaken for a current one. Values are written as you read them: option labels instead of codes, and people by name.
 
 You only ever get what you are allowed to see. A column you cannot read is left out of the file rather than exported empty.
+
+## Export your company's data
+
+To take out more than one list at a time, open **Settings**, then [Import and export](/settings/general/export), and press **New export**. Choose what to export, which people it is about, the period for anything dated, and the format.
+
+The file is made in the background, so you can leave the page. When it is ready, press **Download** in the list. A file is kept for seven days and then deleted. The list shows everybody's exports, but only the person who made a file can download it, and only while they still have the rights to everything in it. If somebody is removed from the company, earlier files stop being available.
+
+An XLSX file has a sheet for each part. Several parts as CSV come as a ZIP file with one CSV each.
 
 ## CSV or XLSX
 

@@ -145,6 +145,7 @@ describe("an answer's blocks", () => {
     ]);
     expect(blocksFor({ page: { page: "roles", view: "compare" } }, [], ctx)).toMatchObject([{ href: "/settings/people/roles?tab=compare" }]);
     expect(blocksFor({ page: { page: "handbook" } }, [], ctx)).toMatchObject([{ href: "/hub/handbook" }]);
+    expect(blocksFor({ page: { page: "documents", view: "trash" } }, [], ctx)).toMatchObject([{ view: "trash", href: "/documents?view=trash" }]);
     expect(blocksFor({ page: { page: "hubPosts" } }, [], ctx)).toMatchObject([{ href: "/hub/manage/posts" }]);
     expect(blocksFor({ page: { page: "setting", setting: "dataPrivacy" } }, [], ctx)).toMatchObject([{ href: "/settings/people/data-privacy" }]);
     const read = [{ name: "search_people", input: {}, value: { people: [{ id: "p9", name: "Jonas Frei" }], total: 1, truncated: false } }];

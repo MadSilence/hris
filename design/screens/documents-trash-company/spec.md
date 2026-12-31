@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: documents-trash-company
 owner: Ulia (design) · drawn with Claude
 updated: 2026-12-31
@@ -96,3 +96,13 @@ Drawn at 1710 × 1112. Every element is measured. Measurements win over the pict
 - `DP7-TrashSelected`: picture `images/DP7-TrashSelected.png` (2×: `../../renders-2x/documents-trash-company/DP7-TrashSelected@2x.png`), page `export/DP7-TrashSelected.html`, values `../../measurements/documents-trash-company/DP7-TrashSelected.md`.
 - `DP8-TrashWithAI`: picture `images/DP8-TrashWithAI.png` (2×: `../../renders-2x/documents-trash-company/DP8-TrashWithAI@2x.png`), page `export/DP8-TrashWithAI.html`, values `../../measurements/documents-trash-company/DP8-TrashWithAI.md`.
 - `DP9-TrashDelete`: picture `images/DP9-TrashDelete.png` (2×: `../../renders-2x/documents-trash-company/DP9-TrashDelete@2x.png`), page `export/DP9-TrashDelete.html`, values `../../measurements/documents-trash-company/DP9-TrashDelete.md`.
+
+## Built
+Documents › **Trash {n}** (`/documents?view=trash`), for whoever manages other people's documents; the address answers anybody else with the no-access page.
+
+- One table for the company and a profile. A file remembers the name and icon of its folder from the moment it is deleted, so a deleted profile's files still say where they were.
+- A person whose personal data was erased reads as a deleted profile too.
+- Download in the bar is offered for any selection the reader may delete, and a selection of more than 200 is sent in parts.
+- While it loads, the 30-day line is a skeleton: the number comes with the list.
+- The selection bar is the one of the Documents tab: the cross leads.
+- The Delete window has today's size; its words and buttons are as drawn.

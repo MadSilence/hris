@@ -37,6 +37,8 @@ type Props = {
   isOpen: boolean;
   /** The schedule in force today, used as the starting point — a change is usually one day, not seven. */
   current: WorkSchedule | null;
+  /** Whose, where the page behind the window does not say. */
+  personName?: string;
   /** A schedule that has not started, changed in place; null adds a new one. */
   editing?: WorkSchedule | null;
   /** The company's week a first schedule starts from, and where its closed pay periods end; null while it is read. */
@@ -74,7 +76,7 @@ const initialValues = (current: WorkSchedule | null, from: string, company: Comp
  * Adds a work schedule from a date, or changes one that has not started. The row in force is never edited: that would
  * silently re-price leave already counted under it — a correction is a new schedule from the right date.
  */
-export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing = null, company, onCloseAction, onSubmitAction }) => {
+export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, personName, editing = null, company, onCloseAction, onSubmitAction }) => {
   const t = useTranslations("attendance");
   const tCommon = useTranslations("common");
   const schema = useMemo(() => buildSchema(t), [t]);
@@ -112,7 +114,7 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, editing
     <Dialog open={isOpen} onOpenChange={(open) => { if (!open) close(); }}>
       <DialogContent unsaved={formik.dirty} hideClose className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle>{t(editing ? "schedule.modal.changeTitle" : "schedule.add")}</DialogTitle>
+          <DialogTitle>{personName ? t("schedule.modal.titleFor", { name: personName }) : t(editing ? "schedule.modal.changeTitle" : "schedule.add")}</DialogTitle>
           <DialogDescription>{t("schedule.modal.description")}</DialogDescription>
         </DialogHeader>
 

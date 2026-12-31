@@ -7,7 +7,7 @@ let mockFirst: TimeOffAssignmentFirstPeriodDTO | null = null;
 let mockSame: TimeOffAssignmentSameTypeDTO | null = null;
 let mockSelected = 1;
 const same: TimeOffAssignmentSameTypeDTO = { people: 1, person: null, policies: ["Annual leave"], left: 3, unit: TimeOffPolicyUnit.Days };
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffAssignmentImpact", () => ({
   useTimeOffAssignmentImpact: () => ({ data: { selected: mockSelected, withoutApprover: [], withoutHireDate: [], firstPeriod: mockFirst, sameType: mockSame } }),
 }));
 

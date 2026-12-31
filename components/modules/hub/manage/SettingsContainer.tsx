@@ -4,16 +4,17 @@ import * as React from "react";
 import { isSavedElsewhere, saveRefusal } from "@/lib/errors/savedElsewhere";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { Calendar03Icon, File01Icon } from "@hugeicons/core-free-icons";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { Switch } from "@/components/desact/switch";
 import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { SavedElsewhere, SettingsSaveRow } from "@/components/ui/SettingsSheet";
+import { SavedElsewhere, SettingsSaveRow, SettingsSection, SettingsSheet, SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import type { HubSettings, HubSettingsWrite } from "@/models/hub";
 import { updateHubSettingsAction } from "../actions";
 import { hubQueryKeys, useHubSettings } from "../hooks";
-import { HubHeading, HubLoadError, LoadingBlock, SkeletonRows } from "../shared";
+import { HubLoadError, LoadingBlock } from "../shared";
 import { ManageFrame } from "./ManageFrame";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
@@ -58,21 +59,13 @@ export const changedSettings = (saved: HubSettings, shown: HubSettings): HubSett
 };
 
 const Row: React.FC<{ label: string; hint?: string; children: React.ReactNode; htmlFor?: string }> = ({ label, hint, children, htmlFor }) => (
-  <div className="flex items-center justify-between gap-6 border-t border-divider px-5 py-4 first:border-t-0">
-    <label htmlFor={htmlFor} className="flex min-w-0 flex-col">
+  <div className="flex items-center justify-between gap-6">
+    <label htmlFor={htmlFor} className="flex min-w-0 flex-col gap-0.5">
       <span className="text-body font-medium text-primary">{label}</span>
-      {hint ? <span className="text-label font-normal text-tertiary">{hint}</span> : null}
+      {hint ? <span className="text-label font-normal text-secondary">{hint}</span> : null}
     </label>
     {children}
   </div>
-);
-
-/** One block of the page: its name in the left column, its controls in a card on the right. */
-const Block: React.FC<{ heading: React.ReactNode; children?: React.ReactNode }> = ({ heading, children }) => (
-  <section className="grid grid-cols-[240px_minmax(0,832px)] gap-12">
-    <div className="pt-4">{heading}</div>
-    {children ? <div className="flex flex-col rounded-card border border-divider bg-card shadow-card">{children}</div> : <div />}
-  </section>
 );
 
 /**
@@ -81,6 +74,7 @@ const Block: React.FC<{ heading: React.ReactNode; children?: React.ReactNode }> 
  */
 export const SettingsContainer: React.FC = () => {
   const t = useTranslations("hub");
+  const tHub = useTranslations("settings.hub");
   const queryClient = useQueryClient();
   const settings = useHubSettings();
   const saved = settings.data;
@@ -127,21 +121,23 @@ export const SettingsContainer: React.FC = () => {
 
   return (
     <ManageFrame>
-      <div className="flex flex-col gap-8">
+      <div className="flex flex-1 flex-col">
         {settings.isLoading ? (
-          <LoadingBlock skeleton={<SkeletonRows count={6} height="h-12" />} />
+          <LoadingBlock className="*:mx-0" skeleton={<SettingsSheetSkeleton sections={[3, 3]} />} />
         ) : settings.isError || !s ? (
-          <HubLoadError error={settings.error} title={t("settings.error")} onRetry={() => void settings.refetch()} />
+          <HubLoadError error={settings.error} title={t("settings.error")} line={tHub("errorText")} onRetry={() => void settings.refetch()} />
         ) : (
           <>
-            {dirty && elsewhere.shown && <SavedElsewhere className="mx-0 -mb-1 max-w-[1120px]" />}
-            {s.handbook && <Block heading={<HubHeading>{t("settings.mustRead")}</HubHeading>}>
+            {dirty && elsewhere.shown && <SavedElsewhere className="mx-0" />}
+            <SettingsSheet className="mx-0">
+            {s.handbook && <SettingsSection icon={File01Icon} title={t("settings.mustRead")}>
+              <div className="flex flex-col gap-5">
               <Row label={t("settings.remind")} hint={t("settings.remindHint")}>
                 <Select
                   value={s.handbook.reminderDaysBefore === null ? "never" : String(s.handbook.reminderDaysBefore)}
                   onValueChange={(v) => change(v === "never" ? { clearReminder: true } : { clearReminder: false, reminderDaysBefore: Number(v) })}
                 >
-                  <SelectTrigger className="w-40 bg-card [&_svg]:text-primary" aria-label={t("settings.remind")}>
+                  <SelectTrigger className="w-45 bg-card [&_svg]:text-primary" aria-label={t("settings.remind")}>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -164,20 +160,21 @@ export const SettingsContainer: React.FC = () => {
               <Row label={t("settings.onboarding")} hint={t("settings.onboardingHint")} htmlFor="hub-onboarding">
                 <Switch id="hub-onboarding" aria-label={t("settings.onboardingName")} checked={s.handbook.onboardingTask} onCheckedChange={(v) => change({ onboardingTask: v })} />
               </Row>
-            </Block>}
+              </div>
+            </SettingsSection>}
 
-            {s.celebrations && <Block
-              heading={
-                <span className="flex items-center gap-3">
-                  <HubHeading>{t("settings.celebrations")}</HubHeading>
-                  <Switch
-                    aria-label={t("settings.showCelebrations")}
-                    checked={s.celebrations.enabled}
-                    onCheckedChange={(v) => change({ celebrationsEnabled: v })}
-                  />
-                </span>
+            {s.celebrations && <SettingsSection
+              icon={Calendar03Icon}
+              title={t("settings.celebrations")}
+              beside={
+                <Switch
+                  aria-label={t("settings.showCelebrations")}
+                  checked={s.celebrations.enabled}
+                  onCheckedChange={(v) => change({ celebrationsEnabled: v })}
+                />
               }
             >
+              <div className="flex flex-col gap-5">
               {/* Off, the kinds are not offered at all. */}
               {s.celebrations.enabled
                 ? (
@@ -191,9 +188,11 @@ export const SettingsContainer: React.FC = () => {
                       <Switch id={`hub-${read}`} checked={s.celebrations![read]} onCheckedChange={(v) => change({ [field]: v })} />
                     </Row>
                   ))
-                : null}
-            </Block>}
-            <SettingsSaveRow bare className="mt-7 max-w-[1120px]" dirty={dirty} saving={saving} error={error} onSave={() => void save()} />
+                : <p className="text-hint text-tertiary">{t("settings.celebrationsOff")}</p>}
+              </div>
+            </SettingsSection>}
+            <SettingsSaveRow dirty={dirty} saving={saving} error={error} onSave={() => void save()} />
+            </SettingsSheet>
           </>
         )}
       </div>

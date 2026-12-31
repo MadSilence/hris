@@ -11,13 +11,13 @@ let mockImpact: unknown;
 let mockMaySeeSettings = true;
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => mockMaySeeSettings }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/leaveTypes/hooks/useLeaveTypes", () => ({
+jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: [{ id: "vac", name: "Vacation" }, { id: "sick", name: "Sick" }] }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useCreateTimeOffPolicyAssignment", () => ({
+jest.mock("@/components/modules/timeOff/data/useCreateTimeOffPolicyAssignment", () => ({
   useCreateTimeOffPolicyAssignment: () => ({ mutateAsync: mockCreate, isPending: false }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffAssignmentImpact", () => ({
   useTimeOffAssignmentImpact: () => ({ data: mockImpact }),
   useAskTimeOffAssignmentImpact: () => mockAsk,
 }));

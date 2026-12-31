@@ -69,9 +69,9 @@ export type WordsDeps = {
   dayOfMonth: (month: number, day: number) => string;
 };
 
-const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "CONTRACT_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
-type PersonDate = (typeof PERSON_DATES)[number];
-const isPersonDate = (v: string | null | undefined): v is PersonDate =>
+export const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "CONTRACT_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
+export type PersonDate = (typeof PERSON_DATES)[number];
+export const isPersonDate = (v: string | null | undefined): v is PersonDate =>
   (PERSON_DATES as readonly string[]).includes(v ?? "");
 
 const RELATIVE = [
@@ -84,7 +84,7 @@ const RELATIVE = [
 ] as const;
 type Relative = (typeof RELATIVE)[number];
 
-const upperFirst = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
+export const upperFirst = (s: string) => (s ? s[0].toLocaleUpperCase() + s.slice(1) : s);
 
 /** The words of an automation — pure over its translators and name book, so they are tested without React. */
 export const automationWords = (d: WordsDeps) => {

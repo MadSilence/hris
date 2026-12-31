@@ -1,7 +1,7 @@
 import type { useTranslations } from "next-intl";
 import type { PeopleImportFieldDTO } from "@/api/modules/peopleImport/dto";
 
-type Translator = ReturnType<typeof useTranslations<"peopleImport">>;
+export type Translator = ReturnType<typeof useTranslations<"peopleImport">>;
 
 /**
  * The backend's import catalogue sends an English header for its own fields ("First name"); the words are
@@ -34,6 +34,12 @@ const SYSTEM_FIELDS = {
   "bal:balance": "fields.balanceBalance",
   "bal:carried_over": "fields.balanceCarriedOver",
   "bal:as_of": "fields.balanceAsOf",
+  "bal:yearly_days": "fields.balanceYearlyDays",
+  "his:email": "fields.leaveEmail",
+  "his:kind": "fields.leaveKind",
+  "his:start": "fields.leaveStart",
+  "his:end": "fields.leaveEnd",
+  "his:days": "fields.leaveDays",
   "org:type": "fields.unitType",
   "org:name": "fields.unitName",
   "org:parent": "fields.unitParent",

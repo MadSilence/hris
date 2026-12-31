@@ -89,6 +89,10 @@ export class HrisApiSigningService {
     }));
   sectionExpiring = async (q: SectionFilterQuery = {}) =>
     (await hrisApiSigningClient.sectionExpiring(q)).map((r) => ({ ...r, personAvatarUrl: photo(r.personAvatarUrl) }));
+  sectionTrash = async (q: { q?: string } = {}) => {
+    const trash = await hrisApiSigningClient.sectionTrash(q);
+    return { ...trash, rows: trash.rows.map((r) => ({ ...r, personAvatarUrl: photo(r.personAvatarUrl) ?? null })) };
+  };
   sectionCounts = (q: SectionFilterQuery = {}) => hrisApiSigningClient.sectionCounts(q);
   sectionFacets = async (q: Pick<SectionFilterQuery, "personIds" | "categoryIds"> = {}) => {
     const facets = await hrisApiSigningClient.sectionFacets(q);

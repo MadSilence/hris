@@ -3,6 +3,7 @@
 import type { FC } from "react";
 import { isoToDate, useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
+import { useIsNonWorking } from "./useIsNonWorking";
 
 type Props = {
   dates: string[];
@@ -16,6 +17,7 @@ type Props = {
 /** The days of a period as columns: the month over its days, the weekday's letter, the day's number; today circled. */
 export const DayHeader: FC<Props> = ({ dates, today, column, months = false }) => {
   const locale = useDisplayLocale();
+  const isNonWorking = useIsNonWorking();
   const letter = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
   const monthName = new Intl.DateTimeFormat(locale, { month: "long" });
 
@@ -47,14 +49,14 @@ export const DayHeader: FC<Props> = ({ dates, today, column, months = false }) =
         {dates.map((iso) => {
           const date = isoToDate(iso);
           const isToday = iso === today;
-          const weekend = date.getDay() === 0 || date.getDay() === 6;
+          const dayOff = isNonWorking(date);
           return (
             <div key={iso} className="flex flex-col items-center gap-0.5" style={{ width: column }}>
               <span className={cn("text-micro", isToday ? "text-accent-text" : "text-tertiary")}>{letter.format(date)}</span>
               <span
                 className={cn(
                   "flex size-6 items-center justify-center rounded-pill text-hint tabular-nums",
-                  isToday ? "bg-accent font-semibold text-on-accent" : weekend ? "font-medium text-disabled" : "font-medium text-primary",
+                  isToday ? "bg-accent font-semibold text-on-accent" : dayOff ? "font-medium text-disabled" : "font-medium text-primary",
                 )}
               >
                 {date.getDate()}

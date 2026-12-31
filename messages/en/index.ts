@@ -5,6 +5,7 @@
  * every key in the application (`global.d.ts`), so a key that is not here does not compile.
  */
 import common from "./common.json";
+import companyExport from "./companyExport.json";
 import share from "./share.json";
 import navigation from "./navigation.json";
 import errors from "./errors.json";
@@ -54,6 +55,7 @@ import profileChanges from "./profileChanges.json";
 
 const en = {
   common,
+  companyExport,
   share,
   navigation,
   errors,

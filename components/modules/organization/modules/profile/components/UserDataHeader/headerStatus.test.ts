@@ -30,22 +30,16 @@ describe("nameStatusOf", () => {
       .toEqual({ kind: "lastDay", date: "2026-11-30" });
   });
 
-  it("says Back on the first working day after the request's own end, in the policy's colour", () => {
-    // The request ends Fri 20 Nov: back Mon 23 Nov, not "Off until Fri 20 Nov".
-    expect(nameStatusOf(active, { current: leave({ endDate: "2026-11-19", requestEndDate: "2026-11-20" }), next: null }, today))
-      .toEqual({ kind: "back", date: "2026-11-23", policy: "Annual leave", color: "ocean" });
-  });
-
-  it("counts Back the way the leave card does — the company's week and the person's holidays", () => {
-    const monFri = { isNonWorking: (d: Date) => d.getDay() === 0 || d.getDay() === 6, holidays: new Set(["2026-11-23"]) };
-    expect(nameStatusOf(active, { current: leave({}), next: null }, today, monFri))
+  it("says Back on the day the server names, in the policy's colour, never the end of the leave", () => {
+    // Fri 20 Nov is the last day off, and Monday is a holiday of theirs.
+    expect(nameStatusOf(active, { current: leave({ backOn: "2026-11-24" }), next: null }, today))
       .toEqual({ kind: "back", date: "2026-11-24", policy: "Annual leave", color: "ocean" });
   });
 
   it("draws a policy the reader may not see without a name or a colour (Away)", () => {
     const hidden = leave({ policyName: undefined, policyColor: undefined, leaveTypeName: undefined });
     expect(nameStatusOf(active, { current: hidden, next: null }, today))
-      .toEqual({ kind: "back", date: "2026-11-23", policy: null, color: null });
+      .toEqual({ kind: "back", date: "2026-11-21", policy: null, color: null });
   });
 
   it("names the next leave within 14 days, and not further", () => {
@@ -158,37 +152,37 @@ describe("nameStatusOf with the person's processes", () => {
   const blind = { seesProcesses: false, processes: [] };
 
   it("says Onboarding · 4 of 12 while it runs, for whoever sees the person's processes", () => {
-    expect(nameStatusOf(active, null, today, undefined, sees)).toEqual({ kind: "onboarding", done: 4, total: 12 });
+    expect(nameStatusOf(active, null, today, sees)).toEqual({ kind: "onboarding", done: 4, total: 12 });
   });
 
   it("puts Starts and Last day before it, and Back too", () => {
-    expect(nameStatusOf({ status: "PROSPECTIVE", hireDate: "2026-12-01", terminationDate: null }, null, today, undefined, sees))
+    expect(nameStatusOf({ status: "PROSPECTIVE", hireDate: "2026-12-01", terminationDate: null }, null, today, sees))
       .toEqual({ kind: "starts", date: "2026-12-01" });
-    expect(nameStatusOf({ ...active, terminationDate: "2026-12-18" }, null, today, undefined, sees))
+    expect(nameStatusOf({ ...active, terminationDate: "2026-12-18" }, null, today, sees))
       .toEqual({ kind: "lastDay", date: "2026-12-18" });
-    expect(nameStatusOf(active, { current: leave({}), next: null }, today, undefined, sees)?.kind).toBe("back");
+    expect(nameStatusOf(active, { current: leave({}), next: null }, today, sees)?.kind).toBe("back");
   });
 
   it("puts it before a leave within 14 days", () => {
-    expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, undefined, sees)?.kind)
+    expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, sees)?.kind)
       .toBe("onboarding");
   });
 
   it("says nothing of a finished or cancelled onboarding", () => {
     const finished = { ...onboarding, status: "COMPLETED" as const, finishedOn: "2026-11-16" };
-    expect(nameStatusOf(active, null, today, undefined, { seesProcesses: true, processes: [finished] })).toBeNull();
-    expect(nameStatusOf(active, null, today, undefined, { seesProcesses: true, processes: [{ ...onboarding, status: "CANCELLED" }] })).toBeNull();
+    expect(nameStatusOf(active, null, today, { seesProcesses: true, processes: [finished] })).toBeNull();
+    expect(nameStatusOf(active, null, today, { seesProcesses: true, processes: [{ ...onboarding, status: "CANCELLED" }] })).toBeNull();
   });
 
   it("shows none of Starts, Last day or the onboarding to a reader without access to the process", () => {
-    expect(nameStatusOf({ status: "PROSPECTIVE", hireDate: "2026-12-01", terminationDate: null }, null, today, undefined, blind)).toBeNull();
-    expect(nameStatusOf({ ...active, terminationDate: "2026-12-18" }, null, today, undefined, blind)).toBeNull();
-    expect(nameStatusOf(active, null, today, undefined, { seesProcesses: false, processes: [onboarding] })).toBeNull();
+    expect(nameStatusOf({ status: "PROSPECTIVE", hireDate: "2026-12-01", terminationDate: null }, null, today, blind)).toBeNull();
+    expect(nameStatusOf({ ...active, terminationDate: "2026-12-18" }, null, today, blind)).toBeNull();
+    expect(nameStatusOf(active, null, today, { seesProcesses: false, processes: [onboarding] })).toBeNull();
   });
 
   it("still says Back and the next leave to that reader — time off has its own rule", () => {
-    expect(nameStatusOf(active, { current: leave({}), next: null }, today, undefined, blind)?.kind).toBe("back");
-    expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, undefined, blind)?.kind)
+    expect(nameStatusOf(active, { current: leave({}), next: null }, today, blind)?.kind).toBe("back");
+    expect(nameStatusOf(active, { current: null, next: leave({ startDate: "2026-11-23", endDate: "2026-11-27" }) }, today, blind)?.kind)
       .toBe("nextLeave");
   });
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
+import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 
 /** One request's decision context — who asked, who else is out, what is left after. Shared with the request in full. */

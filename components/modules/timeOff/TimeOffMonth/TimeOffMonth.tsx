@@ -16,10 +16,10 @@ import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/date
 import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
 import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
 import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
-import { backOn, inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
+import { inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { TimeOffRequestCard } from "./TimeOffRequestCard";
-import { backAfter, halfColumns, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
+import { halfColumns, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
 /** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
@@ -222,13 +222,12 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     });
 
   const holidaySet = useMemo(() => new Set(holidays.keys()), [holidays]);
-  // A leave ending on a first half is back the same day.
-  const backDate = (r: TimeOffRequest) =>
-    shortDates.date(backAfter(spanOf(r), (endISO) => backOn(endISO, isNonWorking, holidaySet)), { weekday: true });
+  const backDate = (r: TimeOffRequest) => (r.backOn ? shortDates.date(r.backOn, { weekday: true }) : null);
   const pillText = (r: TimeOffRequest) => {
     const policy = policyMap.get(r.policyId);
-    const tail = r.startDate < gridStart || r.endDate > gridEnd
-      ? t("month.pillBack", { date: backDate(r) })
+    const back = r.startDate < gridStart || r.endDate > gridEnd ? backDate(r) : null;
+    const tail = back
+      ? t("month.pillBack", { date: back })
       : t("month.pillLength", { length: lengthOf(t, r.requestedAmount, balanceUnit(unitOf(policy))) });
     return { name: policy?.name ?? tCalendar("balances.fallbackName"), tail };
   };

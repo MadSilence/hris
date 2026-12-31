@@ -16,7 +16,7 @@ import {
 } from "@/models/reviews";
 
 /** How the editor shows the mentions a reviewer will see filled in with real names; the names are sample data. */
-const SAMPLE_PEOPLE = { subject: "Anna", subjectFullName: "Anna weber", manager: "Sam" } as const;
+const SAMPLE_PEOPLE = { subject: "Anna", subjectFullName: "Anna Weber", manager: "Sam" } as const;
 
 /**
  * The form as a reviewer will see it, with nothing that can be answered. A rating is drawn on a

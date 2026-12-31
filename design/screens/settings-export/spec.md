@@ -1,5 +1,5 @@
 ---
-status: ready
+status: built
 screen: settings-export
 owner: Ulia
 updated: 2026-12-31
@@ -70,4 +70,10 @@ Build with the product's real sidebar and its current order.
 ---
 
 ## Built
-*Filled by the code side when the screen is built.*
+Where to see it: Settings › Import and export › Export.
+
+What differs from the frames:
+- The window keeps its Cancel button, as every other window does now.
+- "Couldn't load" uses the shared error block, whose Try again is a secondary button.
+- What can be exported depends on the reader's rights; a part they may not export is not offered.
+- Somebody else's export has no Download: only its maker takes the file, for seven days, then the row says it is gone.

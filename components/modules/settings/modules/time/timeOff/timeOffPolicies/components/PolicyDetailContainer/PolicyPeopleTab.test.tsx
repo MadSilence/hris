@@ -21,7 +21,7 @@ jest.mock("@/components/auth/useAccess", () => ({
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments",
+  "@/components/modules/timeOff/data/useTimeOffPolicyAssignments",
   () => ({ useTimeOffPolicyAssignments: () => ({ data: mockPeople, isLoading: false, error: null }) }),
 );
 jest.mock(
@@ -42,7 +42,7 @@ jest.mock("@/components/audience/assignment/history/AssignmentHistory", () => ({
 }));
 jest.mock("../GrantChoiceField", () => ({ AssignGrantField: () => null }));
 jest.mock(
-  "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffAssignmentImpact",
+  "@/components/modules/timeOff/data/useTimeOffAssignmentImpact",
   () => ({ useAskTimeOffAssignmentImpact: () => mockAsk }),
 );
 jest.mock("./PolicyAssignmentWarning", () => ({ PolicyAssignmentWarning: () => null }));

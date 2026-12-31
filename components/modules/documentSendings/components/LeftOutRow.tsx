@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import type { DocumentSendingDTO, SendingFieldState, SendingPersonRow, SendingValues } from "@/api/modules/documentSendings/dto";
+import type { DocumentSendingDTO, SendingPersonRow, SendingValues } from "@/api/modules/documentSendings/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { Button } from "@/components/desact/button";
 import { FieldError } from "@/components/desact/field-error";
@@ -21,11 +21,8 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { retryPersonAction, type RetryResult } from "../actions";
 import { useSendingFields } from "../hooks";
 import { useFieldLabel } from "@/components/modules/settings/modules/documentTemplates/hooks";
+import { canBeTyped, isBlank } from "@/components/modules/settings/modules/documentTemplates/forPerson/typedValues";
 import { fieldKeysOf, useLeftOutReason } from "../lib/leftOutReason";
-
-const isBlank = (value: unknown) => value === undefined || value === null || (typeof value === "string" ? value.trim() === "" : Array.isArray(value) && value.length === 0);
-
-const canBeTyped = (field: SendingFieldState) => field.fill === "SAVES" || field.fill === "ASKS";
 
 /** The fields one person lacks, typed here and sent with. */
 const FillIn: React.FC<{

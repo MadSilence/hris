@@ -73,7 +73,7 @@ jest.mock("../../hooks/useTimeOffPolicySettings", () => ({
     policy: mockPolicy, requestRules: {}, editRules: {}, eligibility: {}, accrual: {}, tenureRules: { tenureRules: [] },
   }),
 }));
-jest.mock("../../hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [] }),
   useInvalidateTimeOffPoliciesQuery: () => jest.fn(),
 }));
@@ -98,7 +98,7 @@ jest.mock("../../hooks/useHoldPolicyArchive", () => ({ useHoldPolicyArchive: () 
 jest.mock("../../hooks/useTimeOffPolicyArchiveImpact", () => ({
   useTimeOffPolicyArchiveImpact: () => ({ data: undefined, isLoading: false, error: null, refetch: jest.fn() }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/useTimeOffPolicyAssignments", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicyAssignments", () => ({
   useTimeOffPolicyAssignments: () => ({ data: [{ id: "a1", status: TimeOffPolicyAssignmentStatus.Active }] }),
 }));
 

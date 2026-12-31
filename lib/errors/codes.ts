@@ -101,6 +101,10 @@ export const errorCodes = {
   peopleImport: {
     IMPORT_NOT_CHECKED: "IMP00104",
     IMPORT_CHANGED: "IMP00113",
+    FILE_EMPTY: "IMP00001",
+    FILE_NO_ROWS: "IMP00008",
+    KIND_UNRECOGNISED: "IMP00121",
+    ARCHIVE_EMPTY: "IMP00124",
     LEAD_NOT_FOUND: "IMP00229",
   },
   personNote: {

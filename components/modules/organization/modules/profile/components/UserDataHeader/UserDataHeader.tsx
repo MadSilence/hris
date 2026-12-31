@@ -2,7 +2,6 @@
 
 import { PersonName } from "@/components/ui/PersonName";
 import { SampleBadge, useIsDemo } from "@/components/modules/demo";
-import * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useSWRConfig } from "swr";
@@ -26,10 +25,7 @@ import {
   usePersonAbsenceSummary,
 } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
 import { useProcessSummary } from "@/components/modules/tasks";
-import { accountPillOf, headerActionsOf, isEmploymentEnded, menuStatusOf, nameStatusOf, type ReturnDays } from "./headerStatus";
-import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
-import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
-import { expandSpanToDays, nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
+import { accountPillOf, headerActionsOf, isEmploymentEnded, menuStatusOf, nameStatusOf } from "./headerStatus";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { PersonDelegateDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog";
 import { InviteUserModal } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/InviteUserModal";
@@ -83,17 +79,6 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   // Starts, Last day and "Onboarding · 4 of 12" are for whoever may see the person's processes: the server's answer on this person, and the process lines it reads.
   const seesProcesses = ((userProp ?? userFetched)?.capabilities?.["PEOPLE.LIFECYCLE_PROCESSES"] ?? []).includes("VIEW");
   const { data: processSummaries } = useProcessSummary(userId, seesProcesses);
-  // "Back {first working day}" counts as the leave card does: the company's week and the person's holidays,
-  // asked only while they are off.
-  const { company } = useCompanyData();
-  const { data: holidayRows } = useUserPublicHolidays({ userId: absences?.current ? userId : "" });
-  const returnDays = React.useMemo<ReturnDays>(
-    () => ({
-      isNonWorking: nonWorkingDayTest(company?.workingDays),
-      holidays: new Set((holidayRows ?? []).flatMap((h) => expandSpanToDays(h.holidayDate, h.endDate))),
-    }),
-    [company?.workingDays, holidayRows],
-  );
   // Java lists only what this reader may act on, so a reader who may only view gets none.
   const { data: scheduledChanges } = useUserScheduledChanges(userId);
   const refreshPerson = useRefreshPerson();
@@ -145,7 +130,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const tenure = tenureOf(t, user.hireDate, undefined, isArchived || isEmploymentEnded(user) ? user.terminationDate : null);
   // Before the first day the fact reads "—", with no tooltip; with no start date at all it is not shown.
   const notStartedYet = !tenure && Boolean(user.hireDate);
-  const nameStatus = nameStatusOf(user, absences, undefined, returnDays, { seesProcesses, processes: processSummaries ?? [] });
+  const nameStatus = nameStatusOf(user, absences, undefined, { seesProcesses, processes: processSummaries ?? [] });
   const accountPill = accountPillOf(user);
 
   return (

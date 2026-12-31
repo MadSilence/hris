@@ -14,9 +14,12 @@ const kindOf = (req: Request): PeopleImportKind =>
  * body is capped at 1 MB and an import file may be 5 MB. Every other step is a server action.
  */
 export class PeopleImportRoutes {
-  public async getCurrent() {
-    const current = await hrisPeopleImportService.getCurrent();
-    return current ? Response.json(current) : new Response(null, { status: 204 });
+  public async getCurrentBatch() {
+    return Response.json(await hrisPeopleImportService.getCurrentBatch());
+  }
+
+  public async getBatch(batchId: string) {
+    return Response.json(await hrisPeopleImportService.getBatch(batchId));
   }
 
   public async getUnfinished() {
@@ -28,18 +31,13 @@ export class PeopleImportRoutes {
     return Response.json(await hrisPeopleImportService.kinds());
   }
 
-  public async get(id: string) {
-    return Response.json(await hrisPeopleImportService.get(id));
-  }
-
   public async rows(req: Request, id: string) {
     const errorsOnly = new URL(req.url).searchParams.get("errorsOnly") === "true";
     return Response.json(await hrisPeopleImportService.rows(id, errorsOnly));
   }
 
-  public async upload(req: Request) {
-    const form = await req.formData();
-    return Response.json(await hrisPeopleImportService.upload(form, kindOf(req)), { status: 201 });
+  public async uploadToBatch(req: Request, batchId: string) {
+    return Response.json(await hrisPeopleImportService.uploadToBatch(batchId, await req.formData()));
   }
 
   public async template(req: Request) {

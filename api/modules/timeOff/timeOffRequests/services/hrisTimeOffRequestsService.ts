@@ -4,6 +4,7 @@ import type {
   CreateTimeOffRequestRequest,
   CancelTimeOffRequestRequest,
   CreateTimeOffRequestResponse,
+  PastLeaveDTO,
   EditTimeOffRequestRequest,
   RejectTimeOffRequestRequest,
   TimeOffRequestDurationDTO,
@@ -55,6 +56,10 @@ export class HrisTimeOffRequestsService {
 
   public async listAwaitingMe(): Promise<TimeOffRequest[]> {
     return hrisApiTimeOffRequestsClient.listAwaitingMe();
+  }
+
+  public async listPastLeaves(userId: string): Promise<PastLeaveDTO[]> {
+    return hrisApiTimeOffRequestsClient.listPastLeaves(userId);
   }
 
   public async listByUserId(

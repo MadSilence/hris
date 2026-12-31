@@ -1,13 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useDateFormatter } from "@/lib/date";
+import { useDateFormatter, useDisplayLocale } from "@/lib/date";
+import { inSentence } from "@/lib/inSentence";
 import type { ReportFieldDTO } from "@/api/modules/reports/dto";
 import { isAggregate, KNOWN_MEASURES, systemFieldKey, type EditorDataset } from "./editorCatalogue";
 import { aboutCalendars, resolveDay, type EditorSettings, type MeasureChoice, type SplitChoice } from "./editorModel";
-
-/** The first letter lower-cased, for a name standing inside a sentence; a company's own field keeps its case. */
-const inline = (text: string) => (text ? text.charAt(0).toLocaleLowerCase() + text.slice(1) : text);
 
 /**
  * The editor's names for what it shows: a measure, a split, the period — from the catalogue for noddo's own, the
@@ -16,6 +14,7 @@ const inline = (text: string) => (text ? text.charAt(0).toLocaleLowerCase() + te
 export const useEditorWords = (datasets: EditorDataset[]) => {
   const t = useTranslations("reportEditor");
   const formatDate = useDateFormatter();
+  const locale = useDisplayLocale();
   const fieldOf = (id: string): ReportFieldDTO | undefined => {
     for (const d of datasets) {
       const found = d.fields.find((f) => f.id === id);
@@ -83,8 +82,9 @@ export const useEditorWords = (datasets: EditorDataset[]) => {
     splitName,
     // "People" as a name; in the sentence it would read "Show people for people whose…".
     inlineMeasure: (m: MeasureChoice) =>
-      m.field ? measureName(m) : m.id === "headcount" ? t("sentence.headcount") : inline(measureName(m)),
-    inlineSplit: (s: SplitChoice) => (s.kind === "FIELD" && !systemFieldKey(s.field) ? splitName(s) : inline(splitName(s))),
+      m.field ? measureName(m) : m.id === "headcount" ? t("sentence.headcount") : inSentence(measureName(m), locale),
+    // A company's own field keeps its case.
+    inlineSplit: (s: SplitChoice) => (s.kind === "FIELD" && !systemFieldKey(s.field) ? splitName(s) : inSentence(splitName(s), locale)),
     whenInSentence,
     compareInSentence,
     autoName,

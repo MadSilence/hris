@@ -1,3 +1,4 @@
+import { newId } from "@/lib/newId";
 import type { AnswerBlock, Chat, ChatFolder, ChatMessage, ChatOrigin } from "../model/types";
 
 /**
@@ -28,18 +29,6 @@ export const LEGACY_KEY_PREFIX = "noddo.chats.";
 export const SAVE_DELAY_MS = 800;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-/** The server keys a chat by a UUID the browser makes; an older browser without `randomUUID` gets a v4 by hand. */
-export const newId = (): string => {
-  const c: Crypto = globalThis.crypto;
-  if (typeof c.randomUUID === "function") return c.randomUUID();
-  const bytes = new Uint8Array(16);
-  c.getRandomValues(bytes);
-  bytes[6] = (bytes[6] & 0x0f) | 0x40;
-  bytes[8] = (bytes[8] & 0x3f) | 0x80;
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
-};
 
 const now = () => new Date().toISOString();
 

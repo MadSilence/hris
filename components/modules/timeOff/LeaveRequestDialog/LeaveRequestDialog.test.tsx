@@ -24,7 +24,7 @@ jest.mock("@tanstack/react-query", () => ({
   ...jest.requireActual("@tanstack/react-query"),
   useQueryClient: () => ({ invalidateQueries: jest.fn(), fetchQuery: jest.fn().mockResolvedValue(null) }),
 }));
-jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies", () => ({
+jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () => ({
   useTimeOffPolicies: () => ({ data: [{ id: "p1", name: "Annual leave", color: "blue", unlimitedQuota: false }] }),
 }));
 jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser", () => ({
@@ -38,7 +38,7 @@ jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: (id: string) =
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
 }));
-jest.mock("@/components/modules/calendar/hooks/useUserPublicHolidays", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
+jest.mock("@/components/modules/publicHolidays/data", () => ({ useUserPublicHolidays: () => ({ data: [] }) }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (args: unknown) => mockHold(args) }));
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest", () => ({
@@ -90,6 +90,7 @@ const context = (over: Partial<TimeOffDecisionContext> & { status?: string } = {
       status: status as TimeOffDecisionContext["request"]["status"],
       startDate: "2026-11-30",
       endDate: "2026-12-04",
+      backOn: "2026-12-08",
       requestedAmount: 5,
       reason: "Christmas shopping trip to Vienna",
       createdAt: "2026-11-19T10:00:00",
@@ -125,6 +126,12 @@ beforeEach(() => {
 const open = () => render(<LeaveRequestDialog requestId="r1" onClose={jest.fn()} />);
 
 describe("LeaveRequestDialog — the request in full", () => {
+  it("names the day back that the server worked out, holidays skipped", () => {
+    mockContext = context();
+    open();
+    expect(screen.getByText(/^Back Tue, 8 Dec/)).toBeInTheDocument();
+  });
+
   it("gives the requester's waiting request Cancel request and Edit dates, and says whom it waits for by name", () => {
     mockMe = "ruta";
     mockContext = context({ canEdit: true, cancel: "AT_ONCE",

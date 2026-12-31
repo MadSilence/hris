@@ -91,11 +91,11 @@ export const movePage = (sections: TreeSection[], pageId: string, targetSectionI
 export const nextFreeColor = (used: (string | null)[], palette: readonly string[]): string =>
   palette.find((c) => !used.includes(c)) ?? palette[0];
 
-/** The tree filtered by a page title; a section stays when its name or any of its pages matches. */
-/** The must-read pages alone, and the sections that hold one. */
+/** Only the must-read pages, and the sections that have one. */
 export const onlyMustRead = (sections: TreeSection[]): TreeSection[] =>
   sections.map((s) => ({ ...s, pages: s.pages.filter((p) => p.mustRead) })).filter((s) => s.pages.length > 0);
 
+/** The tree filtered by a page title; a section stays when its name or any of its pages matches. */
 export const filterTree = (sections: TreeSection[], query: string): TreeSection[] => {
   const q = query.trim().toLocaleLowerCase();
   if (!q) return sections;

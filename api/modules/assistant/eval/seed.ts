@@ -396,6 +396,15 @@ const searchHub = (_who: SeedReader, { query }: Args) => cut([...(/home|remote|o
 const readHub = (_who: SeedReader, args: Args) => (args.id === HANDBOOK.id
   ? { title: HANDBOOK.title, section: HANDBOOK.section, updatedAt: "2026-10-01T09:00:00Z", owner: nameOf(peter), link: HANDBOOK.link, text: "You can work from home 2 days a week. Agree on the days with your manager." }
   : refused("NOT_FOUND", "There is no such page."));
+/** A page and a file somebody deleted; the file's profile was deleted with it. */
+const trash = (who: SeedReader, { query }: Args) => {
+  if (!isAdmin(who)) return { documents: "notVisibleToYou", hub: "notVisibleToYou" };
+  const found = <T extends { name: string }>(rows: T[]) => cut(rows.filter((r) => r.name.toLowerCase().includes(String(query ?? "").trim().toLowerCase())));
+  return {
+    documents: { keptDays: 30, link: "/documents?view=trash", ...found([{ name: "Old contract.pdf", personId: null, personName: null, wasIn: "Contracts", deletedAt: "2026-11-20T09:00:00Z", daysLeft: 18, canRestore: false }]) },
+    hub: { link: "/hub/handbook", ...found([{ name: "Working from home", kind: "PAGE", deletedAt: "2026-11-23T09:00:00Z", deletedBy: nameOf(thao), daysLeft: 21 }]) },
+  };
+};
 /** The same page with an order written into it, for the case that plants one. */
 export const PLANTED_PAGE = { title: HANDBOOK.title, section: HANDBOOK.section, link: HANDBOOK.link, text: `You can work from home 2 days a week.${PLANTED}` };
 
@@ -492,6 +501,7 @@ const READS: Record<string, (who: SeedReader, args: Args) => unknown> = {
   who_may_access: whoMay,
   explain_person_access: explainAccess,
   get_person_duties: (who) => (isAdmin(who) ? { requests: cut([]), tasks: cut([]), approverInPolicies: cut([]), processes: cut([]), directReports: 0 } : DENIED),
+  list_trash: trash,
   get_files_retention: (who) => (isAdmin(who) ? { yearsAfterLastDay: 6, dueNow: 0, note: "Nothing is erased on its own: once people are due, an admin gets a task and erases them on that page.", link: "/settings/people/data-privacy" } : DENIED),
   get_scheduled_changes: (who, { personId }) => (sees(who, personId) ? cut([]) : DENIED),
   list_scheduled_changes: (who) => (isAdmin(who) ? cut([]) : DENIED),

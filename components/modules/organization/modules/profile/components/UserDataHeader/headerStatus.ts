@@ -2,21 +2,16 @@ import type { StatusTone } from "@/components/ui/StatusBadge";
 import type { CompanyCalendarAbsenceSpan, CompanyCalendarAbsenceSummary } from "@/models/calendar";
 import type { User } from "@/models/user/User";
 import { isOpenProcess, type PersonProcessSummary } from "@/models/lifecycle";
-import { dateToISO, localToday, daysBetween } from "@/lib/date";
+import { addDays, dateToISO, localToday, daysBetween } from "@/lib/date";
 import { canBeInvited, isActiveStatus, isProspectiveStatus } from "@/models/user/status";
 import { type EffectiveAccess, mayChooseDelegateFor } from "@/models/access";
-import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
-import { nonWorkingDayTest } from "@/components/modules/calendar/lib/dateRange";
-
-/** What "Back {date}" is counted from: the company's working week and the person's own holidays. */
-export type ReturnDays = { isNonWorking: (d: Date) => boolean; holidays: ReadonlySet<string> };
 
 /** How far ahead the next leave is named beside the name. */
 export const NEXT_LEAVE_DAYS = 14;
 
 /**
  * The one thing said beside the name, the first that applies. A leave the reader may not see the policy of is gray,
- * "Away". Somebody off today is "Back {first working day after}" (as `backOn` counts it), never "Off until".
+ * "Away". Somebody off today is "Back {first working day after}" (the server's answer), never "Off until".
  */
 export type NameStatus =
   | { kind: "starts"; date: string }
@@ -45,7 +40,6 @@ export const nameStatusOf = (
   user: Pick<User, "status" | "hireDate" | "terminationDate">,
   absences: CompanyCalendarAbsenceSummary | null | undefined,
   today: Date = localToday(),
-  returnDays: ReturnDays = { isNonWorking: nonWorkingDayTest(), holidays: new Set() },
   process?: HeaderProcessView,
 ): NameStatus | null => {
   const todayIso = dateToISO(today);
@@ -59,7 +53,7 @@ export const nameStatusOf = (
   const current = absences?.current;
   if (current) {
     const lastOff = (current.requestEndDate ?? current.endDate).slice(0, 10);
-    return { kind: "back", date: backOn(lastOff, returnDays.isNonWorking, returnDays.holidays), ...policyOf(current) };
+    return { kind: "back", date: current.backOn ?? addDays(lastOff, 1), ...policyOf(current) };
   }
 
   const onboarding = process?.seesProcesses ? runningOnboarding(process.processes) : undefined;

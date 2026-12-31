@@ -72,6 +72,8 @@ export interface CompanyCalendarAbsence {
   /** The hours of leave taken by the hour. */
   fromHour?: number | null;
   toHour?: number | null;
+  /** The person's first working day after the leave, by their own schedule and holidays; absent when none is near. */
+  backOn?: string | null;
 }
 
 /**
