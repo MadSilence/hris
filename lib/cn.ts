@@ -8,7 +8,7 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   override: {
     theme: {
-      // Every size `styles/globals.css` declares (`--text-*`); one missing here is dropped beside a colour.
+      // Every name `styles/globals.css` declares: a size missing here is dropped beside a colour, a radius or a shadow is not replaced by a later one.
       text: [
         "greeting", "moment-greeting", "moment-title", "hint-title", "settings-home", "settings-title", "settings-find", "settings-search", "window-question", "page-title", "page-title-lg", "dialog-title", "panel-title", "section-title", "card-title", "body", "label", "hint", "micro", "number", "code", "avatar-xs", "avatar-s", "initials", "step-mark",
         "auth-display", "auth-lead", "auth-title", "deck-line", "widget-title",
@@ -26,8 +26,8 @@ const twMerge = extendTailwindMerge({
         "joiner-button-s", "joiner-read-title", "joiner-reading", "joiner-moved",
         "template-chip", "form-title", "form-average", "form-answer", "phone-title",
       ],
-      radius: ["tag", "control", "popover", "card", "panel", "pill", "glyph", "mark", "simple-dialog", "task-column", "tint", "report", "joiner-hero", "joiner-icon", "canvas-tool", "canvas-bar", "record", "record-tile", "profile-stage", "profile-card"],
-      shadow: ["card", "raised", "popover", "dialog", "drag", "focus", "bar", "template-picked", "template-missing", "report", "profile-card", "profile-card-light"],
+      radius: ["tag", "control", "popover", "card", "panel", "pill", "glyph", "mark", "simple-dialog", "task-column", "tint", "report", "joiner-hero", "joiner-icon", "canvas-tool", "canvas-bar", "record", "record-tile", "profile-stage", "profile-card", "widget", "waiting-row", "update-row", "ai-box", "record-band", "record-strip"],
+      shadow: ["card", "raised", "popover", "dialog", "drag", "focus", "bar", "template-picked", "template-missing", "report", "profile-card", "profile-card-light", "picked", "widget", "deck", "ai-box", "ai-box-open", "edge-tab", "jump", "selection", "hint", "segment", "form-card"],
       "font-weight": ["normal", "medium", "semibold"],
       font: ["sans", "heading", "mono"],
     },

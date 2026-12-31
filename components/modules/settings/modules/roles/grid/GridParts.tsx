@@ -1,11 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDown01Icon, ArrowUp01Icon, Cancel01Icon, InformationCircleIcon, Search01Icon } from "@hugeicons/core-free-icons";
-import { useTranslations } from "next-intl";
-import { Button } from "@/components/desact/button";
+import { ArrowDown01Icon, ArrowUp01Icon, InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
-import { SettingsSheet } from "@/components/ui/SettingsSheet";
+import { SettingsSearchRow, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
 
 const Tracks = React.createContext("");
@@ -31,27 +29,9 @@ export const GridSheet: React.FC<{
   foot?: React.ReactNode;
   children: React.ReactNode;
 }> = ({ find, query, onQuery, tools, beside, note, noteIsHint, tracks, minWidth, className, head, instead, foot, children }) => {
-  const t = useTranslations("common");
   return (
     <SettingsSheet className={cn("@container overflow-hidden", className)}>
-      <div className="flex min-h-16 flex-wrap items-center gap-x-3.5 gap-y-2 px-[34px] py-2">
-        <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
-        <input
-          type="text"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder={find}
-          aria-label={find}
-          className={cn("min-w-32 bg-transparent text-record text-primary outline-none placeholder:text-tertiary", beside ? "w-36" : "flex-1")}
-        />
-        {query && (
-          <Button type="button" variant="ghost" size="icon-sm" aria-label={t("actions.clear")} onClick={() => onQuery("")}>
-            <Icon icon={Cancel01Icon} size="sm" />
-          </Button>
-        )}
-        {beside}
-        {beside ? <div className="ml-auto flex flex-wrap items-center gap-x-3.5 gap-y-2">{tools}</div> : tools}
-      </div>
+      <SettingsSearchRow find={find} query={query} onQuery={onQuery} beside={beside} tools={tools} />
       {note && (
         <div className={cn(
           "flex items-center gap-2.5 border-t border-divider px-[34px] text-body",

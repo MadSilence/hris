@@ -94,7 +94,7 @@ export function MaterialsEditor({ idPrefix, materials, disabled, required, onCha
               <Icon icon={m.type === "LINK" ? LinkSquare02Icon : m.type === "PAGE" ? BookOpen01Icon : Attachment01Icon} size="sm" className="shrink-0" />
               <span className="min-w-0 flex-1 truncate">{m.name ?? m.url ?? t("shared.file")}</span>
               {!disabled && (
-                <Button type="button" variant="ghost" size="icon" className="h-6 w-6" aria-label={t("materials.remove", { name: m.name ?? t("materials.material") })}
+                <Button type="button" variant="ghost" size="icon-sm" aria-label={t("materials.remove", { name: m.name ?? t("materials.material") })}
                   onClick={() => onChange(materials.filter((_, j) => j !== i))}>
                   <Icon icon={Cancel01Icon} size="sm" />
                 </Button>

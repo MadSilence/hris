@@ -13,7 +13,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionRequests } from "../../hooks/useDocumentsSection";
-import { DocumentName, isRowClick } from "../DocumentPieces";
+import { DocumentName, isRowClick, onRowEnter } from "../DocumentPieces";
 import {
   DATE_FIT,
   frameOf,
@@ -81,7 +81,14 @@ export function RequestsView({
         {requests.isLoading ? <SkeletonRows /> : rows.map((r) => {
           const days = r.dueDate ? daysUntil(r.dueDate) : null;
           return (
-            <TableRow key={r.taskId} data-row={r.taskId} className="group/row h-14 cursor-pointer" onClick={(e) => isRowClick(e) && router.push(`/organization/people/${r.personId}/documents`)}>
+            <TableRow
+              key={r.taskId}
+              data-row={r.taskId}
+              tabIndex={0}
+              className="group/row h-14 cursor-pointer"
+              onClick={(e) => isRowClick(e) && router.push(`/organization/people/${r.personId}/documents`)}
+              onKeyDown={onRowEnter(() => router.push(`/organization/people/${r.personId}/documents`))}
+            >
               <TableCell {...stickyColumn("name")}>
                 <span className="flex min-w-0 items-center gap-3">
                   <span className="grid size-7 flex-none place-items-center rounded-control bg-accent-subtle text-accent-text">

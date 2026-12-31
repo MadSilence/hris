@@ -3,12 +3,12 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { ArrowRight01Icon, Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ListMotion } from "@/components/ui/ListMotion";
 import { cn } from "@/lib/cn";
+import { SettingsSearchRow } from "./SettingsSearchRow";
 import { SettingsSheet } from "./SettingsSheet";
 
 /** `width`: a share of the row, as a grid track. */
@@ -56,24 +56,7 @@ export const SettingsList: React.FC<{
   const t = useTranslations("common");
   return (
     <SettingsSheet className={cn("overflow-hidden", wide && "max-w-[1100px]", className)}>
-      {bar ?? <div className="flex h-16 items-center gap-4 px-[34px]">
-        <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
-        <input
-          disabled={Boolean(instead)}
-          type="text"
-          value={query}
-          onChange={(event) => onQuery(event.target.value)}
-          placeholder={find}
-          aria-label={find}
-          className="min-w-0 flex-1 bg-transparent text-settings-search text-primary outline-none placeholder:text-tertiary"
-        />
-        {tools}
-        {query && (
-          <Button type="button" variant="secondary" size="icon" aria-label={t("actions.clear")} onClick={() => onQuery("")}>
-            <Icon icon={Cancel01Icon} size="sm" />
-          </Button>
-        )}
-      </div>}
+      {bar ?? <SettingsSearchRow find={find} query={query} onQuery={onQuery} disabled={Boolean(instead)} tools={tools} />}
       {instead ? (
         <div className="border-t border-divider px-[34px] py-6">{instead}</div>
       ) : nothingFound && !loading ? (

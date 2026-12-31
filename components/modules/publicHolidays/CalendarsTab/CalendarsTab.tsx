@@ -2,12 +2,9 @@
 
 import { useState, type FC } from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Search01Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { SettingsSheet } from "@/components/ui/SettingsSheet";
+import { SettingsSearchRow, SettingsSheet } from "@/components/ui/SettingsSheet";
 import { useShortDates } from "@/lib/date";
 import type { CompanyDaysOffYear, HolidayCalendar, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
 import { CompanyDaysRow } from "./CompanyDaysRow";
@@ -55,22 +52,7 @@ export const CalendarsTab: FC<CalendarsTabProps> = ({ calendars, way, daysOff })
   return (
     <SettingsSheet className="max-w-[1000px] overflow-hidden">
       {searchable && (
-        <div className="flex h-16 items-center gap-4 border-b border-divider px-[34px]">
-          <Icon icon={Search01Icon} size="md" className="shrink-0 text-tertiary" />
-          <input
-            type="text"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder={t("find")}
-            aria-label={t("find")}
-            className="min-w-0 flex-1 bg-transparent text-record text-primary outline-none placeholder:text-tertiary"
-          />
-          {query && (
-            <Button type="button" variant="secondary" size="icon" aria-label={tCommon("actions.clear")} onClick={() => setQuery("")}>
-              <Icon icon={Cancel01Icon} size="sm" />
-            </Button>
-          )}
-        </div>
+        <SettingsSearchRow find={t("find")} query={query} onQuery={setQuery} className="border-b border-divider" />
       )}
       {typed && shown.length === 0 ? (
         <div className="py-12">

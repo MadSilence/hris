@@ -62,7 +62,7 @@ export const AnswerValue: React.FC<{ type: QuestionType; value: unknown; sending
             aria-current={n === value || undefined}
             className={cn(
               "inline-flex size-8 items-center justify-center rounded-pill text-label",
-              n === value ? "bg-accent font-semibold text-on-accent" : "border border-field text-disabled",
+              n === value ? "bg-accent font-semibold text-on-accent" : "border border-field text-tertiary",
             )}
           >
             {n}

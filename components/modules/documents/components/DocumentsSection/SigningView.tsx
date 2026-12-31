@@ -17,7 +17,7 @@ import { mergeByDue, SendingTableRow, useDocumentSendings } from "@/components/m
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionSignings } from "../../hooks/useDocumentsSection";
-import { DocumentName, FileTypeTile, isRowClick } from "../DocumentPieces";
+import { DocumentName, FileTypeTile, isRowClick, onRowEnter } from "../DocumentPieces";
 import {
   DATE_FIT,
   frameOf,
@@ -112,7 +112,14 @@ export function SigningView({
           const steps = [...new Set(e.signers.map((s) => s.order))].sort((a, b) => a - b);
           const turn = e.signers.find((s) => s.status === "PENDING");
           return (
-            <TableRow key={e.id} data-row={e.id} className="group/row h-14 cursor-pointer" onClick={(ev) => isRowClick(ev) && onOpenAction(r)}>
+            <TableRow
+              key={e.id}
+              data-row={e.id}
+              tabIndex={0}
+              className="group/row h-14 cursor-pointer"
+              onClick={(ev) => isRowClick(ev) && onOpenAction(r)}
+              onKeyDown={onRowEnter(() => onOpenAction(r))}
+            >
               <TableCell {...stickyColumn("name")}>
                 <span className="flex min-w-0 items-center gap-3">
                   <FileTypeTile mimeType="application/pdf" name={e.title} />

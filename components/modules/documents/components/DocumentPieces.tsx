@@ -16,6 +16,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
+import { useDisplayLocale } from "@/lib/date";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 
 /* The pieces every Documents list draws the same way, in one place so the tab, the section and the pickers cannot drift apart. */
@@ -73,13 +74,14 @@ export function FileTypeTile({
 
 /** A view switch's label: an optional icon, the word, and the count in its own pill. */
 export function ViewLabel({ icon, label, count }: { icon?: IconSvgElement; label: string; count?: number | null }) {
+  const locale = useDisplayLocale();
   return (
     <span className="inline-flex items-center gap-1.5">
       {icon && <Icon icon={icon} size="sm" />}
       <span>{label}</span>
       {count !== undefined && count !== null && (
         <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-tag bg-mist px-1.5 text-label font-medium tabular-nums text-secondary">
-          {count.toLocaleString()}
+          {count.toLocaleString(locale)}
         </span>
       )}
     </span>

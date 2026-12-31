@@ -14,10 +14,11 @@ let mockRequests: DocumentRequestRow[] = [];
 let mockSendings: DocumentSendingDTO[] = [];
 let mockNotDelivered: SendingNotDelivered[] = [];
 const mockSend = jest.fn();
+const mockPush = jest.fn();
 
 jest.mock("next/navigation", () => ({
   usePathname: () => "/documents",
-  useRouter: () => ({ push: jest.fn() }),
+  useRouter: () => ({ push: mockPush }),
   useSearchParams: () => new URLSearchParams(),
 }));
 jest.mock("@tanstack/react-query", () => ({
@@ -91,6 +92,7 @@ beforeEach(() => {
   mockSendings = [];
   mockNotDelivered = [];
   mockSend.mockClear();
+  mockPush.mockClear();
 });
 
 it("offers Request only to a reader who may ask somebody", () => {
@@ -212,4 +214,19 @@ it("says on top who did not get a document, except on Out for signature, and can
     fireEvent.click(screen.getByRole("button", { name: "Clear “Company car policy”" }));
   });
   expect(dismissSendingAction).toHaveBeenCalledWith("s1");
+});
+
+it("opens a request by the keyboard, as a click does", () => {
+  mockRequests = [partialMock<DocumentRequestRow>({ taskId: "t1", personId: "meryem", personName: "Meryem Alaoui", title: "Passport", status: "WAITING" })];
+  const { container } = render(<DocumentsSection initialView="requests" />);
+  const row = container.querySelector<HTMLElement>('[data-row="t1"]')!;
+  expect(row).toHaveAttribute("tabindex", "0");
+  fireEvent.keyDown(row, { key: "Enter" });
+  expect(mockPush).toHaveBeenCalledWith("/organization/people/meryem/documents");
+});
+
+it("lets the keyboard reach a document out for signature", () => {
+  mockSignings = [signing({ status: "SENT" })];
+  const { container } = render(<DocumentsSection initialView="signing" />);
+  expect(container.querySelector('[data-row="e1"]')).toHaveAttribute("tabindex", "0");
 });

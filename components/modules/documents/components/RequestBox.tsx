@@ -27,6 +27,7 @@ import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import { isDocumentTooBig, MAX_DOCUMENT_MB } from "@/components/modules/personalDocuments/components/modals/UploadDocumentForm";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
+import { inSentence } from "@/lib/inSentence";
 
 /** A request for a document: an open DOCUMENT task outside any process. */
 export const isDocumentRequest = (task: Task) => task.kind === "DOCUMENT" && task.processId === null && task.status === "OPEN";
@@ -163,7 +164,7 @@ function UploadForRequestDialog({
       return;
     }
     if (needsDate && !date) {
-      setDateError(tOrg("documents.upload.needsDate", { category: (category?.name ?? "").toLowerCase() }));
+      setDateError(tOrg("documents.upload.needsDate", { category: inSentence(category?.name ?? "") }));
       return;
     }
     const form = new FormData();

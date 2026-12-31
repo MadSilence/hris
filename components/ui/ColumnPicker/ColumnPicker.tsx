@@ -12,7 +12,6 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
-import { cn } from "@/lib/cn";
 
 export type PickableColumn = { key: string; label: string };
 
@@ -35,10 +34,10 @@ export const ColumnPicker: React.FC<{
         <Button
           type="button"
           variant="ghost"
-          size="icon"
+          size="icon-sm"
           aria-label={t("columns.pick")}
           title={t("columns.pick")}
-          className={cn("size-8", anyHidden ? "text-accent-text" : "text-secondary")}
+          className={anyHidden ? "text-accent-text" : "text-secondary"}
         >
           <Icon icon={LayoutTwoColumnIcon} size="sm" />
         </Button>

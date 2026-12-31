@@ -13,6 +13,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/desact/alert-dialog";
+import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 
 import type {
   DocumentFolderDeleteImpactDTO,
@@ -106,16 +107,15 @@ export const DeleteDocumentsFolderModal: FC<DeleteDocumentsFolderModalProps> = (
         </AlertDialogHeader>
 
         {(contents || isImpactError) && (
-          <div className="space-y-2">
+          <RadioGroup
+            className="gap-2"
+            aria-label={t("documents.deleteFolder.title")}
+            value={strategy}
+            onValueChange={(value) => setStrategy(value as DocumentFolderDeleteStrategy)}
+            disabled={isLoading}
+          >
             <label className="flex cursor-pointer items-start gap-3 rounded-control border border-divider p-3 hover:bg-subtle">
-              <input
-                type="radio"
-                name="folder-delete-strategy"
-                className="mt-1"
-                checked={strategy === "MOVE_TO_PARENT"}
-                onChange={() => setStrategy("MOVE_TO_PARENT")}
-                disabled={isLoading}
-              />
+              <RadioGroupItem value="MOVE_TO_PARENT" className="mt-0.5" />
               <span className="text-body">
                 <span className="font-medium">{t("documents.deleteFolder.keepTitle")}</span>
                 <span className="block text-tertiary">
@@ -127,14 +127,7 @@ export const DeleteDocumentsFolderModal: FC<DeleteDocumentsFolderModalProps> = (
             </label>
 
             <label className="flex cursor-pointer items-start gap-3 rounded-control border border-divider p-3 hover:bg-subtle">
-              <input
-                type="radio"
-                name="folder-delete-strategy"
-                className="mt-1"
-                checked={strategy === "TRASH_CONTENTS"}
-                onChange={() => setStrategy("TRASH_CONTENTS")}
-                disabled={isLoading}
-              />
+              <RadioGroupItem value="TRASH_CONTENTS" className="mt-0.5" />
               <span className="text-body">
                 <span className="font-medium">{t("documents.deleteFolder.trashTitle")}</span>
                 <span className="block text-tertiary">
@@ -146,7 +139,7 @@ export const DeleteDocumentsFolderModal: FC<DeleteDocumentsFolderModalProps> = (
                 </span>
               </span>
             </label>
-          </div>
+          </RadioGroup>
         )}
 
         <FormError message={errorMessage} />

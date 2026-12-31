@@ -41,7 +41,7 @@ export const FeedLinkRow: FC<{ calendarId: string }> = ({ calendarId }) => {
             onFocus={(event) => event.currentTarget.select()}
             className="min-w-0 flex-1 truncate bg-transparent text-body text-secondary outline-none"
           />
-          <Button type="button" variant="ghost" size="sm" onClick={() => void copy()} className="h-7 gap-1.5 px-2 text-body text-accent-text">
+          <Button type="button" variant="ghost" size="sm" onClick={() => void copy()} className="gap-1.5 px-2 text-body text-accent-text">
             <Icon icon={Copy01Icon} size="sm" />
             {t("copy")}
           </Button>

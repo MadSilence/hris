@@ -390,7 +390,7 @@ const Editor: React.FC<{
             el.style.height = "auto";
             el.style.height = `${el.scrollHeight}px`;
           }}
-          className="mt-5 w-full resize-none bg-transparent text-hub-doc-title text-primary outline-none placeholder:text-disabled"
+          className="mt-5 w-full resize-none bg-transparent text-hub-doc-title text-primary outline-none placeholder:text-tertiary"
         />
 
         <div className="mt-7 flex flex-col gap-0.5">

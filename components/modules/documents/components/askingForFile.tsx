@@ -8,9 +8,10 @@ import type { DocumentDTO } from "@/api/modules/documents/dto";
 import { Icon } from "@/components/desact/icon";
 import { RowAction } from "@/components/ui/RowActionsMenu";
 import { useShortDates } from "@/lib/date";
+import { inSentence } from "@/lib/inSentence";
 
 /** What a file is called in a sentence — "your passport": its category, or its name without the extension. */
-const whatOf = (d: DocumentDTO) => (d.categoryName ?? d.name.replace(/\.[^.]+$/, "")).toLowerCase();
+const whatOf = (d: DocumentDTO) => inSentence(d.categoryName ?? d.name.replace(/\.[^.]+$/, ""));
 
 /** Its date is near or past, so a new one is worth asking for. */
 export const isFlagged = (d: Pick<DocumentDTO, "expiryState">) => d.expiryState === "EXPIRING" || d.expiryState === "EXPIRED";

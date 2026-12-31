@@ -28,3 +28,30 @@ describe("cn keeps every type size beside a colour", () => {
     expect(cn(`text-${name}`, "text-primary")).toBe(`text-${name} text-primary`);
   });
 });
+
+/** The names the theme block turns into classes of one kind. */
+const themeNames = (kind: "radius" | "shadow"): string[] => {
+  const css = fs.readFileSync(path.resolve(__dirname, "../styles/globals.css"), "utf8");
+  const start = css.indexOf("@theme inline reference");
+  const theme = css.slice(start, css.indexOf("\n}", start));
+  return [...theme.matchAll(new RegExp(`^\\s*--${kind}-([a-z0-9-]+):`, "gm"))].map(([, name]) => name);
+};
+
+describe("a later radius or shadow replaces an earlier one", () => {
+  it("reads the names from the stylesheet", () => {
+    expect(themeNames("radius")).toEqual(expect.arrayContaining(["card", "record-band"]));
+    expect(themeNames("shadow")).toEqual(expect.arrayContaining(["popover", "selection"]));
+  });
+
+  it.each(themeNames("radius"))("rounded-%s", (name) => {
+    const other = name === "card" ? "tag" : "card";
+    expect(cn(`rounded-${name}`, `rounded-${other}`)).toBe(`rounded-${other}`);
+    expect(cn(`rounded-${other}`, `rounded-${name}`)).toBe(`rounded-${name}`);
+  });
+
+  it.each(themeNames("shadow"))("shadow-%s", (name) => {
+    const other = name === "card" ? "raised" : "card";
+    expect(cn(`shadow-${name}`, `shadow-${other}`)).toBe(`shadow-${other}`);
+    expect(cn(`shadow-${other}`, `shadow-${name}`)).toBe(`shadow-${name}`);
+  });
+});

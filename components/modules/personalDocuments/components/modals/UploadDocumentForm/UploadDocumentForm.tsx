@@ -27,6 +27,7 @@ import { FieldMark } from "@/components/ui/RequiredLabel";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { FieldError } from "@/components/desact/field-error";
+import { inSentence } from "@/lib/inSentence";
 
 export type FolderOption = {
   id: string;
@@ -173,7 +174,7 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
     if (fitting.length === 0 || folderProblem) return;
     if (needsDate && !expiresOn) {
       const category = categories.find((c) => c.id === categoryId);
-      setDateError(t("documents.upload.needsDate", { category: (category?.name ?? "").toLowerCase() }));
+      setDateError(t("documents.upload.needsDate", { category: inSentence(category?.name ?? "") }));
       return;
     }
 
@@ -299,8 +300,8 @@ export const UploadDocumentForm: FC<UploadDocumentFormProps> = ({
                   <Button
                     type="button"
                     variant="ghost"
-                    size="icon"
-                    className="h-7 w-7 shrink-0 text-tertiary"
+                    size="icon-sm"
+                    className="shrink-0 text-tertiary"
                     aria-label={t("documents.upload.removeFile", { name: file.name })}
                     onClick={() => removeFile(index)}
                   >

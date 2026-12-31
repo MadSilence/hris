@@ -252,6 +252,7 @@
       "removeLine": "Remove this line",
       "severalHint": "For several days in a row, pick the first and the last one.",
       "halfHint": "A half day off is always the afternoon.",
+      "linesHint": "For several days in a row, pick the first and the last one. A half day off is always the afternoon.",
       "add": "{count, plural, =0 {Add holidays} one {Add # holiday} other {Add # holidays}}",
       "nameRequired": "Enter a name",
       "dateRequired": "Pick a date"
