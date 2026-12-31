@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
@@ -154,16 +155,12 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
   }, [linked, target.data, loadedIds, linkShown, query, notes, pinned]);
 
   // ── the end of the list: more as the reader nears it ──
-  const sentinel = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const el = sentinel.current;
-    if (!el || !notes.hasNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting) && !notes.isFetchingNextPage) void notes.fetchNextPage();
-    }, { rootMargin: "400px 0px" });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [notes]);
+  const end = useReachedEnd({
+    hasMore: Boolean(notes.hasNextPage),
+    busy: notes.isFetchingNextPage,
+    onReach: () => notes.fetchNextPage(),
+    margin: "400px 0px",
+  });
 
   // ── writing ──
   const add = async (value: ComposerSubmit): Promise<boolean> => {
@@ -373,7 +370,7 @@ export const NotesTab: React.FC<{ userId: string }> = ({ userId }) => {
                 />
               ) : (
                 notes.hasNextPage && (
-                  <div ref={sentinel}>
+                  <div ref={end}>
                     <SkeletonRows rows={2} label={t("list.loadingMore")} />
                   </div>
                 )

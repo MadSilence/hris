@@ -18,7 +18,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { useSendingRecipients } from "../hooks";
-import { LoadMore } from "./LoadMore";
+import { LoadMore } from "@/components/ui/LoadMore";
 
 const STATE_LOOK: Record<SendingPersonState, { status: React.ComponentProps<typeof StatusBadge>["status"]; icon?: IconSvgElement }> = {
   SENDING: { status: "in-progress", icon: Loading03Icon },

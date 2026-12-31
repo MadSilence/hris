@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useSendingRecipients } from "../hooks";
 import { LeftOutRow } from "./LeftOutRow";
-import { LoadMore } from "./LoadMore";
+import { LoadMore } from "@/components/ui/LoadMore";
 
 /** Who did not get the document, and why; what is missing is filled in right here. */
 export const LeftOutWindow: React.FC<{
