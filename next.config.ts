@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { UPLOAD_CEILING_MB } from "./config/uploadCeiling";
 
 /** The request config `next-intl` reads the locale and catalogue from. */
 const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
@@ -14,8 +15,8 @@ const nextConfig: NextConfig = {
   // Uploads travel through server actions and `proxy.ts`, whose defaults (1 MB, 10 MB) are below what the backend
   // accepts. Both follow its multipart ceiling, so the size refusal is the backend's, per kind of file.
   experimental: {
-    serverActions: { bodySizeLimit: "26mb" },
-    proxyClientMaxBodySize: "26mb",
+    serverActions: { bodySizeLimit: `${UPLOAD_CEILING_MB}mb` },
+    proxyClientMaxBodySize: `${UPLOAD_CEILING_MB}mb`,
   },
   // The image (Dockerfile) runs the traced server in `<distDir>/standalone`, not `next start` over node_modules.
   output: "standalone",
