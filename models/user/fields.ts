@@ -28,6 +28,8 @@ export type FieldDTO = {
   // Scopes at which the caller can VIEW this field. Filtering/columns need "COMPANY".
   viewScopes?: string[] | null;
   options?: OptionDTO[] | null;
+  /** What a filter may ask of a company's own field; absent on a built-in one. */
+  operators?: string[] | null;
   /** NUMBER only: the decimals it is stored and read with. */
   decScale?: number | null;
   /** NUMBER only: what is written after the number. */
@@ -58,19 +60,6 @@ export const isReadCompanyWide = (field: FieldDTO): boolean =>
  * Catalogues a REFERENCE field can point at. These are entities with their own CRUD and their own
  * permissions, not option lists owned by the field.
  */
-export type ReferenceValueSource =
-  | "offices"
-  | "legalEntities"
-  | "jobs"
-  | "levels"
-  | "departments"
-  | "teams"
-  | "calendars"
-  | "roles"
-  | "policies"
-  | "people";
-
-/** Runtime companion to {@link ReferenceValueSource} — keep both in step. */
 export const REFERENCE_VALUE_SOURCES = [
   "offices",
   "legalEntities",
@@ -82,7 +71,9 @@ export const REFERENCE_VALUE_SOURCES = [
   "roles",
   "policies",
   "people",
-] as const satisfies readonly ReferenceValueSource[];
+] as const;
+
+export type ReferenceValueSource = (typeof REFERENCE_VALUE_SOURCES)[number];
 
 export const isReferenceValueSource = (source: string): source is ReferenceValueSource =>
   (REFERENCE_VALUE_SOURCES as readonly string[]).includes(source);
