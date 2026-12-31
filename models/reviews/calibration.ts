@@ -67,5 +67,8 @@ export const shares = (counts: number[]): number[] => {
   return counts.map((n) => (total === 0 ? 0 : Math.round((n / total) * 100)));
 };
 
-/** "3.25", or a dash when nobody is rated. */
-export const formatAverage = (value: number | null): string => (value == null ? "—" : value.toFixed(2));
+const TWO_PLACES: Intl.NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+
+/** "3.25" as the page's language writes it, or a dash when nobody is rated. */
+export const formatAverage = (value: number | null, locale: string | undefined): string =>
+  value == null ? "—" : new Intl.NumberFormat(locale, TWO_PLACES).format(value);

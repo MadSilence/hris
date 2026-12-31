@@ -93,8 +93,8 @@ export const AutomationsPage: React.FC = () => {
         onValueChange={(value) =>
           setParams(
             value === "activity"
-              ? { tab: "activity" }
-              : { tab: value === "mine" ? null : value, automation: null, run: null, chip: null, why: null },
+              ? { tab: "activity", view: null }
+              : { tab: value === "mine" ? null : value, view: null, automation: null, run: null, chip: null, why: null },
           )
         }
       >

@@ -23,11 +23,13 @@ import type { RemovedItem } from "@/models/hub";
 import { deleteHubPageAction, restoreHubPageAction, restoreHubPostAction } from "../actions";
 import { useInvalidateHub, usePageTree, useRemovedItems } from "../hooks";
 import { useHubDates } from "../shared";
+import { useViewInAddress } from "@/components/utils/useViewInAddress";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 
-type View = "archived" | "trash";
+const VIEWS = ["archived", "trash"] as const;
+type View = (typeof VIEWS)[number];
 
 /** Says what came back. A page out of the archive goes back there on Undo: deleting one with agreements archives it. */
 const useSayBack = (view: View) => {
@@ -52,10 +54,15 @@ const useSayBack = (view: View) => {
 export const RemovedItems: React.FC<{ enabled: boolean; trashOnly?: boolean }> = ({ enabled, trashOnly = false }) => {
   const t = useTranslations("hub");
   const removed = useRemovedItems(enabled);
-  const [view, setView] = React.useState<View | null>(null);
+  const [view, setView] = useViewInAddress(VIEWS);
   const archived = trashOnly ? [] : (removed.data?.archived ?? []);
   const trash = removed.data?.trash ?? [];
   const items = view === "archived" ? archived : trash;
+  const nothingThere = view !== null && removed.data !== undefined && items.length === 0;
+  // Or the window would open by itself as soon as something is deleted.
+  React.useEffect(() => {
+    if (nothingThere) setView(null);
+  }, [nothingThere, setView]);
 
   return (
     <>

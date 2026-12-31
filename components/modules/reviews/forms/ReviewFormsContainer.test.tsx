@@ -9,7 +9,7 @@ import { ReviewFormsContainer } from "./ReviewFormsContainer";
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn().mockResolvedValue(true) }));
 const push = jest.fn();
-jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+jest.mock("next/navigation", () => ({ useRouter: () => ({ push }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "u1" }) }));
 jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: () => null }));
@@ -34,6 +34,7 @@ const pick = (name: string) => fireEvent.click(screen.getByRole("menuitem", { na
 describe("ReviewFormsContainer", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.history.replaceState(null, "", "/reviews/forms");
     mockForms = [form()];
   });
 
@@ -65,6 +66,17 @@ describe("ReviewFormsContainer", () => {
     expect(holdWithUndo).toHaveBeenCalledWith(
       expect.objectContaining({ kind: "REVIEW_FORM_ARCHIVE", targetId: "f1", message: "Self review archived" }),
     );
+  });
+
+  it("unarchives at once, with Undo", async () => {
+    window.history.replaceState(null, "", "/reviews/forms?view=archived");
+    mockForms = [form(), form({ id: "f2", name: "Old review", archivedAt: "2026-11-02T10:00:00" })];
+    render(<ReviewFormsContainer />);
+    expect(screen.queryByText("Self review")).not.toBeInTheDocument();
+    await act(async () => pick("Unarchive"));
+
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
+    expect(holdWithUndo).toHaveBeenCalledWith(expect.objectContaining({ kind: "REVIEW_FORM_UNARCHIVE", targetId: "f2" }));
   });
 
   it("offers Archive on a live form only", () => {

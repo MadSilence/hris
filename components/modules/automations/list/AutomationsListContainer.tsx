@@ -33,6 +33,7 @@ import {
   useInvalidateAutomations,
 } from "@/components/modules/automations/hooks";
 import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { AiPromptField } from "@/components/modules/automations/shared";
 import { useAssistant } from "@/components/modules/assistant";
 import type { AutomationSummary } from "@/models/automations";
@@ -90,7 +91,7 @@ export const AutomationsListContainer: React.FC<{
   const { ask } = useAssistant();
 
   const [filters, setFilters] = React.useState<ListFilters>(EMPTY_FILTERS);
-  const [showArchived, setShowArchived] = React.useState(false);
+  const [showArchived, setShowArchived] = useArchivedView();
   const [firstId, setFirstId] = React.useState<string | null>(null);
   const [confirm, setConfirm] = React.useState<Confirm>(null);
   const [confirmError, setConfirmError] = React.useState<string | null>(null);
@@ -321,7 +322,7 @@ export const AutomationsListContainer: React.FC<{
           )
         }
         archived={{
-          count: archivedCount,
+          count: (scope === "mine" ? archivedList.data : companyArchived.data) === undefined ? undefined : archivedCount,
           showing: showArchived,
           onChange: (next) => {
             setShowArchived(next);

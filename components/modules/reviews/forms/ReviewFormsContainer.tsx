@@ -14,15 +14,13 @@ import { useMayChange } from "@/components/auth/useMayChange";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui/RowActionsMenu";
-import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
+import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates } from "@/lib/date";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { MovingList } from "@/components/ui/ListMotion";
-import {
-  deleteReviewFormAction,
-  unarchiveReviewFormAction,
-} from "@/components/modules/reviews/actions/reviewFormActions";
+import { deleteReviewFormAction } from "@/components/modules/reviews/actions/reviewFormActions";
 import { useInvalidateReviewForms, useReviewForms } from "@/components/modules/reviews/hooks";
 import type { ReviewFormSummary } from "@/models/reviews";
 import { AddReviewFormDialog } from "./AddReviewFormDialog";
@@ -41,7 +39,7 @@ export function ReviewFormsContainer() {
   const tCommon = useTranslations("common");
   const router = useRouter();
   const [query, setQuery] = useState("");
-  const [showArchived, setShowArchived] = useState(false);
+  const [showArchived, setShowArchived] = useArchivedView();
   const [adding, setAdding] = useState(false);
   const [confirm, setConfirm] = useState<{ kind: "delete" | "duplicate"; form: ReviewFormSummary } | null>(null);
 
@@ -51,7 +49,9 @@ export function ReviewFormsContainer() {
   const canManage = useCanAccess("REVIEWS.FORM", "MANAGE");
   const mayChange = useMayChange("REVIEWS.FORM");
 
-  const all = useMemo(() => data ?? [], [data]);
+  const unarchive = useUnarchiveWithUndo({ kind: "REVIEW_FORM_UNARCHIVE", resource: "reviews/forms", invalidate });
+  const { back } = unarchive;
+  const all = useMemo(() => (data ?? []).map((f) => (back.has(f.id) ? { ...f, archivedAt: null } : f)), [data, back]);
   const archivedCount = all.filter((f) => f.archivedAt).length;
   const rows = all
     .filter((f) => Boolean(f.archivedAt) === showArchived)
@@ -68,20 +68,11 @@ export function ReviewFormsContainer() {
 
   const open = (f: ReviewFormSummary) => router.push(reviewFormHref(f.id));
 
-  const restoreFlow = useRestoreAsking({
-    resource: "reviews/forms",
-    restore: async (id) => {
-      const res = await unarchiveReviewFormAction(id);
-      if (res.status === ActionStatus.SUCCESS) await invalidate();
-      return res;
-    },
-  });
-
   return (
     <div className="space-y-4">
       <ListToolbar
         search={{ searchIn: "forms", value: query, onChange: setQuery }}
-        archived={archivedCount > 0 ? { count: archivedCount, showing: showArchived, onChange: setShowArchived } : undefined}
+        archived={{ count: data && archivedCount, showing: showArchived, onChange: setShowArchived }}
         primary={
           <PermissionGate resource="REVIEWS.FORM" action="EDIT">
             {/* Blank, or one of the library's self, manager and peer forms — the dialog asks. */}
@@ -155,7 +146,7 @@ export function ReviewFormsContainer() {
                     {canManage && (f.archivedAt ? (
                       <RowAction
                         icon={<Icon icon={ArchiveArrowUpIcon} size="sm" className="text-tertiary" />}
-                        onClick={() => void restoreFlow.start(f)}
+                        onClick={() => void unarchive.start(f)}
                       >
                         {t("forms.row.unarchive")}
                       </RowAction>
@@ -188,7 +179,6 @@ export function ReviewFormsContainer() {
         }}
       />
 
-      {restoreFlow.dialog}
       <DuplicateReviewFormDialog
         form={confirm?.kind === "duplicate" ? confirm.form : null}
         onCancelAction={() => setConfirm(null)}

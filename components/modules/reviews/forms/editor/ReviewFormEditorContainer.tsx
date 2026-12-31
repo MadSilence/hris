@@ -72,8 +72,10 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
   const [showProblems, setShowProblems] = useState(false);
   const [confirm, setConfirm] = useState<"archive" | "delete" | "duplicate" | null>(null);
 
+  const holdArchive = useArchiveWithUndo("REVIEW_FORM_ARCHIVE", invalidate);
   const restoreFlow = useRestoreAsking({
     resource: "reviews/forms",
+    undo: holdArchive,
     restore: async (id) => {
       const res = await unarchiveReviewFormAction(id);
       if (res.status === ActionStatus.SUCCESS) await invalidate();
@@ -96,7 +98,6 @@ export function ReviewFormEditorContainer({ formId }: { formId: string }) {
     setVersion(f.version);
   };
 
-  const holdArchive = useArchiveWithUndo("REVIEW_FORM_ARCHIVE", invalidate);
   const archived = Boolean(form.data?.archivedAt);
   const readOnly = !canChange || archived;
   const dirty = Boolean(draft && baseline && !sameDraft(draft, baseline));

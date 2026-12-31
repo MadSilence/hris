@@ -32,6 +32,7 @@ import {
 export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: string; cycleName: string; canExport: boolean }) {
   const t = useTranslations("reviews");
   const tCommon = useTranslations("common");
+  const locale = useDisplayLocale();
   const results = useCycleResults(cycleId);
   const [exporting, setExporting] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -161,8 +162,8 @@ export function CycleResultsTab({ cycleId, cycleName, canExport }: { cycleId: st
                     <td className="px-4 py-2 font-semibold text-primary">{m.manager.name}</td>
                     <td className="px-4 py-2">{m.people}</td>
                     <td className="px-4 py-2">{m.rated}</td>
-                    <td className="px-4 py-2">{formatAverage(m.averageManagerRating)}</td>
-                    <td className="px-4 py-2">{formatAverage(m.averageFinalRating)}</td>
+                    <td className="px-4 py-2">{formatAverage(m.averageManagerRating, locale)}</td>
+                    <td className="px-4 py-2">{formatAverage(m.averageFinalRating, locale)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -225,7 +226,7 @@ function DistributionRows({ distribution, scale }: { distribution: RatingDistrib
         </div>
       ))}
       <p className="text-hint text-tertiary">
-        {t("results.ratedAverage", { rated: distribution.rated, average: formatAverage(distribution.average) })}
+        {t("results.ratedAverage", { rated: distribution.rated, average: formatAverage(distribution.average, locale) })}
       </p>
     </div>
   );

@@ -2,11 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowDown01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
+import { ArrowDown01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
-import { SearchBox } from "@/components/ui/SearchBox";
-import { ScrollFade } from "@/components/ui/ScrollFade";
+import { ButtonCombobox } from "@/components/ui/Combobox";
 import { viewPillClass } from "@/components/ui/SavedViews";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
@@ -35,8 +33,8 @@ export const byPeople = <T extends CurrencyCount>(list: T[]): T[] =>
 
 /**
  * The currency switch of the Salary page: the People views pills used as a switch — counts only, no
- * saving, no moving. All first, then the three currencies with the most people, then "N more ▾", a searchable menu of
- * the rest. A currency picked from the menu stands in the row as a fourth pill while it is picked.
+ * saving, no moving. All first, then the three currencies with the most people, then "N more ▾", which
+ * turns into a search over the rest. A currency picked from the menu stands in the row as a fourth pill while it is picked.
  */
 export function CurrencyPills({
   counts,
@@ -75,47 +73,36 @@ export function CurrencyPills({
       {head.map((c) => pill(c.currency, c.currency, c.people, value === c.currency, () => onChange(c.currency)))}
       {promoted ? pill(promoted.currency, promoted.currency, promoted.people, true, () => onChange(promoted.currency)) : null}
       {rest.length > 0 ? (
-        <Popover
+        <ButtonCombobox
           open={moreOpen}
-          onOpenChange={(open) => {
-            if (open) setQuery("");
-            setMoreOpen(open);
+          onOpenChange={setMoreOpen}
+          onQueryChange={setQuery}
+          value={value}
+          onPick={(currency) => {
+            onChange(currency);
+            setMoreOpen(false);
           }}
-        >
-          <PopoverTrigger asChild>
-            <button type="button" aria-expanded={moreOpen} className={cn(viewPillClass(false), "bg-divider")}>
+          options={restShown.map((c) => ({
+            value: c.currency,
+            label: c.currency,
+            chip: (
+              <>
+                <span className={cn("w-9 shrink-0 font-semibold", c.currency === value && "text-accent-text")}>{c.currency}</span>
+                <span className="min-w-0 flex-1 truncate text-secondary">{currencyName(c.currency, locale)}</span>
+              </>
+            ),
+            trailing: <span className="text-label font-normal text-tertiary tabular-nums">{c.people}</span>,
+          }))}
+          emptyLabel={t("currency.nothingFound", { query: query.trim() })}
+          findLabel={t("currency.search")}
+          className="h-8 w-65"
+          renderButton={(trigger) => (
+            <button type="button" className={cn(viewPillClass(false), "bg-divider")} {...trigger}>
               {t("page.more", { count: rest.length })}
               <Icon icon={ArrowDown01Icon} size="sm" className="size-3.5 text-tertiary" />
             </button>
-          </PopoverTrigger>
-          <PopoverContent align="start" className="flex w-65 flex-col gap-1 p-1.5">
-            <SearchBox searchIn="currencies" value={query} onChange={setQuery} fullWidth aria-label={t("currency.search")} />
-            <ScrollFade className="flex max-h-64 flex-col gap-0.5">
-              {restShown.map((c) => {
-                const on = c.currency === value;
-                return (
-                  <button
-                    key={c.currency}
-                    type="button"
-                    onClick={() => {
-                      onChange(c.currency);
-                      setMoreOpen(false);
-                    }}
-                    className="flex h-8 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-left text-body outline-none hover:bg-accent-subtle focus-visible:bg-accent-subtle"
-                  >
-                    <span className={cn("w-9 shrink-0 font-semibold", on ? "text-accent-text" : "text-primary")}>{c.currency}</span>
-                    <span className="min-w-0 flex-1 truncate text-secondary">{currencyName(c.currency, locale)}</span>
-                    <span className="text-label font-normal text-tertiary tabular-nums">{c.people}</span>
-                    {on ? <Icon icon={Tick02Icon} size="sm" className="text-accent-text" /> : null}
-                  </button>
-                );
-              })}
-              {restShown.length === 0 ? (
-                <p className="px-2.5 py-2 text-label text-tertiary">{t("currency.nothingFound", { query: query.trim() })}</p>
-              ) : null}
-            </ScrollFade>
-          </PopoverContent>
-        </Popover>
+          )}
+        />
       ) : null}
     </div>
   );

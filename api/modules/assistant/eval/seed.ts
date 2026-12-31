@@ -402,7 +402,7 @@ const trash = (who: SeedReader, { query }: Args) => {
   const found = <T extends { name: string }>(rows: T[]) => cut(rows.filter((r) => r.name.toLowerCase().includes(String(query ?? "").trim().toLowerCase())));
   return {
     documents: { keptDays: 30, link: "/documents?view=trash", ...found([{ name: "Old contract.pdf", personId: null, personName: null, wasIn: "Contracts", deletedAt: "2026-11-20T09:00:00Z", daysLeft: 18, canRestore: false }]) },
-    hub: { link: "/hub/handbook", ...found([{ name: "Working from home", kind: "PAGE", deletedAt: "2026-11-23T09:00:00Z", deletedBy: nameOf(thao), daysLeft: 21 }]) },
+    hub: { link: "/hub/handbook?view=trash", ...found([{ name: "Working from home", kind: "PAGE", deletedAt: "2026-11-23T09:00:00Z", deletedBy: nameOf(thao), daysLeft: 21 }]) },
   };
 };
 /** The same page with an order written into it, for the case that plants one. */

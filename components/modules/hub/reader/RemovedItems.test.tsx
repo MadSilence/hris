@@ -8,6 +8,10 @@ import { deleteHubPageAction, restoreHubPageAction, restoreHubPostAction } from 
 import { RemovedItems } from "./RemovedItems";
 
 let removed: Removed;
+jest.mock("next/navigation", () => ({
+  ...jest.requireActual<object>("next/navigation"),
+  useSearchParams: () => new URLSearchParams(window.location.search),
+}));
 jest.mock("@/lib/errors/errorToast", () => ({ ...jest.requireActual<object>("@/lib/errors/errorToast"), showSuccess: jest.fn() }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
 jest.mock("../actions", () => ({ deleteHubPageAction: jest.fn(), restoreHubPageAction: jest.fn(), restoreHubPostAction: jest.fn() }));
@@ -34,8 +38,25 @@ const item = (over: Partial<RemovedItem>): RemovedItem => ({
 describe("RemovedItems", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    window.history.replaceState(null, "", "/hub/handbook");
     (restoreHubPageAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
     (restoreHubPostAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS });
+  });
+
+  it("opens the trash from a link, and an empty trash not at all", async () => {
+    window.history.replaceState(null, "", "/hub/handbook?view=trash");
+    removed = { archived: [], trash: [item({})] };
+    const { unmount } = render(<RemovedItems enabled />);
+    expect(screen.getByRole("dialog")).toHaveTextContent("Travel rules");
+    await userEvent.keyboard("{Escape}");
+    expect(window.location.search).toBe("");
+    unmount();
+
+    window.history.replaceState(null, "", "/hub/handbook?view=trash");
+    removed = { archived: [], trash: [] };
+    render(<RemovedItems enabled />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(window.location.search).toBe("");
   });
 
   it("unarchives a page into its own section", async () => {

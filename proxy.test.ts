@@ -55,3 +55,18 @@ describe("an address with a dot", () => {
     expect(response.headers.get("x-middleware-next")).toBe("1");
   });
 });
+
+describe("a write sent by another company's page", () => {
+  const send = (address: string, origin: string) =>
+    proxy(new NextRequest(`http://localhost:3000${address}`, { method: "POST", headers: { host: "acme.localhost:3000", origin } }));
+
+  it("is refused before it reaches the route", async () => {
+    const response = send("/api/me", "http://other.localhost:3000");
+    expect(response.status).toBe(403);
+    expect(await response.json()).toEqual({ status: 403, code: "E00403" });
+  });
+
+  it("goes through from the company's own page", () => {
+    expect(send("/api/me", "http://acme.localhost:3000").headers.get("x-middleware-next")).toBe("1");
+  });
+});

@@ -55,7 +55,7 @@ const PAGES = [
   "people", "orgChart", "calendar", "myTimeOff", "tasks", "inbox", "reports", "documents", "agents", "hub",
   "handbook", "hubPosts", "attendance", "salary", "processes", "reviews", "forms", "person", "roles", "role", "settings", "setting",
 ] as const;
-const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear", "compare", "profileFields", "people", "documents", "trash"] as const;
+const VIEWS = ["byTeam", "byDepartment", "joinedThisYear", "leftThisYear", "compare", "profileFields", "people", "documents", "trash", "archived"] as const;
 
 /** The pages of Settings that are built, each by its key in the menu. */
 const SETTINGS = new Map(
@@ -71,7 +71,7 @@ export const SHOW_TOOL: Tool = {
     "it, with ids to show only some rows (a person, request, task, unit or article id, or a holiday's date) and, for " +
     "run_report, the chart to draw. page: the place in noddo the answer is about, drawn as a button that opens it: every \"where\", \"how\", \"open\" and \"take me to\" answer carries one. " +
     "Its id is the role's (page role) or the person's (page person), read with a tool in this answer; setting names a page of Settings (page setting). " +
-    "view opens the page at one part: compare (page roles), profileFields or people (page role), byTeam or byDepartment (orgChart), joinedThisYear or leftThisYear (page people), documents (page person), trash (page documents). "
+    "view opens the page at one part: compare (page roles), profileFields or people (page role), byTeam or byDepartment (orgChart), joinedThisYear or leftThisYear (page people), documents (page person), trash (pages documents, handbook and hubPosts), archived (pages forms, agents, reviews, roles and handbook, and page setting for departments, teams, legalEntitiesOffices, jobCatalog, timeOff, documentTemplates and processTemplates). "
     + "handbook is the company hub's handbook, where its trash and archived pages are; hubPosts is the list of posts under Manage hub. " +
     "choices: two or three short answers the person can press when you need to ask back. " +
     "partial: one plain sentence on what could not be checked and why, in the person's words, shown under the answer.",
@@ -672,13 +672,26 @@ const pageBlock = (asked: NonNullable<ShowInput["page"]>, runs: ToolRun[], ctx: 
   }
   if (page === "setting") {
     const href = asked.setting && SETTINGS.get(asked.setting);
-    if (asked.setting && href) return asked.setting === "rolesAccess" ? { kind: "page", page: "roles", view: null, href: ROLES } : { kind: "page", page, view: null, setting: asked.setting, href };
+    if (asked.setting && href) {
+      const archived = asked.view === "archived";
+      if (asked.setting === "rolesAccess") return { kind: "page", page: "roles", view: archived ? "archived" : null, href: archived ? withView(ROLES, "archived") : ROLES };
+      const opens = archived && WITH_ARCHIVE.has(asked.setting);
+      return { kind: "page", page, view: opens ? "archived" : null, setting: asked.setting, href: opens ? withView(href, "archived") : href };
+    }
     page = "settings";
   }
   if (!PAGES.includes(page)) return null;
   const view = asked.view && PAGE_VIEWS[page]?.includes(asked.view) ? asked.view : null;
-  return { kind: "page", page, view, href: pageHref(page, view ?? undefined, ctx) };
+  const href = pageHref(page, view ?? undefined, ctx);
+  return { kind: "page", page, view, href: view === "archived" || view === "trash" ? withView(href, view) : href };
 };
+
+/** The settings pages whose list has an archive to open. */
+const WITH_ARCHIVE = new Set<SettingKey>([
+  "departments", "teams", "legalEntitiesOffices", "jobCatalog", "timeOff", "documentTemplates", "processTemplates",
+]);
+
+const withView = (href: string, view: "archived" | "trash"): string => `${href}${href.includes("?") ? "&" : "?"}view=${view}`;
 
 const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext): string => {
   const year = (ctx.today ?? "").slice(0, 4);
@@ -702,7 +715,7 @@ const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext):
     case "reports":
       return "/reports";
     case "documents":
-      return view === "trash" ? "/documents?view=trash" : "/documents";
+      return "/documents";
     case "agents":
       return "/automations";
     case "hub":
@@ -718,7 +731,7 @@ const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext):
     case "processes":
       return "/processes";
     case "reviews":
-      return "/reviews";
+      return view === "archived" ? "/reviews/forms" : "/reviews";
     case "forms":
       return "/forms";
     case "roles":
@@ -736,8 +749,13 @@ const pageHref = (page: PageKey, view: PageView | undefined, ctx: BlockContext):
 const PAGE_VIEWS: Partial<Record<PageKey, readonly PageView[]>> = {
   people: ["joinedThisYear", "leftThisYear"],
   orgChart: ["byTeam", "byDepartment"],
-  roles: ["compare"],
+  roles: ["compare", "archived"],
   documents: ["trash"],
+  handbook: ["trash", "archived"],
+  hubPosts: ["trash"],
+  forms: ["archived"],
+  agents: ["archived"],
+  reviews: ["archived"],
 };
 
 export const blocksFor = (show: ShowInput, runs: ToolRun[], ctx: BlockContext): DataBlock[] => {

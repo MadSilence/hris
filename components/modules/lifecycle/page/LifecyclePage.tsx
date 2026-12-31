@@ -48,6 +48,7 @@ export const LifecyclePage: React.FC = () => {
     const query = new URLSearchParams(params.toString());
     if (next === "templates") query.set("tab", "templates");
     else query.delete("tab");
+    query.delete("view");
     const qs = query.toString();
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };

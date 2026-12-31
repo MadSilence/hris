@@ -61,7 +61,7 @@ function QuestionText({ question, unsaid, className }: { question: FormQuestion;
   const t = useTranslations("formsEditor");
   const text = question.label.trim();
   if (unsaid) {
-    return <p className="border-b border-divider pb-3.25 text-card-title text-disabled">{t("question.placeholder")}</p>;
+    return <p className="border-b border-divider pb-3.25 text-card-title text-tertiary">{t("question.placeholder")}</p>;
   }
   return (
     <p className={cn("text-card-title break-words", text ? "text-primary" : "text-tertiary", className)}>

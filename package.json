@@ -95,7 +95,6 @@
     "postcss": "^8.5.34",
     "prettier": "^3.10.1",
     "tailwindcss": "^4.1.12",
-    "ts-jest": "^29.4.15",
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3"
   }

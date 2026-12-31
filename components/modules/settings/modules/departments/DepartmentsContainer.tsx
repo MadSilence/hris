@@ -34,6 +34,7 @@ import {
 } from "@/components/ui/SettingsSheet";
 import { useRefreshUnits } from "@/components/modules/settings/shared/unitLifecycle";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
 import type { UnitRestoreConsequences } from "@/models/archive";
@@ -65,7 +66,7 @@ export default function DepartmentsContainer() {
   const columns = useDepartmentColumns();
   const [query, setQuery] = React.useState("");
   const [folds, setFolds] = React.useState<ReadonlySet<string> | null>(null);
-  const [showingArchived, setShowingArchived] = React.useState(false);
+  const [showingArchived, setShowingArchived] = useArchivedView();
   const archivedColumns = useArchivedColumns();
   const refresh = useRefreshUnits("departments");
   const unarchive = useUnarchiveWithUndo<UnitRestoreConsequences>({
@@ -190,7 +191,7 @@ export default function DepartmentsContainer() {
           }
           tools={
             <>
-              <ArchivedToggle count={gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
+              <ArchivedToggle count={tree.data && gone.length} showingArchived={showingArchived} onChange={setShowingArchived} />
               {canEdit && live.length > 0 && !showingArchived && (
                 <Button type="button" size="sm" variant="secondary" onClick={() => { setQuery(""); setEditing(true); }}>
                   <Icon icon={PencilEdit02Icon} size="sm" />

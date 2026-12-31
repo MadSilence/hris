@@ -614,7 +614,8 @@
         "profileFields": "Profile fields",
         "people": "People",
         "documents": "Documents",
-        "trash": "Trash"
+        "trash": "Trash",
+        "archived": "Archived"
       },
       "open": "{page, select, role {Open the {name} role} person {Open {name}’s profile} myTimeOff {Open my time off} settings {Open Settings} other {Open {name}}}"
     },

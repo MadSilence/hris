@@ -11,6 +11,7 @@ import { MovingBlock } from "@/components/ui/ListMotion";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
 import {
@@ -38,7 +39,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     manage: useCanAccess("PEOPLE.LIFECYCLE_TEMPLATES", "MANAGE"),
   };
   const [query, setQuery] = React.useState("");
-  const [showArchived, setShowArchived] = React.useState(false);
+  const [showArchived, setShowArchived] = useArchivedView();
   const [confirm, setConfirm] = React.useState<{ kind: "delete" | "duplicate"; template: TemplateSummary } | null>(null);
 
   const unarchive = useUnarchiveWithUndo({ kind: "PROCESS_TEMPLATE_UNARCHIVE", resource: "lifecycle/templates", invalidate });
@@ -115,7 +116,7 @@ export const TemplatesTab: React.FC<{ templates: Query }> = ({ templates }) => {
     <div className="flex flex-col gap-5">
       <div className="flex items-center justify-between gap-4">
         <SearchBox searchIn="templates" value={query} onChange={setQuery} size="md" />
-        <ArchivedToggle count={archivedCount} showingArchived={showArchived} onChange={setShowArchived} />
+        <ArchivedToggle count={templates.data && archivedCount} showingArchived={showArchived} onChange={setShowArchived} />
       </div>
       {body}
 

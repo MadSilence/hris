@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { Illustration } from "@/components/illustrations";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { useAssistant, useAssistantShown, type AttachedFile } from "@/components/modules/assistant";
 import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
 import { SettingsCell, SettingsList, SettingsPage, SettingsRow, SettingsSheet } from "@/components/ui/SettingsSheet";
@@ -84,7 +85,7 @@ export const DocumentTemplatesContainer: React.FC = () => {
   const invalidate = useInvalidateTemplates();
   const whoSigns = useWhoSigns();
   const [query, setQuery] = React.useState("");
-  const [showingArchived, setShowingArchived] = React.useState(false);
+  const [showingArchived, setShowingArchived] = useArchivedView();
   const [creating, setCreating] = React.useState(false);
   const [adding, setAdding] = React.useState<{ description: string; failed: boolean } | null>(null);
   const [importing, setImporting] = React.useState(false);
@@ -250,7 +251,7 @@ export const DocumentTemplatesContainer: React.FC = () => {
         find={t("find")}
         query={query}
         onQuery={setQuery}
-        tools={<ArchivedToggle count={archivedCount} showingArchived={showingArchived} onChange={setShowingArchived} />}
+        tools={<ArchivedToggle count={archived.data && archivedCount} showingArchived={showingArchived} onChange={setShowingArchived} />}
         columns={columns}
         loading={showingArchived ? archived.isLoading : live.isLoading}
         endWidth={showingArchived ? "96px" : undefined}

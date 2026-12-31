@@ -6,6 +6,7 @@ import { useCanAccess, useInvalidateAccessQuery } from "@/components/auth/useAcc
 import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
+import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { PersonFace } from "@/components/ui/PersonLine";
 import { SettingsCell, SettingsList, SettingsRow } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
@@ -25,7 +26,7 @@ export const RolesList: React.FC<{ roles: Role[] }> = ({ roles }) => {
   const { mayChange } = useRoleRights();
   const about = useRoleAbout();
   const [query, setQuery] = React.useState("");
-  const [showingArchived, setShowingArchived] = React.useState(false);
+  const [showingArchived, setShowingArchived] = useArchivedView();
   const archivedColumns = useArchivedColumns();
   const invalidateRoles = useInvalidateRolesQuery();
   const invalidateOwnAccess = useInvalidateAccessQuery();
