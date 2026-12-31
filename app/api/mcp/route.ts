@@ -1,4 +1,4 @@
-import { answerMcp, bearerFor, CLIENT_CORS, doorCompany, notFound, unauthorized, unparsable } from "@/api/modules/oauth";
+import { CLIENT_CORS, doorCompany, doorsHere, notFound, openMcpDoor } from "@/api/modules/oauth";
 
 /**
  * `/api/mcp` — the MCP door of a company. Bare by design: it reads no cookie, only
@@ -9,23 +9,17 @@ export async function POST(request: Request): Promise<Response> {
   if (!company) return notFound();
   // No Origin check: the door reads no cookie, so a page on another origin has nothing of the visitor's to use — the
   // Bearer is the credential (the transport spec's DNS-rebinding rule is about a server on the caller's own machine).
-  const bearer = bearerFor(request.headers.get("authorization"), company.origin);
-  if ("problem" in bearer) return unauthorized(company.origin, bearer.problem);
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return unparsable();
-  }
-  return answerMcp(body, bearer.token, company.origin);
+  return openMcpDoor(request, company.origin);
 }
 
 /** Stateless: no stream to open and no session to end. */
 export function GET(): Response {
+  if (!doorsHere()) return notFound();
   return new Response(null, { status: 405, headers: { ...CLIENT_CORS, Allow: "POST, OPTIONS" } });
 }
 
 export function DELETE(): Response {
+  if (!doorsHere()) return notFound();
   return new Response(null, { status: 405, headers: { ...CLIENT_CORS, Allow: "POST, OPTIONS" } });
 }
 
