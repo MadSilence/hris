@@ -120,10 +120,3 @@ export const pillBox = (
 
 /** A part of one day off: the person is in that same day, so there is no day they are "back". */
 export const isPartDayLeave = (span: LeaveSpan): boolean => span.start === span.end && hasPart(span);
-
-/** The day a person is back: the same day when the leave ends on a first half or takes some hours, else the next working day. */
-export const backAfter = (
-  span: Pick<LeaveSpan, "end" | "endPart">,
-  nextWorkingDay: (endISO: string) => string,
-): string =>
-  span.endPart === TimeOffDayPart.FirstHalf || span.endPart === TimeOffDayPart.Hours ? span.end : nextWorkingDay(span.end);

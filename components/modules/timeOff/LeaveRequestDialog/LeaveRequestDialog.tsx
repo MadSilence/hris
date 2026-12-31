@@ -27,13 +27,13 @@ import { busySpells } from "@/components/modules/timeOff/lib/busyDays";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { cn } from "@/lib/cn";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
+import { nonWorkingDayTest, expandSpanToDays } from "@/components/modules/calendar/lib/dateRange";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { fallbackErrorMessage, messageForError } from "@/lib/errors/errorMessages";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { TimeOffDecisionContext, TimeOffPolicy } from "@/models/timeOff";
 import { TimeOffRequestStatus, type TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { nonWorkingDayTest, expandSpanToDays } from "@/components/modules/calendar/lib/dateRange";
 import { useUserPublicHolidays } from "@/components/modules/calendar/hooks/useUserPublicHolidays";
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { useTimeOffPolicies } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/hooks/useTimeOffPolicies";
@@ -48,7 +48,6 @@ import { useDecideCancellation } from "@/components/modules/timeOff/requests/hoo
 import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
 import { DecideAnywayControls } from "@/components/modules/timeOff/DecideAnywayControls";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
-import { backOn } from "@/components/modules/timeOff/lib/leaveDays";
 import { balanceUnit, lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { timeOffDecisionQueryKey, useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { LeaveBalanceRow, SplitBalanceRow } from "@/components/modules/timeOff/LeaveBalanceRow";
@@ -58,7 +57,7 @@ import { CancelLeaveRequestDialog } from "@/components/modules/timeOff/CancelLea
 import { useCancelOwnRequest } from "@/components/modules/timeOff/lib/useCancelOwnRequest";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { isOverdueRequest } from "@/components/modules/timeOff/lib/overdue";
-import { backAfter, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
+import { isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { displayName, givenName, initialsOf } from "@/models/user/personName";
 
 type StatusKey = "status.pending" | "status.approved" | "status.cancellationPending" | "status.rejected" | "status.cancelled";
@@ -237,8 +236,6 @@ const LeaveRequestBody: React.FC<{
     start: request.startDate, end: request.endDate, startPart: request.startPart, endPart: request.endPart,
     fromHour: request.fromHour, toHour: request.toHour,
   };
-  // A leave ending on a first half is back the same day.
-  const back = backAfter(spanOf(request), (endISO) => backOn(endISO, isNonWorking, holidays));
   const unlimited = policy?.unlimitedQuota ?? false;
   // A chain of several, as an approver sees it, takes the status block's place.
   const showsSteps = !own && pending && steps.length > 1;
@@ -507,9 +504,9 @@ const LeaveRequestBody: React.FC<{
       <DialogTitle className="mt-6 font-heading text-leave-dates text-primary">
         {spanText(spanOf(request), { weekday: true })}
       </DialogTitle>
-      {isPartDayLeave(spanOf(request)) ? null : (
+      {!request.backOn || isPartDayLeave(spanOf(request)) ? null : (
         <p className="mt-1 text-card-title font-normal text-secondary">
-          {t("full.backOn", { date: shortDates.date(back, { weekday: true }) })}
+          {t("full.backOn", { date: shortDates.date(request.backOn, { weekday: true }) })}
         </p>
       )}
 

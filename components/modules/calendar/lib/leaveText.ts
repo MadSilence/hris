@@ -1,8 +1,7 @@
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
-import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
 import { daysBetween } from "@/components/modules/calendar/lib/boardGeometry";
-import { backAfter, hoursOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
+import { hoursOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
 import { compareNames } from "@/lib/compareNames";
 
 /**
@@ -24,13 +23,6 @@ export const requestSpan = (a: CompanyCalendarAbsence): LeaveSpan & { start: str
   ...hoursOf(a),
 });
 
-/** The first working day after the leave — "back Mon 23 Nov". Holidays are not skipped: the board says "back", not "at work". */
-export const backDay = (endISO: string, isNonWorkingDay: (d: Date) => boolean): string => {
-  let day = addDays(new Date(`${endISO}T00:00:00`), 1);
-  for (let i = 0; i < 7 && isNonWorkingDay(day); i += 1) day = addDays(day, 1);
-  return toISO(day);
-};
-
 /** Two weeks or more: the pill says where it ends ("Parental leave · back Mon 4 Jan"), not how long it is. */
 export const LONG_LEAVE_DAYS = 14;
 export const isLongLeave = (a: CompanyCalendarAbsence): boolean => {
@@ -45,14 +37,9 @@ export type PillSuffix =
   | ({ kind: "dates" } & LeaveSpan)
   | { kind: "none" };
 
-export const pillSuffix = (
-  a: CompanyCalendarAbsence,
-  scale: "month" | "week",
-  isNonWorkingDay: (d: Date) => boolean,
-): PillSuffix => {
-  const span = requestSpan(a);
-  if (isLongLeave(a)) return { kind: "back", date: backAfter(span, (endISO) => backDay(endISO, isNonWorkingDay)) };
-  if (scale === "week") return { kind: "dates", ...span };
+export const pillSuffix = (a: CompanyCalendarAbsence, scale: "month" | "week"): PillSuffix => {
+  if (a.backOn && isLongLeave(a)) return { kind: "back", date: a.backOn };
+  if (scale === "week") return { kind: "dates", ...requestSpan(a) };
   if (a.amount !== undefined && a.amount !== null) return { kind: "amount", amount: a.amount, unit: a.unit ?? "DAYS" };
   return { kind: "none" };
 };

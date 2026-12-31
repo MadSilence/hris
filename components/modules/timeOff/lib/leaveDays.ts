@@ -1,4 +1,4 @@
-import { dateToISO, isoToDate, partsToISO } from "@/lib/date";
+import { isoToDate, partsToISO } from "@/lib/date";
 import type { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 
 /** Day arithmetic the time off screens share. Local dates only, as `lib/date` writes them. */
@@ -46,20 +46,6 @@ export const monthWeeks = (year: number, month: number, weekStartsOn: number): M
 /** Whether an ISO day falls inside a range, ends included. */
 export const inRange = (iso: string, range: Pick<DayRange, "start" | "end"> | null | undefined) =>
   Boolean(range && iso >= range.start && iso <= range.end);
-
-/** The first working, non-holiday day after `endISO`. Gives up after a year. */
-export const backOn = (
-  endISO: string,
-  isNonWorking: (d: Date) => boolean,
-  holidays: ReadonlySet<string> = new Set(),
-): string => {
-  const d = isoToDate(endISO);
-  for (let i = 0; i < 366; i++) {
-    d.setDate(d.getDate() + 1);
-    if (!isNonWorking(d) && !holidays.has(dateToISO(d))) return dateToISO(d);
-  }
-  return dateToISO(d);
-};
 
 /** Every month a range touches, as `{ year, month }`, in order. */
 export const monthsOf = (range: DayRange): { year: number; month: number }[] => {
