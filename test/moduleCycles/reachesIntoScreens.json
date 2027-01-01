@@ -1,0 +1,11 @@
+[
+  "components/audience/assignment/AssignPeopleModal.tsx -> automations",
+  "components/audience/assignment/history/AssignmentHistory.tsx -> automations",
+  "components/audience/assignment/provenance/ProvenanceMarker.tsx -> automations",
+  "components/auth/WithheldPageMark.tsx -> auth",
+  "components/layout/Sidebar/Sidebar.tsx -> hints",
+  "components/ui/SavedViews/ViewsRow.tsx -> hints",
+  "components/ui/SelectionBar/SelectionBar.tsx -> hints",
+  "lib/feedback/holdWithUndo.tsx -> heldActions",
+  "models/attribute/objectValueSummary.ts -> salary"
+]
