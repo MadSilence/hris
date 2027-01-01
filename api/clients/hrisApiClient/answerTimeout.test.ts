@@ -3,7 +3,7 @@ import { HrisApiClient } from "./hrisApiClient";
 import { RequestTimeoutError } from "@/components/clients/exceptions";
 
 jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Map() }));
-jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://api.test/issuer" } } }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { backendUrl: "http://api.test" } }));
 
 afterEach(() => jest.useRealTimers());
 

@@ -2,7 +2,7 @@
 import { GET } from "./route";
 
 jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "tok" }) }), headers: async () => new Map() }));
-jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://inner.api/issuer" } } }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { backendUrl: "http://inner.api" } }));
 
 const fetchMock = jest.fn();
 beforeEach(() => {

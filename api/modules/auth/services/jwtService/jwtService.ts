@@ -62,7 +62,7 @@ export class JwtService {
       }
 
       throw new SigningKeyUnavailableError(
-        `Cannot read the signing key from ${publicConfig.auth.issuerUri} — is the backend running?`,
+        `Cannot read the signing key from ${publicConfig.auth.jwksUri} — is the backend running?`,
         e,
       );
     }
