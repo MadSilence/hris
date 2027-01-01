@@ -24,7 +24,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess, isSystemOwner, ResourceCode, type AccessAction } from "@/models/access";
-import { canSeeSettingsItem, settingsGroups } from "@/components/modules/settings/config/settings.config";
+import { canSeeSettingsItem, settingsGroups } from "@/config/settingsMenu";
 import { Toaster } from "@/components/desact/sonner";
 import { showError } from "@/lib/errors/errorToast";
 import CurrentUserProvider, { useCurrentUser, } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";

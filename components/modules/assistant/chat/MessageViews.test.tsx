@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { NoddoMessage } from "./MessageViews";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/dashboard" }));
 jest.mock("../actions", () => ({ applyProposalAction: jest.fn(), dismissProposalAction: jest.fn() }));

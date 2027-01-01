@@ -1,4 +1,4 @@
-import type { AttachedFile } from "../model/types";
+import type { AttachedFile } from "@/models/assistant";
 
 /** Questions whose files are held at once: a file's text can be long, and only recent questions are asked again. */
 const HELD = 20;

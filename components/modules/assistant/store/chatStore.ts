@@ -1,5 +1,5 @@
 import { newId } from "@/lib/newId";
-import type { AnswerBlock, Chat, ChatFolder, ChatMessage, ChatOrigin } from "../model/types";
+import type { AnswerBlock, Chat, ChatFolder, ChatMessage, ChatOrigin } from "@/models/assistant";
 import { isUuid } from "@/lib/isUuid";
 
 /**

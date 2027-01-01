@@ -3,7 +3,7 @@ import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 import { accessOf, givesProblem, gridChanges, whoKey, withGives, type GridGive } from "@/api/modules/roles/access/roleGrid";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { permissionsOf, swapTeams, type AccessDraft } from "@/components/modules/settings/modules/roles/grid/draft";
+import { permissionsOf, swapTeams, type AccessDraft } from "@/models/role/grid/draft";
 import { canAccess } from "@/models/access";
 import { phrase, type Words } from "@/models/proposals/proposalWords";
 import type { Role, RoleLock } from "@/models/role/Role";

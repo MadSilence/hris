@@ -22,7 +22,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
-import type { ChatOrigin } from "../model/types";
+import type { ChatOrigin } from "@/models/assistant";
 
 /** The sidebar's icon for each tab, so a chat shows where it was started. */
 const ICONS: Record<ChatOrigin, Parameters<typeof Icon>[0]["icon"]> = {

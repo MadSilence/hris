@@ -3,7 +3,7 @@ import { parseFilter } from "@/api/modules/operations/read/searchPeople";
 import { NOT_VISIBLE } from "@/api/modules/operations/operation";
 import type { OperationAnswers } from "@/api/modules/operations/answers";
 import { WITHHELD } from "@/api/modules/operations/healthScope";
-import { settingsGroups } from "@/components/modules/settings/config/settings.config";
+import { settingsGroups } from "@/config/settingsMenu";
 import type {
   ChangeRow,
   ChartPoint,
@@ -19,7 +19,7 @@ import type {
   TaskRow,
   TeamRow,
   WaitingRow,
-} from "@/components/modules/assistant/model/blocks";
+} from "@/models/assistant";
 
 /**
  * The answer's blocks. The model only picks — which results, which rows, which page, which choices — through the

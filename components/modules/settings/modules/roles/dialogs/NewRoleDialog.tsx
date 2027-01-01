@@ -8,13 +8,13 @@ import { StartCard, StartCards, StartWindow } from "@/components/ui/StartWindow"
 import { freeCopyName } from "@/lib/copyName";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
-import { effectiveIn } from "../grid/draft";
-import { columnsOf, GRID_ROWS, levelsIn, type LevelId, type PlainColumn, type RowId } from "../grid/rows";
+import { effectiveIn } from "@/models/role/grid/draft";
+import { columnsOf, GRID_ROWS, levelsIn, type LevelId, type PlainColumn, type RowId } from "@/models/role/grid/rows";
 import { useGridWords } from "../grid/useGridWords";
 import { useCreateRoleAction } from "../hooks/Role/useCreateRoleAction/useCreateRoleAction";
 import { useDuplicateRoleAction } from "../hooks/Role/useDuplicateRoleAction/useDuplicateRoleAction";
 import { useRoleAccessGrid, type RoleGrid } from "../page/useRoleGrid";
-import type { AccessDraft } from "../grid/draft";
+import type { AccessDraft } from "@/models/role/grid/draft";
 import { rolesInOrder } from "../utils/roleOrder";
 
 /** How many things a card says a role gives. */

@@ -1,4 +1,4 @@
-import type { AttachedFile } from "../model/types";
+import type { AttachedFile } from "@/models/assistant";
 
 /** What one file may carry into a question; the server refuses more. */
 export const MAX_ATTACHED_CHARS = 60_000;

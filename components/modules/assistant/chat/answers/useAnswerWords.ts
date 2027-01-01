@@ -7,7 +7,7 @@ import { useNumberFormat } from "@/lib/figureFormat";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { labelOfChange } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
-import type { ChangeRow, DataBlock, FigureStyle, Place, RowValue, TableCell } from "../../model/blocks";
+import type { ChangeRow, DataBlock, FigureStyle, Place, RowValue, TableCell } from "@/models/assistant";
 
 type PageBlock = Extract<DataBlock, { kind: "page" }>;
 

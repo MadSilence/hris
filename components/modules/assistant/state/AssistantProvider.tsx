@@ -4,7 +4,7 @@ import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useTopDialog } from "@/components/desact/beside-dialogs";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import type { AttachedFile, ChatContext, ChatOrigin, SelectionNoun } from "../model/types";
+import type { AttachedFile, ChatContext, ChatOrigin, SelectionNoun } from "@/models/assistant";
 import { type ChatState, type ChatStore } from "../store/chatStore";
 import { chatStoreFor } from "../store/chatStoreFor";
 import { isChatScreen, originOf } from "./pageContext";

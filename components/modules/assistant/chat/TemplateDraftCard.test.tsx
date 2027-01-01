@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { TemplateDraftCard } from "./TemplateDraftCard";
 
 const push = jest.fn();

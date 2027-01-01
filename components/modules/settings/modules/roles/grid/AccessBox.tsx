@@ -3,9 +3,9 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { BoxMenu, type BoxCheck } from "./BoxMenu";
-import { addsIn, changedIn, effectiveIn, everyoneIn, floorIn, mutedIn, pickBox, setMuted, type AccessDraft } from "./draft";
+import { addsIn, changedIn, effectiveIn, everyoneIn, floorIn, mutedIn, pickBox, setMuted, type AccessDraft } from "@/models/role/grid/draft";
 import { GridBox } from "./GridBox";
-import { levelsIn, MUTE_KINDS, type GridRow, type PlainColumn } from "./rows";
+import { levelsIn, MUTE_KINDS, type GridRow, type PlainColumn } from "@/models/role/grid/rows";
 import { useGridWords } from "./useGridWords";
 
 type Props = {

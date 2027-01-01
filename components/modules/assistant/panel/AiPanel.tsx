@@ -14,7 +14,7 @@ import { ChatThread } from "../chat/ChatThread";
 import { useContextLabel } from "../chat/contextWords";
 import { ChatTitle } from "../chat/ChatTitle";
 import { LimitNote } from "../chat/answers";
-import type { AttachedFile } from "../model/types";
+import type { AttachedFile } from "@/models/assistant";
 import { NewChatIntro } from "./NewChatIntro";
 import { YourChatsPopover } from "./YourChatsPopover";
 

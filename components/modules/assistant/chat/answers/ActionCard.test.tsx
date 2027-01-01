@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import type { AnswerBlock } from "../../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { readReportDraft } from "@/lib/reportDraftHandoff";
 import { ActionCard } from "./ActionCard";
 

@@ -4,7 +4,7 @@ import * as React from "react";
 import type { RoleDraft } from "@/api/modules/operations/propose/draftRole";
 import type { RolePermissionsDTO, UpdateRolePermissionsRequest } from "@/api/modules/roles/dto/RolePermissionsDTO";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { permissionsOf, type AccessDraft } from "../grid/draft";
+import { permissionsOf, type AccessDraft } from "@/models/role/grid/draft";
 import { useCreateRoleAction } from "../hooks/Role/useCreateRoleAction/useCreateRoleAction";
 import { useDuplicateRoleAction } from "../hooks/Role/useDuplicateRoleAction/useDuplicateRoleAction";
 import { useInvalidateRolesQuery } from "../hooks/useRoles";

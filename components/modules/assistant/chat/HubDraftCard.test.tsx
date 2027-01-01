@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { takePostDraft } from "@/components/modules/hub/manage/posts/postDraftHandoff";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { HubDraftCard } from "./HubDraftCard";
 
 const push = jest.fn();

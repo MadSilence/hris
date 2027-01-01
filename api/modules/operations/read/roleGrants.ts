@@ -1,6 +1,6 @@
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { GRID_ROWS } from "@/components/modules/settings/modules/roles/grid/rows";
+import { GRID_ROWS } from "@/models/role/grid/rows";
 import { catalogueFor } from "@/i18n/catalogue";
 import { RESOURCE_DEFINITIONS } from "@/models/access/resourceRegistry";
 import { ACCESS_ACTIONS } from "@/models/access/AccessAction";

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { AgentChannel, AgentDraft } from "../model/types";
+import type { AgentChannel, AgentDraft } from "@/models/assistant";
 import { newId } from "@/lib/newId";
 import { useAssistant } from "../state/AssistantProvider";
 

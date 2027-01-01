@@ -1,5 +1,5 @@
 import type { Editor } from "@tiptap/core";
-import { newBlockId, parseDoc, type DocNode } from "@/components/modules/hub/document";
+import { newBlockId, parseDoc, type DocNode } from "@/models/hub";
 import { BLANK, FIELD, FILL_IN } from "./templateText";
 
 export type BlankPlace = {

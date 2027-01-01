@@ -1,5 +1,4 @@
-import type { AccessCheck, EffectiveAccess } from "@/models/access";
-import { EXPORT_GRANTS, holdsAny, IMPORT_GRANTS } from "./rights";
+import { type AccessCheck, type EffectiveAccess, EXPORT_GRANTS, holdsAny, IMPORT_GRANTS } from "@/models/access";
 
 /** What the server asks for each part of a company export; two rights are both needed. */
 const EXPORT_PARTS: Record<string, string[]> = {

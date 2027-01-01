@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { ChartPoint } from "../../model/blocks";
+import type { ChartPoint } from "@/models/assistant";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
 import { formatPercent } from "@/lib/formatPercent";

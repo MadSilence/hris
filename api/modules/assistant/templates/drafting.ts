@@ -1,5 +1,5 @@
 import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
-import type { DocNode } from "@/components/modules/hub/document";
+import type { DocNode } from "@/models/hub";
 import type { TemplateSigner } from "@/models/documentTemplates";
 import { cachedSystem, todayLine, type DraftCall } from "../draftWithRepair";
 import { meteredCall, streamed } from "../modelCall";

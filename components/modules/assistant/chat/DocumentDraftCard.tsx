@@ -7,14 +7,14 @@ import { File02Icon } from "@hugeicons/core-free-icons";
 import { Badge } from "@/components/desact/badge";
 import { Icon } from "@/components/desact/icon";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { parseDoc, type DocNode } from "@/components/modules/hub/document";
+import { parseDoc, type DocNode } from "@/models/hub";
 import { createDraftedTemplateAction } from "@/components/modules/settings/modules/documentTemplates/actions";
 import { useDocumentTemplate, useFieldLabel, useInvalidateTemplates } from "@/components/modules/settings/modules/documentTemplates/hooks";
 import { templateHref } from "@/components/modules/settings/modules/documentTemplates/shared";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DraftCard } from "./DraftCard";
 
 type DocumentBlock = Extract<AnswerBlock, { kind: "documentDraft" }>;

@@ -6,7 +6,7 @@ import { Download04Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { SettingsPage, SettingsTabs } from "@/components/ui/SettingsSheet";
-import { EXPORT_GRANTS, holdsAny, IMPORT_GRANTS } from "./rights";
+import { EXPORT_GRANTS, holdsAny, IMPORT_GRANTS } from "@/models/access";
 
 type Tab = "import" | "export";
 

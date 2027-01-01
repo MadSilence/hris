@@ -15,6 +15,5 @@ export { AgentDraftCard, KindMark } from "./chat/AgentDraftCard";
 export { useContextLabel, useIdeas, usePageName } from "./chat/contextWords";
 export { byNewest, titleFrom } from "./store/chatStore";
 export { originOf, isChatScreen } from "./state/pageContext";
-export type * from "./model/types";
 export { ChatScreen } from "./chatScreen/ChatScreen";
 export { useAgents, type LocalAgent, type AgentFeedLine } from "./store/agentStore";

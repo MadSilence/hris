@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { cn } from "@/lib/cn";
-import type { Chat, ChatOrigin } from "../model/types";
+import type { Chat, ChatOrigin } from "@/models/assistant";
 import { byNewest } from "../store/chatStore";
 import { useChatState } from "../state/AssistantProvider";
 import { useChatDay } from "../state/useChatDay";

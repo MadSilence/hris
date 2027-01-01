@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import type { ChatMessage } from "../model/types";
+import type { ChatMessage } from "@/models/assistant";
 import { useAssistant, useChatState } from "./AssistantProvider";
 
 /** One line of the chat an editor was opened from, as the editor replays it above "Opened from Chat". */

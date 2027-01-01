@@ -10,7 +10,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { NotFoundPage } from "@/components/feedback/NotFoundPage";
 import { Illustration } from "@/components/illustrations";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
-import { canSeeSettingsItem, settingsGroups } from "@/components/modules/settings/config/settings.config";
+import { canSeeSettingsItem, settingsGroups } from "@/config/settingsMenu";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
 import { findSettings, matchAt, type SettingsFind } from "@/components/modules/settings/utils/findSettings";
 import { canAccess } from "@/models/access";

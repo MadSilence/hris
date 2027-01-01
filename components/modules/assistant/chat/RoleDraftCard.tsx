@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { roleDraftHref } from "@/components/modules/settings/modules/roles/page/roleDraftHandoff";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DismissedDraft, DraftCard } from "./DraftCard";
 
 type RoleBlock = Extract<AnswerBlock, { kind: "roleDraft" }>;

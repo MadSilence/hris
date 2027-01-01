@@ -15,7 +15,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { AccessGrid } from "../grid/AccessGrid";
 import { accessChanges } from "../grid/changes";
-import { countChanges, draftOf, type AccessDraft } from "../grid/draft";
+import { countChanges, draftOf, type AccessDraft } from "@/models/role/grid/draft";
 import { GridSkeleton } from "../grid/GridSkeleton";
 import { ReviewDialog } from "../grid/ReviewDialog";
 import { useGridWords } from "../grid/useGridWords";

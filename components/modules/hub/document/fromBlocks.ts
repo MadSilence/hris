@@ -1,5 +1,5 @@
 import type { HubDraftBlock } from "@/api/modules/operations/propose/draftHub";
-import { newBlockId, serializeDoc, type DocNode } from "./doc";
+import { newBlockId, serializeDoc, type DocNode } from "@/models/hub";
 
 const paragraph = (text: string): DocNode => ({ type: "paragraph", content: [{ type: "text", text }] });
 

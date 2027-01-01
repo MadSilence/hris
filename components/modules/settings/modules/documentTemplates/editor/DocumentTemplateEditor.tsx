@@ -16,7 +16,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
 import { NotFoundError } from "@/lib/errors/exceptions";
 import { useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
-import { newBlockId, parseDoc } from "@/components/modules/hub/document";
+import { newBlockId, parseDoc } from "@/models/hub";
 import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
 import { saveResponse } from "@/components/ui/ExportDataModal/triggerExportDownload";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";

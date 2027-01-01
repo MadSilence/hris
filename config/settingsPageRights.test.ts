@@ -1,7 +1,7 @@
 import fs from "fs";
 import path from "path";
 import ts from "typescript";
-import { settingsGroups, type SettingsMenuEntry } from "./settings.config";
+import { settingsGroups, type SettingsMenuEntry } from "./settingsMenu";
 
 const APP = path.join(process.cwd(), "app/(app)");
 

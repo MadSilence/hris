@@ -3,9 +3,19 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { ApiError } from "@/lib/errors/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
-import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
-import { draftCard, introOf, type IntroWord } from "../model/draftKinds";
-import type { ChatEvent, ProposalEvent, StopReason } from "../model/events";
+import {
+  type AnswerBlock,
+  type AttachedFile,
+  type ChangeVerb,
+  type ChatContext,
+  type ChatMessage,
+  draftCard,
+  introOf,
+  type IntroWord,
+  type ChatEvent,
+  type ProposalEvent,
+  type StopReason,
+} from "@/models/assistant";
 import type { ProposalChange, ProposalNote } from "@/api/modules/proposals/dto";
 import { asWords } from "@/models/proposals/proposalWords";
 

@@ -10,9 +10,9 @@ import type { Role } from "@/models/role/Role";
 import type { FieldDTO } from "@/models/user/fields";
 import { countFieldChanges, fieldChanges, fieldSections, fullFieldDraft } from "../fields/fieldGrid";
 import { accessChanges } from "../grid/changes";
-import { countChanges, draftOf, fullDraft, permissionsOf, sameDraft, swapTeams, type AccessDraft } from "../grid/draft";
+import { countChanges, draftOf, fullDraft, permissionsOf, sameDraft, swapTeams, type AccessDraft } from "@/models/role/grid/draft";
 import type { ReviewLine } from "../grid/ReviewDialog";
-import type { LevelId } from "../grid/rows";
+import type { LevelId } from "@/models/role/grid/rows";
 import { useGridWords } from "../grid/useGridWords";
 import { useGrantsDraft } from "./useGrantsDraft";
 

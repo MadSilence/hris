@@ -1,4 +1,5 @@
-import { canAccess, type AccessCheck, type EffectiveAccess } from "@/models/access";
+import { canAccess, type AccessCheck } from "./canAccess";
+import type { EffectiveAccess } from "./EffectiveAccess";
 
 /** A right, or several that are needed together. */
 export type Grant = AccessCheck | AccessCheck[];

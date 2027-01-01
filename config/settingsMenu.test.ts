@@ -1,5 +1,5 @@
 import type { EffectiveAccess, ResourceAccess, ResourceCode } from "@/models/access";
-import { canSeeSettingsItem, settingsGroups } from "@/components/modules/settings/config/settings.config";
+import { canSeeSettingsItem, settingsGroups } from "@/config/settingsMenu";
 import { buildSearchPages } from "@/components/modules/search/utils/searchPages";
 
 type Grants = Partial<Record<ResourceCode, ResourceAccess>>;

@@ -6,7 +6,7 @@ import {
   settingsGroups,
   type SettingsMenuGroupKey,
   type SettingsMenuItemKey,
-} from "@/components/modules/settings/config/settings.config";
+} from "@/config/settingsMenu";
 import { compareNames } from "@/lib/compareNames";
 import { PAGE_WORDS, splitWords, type PageWordsKey } from "@/lib/pageWords";
 

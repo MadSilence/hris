@@ -2,7 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import type { ChatContext, ChatOrigin } from "../model/types";
+import type { ChatContext, ChatOrigin } from "@/models/assistant";
 
 const PAGES: ChatOrigin[] = [
   "chat", "home", "people", "profile", "calendar", "attendance", "salary", "documents",

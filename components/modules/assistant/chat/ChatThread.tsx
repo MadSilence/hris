@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowDown02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
-import type { AnswerBlock, Chat } from "../model/types";
+import type { AnswerBlock, Chat } from "@/models/assistant";
 import { useAssistant } from "../state/AssistantProvider";
 import { MeBubble, MoveLine, NoddoMessage, WorkingView } from "./MessageViews";
 import { usePageName } from "./contextWords";

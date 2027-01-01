@@ -1,5 +1,5 @@
 import { createChatStore, LEGACY_KEY_PREFIX, SAVE_DELAY_MS, type ChatRemote, type ChatState } from "./chatStore";
-import type { Chat, ChatFolder } from "../model/types";
+import type { Chat, ChatFolder } from "@/models/assistant";
 
 const UUID_A = "0b6f2a1e-1c2d-4e5f-8a9b-0c1d2e3f4a5b";
 

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEditor, type Editor } from "@tiptap/react";
 import type { AnyExtension } from "@tiptap/core";
 import { useTranslations } from "next-intl";
-import { serializeDoc, withBlockIds, type DocNode } from "@/components/modules/hub/document";
+import { serializeDoc, withBlockIds, type DocNode } from "@/models/hub";
 import { templateExtensions } from "./extensions";
 import { startingDoc } from "./templateText";
 

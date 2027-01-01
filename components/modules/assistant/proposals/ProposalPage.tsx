@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { refusalsOf, type ProposalDTO, type ProposalEdit } from "@/api/modules/proposals/dto";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { ActionCard } from "../chat/answers";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { proposalBlock } from "../seam/noddoAssistant";
 
 export type ProposalView = Pick<ProposalDTO, "id" | "origin" | "clientName" | "operation" | "preview" | "status" | "errorCode" | "expiresAt"> & {

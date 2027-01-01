@@ -15,8 +15,8 @@ import { ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
 import { postHref } from "@/lib/navigation/postLink";
-import { hubFileUrl, type Post } from "@/models/hub";
-import { HubDocumentView, isEmptyDoc, parseDoc } from "../document";
+import { hubFileUrl, type Post, isEmptyDoc, parseDoc } from "@/models/hub";
+import { HubDocumentView } from "../document";
 import { useHubPost } from "../hooks";
 import { HubState, PersonAvatar, SaveButton, useHubDates, useLoadingPhase } from "../shared";
 

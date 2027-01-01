@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { parseDoc } from "@/components/modules/hub/document";
+import { parseDoc } from "@/models/hub";
 import { showActionError, showError } from "@/lib/errors/errorToast";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 import type { ActionResult } from "@/lib/errors/withActionError";

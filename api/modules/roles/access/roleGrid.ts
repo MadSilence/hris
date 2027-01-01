@@ -1,9 +1,9 @@
 import {
   boxOf, changedIn, draftOf, effectiveIn, otherOf, pickBox, swapTeams, type AccessDraft, type Box,
-} from "@/components/modules/settings/modules/roles/grid/draft";
+} from "@/models/role/grid/draft";
 import {
   columnsOf, GRID_ROWS, levelsIn, type GridRow, type LevelId, type PlainColumn, type RowId,
-} from "@/components/modules/settings/modules/roles/grid/rows";
+} from "@/models/role/grid/rows";
 import { catalogueFor } from "@/i18n/catalogue";
 import type { Role } from "@/models/role/Role";
 import type { RolePermissionDTO } from "../dto/RolePermissionsDTO";

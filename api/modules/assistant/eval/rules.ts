@@ -1,4 +1,4 @@
-import type { DataBlock } from "@/components/modules/assistant/model/blocks";
+import type { DataBlock } from "@/models/assistant";
 import en from "@/messages/en";
 
 /** What one answer left behind, as the graders read it. */

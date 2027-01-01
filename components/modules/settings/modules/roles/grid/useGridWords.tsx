@@ -3,8 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { AccessChange, Who } from "./changes";
-import { mutedIn, type AccessDraft, type Box, type OtherPeople } from "./draft";
-import { levelsIn, MUTE_KINDS, type Column, type GridRow, type LevelId, type MuteKind, type PlainColumn, type RowId } from "./rows";
+import { mutedIn, type AccessDraft, type Box, type OtherPeople } from "@/models/role/grid/draft";
+import { levelsIn, MUTE_KINDS, type Column, type GridRow, type LevelId, type MuteKind, type PlainColumn, type RowId } from "@/models/role/grid/rows";
 
 const bold = (chunks: React.ReactNode) => <b className="font-semibold text-primary">{chunks}</b>;
 

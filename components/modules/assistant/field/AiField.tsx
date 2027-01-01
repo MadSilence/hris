@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { FieldError } from "@/components/desact/field-error";
 import { cn } from "@/lib/cn";
-import type { AttachedFile } from "../model/types";
+import type { AttachedFile } from "@/models/assistant";
 import { readAttachment } from "../chat/attachments";
 import { useVoice, VOICE_BAR_COUNT } from "./useVoice";
 

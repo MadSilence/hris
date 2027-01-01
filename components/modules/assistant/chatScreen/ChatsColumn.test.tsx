@@ -1,6 +1,6 @@
 import * as React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
-import type { Chat, ChatFolder } from "../model/types";
+import type { Chat, ChatFolder } from "@/models/assistant";
 import { ChatsColumn } from "./ChatsColumn";
 
 const folders: ChatFolder[] = [{ id: "f1", name: "New folder 1" }];

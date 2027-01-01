@@ -11,7 +11,7 @@ import { useAutomation, useInvalidateAutomations } from "@/components/modules/au
 import { STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
 import { useAutomationWords } from "@/components/modules/automations/settings";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DraftCard } from "./DraftCard";
 import { DraftMap } from "./DraftMap";
 

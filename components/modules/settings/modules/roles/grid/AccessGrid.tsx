@@ -10,10 +10,10 @@ import { useUserFields } from "@/components/hooks/useUserFields";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import type { Role } from "@/models/role/Role";
 import { AccessBox } from "./AccessBox";
-import { addsTo, changedIn, everyoneHasSome, otherOf, setOther, type AccessDraft } from "./draft";
+import { addsTo, changedIn, everyoneHasSome, otherOf, setOther, type AccessDraft } from "@/models/role/grid/draft";
 import { GridCell, GridFold, GridGroup, GridHead, GridKey, GridLine, GridSheet } from "./GridParts";
 import { OtherBox, OtherPeopleDialog } from "./OtherPeople";
-import { COLUMN_ICON, COLUMNS, columnsOf, GRID_ROWS, GROUP_ICON, GROUPS, type GridRow, type GroupId } from "./rows";
+import { COLUMN_ICON, COLUMNS, columnsOf, GRID_ROWS, GROUP_ICON, GROUPS, type GridRow, type GroupId } from "@/models/role/grid/rows";
 import { useFrozen } from "./useFrozen";
 import { useGridWords } from "./useGridWords";
 

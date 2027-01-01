@@ -1,4 +1,4 @@
-import { plainText, parseDoc } from "./doc";
+import { plainText, parseDoc } from "@/models/hub";
 import { hubBodyOf } from "./fromBlocks";
 
 describe("hubBodyOf", () => {

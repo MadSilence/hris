@@ -17,7 +17,7 @@ import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
-import type { AgentChannel, AnswerBlock } from "../model/types";
+import type { AgentChannel, AnswerBlock } from "@/models/assistant";
 import { CARD_FRAME } from "./cardFrame";
 import { useAgents } from "../store/agentStore";
 

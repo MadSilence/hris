@@ -1,4 +1,4 @@
-import type { ChatOrigin } from "../model/types";
+import type { ChatOrigin } from "@/models/assistant";
 
 /**
  * Which tab a page is, by its address — the chip's page, a new chat's origin and its ideas. The first prefix that

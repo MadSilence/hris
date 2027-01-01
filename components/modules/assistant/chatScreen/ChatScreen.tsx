@@ -29,7 +29,7 @@ import { greetingFor, hourInZone } from "@/lib/zonedTime";
 import { givenName } from "@/models/user/personName";
 import { cn } from "@/lib/cn";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import type { AttachedFile, Chat, ChatOrigin } from "../model/types";
+import type { AttachedFile, Chat, ChatOrigin } from "@/models/assistant";
 import { previewEnabled, type LimitReached } from "../seam/noddoAssistant";
 import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";

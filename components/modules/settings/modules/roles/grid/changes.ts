@@ -1,8 +1,8 @@
 import type { Messages } from "@/i18n/messages";
 import {
   changedIn, effectiveIn, mutedIn, otherOf, type AccessDraft, type Box,
-} from "./draft";
-import { columnsOf, GRID_ROWS, levelsIn, type LevelId, type MuteKind, type PlainColumn, type RowId } from "./rows";
+} from "@/models/role/grid/draft";
+import { columnsOf, GRID_ROWS, levelsIn, type LevelId, type MuteKind, type PlainColumn, type RowId } from "@/models/role/grid/rows";
 
 export type Who = keyof Messages["roles"]["review"]["who"];
 

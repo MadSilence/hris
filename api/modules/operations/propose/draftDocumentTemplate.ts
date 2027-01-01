@@ -3,7 +3,7 @@ import { changeTemplate, writeTemplate, type TemplateChange } from "@/api/module
 import { templateVocabulary } from "@/api/modules/assistant/templates/writing";
 import { currentTurn, type TurnScope } from "@/api/modules/assistant/turnScope";
 import { hrisApiDocumentTemplatesService } from "@/api/modules/documentTemplates/services";
-import { parseDoc, serializeDoc } from "@/components/modules/hub/document/doc";
+import { parseDoc, serializeDoc } from "@/models/hub";
 import type { TemplateSigner } from "@/models/documentTemplates";
 import { refused, type Operation, type OperationError } from "../operation";
 

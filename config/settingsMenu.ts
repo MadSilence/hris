@@ -1,5 +1,5 @@
 import type { Messages } from "@/i18n/messages";
-import { canAccess, type EffectiveAccess, type ResourceCode } from "@/models/access";
+import { canAccess, type EffectiveAccess, type ResourceCode, EXPORT_GRANTS, holdsAny, IMPORT_GRANTS, type Grant } from "@/models/access";
 import {
   ArrowDataTransferHorizontalIcon,
   Building03Icon,
@@ -13,7 +13,6 @@ import {
   WorkflowSquare03Icon,
 } from "@hugeicons/core-free-icons";
 import type { IconSvgElement } from "@/components/desact/icon";
-import { EXPORT_GRANTS, holdsAny, IMPORT_GRANTS, type Grant } from "@/components/modules/settings/modules/importExport/rights";
 
 
 /** A key of the settings menu in the `navigation` catalogue (`settingsMenu.items.*`, `settingsMenu.groups.*`). */

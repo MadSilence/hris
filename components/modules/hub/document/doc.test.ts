@@ -1,8 +1,7 @@
-import { isEmptyDoc, isSafeHref, parseDoc, withBlockIds, type DocNode } from "./doc";
 import { groupWaiting } from "../reader/ToAgreeContainer";
 import { pickCelebrations } from "../reader/CelebrationStrip";
 import { isInAppPath } from "@/components/modules/lifecycle/tasks/TaskMaterials";
-import type { AgreementRow } from "@/models/hub";
+import { type AgreementRow, isEmptyDoc, isSafeHref, parseDoc, withBlockIds, type DocNode } from "@/models/hub";
 import type { Celebration } from "@/models/home";
 import { partialMock } from "@/test/types";
 

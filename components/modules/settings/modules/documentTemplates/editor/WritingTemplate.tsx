@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/desact/skeleton";
 import SettingsTrail from "@/components/layout/SettingsTrail";
 import { useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
-import { withBlockIds } from "@/components/modules/hub/document";
+import { withBlockIds } from "@/models/hub";
 import type { DocumentTemplate } from "@/models/documentTemplates";
 import { TEMPLATES_HREF } from "../shared";
 import { useTemplateFields } from "../hooks";
