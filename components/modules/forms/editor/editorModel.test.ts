@@ -1,14 +1,17 @@
 import type { FormQuestion } from "@/models/forms";
 import {
+  addOption,
   backHref,
   conditionCandidates,
   duplicateQuestion,
+  emptyDraft,
   keepConditionsValid,
   moveQuestion,
   removeOption,
   removeQuestion,
   renameOption,
   restoreQuestion,
+  toWrite,
   withType,
 } from "./editorModel";
 
@@ -80,6 +83,39 @@ describe("options", () => {
     const list = [size(), q("x", { condition: { questionId: "size", answer: "M" } })];
     const typed = renameOption(renameOption(list, "size", 1, "Me"), "size", 1, "Medium");
     expect(conditionOf(typed, "x")).toEqual({ questionId: "size", answer: "Medium" });
+  });
+
+  describe("cleared to be written again", () => {
+    const waits = (answer = "M") => q("x", { condition: { questionId: "size", answer } });
+    const retype = (list: FormQuestion[], ...texts: string[]) => texts.reduce((qs, text) => renameOption(qs, "size", 1, text), list);
+
+    it("keeps the condition on it, and gives it the next text", () => {
+      const cleared = retype([size(), waits()], "");
+      expect(conditionOf(cleared, "x")).toMatchObject({ questionId: "size", answer: "" });
+      expect(conditionOf(retype(cleared, "Mi", "Middle"), "x")).toEqual({ questionId: "size", answer: "Middle" });
+    });
+
+    it("knows it among other empty options", () => {
+      const cleared = retype(addOption([size(), waits()], "size"), "");
+      expect(conditionOf(renameOption(cleared, "size", 2, "L"), "x")).toMatchObject({ answer: "" });
+      expect(conditionOf(retype(removeOption(cleared, "size", 2), "Middle"), "x")).toEqual({ questionId: "size", answer: "Middle" });
+      expect(conditionOf(renameOption(removeOption(cleared, "size", 0), "size", 0, "Middle"), "x")).toEqual({ questionId: "size", answer: "Middle" });
+    });
+
+    it("loses the condition once it is removed", () => {
+      const cleared = retype(addOption([size(), waits()], "size"), "");
+      expect(conditionOf(removeOption(cleared, "size", 1), "x")).toBeNull();
+    });
+
+    it("follows on after the form is opened again with the option still empty", () => {
+      const reopened = [{ ...size(), options: ["S", ""] }, waits("")];
+      expect(conditionOf(retype(reopened, "Middle"), "x")).toEqual({ questionId: "size", answer: "Middle" });
+    });
+
+    it("sends the condition without the editor's own mark", () => {
+      const write = toWrite({ ...emptyDraft(null), questions: retype([size(), waits()], "") }, 1);
+      expect(write.questions[1].condition).toEqual({ questionId: "size", answer: "" });
+    });
   });
 
   it("removing the option drops the condition on it", () => {

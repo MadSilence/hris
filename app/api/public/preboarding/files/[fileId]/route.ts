@@ -1,3 +1,4 @@
+import { publicFileError } from "@/api/utils/publicFileError";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 
 type RouteContext = { params: Promise<{ fileId: string }> };
@@ -24,8 +25,7 @@ export async function POST(req: Request, context: RouteContext) {
         "Content-Disposition": backend.headers.get("content-disposition") ?? "attachment",
       },
     });
-  } catch {
-    // One answer for every refusal, as the page's own link gives: the file is not this link's to hand out.
-    return new Response(null, { status: 404 });
+  } catch (error) {
+    return publicFileError(error);
   }
 }

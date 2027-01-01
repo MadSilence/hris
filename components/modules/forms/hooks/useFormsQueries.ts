@@ -3,6 +3,7 @@
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { editorRead, savingKeys } from "@/lib/editorRead";
 import type {
   AllAnswers,
   AnswersSummary,
@@ -143,7 +144,7 @@ export const useFillForm = (recipientId: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<FillForm>({
     queryKey: formsQueryKeys.fill(recipientId ?? ""),
-    queryFn: () => internalApiClient.get<FillForm>(`/forms/answer/${recipientId}`),
+    ...editorRead(() => internalApiClient.get<FillForm>(`/forms/answer/${recipientId}`), savingKeys.formAnswers(recipientId ?? "")),
     enabled: Boolean(recipientId),
     retry: false,
     refetchOnWindowFocus: false,

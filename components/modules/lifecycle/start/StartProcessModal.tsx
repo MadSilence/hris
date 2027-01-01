@@ -1,5 +1,7 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
+import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { firstWordOf } from "@/models/user/personName";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
@@ -109,6 +111,11 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
   const [preview, setPreview] = React.useState<StartPreview | null>(null);
   const [refusal, setRefusal] = React.useState<{ code: string; message: string } | null>(null);
   const [loading, setLoading] = React.useState(false);
+  /** Why the plan could not be drawn; asking again is Retry. */
+  const [planError, setPlanError] = React.useState<string | null>(null);
+  const [planRound, setPlanRound] = React.useState(0);
+  /** Start was pressed before the plan came: it goes on once the plan is here. */
+  const [startWaits, setStartWaits] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = React.useState<Record<string, string>>({});
   const [busy, setBusy] = React.useState(false);
@@ -129,6 +136,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     setMentorAsked(false);
     setTried(false);
     setError(null);
+    setPlanError(null);
+    setStartWaits(false);
     setFieldErrors({});
   }, [open, userId, initialType]);
 
@@ -139,6 +148,8 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     setEdits({});
     setOpenPhase(null);
     setPreview(null);
+    setPlanError(null);
+    setStartWaits(false);
     setRefusal(null);
     setNeedsEnd(false);
   }, [personId, type]);
@@ -187,9 +198,10 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     if (!open || !personId || !templateId) return;
     const ask = ++asked.current;
     setLoading(true);
-    void previewStartAction({ userId: personId, body: request(false) }).then((res) => {
+    void answered(previewStartAction({ userId: personId, body: request(false) })).then((res) => {
       if (ask !== asked.current) return;
       setLoading(false);
+      setPlanError(null);
       if (res.status === ActionStatus.SUCCESS && res.data) {
         setPreview(res.data);
         setRefusal(null);
@@ -201,12 +213,12 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
         setPreview(null);
         setRefusal({ code: res.code, message: res.errorMessage ?? "" });
       } else {
-        setError(res.errorMessage ?? null);
+        setPlanError(res.errorMessage ?? fallbackErrorMessage());
       }
     });
     // Only what changes the plan, not every keystroke of the email.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, personId, type, templateId, manager?.id, mentor?.id, hireDate, mentorTasks, removed]);
+  }, [open, personId, type, templateId, manager?.id, mentor?.id, hireDate, mentorTasks, removed, planRound]);
 
   const unresolved = (task: PlannedTask) => {
     const edit = edits[task.templateItemId];
@@ -238,6 +250,16 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
       setFieldErrors({ templateId: t("start.chooseTemplate") });
       return;
     }
+    // Everything asked below comes from the plan, so an older one or none at all is waited for.
+    if (loading || planError) {
+      if (!loading) {
+        setPlanError(null);
+        setLoading(true);
+        setPlanRound((n) => n + 1);
+      }
+      setStartWaits(true);
+      return;
+    }
     if (needsEnd) {
       setEnding(true);
       return;
@@ -253,11 +275,19 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
     }
     await go(personId);
   };
+  const startNow = React.useRef(start);
+  startNow.current = start;
+  const planSettled = !loading && (preview !== null || needsEnd || refusal !== null || planError !== null);
+  React.useEffect(() => {
+    if (!startWaits || !planSettled) return;
+    setStartWaits(false);
+    if (!planError && !refusal) void startNow.current();
+  }, [startWaits, planSettled, planError, refusal]);
 
   const go = async (who: string) => {
     setBusy(true);
     try {
-      const res = await startProcessAction({ userId: who, body: request(true) });
+      const res = await answered(startProcessAction({ userId: who, body: request(true) }));
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         if (res.code === errorCodes.lifecycle.OFFBOARDING_NEEDS_TERMINATION) {
           setNeedsEnd(true);
@@ -526,7 +556,13 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                 <EmailField t={t} tCommon={tCommon} value={email} onChange={setEmail} error={fieldErrors.email} pronoun={pronoun} />
               )}
 
-              {needsEnd ? null : (loading && !preview) || (personId && templateId && !preview) ? (
+              {needsEnd ? null : planError && !loading ? (
+                <InlineAlert
+                  tone="declined"
+                  title={planError}
+                  action={<Button type="button" variant="secondary" size="sm" onClick={() => setPlanRound((n) => n + 1)}>{tCommon("actions.retry")}</Button>}
+                />
+              ) : (loading && !preview) || (personId && templateId && !preview) ? (
                 <div className="flex flex-col gap-2" aria-busy>
                   <span className="text-label font-medium text-primary">{t("startWindow.tasks")}</span>
                   <div className="grid grid-cols-3 gap-2.5">
@@ -633,7 +669,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
         <div className="mt-8 flex justify-end gap-2">
           <DialogCancel onClick={close} disabled={busy}>{tCommon("actions.cancel")}</DialogCancel>
           {!refusal && (
-            <Button type="button" loading={busy} onClick={() => void start()}>
+            <Button type="button" loading={busy || startWaits} onClick={() => void start()}>
               {t("startWindow.start", { type })}
             </Button>
           )}

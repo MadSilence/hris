@@ -2,6 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { editorRead } from "@/lib/editorRead";
 import type {
   CatalogueTemplate,
   JoinerPage,
@@ -31,7 +32,7 @@ export const useLifecycleTemplate = (id: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<Template>({
     queryKey: lifecycleQueryKeys.template(id ?? ""),
-    queryFn: () => internalApiClient.get<Template>(`/lifecycle/templates/${id}`),
+    ...editorRead(() => internalApiClient.get<Template>(`/lifecycle/templates/${id}`)),
     enabled: Boolean(id),
   });
 };

@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useTranslations } from "next-intl";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
-import { PlusSignIcon, Cancel01Icon, Clock01Icon } from "@hugeicons/core-free-icons";
+import { PlusSignIcon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FieldError } from "@/components/desact/field-error";
@@ -19,8 +19,12 @@ import { Switch } from "@/components/desact/switch";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { TimePicker } from "@/components/ui/TimePicker";
 import { ErrorState } from "@/components/feedback/ErrorState";
+import { AppliedChip, AppliedFilterChip } from "@/components/audience/AppliedFilterChips";
+import { buildAudienceFields } from "@/components/audience/fieldCatalog";
+import { catalogGate } from "@/components/audience/peopleListFilter";
+import { useAccess } from "@/components/auth/useAccess";
+import { canAccess } from "@/models/access";
 import { useUserFields } from "@/components/hooks/useUserFields";
-import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useTimeFormatter, isoToday } from "@/lib/date";
@@ -48,39 +52,6 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 type Then = "DRAFT" | "PUBLISH" | "SCHEDULE";
 
-/** One audience filter as a chip's words: "{field}: {values}" — option labels where the field has options. */
-export const filterChipLabel = (filter: FilterDTO, fields: FieldDTO[] | undefined, goneField: string): string => {
-  const field = fields?.find((f) => f.id === filter.field);
-  const unknown = fields ? goneField : "…";
-  const label = field?.label ?? (filter.field.startsWith("attr:") ? unknown : filter.field);
-  const optionLabel = (value: string) => {
-    const option = field?.options?.find((o) => o.id === value || o.value === value);
-    return option?.label ?? option?.value ?? value;
-  };
-  const values = filter.values?.length ? filter.values : filter.value ? [filter.value] : [];
-  return values.length ? `${label}: ${values.map(optionLabel).join(", ")}` : label;
-};
-
-/** A selected filter chip with its ×; the words open the builder. */
-const AudienceChip: React.FC<{ label: string; onOpen: () => void; onRemove: () => void }> = ({ label, onOpen, onRemove }) => {
-  const t = useTranslations("hub");
-  return (
-    <span className="inline-flex h-8 max-w-full items-center gap-1 rounded-pill border border-accent-muted bg-accent-muted pr-1.5 pl-3 text-label text-accent-text">
-      <button type="button" onClick={onOpen} className="min-w-0 truncate">
-        {label}
-      </button>
-      <button
-        type="button"
-        aria-label={t("post.removeFilter", { filter: label })}
-        onClick={onRemove}
-        className="inline-flex size-5 shrink-0 items-center justify-center rounded-pill hover:bg-accent-subtle"
-      >
-        <Icon icon={Cancel01Icon} size="sm" className="size-3.5" />
-      </button>
-    </span>
-  );
-};
-
 /** The audience without one filter; the last one gone, it is everyone again. */
 const withoutFilter = (audience: HubAudience, index: number): HubAudience => {
   const filters = audience.filters.filter((_, i) => i !== index);
@@ -97,6 +68,13 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
   const resolved = useAudienceResolve(draft.audience);
   const total = resolved.data?.total ?? 0;
   const audience = draft.audience;
+  const { access } = useAccess();
+  const catalog = React.useMemo(
+    () => buildAudienceFields(fields.data, catalogGate(false, (resource) => canAccess({ access, resource, action: "VIEW" }))),
+    [fields.data, access],
+  );
+  // A role holds any number of people, so with one chosen only the server knows how many that is.
+  const chosen = audience.roleIds.length === 0 ? t("audience.people", { count: audience.userIds.length }) : resolved.data ? t("audience.people", { count: total }) : "…";
   const filtered = audience.mode === "FILTER" && audience.filters.length > 0;
   return (
     <div className="flex flex-col">
@@ -104,14 +82,24 @@ const AudienceField: React.FC<{ draft: PostDraft; onOpen: () => void; onChange: 
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {audience.mode === "FILTER" &&
           audience.filters.map((filter, i) => (
-            <AudienceChip key={i} label={filterChipLabel(filter, fields.data, t("post.goneField"))} onOpen={onOpen} onRemove={() => onChange(withoutFilter(audience, i))} />
+            <AppliedFilterChip
+              key={`${filter.field}-${i}`}
+              filter={filter}
+              field={catalog.find((f) => f.key === filter.field) ?? null}
+              dto={fields.data?.find((f) => f.id === filter.field) ?? null}
+              loading={!fields.data}
+              onOpen={onOpen}
+              onRemove={() => onChange(withoutFilter(audience, i))}
+            />
           ))}
         {audience.mode === "PEOPLE" && (
-          <AudienceChip
-            label={t("audience.people", { count: audience.userIds.length + audience.roleIds.length })}
+          <AppliedChip
+            removeLabel={t("post.removeFilter", { filter: chosen })}
             onOpen={onOpen}
             onRemove={() => onChange({ mode: "EVERYONE", filters: [], userIds: [], roleIds: [] })}
-          />
+          >
+            {chosen}
+          </AppliedChip>
         )}
         <button
           type="button"

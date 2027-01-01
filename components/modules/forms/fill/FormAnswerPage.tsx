@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
 import { useShortDates } from "@/lib/date";
+import { savingKeys } from "@/lib/editorRead";
 import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
 import type { Answers, FileAnswer } from "@/models/forms";
 import { saveFormDraftAction, submitFormAction } from "../actions";
@@ -30,7 +31,7 @@ export function FormAnswerPage({ recipientId }: { recipientId: string }) {
   const invalidateForms = useInvalidateForms();
   const invalidateTasks = useInvalidateTasks();
 
-  const draftKey = `form:${recipientId}`;
+  const draftKey = savingKeys.formAnswers(recipientId);
   const saveDraft = useCallback(
     (answers: Answers) =>
       keepSaving(draftKey, () => saveFormDraftAction({ recipientId, answers }), {

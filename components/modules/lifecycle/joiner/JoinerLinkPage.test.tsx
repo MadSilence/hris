@@ -175,3 +175,16 @@ describe("JoinerLinkPage", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
+
+it("says so in the task's window when the connection is gone, and takes the next press", async () => {
+  jest.mocked(joinerCompleteAction).mockReset().mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  render(<JoinerLinkPage page={page} mode="joiner" token="tok" source={source} />);
+  fireEvent.click(within(tile("Read the security policy")).getByText("Read the security policy"));
+  const window = await screen.findByRole("dialog");
+  fireEvent.click(within(window).getByRole("button", { name: /agree/i }));
+  expect(await within(window).findByText(/We couldn’t reach the server/)).toBeInTheDocument();
+
+  jest.mocked(joinerCompleteAction).mockResolvedValue({ status: ActionStatus.SUCCESS, data: page });
+  fireEvent.click(within(window).getByRole("button", { name: /agree/i }));
+  await waitFor(() => expect(joinerCompleteAction).toHaveBeenCalledTimes(2));
+});

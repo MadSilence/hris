@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import QRCode from "qrcode";
 import { useTranslations } from "next-intl";
@@ -87,7 +88,7 @@ export const SignatureInput = React.forwardRef<
   }, [phone, party]);
 
   const showQr = async () => {
-    const result = await drawingLinkAction(party);
+    const result = await answered(drawingLinkAction(party));
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       showActionError(result);
       return;

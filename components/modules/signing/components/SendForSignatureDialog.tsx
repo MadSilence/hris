@@ -1,7 +1,10 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
+import { isEmail } from "@/lib/email";
+import { stepsOf } from "@/models/signers";
 import { useTranslations } from "next-intl";
 import {
   Add01Icon,
@@ -45,16 +48,14 @@ const stepsShape = (steps: Draft[][]) =>
   JSON.stringify(steps.map((step) => step.map((d) => (d.kind === "user" ? d.userId : `${d.guestName}<${d.guestEmail}>`))));
 
 /** The steps of a signing sent before, for Send again: the same people in the same boxes. */
-export const stepsFrom = (envelope: EnvelopeDTO): Draft[][] => {
-  const byOrder = new Map<number, Draft[]>();
-  for (const s of [...envelope.signers].sort((a, b) => a.order - b.order)) {
-    const draft: Draft = s.isGuest
-      ? { id: newId(), kind: "guest", guestName: s.name, guestEmail: s.email ?? "" }
-      : { id: newId(), kind: "user", userId: s.userId ?? "", name: s.name, sub: null };
-    byOrder.set(s.order, [...(byOrder.get(s.order) ?? []), draft]);
-  }
-  return [...byOrder.values()];
-};
+export const stepsFrom = (envelope: EnvelopeDTO): Draft[][] =>
+  stepsOf(envelope.signers).map((step) =>
+    step.map((s): Draft =>
+      s.isGuest
+        ? { id: newId(), kind: "guest", guestName: s.name, guestEmail: s.email ?? "" }
+        : { id: newId(), kind: "user", userId: s.userId ?? "", name: s.name, sub: null },
+    ),
+  );
 
 /** "People partner · Vilnius" — the job and the office a picker reads from the directory's extras. */
 const jobAndOffice = (u: UserRefDTO): string | null => {
@@ -152,7 +153,7 @@ export function SendForSignatureDialog({
       step.forEach((d) => {
         if (d.kind === "guest") {
           if (!d.guestName.trim()) problems[`${d.id}:name`] = t("send.enterName");
-          if (!/^\S+@\S+\.\S+$/.test(d.guestEmail.trim())) problems[`${d.id}:email`] = t("send.enterEmail");
+          if (!isEmail(d.guestEmail)) problems[`${d.id}:email`] = t("send.enterEmail");
           signers.push({ guestName: d.guestName.trim(), guestEmail: d.guestEmail.trim(), order: i + 1 });
         } else {
           signers.push({ userId: d.userId, order: i + 1 });
@@ -167,7 +168,7 @@ export function SendForSignatureDialog({
     if (Object.keys(problems).length > 0) return;
     setBusy(true);
     setFormError(null);
-    const result = await sendForSignatureAction({ documentId, title: title.trim() || null, signers });
+    const result = await answered(sendForSignatureAction({ documentId, title: title.trim() || null, signers }));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       setFormError(result.errorMessage ?? null);
@@ -230,6 +231,7 @@ export function SendForSignatureDialog({
         </DialogHeader>
 
         <form
+          noValidate
           className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault();

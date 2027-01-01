@@ -6,6 +6,7 @@ import { NodRing } from "@/components/desact/nod";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { Button } from "@/components/desact/button";
 import { SearchBox } from "@/components/ui/SearchBox";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useHubHome, useHubPosts } from "../hooks";
 import { HubLoadError, HubPage, HubState, HubTitle, LoadingBlock, NewsRow, PinnedPost, SkeletonRows, useHubDates } from "../shared";
@@ -25,7 +26,6 @@ export const NewsContainer: React.FC = () => {
   const [query, setQuery] = React.useState("");
   const q = useDebouncedValue(query.trim(), 300);
   const posts = useHubPosts(scope, q);
-  const sentinel = React.useRef<HTMLDivElement>(null);
 
   const items = React.useMemo(() => posts.data?.pages.flatMap((p) => p.items) ?? [], [posts.data]);
   // The pinned post is the company's one message to everybody: it stays on top under "For me" as well, where the list
@@ -36,15 +36,7 @@ export const NewsContainer: React.FC = () => {
   const groups = byMonth(rest, (post) => post.publishedAt);
   const searched = Boolean(q);
 
-  React.useEffect(() => {
-    const el = sentinel.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting && posts.hasNextPage && !posts.isFetchingNextPage) void posts.fetchNextPage();
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [posts]);
+  const end = useReachedEnd({ hasMore: Boolean(posts.hasNextPage), busy: posts.isFetchingNextPage, onReach: () => posts.fetchNextPage() });
 
   const today = isoToday();
   const monthTitle = ({ month }: { month: string }) => {
@@ -116,7 +108,7 @@ export const NewsContainer: React.FC = () => {
             )}
           </>
         )}
-        <div ref={sentinel} aria-hidden className="h-px" />
+        <div ref={end} aria-hidden className="h-px" />
       </div>
     </HubPage>
   );

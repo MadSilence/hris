@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -75,7 +76,7 @@ export const DeleteSectionDialog: React.FC<{
       );
       onDone();
     } catch (e) {
-      setError(e instanceof Error ? e.message : null);
+      setError(messageForError(e));
     } finally {
       setBusy(false);
     }

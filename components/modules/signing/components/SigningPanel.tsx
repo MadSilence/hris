@@ -1,7 +1,9 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { firstWordOf } from "@/models/user/personName";
 import * as React from "react";
+import { stepsOf } from "@/models/signers";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeftIcon,
@@ -59,7 +61,7 @@ function PanelPill({ envelope }: { envelope: EnvelopeDTO }) {
   if (envelope.status === "COMPLETED") return <StatusBadge status="approved" size="sm" label={t("panel.endSigned")} />;
   if (envelope.status === "DECLINED") return <StatusBadge status="declined" size="sm" label={t("panel.pillDeclined")} />;
   if (envelope.status === "EXPIRED") return <StatusBadge status="declined" size="sm" label={t("panel.pillExpired")} />;
-  if (envelope.status === "CANCELLED") return <StatusBadge status="inactive" size="sm" label={t("panel.pillCanceled")} />;
+  if (envelope.status === "CANCELLED") return <StatusBadge status="inactive" size="sm" label={t("panel.endCanceled")} />;
   return null;
 }
 
@@ -274,13 +276,7 @@ function SignerSteps({ envelope, managerId }: { envelope: EnvelopeDTO; managerId
   const t = useTranslations("signing");
   const dates = useShortDates();
   const time = useTimeFormatter();
-  const steps = React.useMemo(() => {
-    const byOrder = new Map<number, EnvelopeSignerDTO[]>();
-    for (const s of [...envelope.signers].sort((a, b) => a.order - b.order)) {
-      byOrder.set(s.order, [...(byOrder.get(s.order) ?? []), s]);
-    }
-    return [...byOrder.values()];
-  }, [envelope.signers]);
+  const steps = React.useMemo(() => stepsOf(envelope.signers), [envelope.signers]);
 
   const roleOf = (s: EnvelopeSignerDTO) =>
     s.label?.trim() ||
@@ -426,7 +422,7 @@ export function CancelSigningDialog({
 
   const confirm = async () => {
     setBusy(true);
-    const r = await cancelSigningAction(envelope.id, comment.trim() || null);
+    const r = await answered(cancelSigningAction(envelope.id, comment.trim() || null));
     setBusy(false);
     if (r.status !== ActionStatus.SUCCESS) {
       setError(r.errorMessage ?? null);

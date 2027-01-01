@@ -1,5 +1,6 @@
 "use client";
 
+import { messageForError } from "@/lib/errors/errorMessages";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";
@@ -23,7 +24,7 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { useDeleteDocumentCategory } from "@/components/modules/settings/modules/documentCategories/hooks/useDocumentCategoryMutations";
 
-const messageOf = (error: unknown): string | null => (error instanceof Error ? error.message : null);
+const messageOf = (error: unknown): string | null => (error ? messageForError(error) : null);
 
 /**
  * A category nobody uses gets a plain confirm; one documents carry asks whether they keep the tag (the default —

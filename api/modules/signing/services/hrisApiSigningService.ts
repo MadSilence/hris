@@ -9,6 +9,7 @@ import type {
   SectionFilterQuery,
   SendForSignatureRequest,
   SignatureSubmission,
+  SigningParty,
 } from "../dto";
 
 /** A signer's photo as a URL the browser can load — the backend sends its own path. */
@@ -20,6 +21,20 @@ const allWithPhotos = async (envelopes: Promise<EnvelopeDTO[]>) => (await envelo
 /** The same for a row of the Documents section that names a person. */
 const photo = (url?: string | null) => resolveBackendAssetUrl(url);
 const oneWithPhotos = async (envelope: Promise<EnvelopeDTO>) => withPhotos(await envelope);
+
+/** Each signer has an address of their own on the server: the envelope's, the link's, the joiner's task. */
+const forParty = <T>(
+  party: SigningParty,
+  call: {
+    member: (envelopeId: string) => Promise<T>;
+    guest: (token: string) => Promise<T>;
+    joiner: (token: string, taskId: string) => Promise<T>;
+  },
+): Promise<T> => {
+  if (party.kind === "member") return call.member(party.envelopeId);
+  if (party.kind === "guest") return call.guest(party.token);
+  return call.joiner(party.token, party.taskId);
+};
 
 /**
  * The seam for signing and the Documents section: every transport — a route handler, a server action, a server
@@ -33,39 +48,57 @@ export class HrisApiSigningService {
 
   toSign = () => allWithPhotos(hrisApiSigningClient.toSign());
   forSigner = (id: string) => oneWithPhotos(hrisApiSigningClient.forSigner(id));
-  pdf = (id: string) => hrisApiSigningClient.pdf(id);
-  sendCode = (id: string, browserToken: string) => hrisApiSigningClient.sendCode(id, browserToken);
-  checkCode = (id: string, code: string, browserToken: string) => hrisApiSigningClient.checkCode(id, code, browserToken);
-  sign = (id: string, body: SignatureSubmission) => oneWithPhotos(hrisApiSigningClient.sign(id, body));
-  checkFillIns = (id: string, values: FillInValues) => hrisApiSigningClient.checkFillIns(id, values);
-  decline = (id: string, reason: string) => oneWithPhotos(hrisApiSigningClient.decline(id, reason));
-  drawingLink = (id: string) => hrisApiSigningClient.drawingLink(id);
-  drawing = (id: string) => hrisApiSigningClient.drawing(id);
 
   guestView = (token: string) => hrisApiSigningClient.guestView(token);
-  guestPdf = (token: string) => hrisApiSigningClient.guestPdf(token);
   guestCopy = (token: string) => hrisApiSigningClient.guestCopy(token);
-  guestCode = (token: string, browserToken: string) => hrisApiSigningClient.guestCode(token, browserToken);
-  guestCheckCode = (token: string, code: string, browserToken: string) =>
-    hrisApiSigningClient.guestCheckCode(token, code, browserToken);
-  guestSign = (token: string, body: SignatureSubmission) => hrisApiSigningClient.guestSign(token, body);
-  guestCheckFillIns = (token: string, values: FillInValues) => hrisApiSigningClient.guestCheckFillIns(token, values);
-  guestDecline = (token: string, reason: string) => hrisApiSigningClient.guestDecline(token, reason);
-  guestDrawingLink = (token: string) => hrisApiSigningClient.guestDrawingLink(token);
-  guestDrawing = (token: string) => hrisApiSigningClient.guestDrawing(token);
-
   joinerView = (token: string, taskId: string) => hrisApiSigningClient.joinerView(token, taskId);
-  joinerPdf = (token: string, taskId: string) => hrisApiSigningClient.joinerPdf(token, taskId);
-  joinerCode = (token: string, taskId: string, browserToken: string) =>
-    hrisApiSigningClient.joinerCode(token, taskId, browserToken);
-  joinerCheckCode = (token: string, taskId: string, code: string, browserToken: string) =>
-    hrisApiSigningClient.joinerCheckCode(token, taskId, code, browserToken);
-  joinerSign = (token: string, taskId: string, body: SignatureSubmission) =>
-    hrisApiSigningClient.joinerSign(token, taskId, body);
-  joinerCheckFillIns = (token: string, taskId: string, values: FillInValues) =>
-    hrisApiSigningClient.joinerCheckFillIns(token, taskId, values);
-  joinerDrawingLink = (token: string, taskId: string) => hrisApiSigningClient.joinerDrawingLink(token, taskId);
-  joinerDrawing = (token: string, taskId: string) => hrisApiSigningClient.joinerDrawing(token, taskId);
+
+  // ── the signer's own calls, whoever signs ──
+  pdf = (party: SigningParty) =>
+    forParty(party, {
+      member: (id) => hrisApiSigningClient.pdf(id),
+      guest: (token) => hrisApiSigningClient.guestPdf(token),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerPdf(token, taskId),
+    });
+  sendCode = (party: SigningParty, browserToken: string) =>
+    forParty(party, {
+      member: (id) => hrisApiSigningClient.sendCode(id, browserToken),
+      guest: (token) => hrisApiSigningClient.guestCode(token, browserToken),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerCode(token, taskId, browserToken),
+    });
+  checkCode = (party: SigningParty, code: string, browserToken: string) =>
+    forParty(party, {
+      member: (id) => hrisApiSigningClient.checkCode(id, code, browserToken),
+      guest: (token) => hrisApiSigningClient.guestCheckCode(token, code, browserToken),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerCheckCode(token, taskId, code, browserToken),
+    });
+  checkFillIns = (party: SigningParty, values: FillInValues) =>
+    forParty(party, {
+      member: (id) => hrisApiSigningClient.checkFillIns(id, values),
+      guest: (token) => hrisApiSigningClient.guestCheckFillIns(token, values),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerCheckFillIns(token, taskId, values),
+    });
+  sign = (party: SigningParty, body: SignatureSubmission) =>
+    forParty<unknown>(party, {
+      member: (id) => hrisApiSigningClient.sign(id, body),
+      guest: (token) => hrisApiSigningClient.guestSign(token, body),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerSign(token, taskId, body),
+    });
+  drawingLink = (party: SigningParty) =>
+    forParty(party, {
+      member: (id) => hrisApiSigningClient.drawingLink(id),
+      guest: (token) => hrisApiSigningClient.guestDrawingLink(token),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerDrawingLink(token, taskId),
+    });
+  drawing = (party: SigningParty) =>
+    forParty(party, {
+      member: (id) => hrisApiSigningClient.drawing(id),
+      guest: (token) => hrisApiSigningClient.guestDrawing(token),
+      joiner: (token, taskId) => hrisApiSigningClient.joinerDrawing(token, taskId),
+    });
+  /** A joiner declines through their HR, never from their link page. */
+  decline = (party: Exclude<SigningParty, { kind: "joiner" }>, reason: string) =>
+    party.kind === "member" ? hrisApiSigningClient.decline(party.envelopeId, reason) : hrisApiSigningClient.guestDecline(party.token, reason);
 
   drawOpen = (token: string) => hrisApiSigningClient.drawOpen(token);
   drawUpload = (token: string, drawing: string) => hrisApiSigningClient.drawUpload(token, drawing);

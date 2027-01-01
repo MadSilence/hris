@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
@@ -75,7 +76,7 @@ export const FolderLookDialog: React.FC<Props> = (props) => {
       return;
     }
     setBusy(true);
-    const result = await updateFolderLookAction({ userId, folderId: props.folder.id, ...look });
+    const result = await answered(updateFolderLookAction({ userId, folderId: props.folder.id, ...look }));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS) {
       setError(result.errorMessage ?? null);

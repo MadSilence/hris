@@ -4,6 +4,7 @@ import { TemplateEditor } from "./TemplateEditor";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useLifecycleTemplate } from "@/components/modules/lifecycle/hooks";
+import { useArchiveWithUndo } from "@/components/modules/archive";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { Template } from "@/models/lifecycle";
 import { partialMock } from "@/test/types";
@@ -22,6 +23,7 @@ jest.mock("@/components/modules/lifecycle/hooks", () => ({
   useLifecycleTemplate: jest.fn(),
   useInvalidateLifecycle: () => jest.fn().mockResolvedValue(undefined),
 }));
+jest.mock("@/components/modules/archive", () => ({ useArchiveWithUndo: jest.fn(), useRestoreAsking: () => ({ start: jest.fn(), isPending: false, dialog: null }) }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showActionError: jest.fn(), showError: jest.fn() }));
 jest.mock("@/components/modules/settings/modules/documentTemplates/hooks/useDocumentTemplates", () => ({
@@ -94,11 +96,16 @@ const dataTransfer = () => {
   };
 };
 
+const holdArchive = jest.fn().mockResolvedValue(true);
+const rename = (name: string) => fireEvent.change(screen.getByLabelText("Template name"), { target: { value: name } });
+const pass = (ms: number) => act(async () => { await jest.advanceTimersByTimeAsync(ms); });
+
 describe("TemplateEditor", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.useRealTimers();
     mocked(template);
+    jest.mocked(useArchiveWithUndo).mockReturnValue(holdArchive);
     (saveTemplateAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: { ...template, version: 5 } });
   });
 
@@ -173,6 +180,47 @@ describe("TemplateEditor", () => {
     await act(async () => { await jest.advanceTimersByTimeAsync(5000); });
     expect(saveTemplateAction).toHaveBeenCalledTimes(2);
     expect(jest.mocked(saveTemplateAction).mock.calls[1][0].body).not.toHaveProperty("linkPage");
+  });
+
+  it("saves again on its own after a save that never got there", async () => {
+    jest.useFakeTimers();
+    jest.mocked(saveTemplateAction).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    render(<TemplateEditor templateId="t1" />);
+    rename("Essentials");
+    await pass(1_000);
+    expect(screen.getByText(/We couldn’t reach the server/)).toBeInTheDocument();
+    await pass(10_000);
+    expect(saveTemplateAction).toHaveBeenCalledTimes(2);
+    expect(screen.queryByText(/We couldn’t reach the server/)).not.toBeInTheDocument();
+    expect(screen.getByText("Saved")).toBeInTheDocument();
+  });
+
+  it("does not repeat a save the server refused", async () => {
+    jest.useFakeTimers();
+    jest.mocked(saveTemplateAction).mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "Somebody else changed it", code: "E00409" });
+    render(<TemplateEditor templateId="t1" />);
+    rename("Essentials");
+    await pass(1_000);
+    expect(saveTemplateAction).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Somebody else changed it")).toBeInTheDocument();
+  });
+
+  it("archives what was typed, even pressed while a save is on its way", async () => {
+    jest.useFakeTimers();
+    let answer: () => void = () => {};
+    jest.mocked(saveTemplateAction).mockImplementationOnce(() => new Promise((resolve) => {
+      answer = () => resolve({ status: ActionStatus.SUCCESS, data: { ...template, version: 5 } });
+    }));
+    render(<TemplateEditor templateId="t1" />);
+    rename("Essentials");
+    await pass(1_000);
+    rename("Essentials 2");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Archive" })); });
+    expect(holdArchive).not.toHaveBeenCalled();
+    await act(async () => answer());
+    await pass(0);
+    expect(saveTemplateAction).toHaveBeenLastCalledWith(expect.objectContaining({ body: expect.objectContaining({ name: "Essentials 2", version: 5 }) }));
+    expect(holdArchive).toHaveBeenCalledWith({ id: "t1", name: "Essentials 2" });
   });
 
   it("has no Link page on an offboarding", () => {

@@ -194,7 +194,7 @@
     "duePassed": "The due date passed",
     "didntSignInTime": "{name} didn’t sign in time, so nobody can sign it now.",
     "canceledOn": "Canceled {date}",
-    "pillCanceled": "Canceled",
+    "endCanceled": "Canceled",
     "roleStatus": "{role} · {status}"
   },
   "cancel": {

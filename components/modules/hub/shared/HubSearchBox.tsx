@@ -80,6 +80,8 @@ export const HubSearchBox: React.FC<{
     }
     if (event.key === "Enter") {
       event.preventDefault();
+      // The rows are still those of the words before.
+      if (search.isPlaceholderData) return;
       if (active >= 0 && rows[active]) runRow(rows[active]);
       else if (rows[0]) runRow(rows[0]);
     }

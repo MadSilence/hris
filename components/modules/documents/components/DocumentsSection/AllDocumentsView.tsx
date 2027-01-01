@@ -2,13 +2,13 @@
 
 import { useToggleStar } from "@/components/modules/personalDocuments/hooks/document/useToggleStar";
 import * as React from "react";
+import { LoadMore } from "@/components/ui/LoadMore";
 import { ZIP_FILES, zipDownload } from "@/components/modules/documents/zipDownload";
 import { useTranslations } from "next-intl";
 import { Download01Icon, SignatureIcon, StarIcon } from "@hugeicons/core-free-icons";
 
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { SectionDocumentRow, SectionSort } from "@/api/modules/signing/dto";
-import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
@@ -171,7 +171,7 @@ export function AllDocumentsView({
         </TableBody>
       </DataTable>
       {documents.hasNextPage && (
-        <InfiniteSentinel onReachAction={() => void documents.fetchNextPage()} busy={documents.isFetchingNextPage} label={t("section.loadMore")} />
+        <LoadMore onReach={() => documents.fetchNextPage()} busy={documents.isFetchingNextPage} label={t("section.loadMore")} />
       )}
     </>
   );
@@ -229,25 +229,6 @@ function RowQuickActions({
       </RowActionsMenu>
       </span>
       ) : null}
-    </div>
-  );
-}
-
-/** The endless list's foot: the next page loads when it scrolls into view. */
-function InfiniteSentinel({ onReachAction, busy, label }: { onReachAction: () => void; busy: boolean; label: string }) {
-  const ref = React.useRef<HTMLDivElement>(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && !busy && onReachAction());
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [onReachAction, busy]);
-  return (
-    <div ref={ref} className="flex justify-center py-3">
-      <Button type="button" variant="ghost" size="sm" loading={busy} onClick={onReachAction}>
-        {label}
-      </Button>
     </div>
   );
 }

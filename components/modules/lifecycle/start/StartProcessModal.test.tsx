@@ -279,3 +279,62 @@ describe("StartProcessModal", () => {
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
   });
 });
+
+describe("Start before the plan is there", () => {
+  const held = () => {
+    let answer: (plan: StartPreview) => void = () => {};
+    (previewStartAction as jest.Mock).mockReturnValue(
+      new Promise((resolve) => { answer = (data) => resolve({ status: ActionStatus.SUCCESS, data }); }),
+    );
+    return (plan: StartPreview) => act(async () => answer(plan));
+  };
+  const openNow = () => act(async () => {
+    render(<StartProcessModal open type="ONBOARDING" userId="p1" onCloseAction={jest.fn()} />);
+  });
+  const press = () => act(async () => { fireEvent.click(startButton()); });
+
+  it("waits for the plan, then asks what the plan needs", async () => {
+    const answer = held();
+    await openNow();
+    await press();
+    expect(startProcessAction).not.toHaveBeenCalled();
+    await answer(preview());
+    expect(screen.getByText("Choose who does the task, or remove it")).toBeInTheDocument();
+    expect(startProcessAction).not.toHaveBeenCalled();
+  });
+
+  it("asks what becomes of the mentor's tasks before it starts", async () => {
+    const answer = held();
+    await openNow();
+    await press();
+    await answer({ ...healthy(), mentorTaskCount: 2 });
+    expect(startProcessAction).not.toHaveBeenCalled();
+    expect(screen.getByText("No mentor picked. The template has 2 tasks for a mentor.")).toBeInTheDocument();
+  });
+
+  it("goes on by itself when the plan needs nothing", async () => {
+    const answer = held();
+    await openNow();
+    await press();
+    await answer(healthy());
+    expect(startProcessAction).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows a plan that failed with Try again, and nothing of it once the plan is there", async () => {
+    (previewStartAction as jest.Mock).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await openNow();
+    expect(screen.getByText(/We couldn’t reach the server/)).toBeInTheDocument();
+    (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: healthy() });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Try again" })); });
+    expect(await screen.findByText("Before start")).toBeInTheDocument();
+    expect(screen.queryByText(/We couldn’t reach the server/)).not.toBeInTheDocument();
+  });
+
+  it("asks for a failed plan again when Start is pressed", async () => {
+    (previewStartAction as jest.Mock).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await openNow();
+    (previewStartAction as jest.Mock).mockResolvedValue({ status: ActionStatus.SUCCESS, data: healthy() });
+    await press();
+    expect(startProcessAction).toHaveBeenCalledTimes(1);
+  });
+});

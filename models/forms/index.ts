@@ -43,7 +43,7 @@ export type FormQuestion = {
   field?: { attributeId: string; name: string | null; shape: AnswerShape | null } | null;
   scale?: { style: ScaleStyle; low: string | null; high: string | null } | null;
   /** Shown only if the earlier question was answered so: `YES` / `NO`, or an option. */
-  condition?: { questionId: string; answer: string } | null;
+  condition?: { questionId: string; answer: string; /** Only in the editor, while that option has no text: its place. */ optionIndex?: number } | null;
 };
 
 /** `category` null is "No category"; `hasAnswers` decides whether a form may be deleted or only archived. */

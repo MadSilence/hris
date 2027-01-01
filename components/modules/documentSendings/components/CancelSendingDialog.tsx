@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { DocumentSendingDTO } from "@/api/modules/documentSendings/dto";
@@ -28,7 +29,7 @@ export const CancelSendingDialog: React.FC<{
 
   const confirm = async () => {
     setBusy(true);
-    const result = await cancelSendingAction({ id: sending.id, reason: comment.trim() || null });
+    const result = await answered(cancelSendingAction({ id: sending.id, reason: comment.trim() || null }));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS) {
       setError(result.errorMessage ?? null);

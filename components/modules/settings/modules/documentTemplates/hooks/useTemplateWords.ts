@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { stepsOf } from "@/models/signers";
 import { useTranslations } from "next-intl";
 import type { DocumentTemplate, TemplateSigner } from "@/models/documentTemplates";
 import { useDisplayLocale } from "@/lib/date";
@@ -62,13 +63,6 @@ export const useSignerWho = () => {
     },
     [t],
   );
-};
-
-/** Signers by the step they sign in, the steps in order. */
-export const stepsOf = <T extends { order: number }>(signers: T[]): T[][] => {
-  const byOrder = new Map<number, T[]>();
-  for (const s of signers) byOrder.set(s.order, [...(byOrder.get(s.order) ?? []), s]);
-  return [...byOrder.entries()].sort(([a], [b]) => a - b).map(([, step]) => step);
 };
 
 /** "The person, then their manager" as one sentence; what is published counts, the draft until then. */

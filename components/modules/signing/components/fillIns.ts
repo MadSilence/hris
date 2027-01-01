@@ -1,7 +1,7 @@
+import { isEmail } from "@/lib/email";
 import type { FillIn, FillInProblem, FillInValues, SigningParty } from "@/api/modules/signing/dto";
 
 /** The server's own checks, run first so an empty field is said at once. */
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const PHONE = /^[+0-9 ()./-]+$/;
 export const FILL_IN_MAX = 200;
 
@@ -17,7 +17,7 @@ export const isFromProfile = (fillIn: FillIn, party: SigningParty): boolean =>
 
 const problemOf = (fillIn: FillIn, value: string): FillInProblem["problem"] | null => {
   if (!value) return "MISSING";
-  if (fillIn.kind === "EMAIL" && !EMAIL.test(value)) return "INVALID";
+  if (fillIn.kind === "EMAIL" && !isEmail(value)) return "INVALID";
   if (fillIn.kind === "PHONE") {
     const digits = value.replace(/\D/g, "").length;
     if (!PHONE.test(value) || digits < 7 || digits > 15) return "INVALID";

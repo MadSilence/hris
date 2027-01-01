@@ -72,7 +72,13 @@ export const draftOf = (form: Form): Draft => ({
   questions: form.questions.map((q) => ({ ...q, required: q.required !== false })),
 });
 
-export const toWrite = (draft: Draft, version: number | null): FormWrite => ({ ...draft, version });
+export const toWrite = (draft: Draft, version: number | null): FormWrite => ({
+  ...draft,
+  questions: draft.questions.map((q) =>
+    q.condition ? { ...q, condition: { questionId: q.condition.questionId, answer: q.condition.answer } } : q,
+  ),
+  version,
+});
 
 export const sameDraft = (a: Draft | null, b: Draft | null): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -107,6 +113,12 @@ export const withField = (q: FormQuestion, field: ProfileField): FormQuestion =>
   options: field.options.length > 0 ? field.options : null,
 });
 
+const isEmptied = (option: string | undefined) => option !== undefined && option.trim() === "";
+
+/** The condition's option was cleared and is being written again: it is known by its place, having no text. */
+const waitsOnEmptied = (on: FormQuestion, c: NonNullable<FormQuestion["condition"]>): boolean =>
+  c.answer === "" && isChoice(on.type) && (c.optionIndex === undefined ? (on.options ?? []).some(isEmptied) : isEmptied(on.options?.[c.optionIndex]));
+
 /**
  * Drops every condition the server would drop, and one whose answer the earlier question no longer offers: a question
  * may wait only on an earlier one with a fixed set of answers.
@@ -119,7 +131,7 @@ export const keepConditionsValid = (questions: FormQuestion[]): FormQuestion[] =
     const c = q.condition;
     if (c) {
       const on = earlier.get(c.questionId);
-      if (!on || !canBeCondition(on) || !conditionAnswers(on).includes(c.answer)) {
+      if (!on || !canBeCondition(on) || (!conditionAnswers(on).includes(c.answer) && !waitsOnEmptied(on, c))) {
         next = { ...q, condition: null };
         changed = true;
       }
@@ -130,10 +142,10 @@ export const keepConditionsValid = (questions: FormQuestion[]): FormQuestion[] =
   return changed ? out : questions;
 };
 
-/** The earlier questions a condition on `id` may name, each with at least one answer to pick. */
+/** The earlier questions a condition on `id` may name, each with an answer to pick, and the one it names already. */
 export const conditionCandidates = (questions: FormQuestion[], id: string): FormQuestion[] => {
   const index = questions.findIndex((q) => q.id === id);
-  return questions.slice(0, Math.max(index, 0)).filter((q) => canBeCondition(q) && conditionAnswers(q).length > 0);
+  return questions.slice(0, Math.max(index, 0)).filter((q) => canBeCondition(q) && (conditionAnswers(q).length > 0 || q.id === questions[index].condition?.questionId));
 };
 
 /** Changes one question as it is now in the list, so two quick edits never undo each other. */
@@ -197,8 +209,8 @@ export const restoreQuestion = (questions: FormQuestion[], removed: Removed): Fo
 };
 
 /**
- * An option renamed: a later question waiting on the old text follows it, so typing an option never loses the
- * condition that names it.
+ * An option renamed: a later question waiting on it follows the text, through an empty one too, so typing an option
+ * never loses the condition that names it.
  */
 export const renameOption = (questions: FormQuestion[], id: string, index: number, value: string): FormQuestion[] => {
   const q = questions.find((x) => x.id === id);
@@ -206,11 +218,17 @@ export const renameOption = (questions: FormQuestion[], id: string, index: numbe
   const old = q.options[index];
   const options = q.options.map((o, i) => (i === index ? value : o));
   const stillOffered = options.includes(old);
+  const emptied = isEmptied(value);
+  const waitsHere = (c: NonNullable<FormQuestion["condition"]>) => {
+    if (!isEmptied(old)) return !stillOffered && c.answer === old;
+    // A form reopened with an empty option has no place written down: it is told by being the only one.
+    return c.answer === "" && (c.optionIndex === undefined ? q.options!.filter(isEmptied).length === 1 : c.optionIndex === index);
+  };
   return keepConditionsValid(
     questions.map((x) => {
       if (x.id === id) return { ...x, options };
-      if (!stillOffered && x.condition?.questionId === id && x.condition.answer === old && value.trim() !== "") {
-        return { ...x, condition: { ...x.condition, answer: value } };
+      if (x.condition?.questionId === id && waitsHere(x.condition)) {
+        return { ...x, condition: { questionId: id, answer: emptied ? "" : value, ...(emptied ? { optionIndex: index } : {}) } };
       }
       return x;
     }),
@@ -219,7 +237,12 @@ export const renameOption = (questions: FormQuestion[], id: string, index: numbe
 
 export const removeOption = (questions: FormQuestion[], id: string, index: number): FormQuestion[] =>
   keepConditionsValid(
-    questions.map((q) => (q.id === id ? { ...q, options: (q.options ?? []).filter((_, i) => i !== index) } : q)),
+    questions.map((q) => {
+      if (q.id === id) return { ...q, options: (q.options ?? []).filter((_, i) => i !== index) };
+      const at = q.condition?.questionId === id ? q.condition.optionIndex : undefined;
+      if (at === undefined || at < index) return q;
+      return { ...q, condition: at === index ? null : { ...q.condition!, optionIndex: at - 1 } };
+    }),
   );
 
 export const addOption = (questions: FormQuestion[], id: string): FormQuestion[] =>

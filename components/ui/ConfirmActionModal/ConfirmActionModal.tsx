@@ -3,6 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { FormError } from "@/components/feedback/FormError";
+import { messageForError } from "@/lib/errors/errorMessages";
+import { isSentToLogin } from "@/lib/errors/sentToLogin";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -95,6 +97,9 @@ export const ConfirmActionModal: React.FC<Props> = ({
     setRefusal(null);
     try {
       setRefusal(await onRunAction());
+    } catch (error) {
+      if (isSentToLogin(error)) throw error;
+      setRefusal(messageForError(error));
     } finally {
       setRunning(false);
     }

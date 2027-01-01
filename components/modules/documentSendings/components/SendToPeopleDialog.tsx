@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
@@ -89,12 +90,12 @@ export const SendToPeopleDialog: React.FC<{
     if (!template || nobody || !guestsRight || count === undefined) return;
     setBusy(true);
     setRefusal(null);
-    const result = await createSendingAction({
+    const result = await answered(createSendingAction({
       templateId: template.id,
       title: null,
       audience,
       guests: asked.map((g) => ({ key: g.key, name: guestOf(g.key).name.trim(), email: guestOf(g.key).email.trim() })),
-    });
+    }));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS) {
       setRefusal(result);

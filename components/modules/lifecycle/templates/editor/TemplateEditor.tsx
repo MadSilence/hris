@@ -1,5 +1,7 @@
 "use client";
 
+import { useSaveAgain } from "@/components/hooks/useSaveAgain";
+import { answered, isNotReached } from "@/lib/errors/answered";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -56,6 +58,7 @@ import { useSignableTemplates } from "./useSignableTemplates";
 import { useUnreadyForms } from "./useUnreadyForms";
 import { draftReasonOf, firstDayOf, moveTask, type DropTarget } from "./editorModel";
 import { TemplateGrid } from "./TemplateGrid";
+import { templateEditorHref } from "../../page/TemplateCard";
 import { AddTaskWindow } from "./AddTaskWindow";
 import { TaskWindow } from "./TaskWindow";
 import { DraftsMenu, type DraftEntry } from "./DraftsMenu";
@@ -66,7 +69,6 @@ const AUTOSAVE_DELAY_MS = 800;
 type SaveState = "saved" | "saving" | "blocked" | "failed";
 
 export const TEMPLATES_HREF = "/processes?tab=templates";
-export const templateHref = (id: string) => `/processes/templates/${id}`;
 
 /** A task taken out of the list, and where it stood — what its Undo puts back. */
 type Taken = { item: DraftItem; index: number; waitedOnBy: string[] };
@@ -97,9 +99,16 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const { data: template, isLoading, error, refetch } = useLifecycleTemplate(templateId);
   const invalidate = useInvalidateLifecycle();
 
-  const [baseline, setBaseline] = useState<TemplateDraft | null>(null);
+  const [baseline, setBaselineShown] = useState<TemplateDraft | null>(null);
+  const baselineRef = useRef(baseline);
+  const setBaseline = useCallback((next: TemplateDraft | null) => {
+    baselineRef.current = next;
+    setBaselineShown(next);
+  }, []);
   const [draft, setDraft] = useState<TemplateDraft | null>(null);
-  const [version, setVersion] = useState<number | undefined>(undefined);
+  const draftRef = useRef(draft);
+  draftRef.current = draft;
+  const version = useRef<number | undefined>(undefined);
   const [extraLanes, setExtraLanes] = useState<Lane[]>([]);
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [adding, setAdding] = useState<{ laneId: string; phase: Phase } | null>(null);
@@ -110,7 +119,8 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const [linkPeople, setLinkPeople] = useState<LinkPagePerson[] | null>(null);
   const [saveState, setSaveState] = useState<SaveState>("saved");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const saving = useRef(false);
+  const [notReached, setNotReached] = useState(false);
+  const running = useRef<Promise<boolean> | null>(null);
   const signable = useSignableTemplates(Boolean(draft?.items.some((i) => i.kind === "SIGN")));
   const unreadyForms = useUnreadyForms(Boolean(draft?.items.some((i) => i.kind === "QUESTIONNAIRE")));
 
@@ -119,9 +129,9 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
     if (!template || baseline) return;
     const loaded = draftFromTemplate(template);
     setBaseline(loaded);
-    setVersion(template.version);
+    version.current = template.version;
     setDraft(loaded);
-  }, [template, baseline]);
+  }, [template, baseline, setBaseline]);
 
   const type: ProcessType = template?.type ?? "ONBOARDING";
   const archived = Boolean(template?.archivedAt);
@@ -182,40 +192,51 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   }, [laneById, setItems]);
 
   /**
-   * One save of the draft as it was when the save began. The draft is not replaced by the answer: the template gives
+   * Sends what is not on the server yet; true once it holds it. One at a time: a save asked for while another runs
+   * waits, then sends what is left. The draft is not replaced by the answer: the template gives
    * its items new ids on every save, and swapping them in would close the task window under the reader's cursor.
    */
-  const save = useCallback(async (sent: TemplateDraft, before: TemplateDraft): Promise<boolean> => {
-    if (saving.current) return false;
-    saving.current = true;
-    setSaveState("saving");
-    try {
-      const res = await saveTemplateAction({
+  const save = useCallback(async (): Promise<boolean> => {
+    while (running.current) await running.current;
+    const sent = draftRef.current;
+    const before = baselineRef.current;
+    if (!sent || !before || sameDraft(sent, before)) return true;
+    // Refused outright: the page already says why.
+    if (draftProblems(sent, t).length) return false;
+    const work = (async (): Promise<boolean> => {
+      setSaveState("saving");
+      const res = await answered(saveTemplateAction({
         id: templateId,
         body: {
-          ...draftToWrite(type, sent, version),
+          ...draftToWrite(type, sent, version.current),
           // Sent only when it changed: a page naming somebody who has left must not hold back a save of the tasks.
           ...(sent.linkPage && !sameLinkPage(sent, before) ? { linkPage: sent.linkPage } : {}),
         },
-      });
+      }));
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         setSaveState("failed");
         setSaveError(res.errorMessage ?? fallbackErrorMessage());
+        setNotReached(isNotReached(res));
         return false;
       }
+      setNotReached(false);
       setBaseline(sent);
-      setVersion(res.data.version);
+      version.current = res.data.version;
       setSaveError(null);
       setSaveState("saved");
       await invalidate();
       return true;
+    })();
+    running.current = work;
+    try {
+      return await work;
     } finally {
-      saving.current = false;
+      running.current = null;
     }
-  }, [templateId, type, version, invalidate]);
+  }, [templateId, type, invalidate, setBaseline, t]);
 
-  // Saves itself a moment after the last change. What the server would refuse waits, saying why; a failed save is
-  // tried again on the next change, not in a loop.
+  // Saves itself a moment after the last change. What the server would refuse waits, saying why; a refused save is
+  // tried again on the next change, one that never got there on its own as well.
   useEffect(() => {
     if (!draft || !baseline || readOnly || sameDraft(draft, baseline)) return;
     const problems = draftProblems(draft, t);
@@ -225,9 +246,10 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
       return;
     }
     setSaveState((state) => (state === "blocked" ? "saved" : state));
-    const timer = setTimeout(() => void save(draft, baseline), AUTOSAVE_DELAY_MS);
+    const timer = setTimeout(() => void save(), AUTOSAVE_DELAY_MS);
     return () => clearTimeout(timer);
   }, [draft, baseline, readOnly, save, t]);
+  useSaveAgain(notReached && !readOnly, save);
 
   const reload = async () => {
     setBaseline(null);
@@ -248,7 +270,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
   const holdArchive = useArchiveWithUndo("PROCESS_TEMPLATE_ARCHIVE", invalidate);
   const archive = async () => {
     // What was typed in the last moment is saved first; one that cannot be saved keeps the editor open, saying why.
-    if (dirty && draft && baseline && !(await save(draft, baseline))) return;
+    if (!readOnly && !(await save())) return;
     if (draft && (await holdArchive({ id: templateId, name: draft.name }))) router.push(TEMPLATES_HREF);
   };
 
@@ -400,7 +422,7 @@ export function TemplateEditor({ templateId }: { templateId: string }) {
           setConfirmDuplicate(false);
           await invalidate();
           showSuccess(t("templateEditor.duplicated"));
-          router.push(templateHref(copyId));
+          router.push(templateEditorHref(copyId));
         }}
       />
       <DeleteTemplateDialog

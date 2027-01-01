@@ -19,7 +19,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { MovingList } from "@/components/ui/ListMotion";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showSuccess } from "@/lib/errors/errorToast";
-import { isFallbackErrorMessage } from "@/lib/errors/errorMessages";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import {
   changeAutomationOwnerAction,
   deleteAutomationAction,
@@ -60,10 +60,7 @@ type ConfirmKind = "duplicate" | "delete" | "changeOwner" | "makeMeOwner";
 type Confirm = { kind: ConfirmKind; automation: AutomationSummary } | null;
 
 /** The sentence a dialog shows when an action is refused: the backend's own when it says something, else `fallback`. */
-const refusal = (error: unknown, fallback: string): string => {
-  const message = error instanceof Error ? error.message : "";
-  return message && !isFallbackErrorMessage(message) ? message : fallback;
-};
+const refusal = (error: unknown, fallback: string): string => reasonOf(error) ?? fallback;
 
 /** What the reader turned off a moment ago, before the server has. */
 const asHeld = (automations: AutomationSummary[], held: ReadonlySet<string>): AutomationSummary[] =>

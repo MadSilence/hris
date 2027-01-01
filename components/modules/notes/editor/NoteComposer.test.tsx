@@ -4,7 +4,8 @@ import { TooltipProvider } from "@/components/desact/tooltip";
 import { NoteComposer } from "./NoteComposer";
 import type { Note } from "@/models/notes";
 
-jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: {} }) }));
+const mockUpload = jest.fn();
+jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: { upload: (...args: unknown[]) => mockUpload(...args) } }) }));
 jest.mock("../hooks/useNotesQueries", () => ({ useNotePeople: () => ({ data: [], isFetching: false }) }));
 
 // Keys in the database's order, not the editor's.
@@ -50,4 +51,52 @@ it("counts a new note as a draft once it says something, and not after it is add
   await act(async () => expect(await draft.save()).toBe(true));
   expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ body: expect.stringContaining("Call Ruta") }));
   await waitFor(() => expect(onDraft).toHaveBeenLastCalledWith(null));
+});
+
+describe("a note added while its file uploads", () => {
+  const pick = (name: string) => {
+    const input = document.querySelector("input[type=file]") as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(["x"], name)] } });
+  };
+  /** Each upload waits until its own `store` is called. */
+  const uploads = () => {
+    const store: (() => Promise<void>)[] = [];
+    mockUpload.mockImplementation((_path: string, form: FormData) => {
+      const name = (form.get("file") as File).name;
+      return new Promise((resolve) => store.push(() => act(async () => resolve({ id: `id-${name}`, name, size: 1 }))));
+    });
+    return store;
+  };
+  const type = (editor: Editor, html: string) => act(() => void editor.commands.setContent(html, { emitUpdate: true }));
+
+  it("takes what is typed and attached until the upload ends", async () => {
+    const store = uploads();
+    const { onSubmit, editor } = await open();
+    type(editor, "<p>First</p>");
+    pick("one.pdf");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Add note" })); });
+    type(editor, "<p>First, and the last sentence</p>");
+    pick("two.pdf");
+    await store[0]();
+    expect(onSubmit).not.toHaveBeenCalled();
+    await store[1]();
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledWith({ body: expect.stringContaining("the last sentence"), visibleToSubject: false, fileIds: ["id-one.pdf", "id-two.pdf"] });
+  });
+
+  it("is read-only for the save itself, and keeps a file added meanwhile for the next note", async () => {
+    const store = uploads();
+    const { onSubmit, editor } = await open();
+    let saved: (ok: boolean) => void = () => {};
+    onSubmit.mockReturnValue(new Promise((resolve) => { saved = resolve; }));
+    type(editor, "<p>First</p>");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Add note" })); });
+    expect(editor.isEditable).toBe(false);
+    pick("late.pdf");
+    await act(async () => saved(true));
+    expect(editor.isEditable).toBe(true);
+    expect(editor.getText()).toBe("");
+    expect(screen.getByText("late.pdf")).toBeInTheDocument();
+    await store[0]();
+  });
 });

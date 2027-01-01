@@ -66,7 +66,7 @@ export function ConditionRow({
           <SearchableSelect
             aria-label={t("condition.pickAnswer")}
             options={on ? [...new Set(conditionAnswers(on))].map((answer) => ({ value: answer, label: answerWord(on, answer) })) : []}
-            value={condition?.answer ?? null}
+            value={condition?.answer || null}
             onChange={(answer) => on && answer && set({ questionId: on.id, answer })}
             placeholder={t("condition.pickAnswer")}
             findLabel={t("condition.findAnswer")}

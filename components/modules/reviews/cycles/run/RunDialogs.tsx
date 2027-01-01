@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon } from "@hugeicons/core-free-icons";
@@ -57,7 +58,7 @@ export function ChoosePeersDialog({ person, open, onCloseAction, onDoneAction }:
     setBusy(true);
     setError(null);
     try {
-      const res = await addPeersAction({ participantId: person.participantId, reviewerUserIds: picked.map((p) => p.id) });
+      const res = await answered(addPeersAction({ participantId: person.participantId, reviewerUserIds: picked.map((p) => p.id) }));
       if (res.status !== ActionStatus.SUCCESS || !res.data) {
         setError(res.errorMessage ?? t("error.generic"));
         return;
@@ -135,7 +136,7 @@ export function ReassignDialog({ target, open, onCloseAction, onDoneAction }: {
     setBusy(true);
     setError(null);
     try {
-      const res = await reassignReviewAction({ assignmentId: target.assignmentId, reviewerUserId: picked.id });
+      const res = await answered(reassignReviewAction({ assignmentId: target.assignmentId, reviewerUserId: picked.id }));
       if (res.status !== ActionStatus.SUCCESS) {
         setError(res.errorMessage ?? t("error.generic"));
         return;
@@ -214,7 +215,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
     setBusy(true);
     setError(null);
     try {
-      const res = await updateCycleDatesAction({
+      const res = await answered(updateCycleDatesAction({
         id: cycle.id,
         kinds: cycle.kinds.map((k) => ({
           kind: k.kind, formId: k.formId, opensOn: dates[k.kind]?.opensOn || null, dueOn: dates[k.kind]?.dueOn || null,
@@ -222,7 +223,7 @@ export function EditDatesDialog({ cycle, open, onCloseAction, onDoneAction }: {
         })),
         releaseDate: releases ? release || null : null,
         version: cycle.version,
-      });
+      }));
       if (res.status !== ActionStatus.SUCCESS) {
         setError(res.errorMessage ?? t("error.generic"));
         return;

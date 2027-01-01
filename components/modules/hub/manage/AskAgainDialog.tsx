@@ -1,5 +1,6 @@
 "use client";
 
+import { reasonOf } from "@/lib/errors/errorMessages";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { InlineAlert } from "@/components/desact/alert";
@@ -42,7 +43,7 @@ export const AskAgainDialog: React.FC<{
       onOpenChange(false);
       onAsked();
     } catch (failure) {
-      setError(failure instanceof Error && failure.message ? failure.message : t("agreed.askAgainFailed"));
+      setError(reasonOf(failure) ?? t("agreed.askAgainFailed"));
     } finally {
       setBusy(false);
     }

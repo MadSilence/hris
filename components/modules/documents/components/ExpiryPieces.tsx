@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CancelCircleIcon, HourglassIcon } from "@hugeicons/core-free-icons";
@@ -66,7 +67,7 @@ export function EditExpiryDialog({
 
   const save = async (next: string | null) => {
     setBusy(true);
-    const r = await updateDocumentExpiryAction(document.id, next);
+    const r = await answered(updateDocumentExpiryAction(document.id, next));
     setBusy(false);
     if (r.status !== ActionStatus.SUCCESS) {
       setError(r.errorMessage ?? null);

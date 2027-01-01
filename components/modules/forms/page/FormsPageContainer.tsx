@@ -1,5 +1,6 @@
 "use client";
 
+import { answered } from "@/lib/errors/answered";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -104,8 +105,8 @@ export function FormsPageContainer() {
     const { kind, form } = confirm;
     const res =
       kind === "delete"
-        ? await deleteFormAction(form.id)
-        : await duplicateFormAction(form.id);
+        ? await answered(deleteFormAction(form.id))
+        : await answered(duplicateFormAction(form.id));
     setBusy(false);
     if (res.status !== ActionStatus.SUCCESS) {
       setRefusal(res.errorMessage ?? null);

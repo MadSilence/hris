@@ -19,6 +19,7 @@ import { showActionError, showError, showSuccess } from "@/lib/errors/errorToast
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { momentDay } from "@/lib/date";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
@@ -124,14 +125,14 @@ export function ProcessDetailContainer({ processId }: { processId: string }) {
 
   /** Runs an action that answers with the process; resolves to the refusal to show, or null. */
   const act = async (result: Promise<ActionResult<unknown>>, success?: string): Promise<string | null> => {
-    const res = await result;
+    const res = await answered(result);
     if (res.status !== ActionStatus.SUCCESS) return res.errorMessage ?? fallbackErrorMessage();
     await invalidate();
     if (success) showSuccess(success);
     return null;
   };
   const actOrToast = async (result: Promise<ActionResult<unknown>>, success?: string): Promise<boolean> => {
-    const res = await result;
+    const res = await answered(result);
     if (res.status !== ActionStatus.SUCCESS) {
       showActionError(res);
       return false;

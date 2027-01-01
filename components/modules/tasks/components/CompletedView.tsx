@@ -2,6 +2,7 @@
 
 import { PersonName } from "@/components/ui/PersonName";
 import * as React from "react";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -59,19 +60,8 @@ export const CompletedView: React.FC<{
   const t = useTranslations("tasks");
   const dates = useTaskDates();
   const sourceLabel = useSourceLabel();
-  const sentinel = React.useRef<HTMLDivElement>(null);
   const items: Task[] = React.useMemo(() => (query.data?.pages ?? []).flatMap((p) => p.items), [query.data]);
-  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
-
-  React.useEffect(() => {
-    const el = sentinel.current;
-    if (!el || !hasNextPage || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting) && !isFetchingNextPage) void fetchNextPage();
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const end = useReachedEnd({ hasMore: Boolean(query.hasNextPage), busy: Boolean(query.isFetchingNextPage), onReach: () => query.fetchNextPage() });
 
   if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />;
   if (query.isLoading) {
@@ -130,7 +120,7 @@ export const CompletedView: React.FC<{
             })}
           </div>
         ))}
-        <div ref={sentinel} className="h-4" />
+        <div ref={end} className="h-4" />
       </div>
     </div>
   );

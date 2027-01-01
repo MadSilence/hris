@@ -45,7 +45,20 @@ const open = (extra: Partial<React.ComponentProps<typeof SendForSignatureDialog>
   render(<SendForSignatureDialog open documentId="doc-1" fileName="Contract.pdf" person={{ id: "meryem", name: "Meryem Alaoui" }}
                                  onCloseAction={() => undefined} onSentAction={() => undefined} {...extra} />);
 
+/** A signing sent before, sent again to a guest whose address was written so. */
+const sendAgainTo = (email: string) => {
+  const guest = { ...signer("daniel", 1, "Daniel Kim", "PENDING", true), email };
+  open({ initialSteps: stepsFrom(envelope({ signers: [guest] })) });
+  fireEvent.click(screen.getByRole("button", { name: "Send" }));
+};
+
 describe("Send for signature", () => {
+  it("takes a guest's address by the same rule as every other window", async () => {
+    sendAgainTo("a@b@c.d");
+    expect(actions.sendForSignatureAction).not.toHaveBeenCalled();
+    expect(screen.getByDisplayValue("a@b@c.d")).toHaveAttribute("aria-invalid", "true");
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     (actions.sendForSignatureAction as jest.Mock).mockResolvedValue({ status: "SUCCESS", data: envelope() });

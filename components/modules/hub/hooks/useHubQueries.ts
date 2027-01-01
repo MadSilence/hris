@@ -3,6 +3,7 @@
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { editorRead, savingKeys } from "@/lib/editorRead";
 import type {
   AgreementTab,
   AudienceResolved,
@@ -175,7 +176,7 @@ export const usePostEdit = (id: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<PostEdit>({
     queryKey: hubQueryKeys.postEdit(id ?? ""),
-    queryFn: () => internalApiClient.get<PostEdit>(`/hub/manage/posts/${id}`),
+    ...editorRead(() => internalApiClient.get<PostEdit>(`/hub/manage/posts/${id}`), savingKeys.hubPost(id ?? "")),
     enabled: Boolean(id),
     staleTime: 0,
   });
@@ -196,12 +197,12 @@ export const useRemovedItems = (enabled: boolean) => {
   });
 };
 
-/** The editor reads the page once; autosave writes the cache rather than reading it again. */
+/** Read once for each opening: while the editor is open, its own state is the newest there is. */
 export const usePageEdit = (id: string) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<PageEdit>({
     queryKey: hubQueryKeys.pageEdit(id),
-    queryFn: () => internalApiClient.get<PageEdit>(`/hub/manage/pages/${id}`),
+    ...editorRead(() => internalApiClient.get<PageEdit>(`/hub/manage/pages/${id}`), savingKeys.hubPage(id)),
     refetchOnWindowFocus: false,
     staleTime: Infinity,
     retry: false,

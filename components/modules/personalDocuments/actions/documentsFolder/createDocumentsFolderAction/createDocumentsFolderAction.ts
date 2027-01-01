@@ -12,6 +12,8 @@ export const createDocumentsFolderAction = async (
     const folder = await hrisDocumentsService.createFolder(submission.userId, {
       name: submission.name,
       parentId: submission.parentId,
+      icon: submission.icon,
+      color: submission.color,
     });
 
     return {
@@ -27,6 +29,8 @@ export type CreateDocumentsFolderActionInput = {
   userId: string;
   name: string;
   parentId: string | null;
+  icon?: string | null;
+  color?: string | null;
 };
 
 export type CreateDocumentsFolderActionOutput = {

@@ -141,8 +141,8 @@ const UNEXPECTED_CODES = new Set<string>([errorCodes.common.UNSPECIFIED_ERROR, e
 export const isUnexpectedCode = (code: string | undefined): boolean => !!code && UNEXPECTED_CODES.has(code);
 
 /** A server action's own request that got no answer: each browser words its `TypeError` differently. */
-const isUnreachable = (error: Error): boolean =>
-  error.name === "TypeError" && /failed to fetch|networkerror|load failed|network request failed/i.test(error.message);
+export const isUnreachable = (error: unknown): boolean =>
+  error instanceof Error && error.name === "TypeError" && /failed to fetch|networkerror|load failed|network request failed/i.test(error.message);
 
 /**
  * Whether an error's text was written for a person. Our code throws a plain `Error` or an `ActionError`
