@@ -50,36 +50,6 @@ const leavesUnder = (c: EventCondition, negate = false): EventLeaf[] => {
   return (c.children ?? []).flatMap((ch) => leavesUnder(ch, negate));
 };
 
-/** The builder's list for a stored tree: its comparisons, in order; none for no tree. */
-export const fromTree = (tree: EventCondition | null | undefined): EventLeaf[] => (tree && tree.kind ? leavesUnder(tree) : []);
-
-/**
- * Whether a stored tree says what its flat list says — comparisons all joined by AND. False for a tree with an `ANY`
- * of more than one branch, or a `NOT` over more than one comparison: the list would read it differently.
- */
-export const isFlatAnd = (tree: EventCondition | null | undefined): boolean => {
-  if (!tree || !tree.kind) return true;
-  const ok = (c: EventCondition, negated: boolean): boolean => {
-    if (c.kind === "MATCH") return true;
-    const children = c.children ?? [];
-    if (c.kind === "NOT") return children.length === 1 && children[0].kind === "MATCH" && !negated;
-    if (c.kind === "ANY" && children.length > 1) return false;
-    return children.every((ch) => ok(ch, negated));
-  };
-  return ok(tree, false);
-};
-
-/** The tree for the backend: every complete comparison under one `ALL`; null when none is complete — "always". */
-export const toTree = (leaves: EventLeaf[]): EventCondition | null => {
-  const children = leaves
-    .filter(leafComplete)
-    .map((l): EventCondition => ({ kind: "MATCH", field: l.field, op: l.op, value: l.value.trim() }));
-  return children.length > 0 ? { kind: "ALL", children } : null;
-};
-
-/** The comparisons of a tree, for words ("Days more than 10"). */
-export const comparisons = (tree: EventCondition | null | undefined): EventLeaf[] => (tree ? leavesUnder(tree) : []);
-
 const asLeaf = (c: EventCondition): EventLeaf | null => {
   if (c.kind === "MATCH") return leafOf(c);
   if (c.kind === "NOT" && c.children?.length === 1 && c.children[0].kind === "MATCH") return leafOf(c.children[0], true);

@@ -32,8 +32,14 @@ export const EditorLoading: React.FC<{ onClose: () => void }> = ({ onClose }) =>
   </div>
 );
 
-/** The automation could not be loaded: "It keeps running as it was.", Try again and Back to automations. */
-export const EditorLoadError: React.FC<{ onRetry: () => void; onBack: () => void }> = ({ onRetry, onBack }) => {
+const LOAD_ERRORS = {
+  flow: { headingKey: "loadError.title", textKey: "loadError.body" },
+  template: { headingKey: "loadError.templateTitle", textKey: "loadError.templateBody" },
+  templateGone: { headingKey: "loadError.templateGoneTitle", textKey: "loadError.templateGoneBody" },
+} as const;
+
+/** What the editor opens on could not be loaded: Try again and the way back. A template nobody knows has no retry. */
+export const EditorLoadError: React.FC<{ what?: keyof typeof LOAD_ERRORS; onRetry?: () => void; onBack: () => void }> = ({ what = "flow", onRetry, onBack }) => {
   const t = useTranslations("automationsEditor");
   return (
     <div className="flex h-full min-h-0 flex-col bg-canvas">
@@ -41,16 +47,18 @@ export const EditorLoadError: React.FC<{ onRetry: () => void; onBack: () => void
       <div role="alert" className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
         <Illustration scene="something-broke" size="s" />
         <div className="flex flex-col gap-1">
-          <p className="text-card-title text-primary">{t("loadError.title")}</p>
-          <p className="max-w-md text-body text-secondary">{t("loadError.body")}</p>
+          <p className="text-card-title text-primary">{t(LOAD_ERRORS[what].headingKey)}</p>
+          <p className="max-w-md text-body text-secondary">{t(LOAD_ERRORS[what].textKey)}</p>
         </div>
         <div className="flex gap-3">
           <Button type="button" variant="secondary" onClick={onBack}>
             {t("loadError.back")}
           </Button>
-          <Button type="button" onClick={onRetry}>
-            {t("loadError.retry")}
-          </Button>
+          {onRetry && (
+            <Button type="button" onClick={onRetry}>
+              {t("loadError.retry")}
+            </Button>
+          )}
         </div>
       </div>
     </div>

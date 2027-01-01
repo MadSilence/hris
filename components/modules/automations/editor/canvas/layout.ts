@@ -157,7 +157,7 @@ export const layoutTree = (definition: Pick<AutomationDefinition, "steps" | "tri
       };
       nodes.push(node);
       edges.push({ id: `${previous.id}->${node.id}`, source: previous.id, target: node.id, insert, branch: edgeLabel });
-      addSpot(`edge:${previous.id}->${node.id}`, cx, plusY(previous, node, edgeLabel !== null), insert);
+      addSpot(`edge:${previous.id}->${node.id}`, cx, connectorMarks(previous.y + previous.height, node.y, edgeLabel).plus, insert);
       previous = node;
       edgeLabel = null;
       insert = { kind: "after", stepId: step.id };
@@ -228,9 +228,24 @@ export const layoutTree = (definition: Pick<AutomationDefinition, "steps" | "tri
   return { nodes, edges, spots, bounds: { x: leftMost, y: 0, width: right - leftMost, height: bottom } };
 };
 
-/** Where the "+" of a connector sits: the middle of a straight one; on a path's own segment, under its pill. */
-export const plusY = (source: Pick<LaidNode, "y" | "height">, target: Pick<LaidNode, "y">, intoPath: boolean): number =>
-  intoPath ? target.y - 18 : (source.y + source.height + target.y) / 2;
+/** A split's path, not an approval's Approved / Declined: its own geometry and label. */
+export const intoSplitPath = (branch: Pick<BranchLabel, "kind"> | null | undefined): boolean =>
+  branch?.kind === "PATH" || branch?.kind === "OTHERWISE";
+
+/**
+ * Where the "+" of a connector and its path's label sit, between the bottom of the card above and the top of the one
+ * below. A straight one has its "+" in the middle; into a path, it is against the first card, under the label.
+ */
+export const connectorMarks = (
+  bottom: number,
+  top: number,
+  branch: Pick<BranchLabel, "kind"> | null | undefined,
+): { plus: number; label: number | null } => {
+  if (!branch) return { plus: (bottom + top) / 2, label: null };
+  return intoSplitPath(branch)
+    ? { plus: top - 13, label: bottom + SPLIT_BAR + SPLIT_DROP / 2 }
+    : { plus: top - 18, label: bottom + BAR_DROP + 22 };
+};
 
 /** The spot nearest to a point, within `reach`. */
 export const nearestSpot = (spots: DropSpot[], point: { x: number; y: number }, reach = 120): DropSpot | null => {

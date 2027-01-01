@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
+import { FieldError } from "@/components/desact/field-error";
 import { NodRing } from "@/components/desact/nod";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { SearchBox } from "@/components/ui/SearchBox";
@@ -106,8 +107,13 @@ export const AudienceDialog: React.FC<{
   const t = useTranslations("hub");
   const fields = useUserFields();
   const [draft, setDraft] = React.useState<HubAudience>(value);
+  const [unfinished, setUnfinished] = React.useState(false);
+  const [tried, setTried] = React.useState(false);
   React.useEffect(() => {
-    if (open) setDraft(value);
+    if (open) {
+      setDraft(value);
+      setTried(false);
+    }
   }, [open, value]);
 
   const audience = normalizeAudience(draft.mode, draft);
@@ -115,7 +121,12 @@ export const AudienceDialog: React.FC<{
   const dirty = !sameAudience(audience, value);
   const applicable = canApplyAudience(resolved.data?.total, resolved.isFetching && !resolved.data);
 
+  // An unfinished condition is not in the filters, so applying would reach more people than the window says.
+  const held = draft.mode === "FILTER" && unfinished;
+
   const apply = () => {
+    setTried(true);
+    if (held) return;
     onApply(audience, resolved.data);
     onOpenChange(false);
   };
@@ -149,7 +160,9 @@ export const AudienceDialog: React.FC<{
                 isLoadingFields={fields.isLoading}
                 value={draft.filters}
                 onChange={(filters) => setDraft((d) => ({ ...d, filters }))}
+                onUnfinishedChange={setUnfinished}
               />
+              <FieldError>{tried && held ? t("audience.unfinished") : null}</FieldError>
               <label className="mt-3 text-label text-primary" htmlFor="hub-also-add">
                 {t("audience.alsoAdd")}
               </label>

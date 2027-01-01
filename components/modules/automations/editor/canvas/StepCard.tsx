@@ -37,8 +37,6 @@ export type StepCardProps = {
   /** What noddo AI changed here. */
   changedByAi?: string | null;
   dragging?: boolean;
-  /** A dragged card or step is about to land here. */
-  dropTarget?: boolean;
   ariaLabel: string;
   onClick?: () => void;
   onKeyDown?: (event: React.KeyboardEvent<HTMLDivElement>) => void;
@@ -74,7 +72,6 @@ export const StepCard: React.FC<StepCardProps> = ({
   runState,
   changedByAi,
   dragging = false,
-  dropTarget = false,
   ariaLabel,
   onClick,
   onKeyDown,
@@ -104,9 +101,7 @@ export const StepCard: React.FC<StepCardProps> = ({
           ? "border-accent shadow-focus"
           : declinedBorder
             ? "border-status-declined-fill"
-            : dropTarget
-              ? "border-dashed border-accent-ring bg-accent-subtle"
-              : "border-divider",
+            : "border-divider",
         runState === "notStarted" && "opacity-70",
       )}
     >

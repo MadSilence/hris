@@ -99,20 +99,6 @@ export type InFlightChoice = "KEEP" | "MOVE";
 /** NONE: only new cases (the default). ALL: also those already there or waiting. */
 export type BackfillChoice = "NONE" | "ALL";
 
-/** The placeholders a text may use, as `{name}`. The catalogue sends the same list. */
-export const AUTOMATION_PLACEHOLDERS = [
-  "firstName",
-  "lastName",
-  "fullName",
-  "startDate",
-  "lastWorkingDay",
-  "managerName",
-  "companyName",
-  "jobTitle",
-  "office",
-  "department",
-] as const;
-
 // ── the definition ────────────────────────────────────────────────────────────────────────────
 
 export type TriggerSpec = {
@@ -255,7 +241,6 @@ export type Automation = {
   origin: AutomationOrigin;
   pause: AutomationPause | null;
   owner: PersonRef | null;
-  ownerActive: boolean;
   versionNo: number;
   definition: AutomationDefinition | null;
   /** On an active or paused one: changes kept beside the live version until Save changes or Discard. */
@@ -296,7 +281,7 @@ export type SaveAutomationRequest = {
   expectedVersionNo?: number | null;
   confirmVolume?: boolean | null;
 };
-export type SaveAutomationResult = { automation: Automation; movedRuns: number; keptRuns: number };
+export type SaveAutomationResult = { automation: Automation };
 
 // ── checking ──────────────────────────────────────────────────────────────────────────────────
 
@@ -448,7 +433,6 @@ export type RunQuery = {
   automationId?: string | null;
   chip?: RunChip;
   q?: string | null;
-  segment?: Segment | null;
   cursor?: string | null;
   size?: number;
   /** Activity: the chips count what the search and the Filters show, also for one automation. */
@@ -477,7 +461,6 @@ export type AutomationEventOption = {
   family: "TIME_OFF" | "PROCESS";
   fields: { name: string; type: string }[];
   placeholders: string[];
-  countsFromLeave: boolean;
   recipientKinds: RecipientKind[];
 };
 

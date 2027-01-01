@@ -45,7 +45,6 @@ import {
   stepNodeId,
   TRIGGER_NODE_ID,
   type DropSpot,
-  type TreeLayout,
 } from "./layout";
 import { nodeTypes, type AddPlaceholderFlowNode, type CardFlowNode, type TriggerPlaceholderFlowNode } from "./nodes";
 import { STEP_DRAG_TYPE } from "./stepCatalogue";
@@ -165,12 +164,10 @@ const ZOOM_MIN = 0.3;
 const ZOOM_MAX = 1.5;
 
 /** A spot that would leave a moved step where it is. */
-const sameplace = (spot: DropSpot, stepId: string, layout: TreeLayout): boolean => {
+const sameplace = (spot: DropSpot, stepId: string): boolean => {
   if (spot.target.kind === "after" && spot.target.stepId === stepId) return true;
-  if (spot.key.endsWith(`->${stepNodeId(stepId)}`)) return true;
-  // After the step just above it on its line: the edge into the moved step comes from it.
-  const into = layout.edges.find((e) => e.target === stepNodeId(stepId));
-  return Boolean(into && spot.key === `edge:${into.source}->${into.target}`);
+  // The connector into the step itself.
+  return spot.key.endsWith(`->${stepNodeId(stepId)}`);
 };
 
 /** − 100 % +: the number is text, not a button. Steps of 10 %. */
@@ -495,7 +492,7 @@ function CanvasInner(props: AutomationCanvasProps) {
     const h = node.height ?? 78;
     const centre = { x: node.position.x + w / 2, y: node.position.y + h / 2 };
     const stepId = (node.data as { stepId?: string | null }).stepId ?? "";
-    return nearestSpot(layout.spots.filter((s) => !sameplace(s, stepId, layout)), centre);
+    return nearestSpot(layout.spots.filter((s) => !sameplace(s, stepId)), centre);
   };
   const onNodeDragStart: OnNodeDrag<Node> = (_event, node) => setMovingId((node.data as { stepId?: string | null }).stepId ?? null);
   const onNodeDrag: OnNodeDrag<Node> = (_event, node) => setHoverSpot(spotFor(node)?.key ?? null);
@@ -508,6 +505,7 @@ function CanvasInner(props: AutomationCanvasProps) {
     if (stepId && spot) onMove(stepId, spot.target);
   };
 
+  // Without a handler the canvas lets presses through a card that cannot be dragged: the trigger, a split, read mode.
   const onNodeClick: NodeMouseHandler<Node> = () => undefined;
 
   // ── dropping a step from the Add a step window ───────────────────────────────────────────

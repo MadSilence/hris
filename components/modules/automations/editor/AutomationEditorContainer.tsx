@@ -124,7 +124,12 @@ export const AutomationEditorContainer: React.FC<AutomationEditorProps> = ({
     );
   }
 
-  const template = templateKey ? templatesQuery.data?.find((x) => x.key === templateKey) ?? null : null;
+  const fromTemplate = !automationId && Boolean(templateKey);
+  if (fromTemplate && !templatesQuery.data) {
+    return <EditorLoadError what="template" onRetry={() => void templatesQuery.refetch()} onBack={back} />;
+  }
+  const template = fromTemplate ? templatesQuery.data?.find((x) => x.key === templateKey) ?? null : null;
+  if (fromTemplate && !template) return <EditorLoadError what="templateGone" onBack={back} />;
   const initial = initialFor({
     automation: automationQuery.data ?? null,
     template,

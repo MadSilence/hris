@@ -1,7 +1,7 @@
 "use client";
 
 import { useMessages, useTranslations } from "next-intl";
-import { dayIn, knownZone, nextDay, useShortDates, useTimeFormatter } from "@/lib/date";
+import { dayIn, knownZone, nextDay, parseMoment, useShortDates, useTimeFormatter } from "@/lib/date";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import type { AutomationRun, AutomationRunStatus } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
@@ -22,16 +22,10 @@ export const parseReason = (reason: string | null | undefined): { code: string; 
   return { code: reason.slice(0, at).trim(), detail: detail || null };
 };
 
-/**
- * A moment from the backend: a `LocalDateTime` is a UTC wall clock with no zone suffix, which `new Date` would read as
- * local time — the same reading as `models/automations/moment.ts`.
- */
-export const toInstant = (value: string | null | undefined): Date | null => {
-  if (!value) return null;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return new Date(`${value}T00:00:00`);
-  const hasZone = /[zZ]|[+-]\d{2}:?\d{2}$/.test(value);
-  const date = new Date(hasZone ? value : `${value}Z`);
-  return Number.isNaN(date.getTime()) ? null : date;
+/** {@link parseMoment}, with null for no value and for one that is no date. */
+const instantOf = (value: string | null | undefined): Date | null => {
+  const date = value ? parseMoment(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? date : null;
 };
 
 const str = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value : null);
@@ -50,7 +44,7 @@ const USER_STATUSES = { PROSPECTIVE: "prospective", ACTIVE: "active", ARCHIVED: 
  * A field-change run's second line: "Last name: Novak" — the field by its name, the value as a reader says
  * it (the backend names a reference); null for any other run.
  */
-export const useFieldChangeLine = () => {
+const useFieldChangeLine = () => {
   const tr = useTranslations("automationsRuns");
   const tc = useTranslations("common");
   const fieldNames = useMessages().automations.changeableField as Record<string, string>;
@@ -63,7 +57,7 @@ export const useFieldChangeLine = () => {
     const raw = str(a.value);
     let value = raw;
     if (raw && a.fieldKind === "DATE") {
-      const date = toInstant(raw);
+      const date = instantOf(raw);
       value = date ? dates.date(date) : raw;
     } else if (raw && field === "status" && raw in USER_STATUSES) {
       value = tc(`userStatus.${USER_STATUSES[raw as keyof typeof USER_STATUSES]}`);
@@ -86,7 +80,7 @@ export const useRunWords = () => {
 
   /** In the company's clock — 12-hour for a company in the US on an English page, 24-hour otherwise. */
   const time = (value: string | Date | null | undefined, withZone = false): string => {
-    const date = value instanceof Date ? value : toInstant(value);
+    const date = value instanceof Date ? value : instantOf(value);
     if (!date) return "";
     return formatTime(date, { withZone, timeZone: zone });
   };
@@ -95,7 +89,7 @@ export const useRunWords = () => {
   const date = (value: string | null | undefined): string => {
     if (!value) return "";
     if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return dates.date(value);
-    const instant = toInstant(value);
+    const instant = instantOf(value);
     return instant ? dates.date(dayIn(instant, zone)) : "";
   };
 
@@ -109,7 +103,7 @@ export const useRunWords = () => {
   };
 
   const day = (value: string | null | undefined): string => {
-    const date = toInstant(value);
+    const date = instantOf(value);
     if (!date) return "";
     const near = relative(date);
     if (near === "today") return tr("row.today");
@@ -118,7 +112,7 @@ export const useRunWords = () => {
   };
 
   const moment = (value: string | null | undefined, withZone = false): string => {
-    const date = toInstant(value);
+    const date = instantOf(value);
     if (!date) return "";
     const at = time(date, withZone);
     const near = relative(date);
@@ -129,7 +123,7 @@ export const useRunWords = () => {
 
   /** Inside a sentence: "today, 14:20" for today and yesterday, the bare day before that: "28 Oct", "Oct 28". */
   const recent = (value: string | null | undefined): string => {
-    const date = toInstant(value);
+    const date = instantOf(value);
     if (!date) return "";
     return relative(date) ? inSentence(moment(value)) : dates.date(dayIn(date, zone));
   };
@@ -149,16 +143,18 @@ export const useRunWords = () => {
     if (kind === "PROCESS") return str(a.name) ?? str(a.processType) ?? "";
     const changed = fieldChange(run);
     if (changed) return changed;
+    // What the event was about is gone and the run does not name its event: nothing is said rather than a guess.
+    if (run.triggerType === "EVENT") return "";
     const anchor = str(a.anchorDate);
     // A holiday run reads as the holiday and its day: "Christmas Day · 25 Dec".
     const holiday = str(a.holiday);
     if (holiday && anchor) return tr("row.triggerOn", { trigger: holiday, date: dates.date(anchor) });
     // The trigger and its date, as the Activity list says ("Probation ends · 25 Nov"); "Counted from 7 Nov"
     // read as if a step were meant.
-    if (anchor) return tr("row.triggerOn", { trigger: t(`trigger.${run.triggerType === "EVENT" ? "TIME_OFF_REQUESTED" : run.triggerType}`), date: dates.date(anchor) });
+    if (anchor) return tr("row.triggerOn", { trigger: t(`trigger.${run.triggerType}`), date: dates.date(anchor) });
     const fired = str(a.date);
     if (fired) return tr("row.firedOn", { date: dates.date(fired) });
-    return t(`trigger.${run.triggerType === "EVENT" ? "TIME_OFF_REQUESTED" : run.triggerType}`);
+    return t(`trigger.${run.triggerType}`);
   };
 
   const title = (run: AutomationRun): string => {

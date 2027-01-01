@@ -8,9 +8,10 @@ import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
-import { letter, type InsertTarget } from "@/components/modules/automations/model/tree";
+import type { InsertTarget } from "@/components/modules/automations/model/tree";
 import type { AutomationStepType } from "@/models/automations";
-import { BAR_DROP, SPLIT_BAR, SPLIT_DROP, type BranchLabel } from "./layout";
+import { usePathName } from "@/components/modules/automations/settings/words/usePathName";
+import { BAR_DROP, connectorMarks, intoSplitPath, SPLIT_BAR, type BranchLabel } from "./layout";
 import { QuickAdd } from "./QuickAdd";
 
 export type ConnectorData = {
@@ -32,9 +33,9 @@ export type ConnectorFlowEdge = Edge<ConnectorData, "connector">;
 /** A branch's pill: Approved, Declined, a path's name (`automations-editor` → Layout 4). */
 export const BranchPill: React.FC<{ label: BranchLabel; error?: boolean }> = ({ label, error = false }) => {
   const t = useTranslations("automationsEditor");
+  const pathName = usePathName();
   if (label.kind === "APPROVED") return <StatusBadge status="approved" size="sm" label={t("canvas.approved")} />;
   if (label.kind === "DECLINED") return <StatusBadge status="declined" size="sm" label={t("canvas.declined")} />;
-  const text = label.name?.trim() || (label.kind === "OTHERWISE" ? t("canvas.otherwise") : t("canvas.pathUnnamed", { letter: letter(label.index) }));
   // A split's path label, in the declined colours when the path has no condition.
   return (
     <span
@@ -43,13 +44,10 @@ export const BranchPill: React.FC<{ label: BranchLabel; error?: boolean }> = ({ 
         error ? "border-status-declined-fill text-status-declined-text" : "border-field text-secondary",
       )}
     >
-      {text}
+      {pathName(label.name, label.kind === "OTHERWISE" ? null : label.index)}
     </span>
   );
 };
-
-/** A split's path, not an approval's Approved / Declined: its own geometry and label. */
-const splitPath = (branch: BranchLabel | null | undefined): boolean => branch?.kind === "PATH" || branch?.kind === "OTHERWISE";
 
 /**
  * A connector; into a path, the bar runs under the branch point and the path's pill sits on its own segment. The "+"
@@ -59,7 +57,7 @@ export function ConnectorEdge({ id, sourceX, sourceY, targetX, targetY, data }: 
   const t = useTranslations("automationsEditor");
   const [open, setOpen] = React.useState(false);
   const intoPath = Boolean(data?.branch);
-  const split = splitPath(data?.branch);
+  const split = intoSplitPath(data?.branch);
   const [path] = getSmoothStepPath({
     sourceX,
     sourceY,
@@ -70,9 +68,7 @@ export function ConnectorEdge({ id, sourceX, sourceY, targetX, targetY, data }: 
     borderRadius: 8,
     centerY: intoPath ? sourceY + (split ? SPLIT_BAR : BAR_DROP) : undefined,
   });
-  // A split's label sits in the middle of its path's segment; the "+" under it, against the first card.
-  const plus = intoPath ? { x: targetX, y: targetY - (split ? 13 : 18) } : { x: targetX, y: (sourceY + targetY) / 2 };
-  const pill = split ? { x: targetX, y: sourceY + SPLIT_BAR + SPLIT_DROP / 2 } : { x: targetX, y: sourceY + BAR_DROP + 22 };
+  const marks = connectorMarks(sourceY, targetY, data?.branch);
   const insert = data?.insert ?? null;
 
   return (
@@ -82,7 +78,7 @@ export function ConnectorEdge({ id, sourceX, sourceY, targetX, targetY, data }: 
         {data?.branch && (
           <div
             className="nodrag nopan pointer-events-none absolute"
-            style={{ transform: `translate(-50%, -50%) translate(${pill.x}px, ${pill.y}px)` }}
+            style={{ transform: `translate(-50%, -50%) translate(${targetX}px, ${marks.label}px)` }}
           >
             <BranchPill label={data.branch} error={data.pathError} />
           </div>
@@ -90,7 +86,7 @@ export function ConnectorEdge({ id, sourceX, sourceY, targetX, targetY, data }: 
         {insert && !data?.readOnly && (
           <div
             className="nodrag nopan pointer-events-auto absolute"
-            style={{ transform: `translate(-50%, -50%) translate(${plus.x}px, ${plus.y}px)` }}
+            style={{ transform: `translate(-50%, -50%) translate(${targetX}px, ${marks.plus}px)` }}
           >
             {data?.dragging ? (
               <span

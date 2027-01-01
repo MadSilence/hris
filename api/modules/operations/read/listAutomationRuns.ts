@@ -1,6 +1,6 @@
 import { hrisApiAutomationsService } from "@/api/modules/automations/services";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
-import { cut, LIST_LIMIT, type Operation } from "../operation";
+import { cut, cutPage, LIST_LIMIT, type Operation } from "../operation";
 
 type Args = { automationId?: string; personId?: string; status?: RunChip };
 
@@ -53,9 +53,8 @@ export const listAutomationRuns = {
   },
   handler: async ({ automationId, personId, status = "ALL" }) => {
     if (personId) {
-      const runs = await hrisApiAutomationsService.personRuns(personId, 0, LIST_LIMIT + 1);
-      const mine = automationId ? runs.filter((r) => r.ruleId === automationId) : runs;
-      return cut(mine.map(item));
+      const runs = await hrisApiAutomationsService.personRuns(personId, 0, LIST_LIMIT + 1, automationId);
+      return cutPage(runs.map(item), runs.length > LIST_LIMIT);
     }
     // Without countsFollowSearch the counts are the whole company's even when one flow is asked for.
     const slice = await hrisApiAutomationsService.runs({

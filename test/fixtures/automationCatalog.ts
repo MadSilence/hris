@@ -1,4 +1,4 @@
-import { AUTOMATION_PLACEHOLDERS, type AutomationCatalog, type AutomationDefinition, type StepSpec } from "@/models/automations";
+import type { AutomationCatalog, AutomationDefinition, StepSpec } from "@/models/automations";
 import type { FieldDTO } from "@/models/user/fields";
 
 /** An automation catalogue as `GET /automations/catalog` sends it, with a little of everything. */
@@ -39,7 +39,8 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
   actions: ["CREATE_TASK", "REQUEST_APPROVAL", "START_REVIEW", "SIGN_DOCUMENT", "SEND_SURVEY", "NOTIFY", "SEND_EMAIL", "ASSIGN",
     "UNASSIGN", "GRANT_TIME_OFF_POLICY", "WAIT_UNTIL", "SPLIT"],
   assignableTypes: ["ROLE", "TEAM", "DEPARTMENT", "OFFICE", "TIME_OFF_POLICY"],
-  placeholders: [...AUTOMATION_PLACEHOLDERS],
+  placeholders: ["firstName", "lastName", "fullName", "startDate", "lastWorkingDay", "managerName", "companyName", "jobTitle",
+    "office", "department"],
   recipientKinds: ["PERSON", "MANAGER", "MANAGERS_MANAGER", "DEPARTMENT_HEAD", "ONBOARDING_MANAGER", "ROLE", "USER"],
   roles: [
     { id: "r-mkt", name: "Marketing lead" },
@@ -55,7 +56,6 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
         { name: "leaveType", type: "TEXT" },
       ],
       placeholders: ["leaveType", "leaveStart", "leaveEnd", "leaveDays"],
-      countsFromLeave: true,
       recipientKinds: ["APPROVER" as const],
     })),
     {
@@ -66,7 +66,6 @@ export const automationCatalogFixture = (): AutomationCatalog => ({
         { name: "processType", type: "ONBOARDING,OFFBOARDING" },
       ],
       placeholders: ["processName", "processType"],
-      countsFromLeave: false,
       recipientKinds: [],
     },
   ],
@@ -93,6 +92,24 @@ export const userFieldsFixture = (): FieldDTO[] => [
     label: "Hire date",
     type: "DATE",
     isSystem: true,
+    level: "EDIT",
+    viewScopes: ["COMPANY"],
+  } as FieldDTO,
+  {
+    id: "attr:TEXT",
+    key: "text",
+    label: "Shirt size",
+    type: "TEXT",
+    isSystem: false,
+    level: "EDIT",
+    viewScopes: ["COMPANY"],
+  } as FieldDTO,
+  {
+    id: "attr:NUMBER",
+    key: "number",
+    label: "Dependants",
+    type: "NUMBER",
+    isSystem: false,
     level: "EDIT",
     viewScopes: ["COMPANY"],
   } as FieldDTO,

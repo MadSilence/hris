@@ -13,11 +13,10 @@ import { dependants, numbers, offersIfFails } from "../../model/tree";
 import { Field, FieldStack, Hint, Indented, TimeInput } from "../parts/parts";
 import { RelativeDays } from "../parts/RelativeDays";
 import { errorFor } from "../parts/problems";
+import { PERSON_DATES } from "../words/automationWords";
 import type { StepPartProps } from "./stepPartProps";
 
 export const PREVIOUS_STEP = "PREVIOUS_STEP";
-const PERSON_DATES = ["HIRE_DATE", "PROBATION_END", "CONTRACT_END", "LAST_WORKING_DAY", "DATE_OF_BIRTH"] as const;
-type PersonDate = (typeof PERSON_DATES)[number];
 
 /** Later, as it opens: a day after the step before, at 09:00. */
 export const laterDefaults = (when: Timing | null | undefined): Timing => ({
@@ -34,7 +33,7 @@ export const useCountedFromOptions = (catalog: Pick<AutomationCatalog, "dateFiel
   const tA = useTranslations("automations");
   return [
     { value: PREVIOUS_STEP, label: t("when.previousStep") },
-    ...PERSON_DATES.filter((d) => !catalog.dateFields.length || catalog.dateFields.some((f) => f.value === d)).map((d: PersonDate) => ({
+    ...PERSON_DATES.filter((d) => !catalog.dateFields.length || catalog.dateFields.some((f) => f.value === d)).map((d) => ({
       value: d,
       label: tA(`dateField.${d}`),
     })),

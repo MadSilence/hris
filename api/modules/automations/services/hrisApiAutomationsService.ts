@@ -42,8 +42,8 @@ export class HrisApiAutomationsService {
   runs = (request: RunQuery) => hrisApiAutomationsClient.runs(request);
   run = (runId: string) => hrisApiAutomationsClient.run(runId);
   runWeek = () => hrisApiAutomationsClient.runWeek();
-  personRuns = (personId: string, page?: number, size?: number) =>
-    hrisApiAutomationsClient.personRuns(personId, page, size);
+  personRuns = (personId: string, page?: number, size?: number, automationId?: string) =>
+    hrisApiAutomationsClient.personRuns(personId, page, size, automationId);
   retryRun = (runId: string) => hrisApiAutomationsClient.retryRun(runId);
   cancelRun = (runId: string) => hrisApiAutomationsClient.cancelRun(runId);
   restoreRun = (runId: string) => hrisApiAutomationsClient.restoreRun(runId);

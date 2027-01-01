@@ -24,7 +24,7 @@ const turnOn = (over: Partial<React.ComponentProps<typeof TurnOnDialog>> = {}) =
     name: "Long time off approval",
     check: check(),
     everyone: false,
-    requests: true,
+    waitingKind: "requests",
     notConnected: [],
     turning: false,
     error: null,
@@ -71,7 +71,7 @@ describe("TurnOnDialog", () => {
   });
 
   it("says who counts as a recent hire", () => {
-    turnOn({ requests: false, waitingKind: "hires", check: check({ waitingCases: 3 }) });
+    turnOn({ waitingKind: "hires", check: check({ waitingCases: 3 }) });
     expect(screen.getByRole("radio", { name: /^Also run it now for 3\srecent hires$/ })).toBeInTheDocument();
     expect(screen.getByText("Started in the last 30 days")).toBeInTheDocument();
   });

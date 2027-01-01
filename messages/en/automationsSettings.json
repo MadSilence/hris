@@ -165,8 +165,6 @@
     "field": "Field",
     "operator": "Comparison",
     "value": "Value",
-    "from": "From",
-    "to": "To",
     "is": "is",
     "pickField": "Pick a field",
     "pickOperator": "Pick a comparison",
@@ -374,9 +372,7 @@
     "pathName": "Name of path {n}",
     "removePath": "Remove {name}",
     "addPath": "Add a path",
-    "anyoneElse": "Anyone else",
     "anyoneElseHint": "Everyone who doesn’t match a path above.",
-    "unnamed": "Untitled path",
     "questionPlaceholder": "For example: Which office are they in?",
     "pathNeedsCondition": "Add a condition, or remove this path.",
     "firstMatch": "Each person goes down the first path they match, from the top."

@@ -243,5 +243,6 @@
     "AUTHOR_BLOCKED": "The owner’s account is blocked, so the flow is paused"
   },
   "unnamed": "Untitled flow",
-  "pathDefault": "Path {n}"
+  "pathDefault": "Path {n}",
+  "pathOtherwise": "Anyone else"
 }

@@ -60,7 +60,9 @@ it("get_onboarding_status lists the running ones, and one person's with its open
 });
 
 it("search_hub and read_hub_page give a page's words and its link", async () => {
-  search.mockResolvedValue({ pages: [{ id: PAGE, title: "Remote work", context: "Policies" }], posts: [{ id: "n1", title: "New office", context: null }] });
+  search.mockResolvedValue({ pages: [{ id: PAGE, title: "Remote work", context: "Policies" }], posts: [{ id: "n1", title: "New office", context: null }], more: true });
+  expect(await read("search_hub", { query: "remote" })).toMatchObject({ truncated: true });
+  expect(await read("search_hub", { query: "remote" })).not.toHaveProperty("total");
   expect((await read("search_hub", { query: "remote" })).items).toEqual([
     { kind: "PAGE", id: PAGE, title: "Remote work", section: "Policies", link: `/hub/handbook/${PAGE}` },
     { kind: "POST", id: "n1", title: "New office", link: "/hub/news/n1" },

@@ -62,6 +62,13 @@ export const cut = <T>(items: readonly T[], total = items.length): CutList<T> =>
 });
 
 /**
+ * The same for a list read only up to a limit: with more behind it, how many there are is not known, and no total is
+ * said.
+ */
+export const cutPage = <T>(items: readonly T[], more: boolean): CutList<T> | { items: T[]; truncated: true } =>
+  more || items.length > LIST_LIMIT ? { items: items.slice(0, LIST_LIMIT), truncated: true } : cut(items);
+
+/**
  * A field the reader may not see is said as such, never as empty: a model that reads "no manager" says so aloud, and
  * that is a false statement about a person.
  */

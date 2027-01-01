@@ -81,6 +81,7 @@ import {
   useAutomationWords,
   choiceOf,
 } from "./seams";
+import { usePathName } from "@/components/modules/automations/settings/words/usePathName";
 import {
   autosaveSteps,
   countsRequests,
@@ -171,6 +172,7 @@ export const AutomationEditor: React.FC<{
 }> = ({ initial, catalog, canManage }) => {
   const t = useTranslations("automationsEditor");
   const tShared = useTranslations("automations");
+  const pathName = usePathName();
   /** "Who will hear from it": the backend names them by code ("MANAGER", "ROLE:<id>"); said in words here, as the
    *  sentence says them ("Their manager and Admin"). */
   const audienceWords = (codes: string[]): string[] => {
@@ -324,13 +326,13 @@ export const AutomationEditor: React.FC<{
       const index = (step?.paths ?? []).findIndex((p) => pathErrors.has(`${stepId}:${p.id}`));
       if (step && index >= 0) {
         const path = step.paths![index];
-        out.set(stepId, t("needs.pathCondition", { path: path.name.trim() || tShared("pathDefault", { n: index + 1 }) }));
+        out.set(stepId, t("needs.pathCondition", { path: pathName(path.name, index) }));
         return;
       }
       out.set(stepId, t(`needs.${needsKey(list[0], step)}`));
     });
     return out;
-  }, [byStep, definition, t, tShared, pathErrors]);
+  }, [byStep, definition, t, pathName, pathErrors]);
   React.useEffect(() => {
     if (problemsFor && check && check.problems.length === 0) setProblemsFor(null);
   }, [problemsFor, check]);
@@ -373,7 +375,16 @@ export const AutomationEditor: React.FC<{
     }
     setTool((current) => (current === next ? null : next));
   };
-  const openAddStep = React.useCallback((_target: InsertTarget | null) => setTool("add"), []);
+  /** The place "Add a step" was pressed at — an empty path, a connector's "+" — until something else is selected. */
+  const [addTarget, setAddTarget] = React.useState<InsertTarget | null>(null);
+  const openAddStep = React.useCallback((target: InsertTarget | null) => {
+    setAddTarget(target);
+    setTool("add");
+  }, []);
+  React.useEffect(() => setAddTarget(null), [selection]);
+  React.useEffect(() => {
+    if (tool !== "add") setAddTarget(null);
+  }, [tool]);
   const openTriggerList = React.useCallback(() => setTool("trigger"), []);
   const openAi = React.useCallback(() => setTool("ai"), []);
 
@@ -385,26 +396,29 @@ export const AutomationEditor: React.FC<{
 
   const insert = React.useCallback(
     (type: AutomationStepType, target: InsertTarget) => {
-      const made = newStep(newStepId(definition), type);
+      const made = newStep(newStepId(definition, baseline.definition), type);
       // A new split comes with Path 1 — named, so the name is there to change — and Anyone else.
       const step: StepSpec =
         made.type === "SPLIT"
-          ? { ...made, paths: (made.paths ?? []).map((p, i) => ({ ...p, name: p.name || tShared("pathDefault", { n: i + 1 }) })) }
+          ? { ...made, paths: (made.paths ?? []).map((p, i) => ({ ...p, name: pathName(p.name, i) })) }
           : made;
       setDefinition(insertStep(definition, step, target));
       selectStep(step.id);
       setPaletteDrag(false);
     },
-    [definition, setDefinition, selectStep, tShared],
+    [definition, baseline.definition, setDefinition, selectStep, pathName],
   );
   const addFromList = (type: AutomationStepType) => {
-    const target: InsertTarget =
+    // A step the pressed place belonged to may have been removed meanwhile.
+    const pressed = addTarget && (!("stepId" in addTarget) || findStep(definition, addTarget.stepId)) ? addTarget : null;
+    const beside: InsertTarget =
       selection?.kind === "step"
         ? { kind: "after", stepId: selection.id }
         : selection?.kind === "trigger"
           ? { kind: "trunkStart" }
           : { kind: "trunkEnd" };
-    insert(type, target);
+    insert(type, pressed ?? beside);
+    setAddTarget(null);
   };
 
   const announceMove = React.useCallback(
@@ -440,8 +454,8 @@ export const AutomationEditor: React.FC<{
     [definition, setDefinition, t, titleOf],
   );
   const duplicate = (stepId: string) => {
-    const copyId = newStepId(definition);
-    setDefinition(duplicateStep(definition, stepId));
+    const copyId = newStepId(definition, baseline.definition);
+    setDefinition(duplicateStep(definition, stepId, copyId));
     selectStep(copyId);
     setMenuOpen(false);
   };
@@ -1437,7 +1451,6 @@ export const AutomationEditor: React.FC<{
           name={displayName}
           check={{ ...turnOnCheck, audiences: audienceWords(turnOnCheck.audiences) }}
           everyone={!hasConditions(definition.conditions)}
-          requests={countsRequests(definition)}
           waitingKind={waitingKindOf(definition)}
           notConnected={notConnectedSteps(definition).map(titleOf)}
           turning={Boolean(busy.turnOn)}

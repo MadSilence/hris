@@ -140,7 +140,8 @@ export type SavedItem = {
 };
 
 export type SearchHit = { id: string; title: string; context: string | null };
-export type HubSearchResult = { pages: SearchHit[]; posts: SearchHit[] };
+/** `more`: matches were left out — the search answers with the first few of each. */
+export type HubSearchResult = { pages: SearchHit[]; posts: SearchHit[]; more: boolean };
 
 // ── the hub's home ──────────────────────────────────────────────────────────────────────────────────
 export type Waiting = { count: number; nearestDue: string | null };
