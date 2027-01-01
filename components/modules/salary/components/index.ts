@@ -12,3 +12,5 @@ export type { StepPoint, StepRange } from "./StepChart";
 export { SalaryDialogHeader } from "./SalaryDialogHeader";
 export { YearPills } from "./YearPills";
 export { TrendArrow } from "./TrendArrow";
+export { ChangeChip } from "./ChangeChip";
+export { ScheduledMenuItems } from "./ScheduledMenuItems";

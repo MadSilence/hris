@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { useSalaryDate } from "../lib/useSalaryDate";
+import { profileTab } from "@/models/user/profileTab";
 import { cn } from "@/lib/cn";
 import type { PayPeriodDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
@@ -189,7 +190,7 @@ export function PayPeriodsDialog({
                       total={money({ amount: p.toBePaid, currency: p.currency }, { cents: true })}
                       links={
                         p.tracksAttendance ? (
-                          <BreakdownLink href={`/organization/people/${userId}/attendance?day=${p.periodStart}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
+                          <BreakdownLink href={`${profileTab(userId, "attendance")}?day=${p.periodStart}`}>{t("payPeriods.openAttendance")}</BreakdownLink>
                         ) : null
                       }
                     />

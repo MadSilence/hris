@@ -19,15 +19,16 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useSalaryDate } from "../lib/useSalaryDate";
+import { addDays } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { SalaryBasis, SalaryExtraDTO, SalaryReason, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { MoneyInput, parseAmount } from "../components/MoneyInput";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
-import { TrendArrow } from "../components/TrendArrow";
+import { ChangeChip } from "../components/ChangeChip";
 import { useCreateSalaryChange, useDeleteSalaryExtra, useUpdateSalaryChange, useUpdateSalaryExtra } from "../hooks/useSalaryQueries";
 import { salaryBefore } from "../lib/scheduled";
-import { dayBefore, endBefore, extrasInOtherCurrencyOn, percentagesOn } from "./oldCurrencyExtras";
+import { endBefore, extrasInOtherCurrencyOn, percentagesOn } from "./oldCurrencyExtras";
 import { ActionError } from "@/lib/errors/ActionError";
 
 /** The seven reasons for a change, in that order. */
@@ -72,7 +73,7 @@ type Props = {
 export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode, current, scheduled, defaultCurrency, extras }: Props) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money, salary, percent } = useMoney();
+  const { money, salary } = useMoney();
   const today = useCompanyToday();
   const ids = { amount: useId(), from: useId(), why: useId(), note: useId() };
   const create = useCreateSalaryChange(userId);
@@ -300,7 +301,7 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
                         onClick={() => void takeOutOfTheWay(extra)}
                       >
                         {how.kind === "end"
-                          ? t("change.oldCurrencyExtras.endOn", { date: formatDate(dayBefore(from)) })
+                          ? t("change.oldCurrencyExtras.endOn", { date: formatDate(addDays(from, -1)) })
                           : t("change.oldCurrencyExtras.remove")}
                       </Button>
                     </li>
@@ -315,16 +316,8 @@ export function ChangeSalaryDialog({ open, onOpenChange, userId, firstName, mode
               <span className="text-body text-tertiary line-through">{agreed(before)}</span>
               <Icon icon={ArrowRight01Icon} size="sm" className="text-primary" />
               <span className="font-heading text-section-title text-primary tabular-nums">{agreed(after)}</span>
-              {pct !== null && pct !== 0 ? (
-                <span className="inline-flex h-6 items-center gap-1 rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
-                  <TrendArrow up={pct > 0} />
-                  {percent(pct)}
-                </span>
-              ) : before.currency !== after.currency ? (
-                <span className="inline-flex h-6 items-center rounded-pill bg-card px-2 text-hint font-semibold text-accent-text">
-                  {t("panel.newCurrency")}
-                </span>
-              ) : null}
+              {pct ? <ChangeChip kind={pct > 0 ? "RAISE" : "CUT"} percent={pct} look="window" /> : null}
+              {before.currency !== after.currency ? <ChangeChip kind="NEW_CURRENCY" percent={null} look="window" /> : null}
               <span className="flex-1" />
               {yearly ? <span className="text-label font-normal text-secondary">{t("change.perYear", { amount: yearly })}</span> : null}
             </div>
