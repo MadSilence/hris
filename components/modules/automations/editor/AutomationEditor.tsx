@@ -58,7 +58,7 @@ import type {
   TriggerSpec,
 } from "@/models/automations";
 import { AutomationCanvas, type CanvasInsets, type WindowSpan } from "./canvas/AutomationCanvas";
-import { changedSteps } from "./ai/changedSteps";
+import { completed, draftChanges } from "./ai/draftChanges";
 import { draftInEditorAction } from "./ai/noddoAiActions";
 import type { Draft } from "@/api/modules/assistant/drafting";
 import { EditorAiComposer, EditorAiWindow, useEditorAi } from "@/components/modules/assistant";
@@ -80,6 +80,7 @@ import {
   VersionsWindow,
   WhoItRunsFor,
   useAutomationWords,
+  useVersionWords,
   choiceOf,
 } from "./seams";
 import { usePathName } from "@/components/modules/automations/settings/words/usePathName";
@@ -952,15 +953,17 @@ export const AutomationEditor: React.FC<{
   }, [guard.pendingHref]);
 
   // ── noddo AI: a draft lands on the canvas at once ────────────────────────────────────────
+  const changeWords = useVersionWords();
   const ai = useEditorAi<Draft, AutomationDefinition>({
     state: definition,
     same: sameDefinition,
     put: setDefinition,
     request: draftInEditorAction,
-    landed: ({ definition: next }, before) => {
-      // A reply that changes no step leaves the draft as it was: nothing to save, nothing to undo.
-      const count = changedSteps(before, next);
-      return count > 0 ? { state: next, changed: t("ai.changed", { count }) } : null;
+    landed: ({ definition: answer }, before) => {
+      // A reply that changes nothing leaves the draft as it was: nothing to save, nothing to undo.
+      const next = completed(answer);
+      const changes = draftChanges(before, next);
+      return changes.length > 0 ? { state: next, changed: changes.map(changeWords).join(" · ") } : null;
     },
     fromChat: initial.fromChat,
     firstPrompt: initial.aiPrompt,

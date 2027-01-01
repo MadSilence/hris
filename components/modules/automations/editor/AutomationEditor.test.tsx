@@ -79,6 +79,7 @@ jest.mock("./seams", () => ({
   ),
   RunWindow: () => <div>run window</div>,
   VersionsWindow: () => <div>versions</div>,
+  useVersionWords: jest.requireActual<typeof import("@/components/modules/automations/runs/VersionsWindow")>("@/components/modules/automations/runs/VersionsWindow").useVersionWords,
   // Counts its mounts: expanding must keep the same window, or the pick and the result are lost.
   TestRunWindow: ({ expanded, onExpand }: { expanded: boolean; onExpand: (v: boolean) => void }) => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -157,7 +158,7 @@ const check = (over: Partial<AutomationCheck> = {}): AutomationCheck => ({
   problems: [],
   ...over,
 });
-const catalog = partialMock<AutomationCatalog>({ actions: ["NOTIFY", "SEND_EMAIL", "REQUEST_APPROVAL"] });
+const catalog = partialMock<AutomationCatalog>({ processTemplates: [], actions: ["NOTIFY", "SEND_EMAIL", "REQUEST_APPROVAL"] });
 
 const renderEditor = (over: Partial<AutomationEditorInitial> = {}) => {
   const draft = { name: automation.name, description: "", icon: null, definition };
@@ -534,6 +535,26 @@ describe("AutomationEditor — noddo AI", () => {
     expect(screen.getByRole("button", { name: "card s3" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(screen.queryByRole("button", { name: "card s3" })).toBeNull();
+  });
+
+  it("takes an answer that changes only what starts the flow or who it runs for, says so, and undoes it", async () => {
+    const filters = [{ field: "sys:office", op: "eq" as const, value: "o1" }];
+    const answer = drafted(definition.steps, "It now runs for Warsaw");
+    answer.draft.definition = {
+      ...definition,
+      trigger: { type: "EVENT", event: "PROCESS_COMPLETED" },
+      conditions: { filters, excludeUserIds: [] },
+    };
+    jest.mocked(draftInEditorAction).mockResolvedValue(answer);
+    renderEditor({ tool: "ai" });
+    await ask("run it when a process is completed, for Warsaw");
+    expect(screen.getByText("Changed what starts it · Changed who it runs for")).toBeInTheDocument();
+
+    const saved = () => jest.mocked(actions.saveAutomationDraftAction).mock.calls.at(-1)![0].request.definition;
+    await waitFor(() => expect(saved()).toEqual(answer.draft.definition), { timeout: 3000 });
+
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    await waitFor(() => expect(saved()).toEqual(definition), { timeout: 3000 });
   });
 
   it("shows it is working until the answer comes", async () => {
