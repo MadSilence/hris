@@ -13,7 +13,8 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionRequests } from "../../hooks/useDocumentsSection";
-import { DocumentName, isRowClick, onRowEnter } from "../DocumentPieces";
+import { DocumentName } from "../DocumentPieces";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import {
   DATE_FIT,
   frameOf,

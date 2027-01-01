@@ -7,11 +7,11 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { isoToDate, partsToISO, useWeekStartsOn, isoToday } from "@/lib/date";
-import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
-import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
-import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
-import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
+import { isoToDate, MONTH_KEYS, partsToISO, useWeekStartsOn, WEEKDAY_KEYS } from "@/lib/date";
+import { dayMovedByKey } from "@/lib/dayKeys";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useDayLabel } from "@/components/hooks/useDayLabel";
+import { useRovingDay } from "@/components/hooks/useRovingDay";
 import { inRange, monthsLayout, monthsOf, monthWeeks, type DayRange } from "@/components/modules/timeOff/lib/leaveDays";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { drawnHalf } from "@/components/modules/timeOff/lib/dayParts";
@@ -160,7 +160,7 @@ export const LeaveMonthGrid: React.FC<MonthProps> = ({
   const letters = useWeekdayLetters();
   const weekStartsOn = useWeekStartsOn();
   const weeks = React.useMemo(() => monthWeeks(year, month, weekStartsOn), [year, month, weekStartsOn]);
-  const todayISO = isoToday();
+  const todayISO = useCompanyToday();
   const pickable = Boolean(onDayClick);
   const labelOfDay = useDayLabel();
   const { gridRef, tabStop, setFocusedDay, moveFocusTo } = useRovingDay(partsToISO(year, month, 1).slice(0, 7), [

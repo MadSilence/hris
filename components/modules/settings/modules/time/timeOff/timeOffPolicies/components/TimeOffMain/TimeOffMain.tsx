@@ -18,6 +18,7 @@ import { triggerExportDownload } from "@/components/ui/ExportDataModal/triggerEx
 import { LeaveTypeCategory, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
 import { TimeOffPolicyStatus } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { CategoriesDialog } from "@/components/modules/settings/modules/time/timeOff/leaveTypes/components/CategoriesDialog";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
 import { TimeOffSwitch } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/components/TimeOffSwitch";
 import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
@@ -197,7 +198,7 @@ export const TimeOffMain: FC<{ category?: string; draft?: string }> = ({ categor
             await triggerExportDownload("/api/time-off/policies/export", format);
             setExporting(false);
           } catch (failure) {
-            setExportError(failure instanceof Error ? failure.message : t("exportFailed"));
+            setExportError(reasonOf(failure) ?? t("exportFailed"));
           }
         }}
       />

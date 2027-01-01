@@ -10,6 +10,7 @@ import { ProcessStatusBadge } from "@/components/modules/lifecycle/processes/Pro
 import { TruncatedText } from "@/components/ui/DataTable";
 import { fittedTrack, headWidthKey, useMeasuredColumns, type ColumnFit } from "@/components/ui/FittedColumns";
 import { momentDay, useMonthHeading } from "@/lib/date";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { cn } from "@/lib/cn";
 import type { ProcessSummary } from "@/models/lifecycle";
 import { doneOf, groupByMonth } from "./ongoingModel";
@@ -87,8 +88,8 @@ export const FinishedList: React.FC<{ rows: ProcessSummary[] }> = ({ rows }) => 
                 style={columns}
                 tabIndex={0}
                 data-test="finished-row"
-                onClick={() => router.push(`/processes/${p.id}`)}
-                onKeyDown={(e) => { if (e.key === "Enter") router.push(`/processes/${p.id}`); }}
+                onClick={(e) => isRowClick(e) && router.push(`/processes/${p.id}`)}
+                onKeyDown={onRowEnter(() => router.push(`/processes/${p.id}`))}
                 className={cn(GRID, "group cursor-pointer border-b border-divider py-3 hover:bg-row-hover focus-visible:shadow-focus focus-visible:outline-none")}
               >
                 <span role="cell" className={cn(PINNED, "-my-3 flex min-w-0 items-center gap-2.5 py-3 group-hover:bg-row-hover")}>

@@ -4,17 +4,12 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useShortDates } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { calendarYearOf } from "@/components/modules/timeOff/lib/balances";
 import { balanceUnit, type LeaveUnit } from "@/components/modules/timeOff/lib/leaveWords";
 import { LeaveBalanceRow } from "./LeaveBalanceRow";
 
 /** One period's share of a request, and what that period has left after it. */
 export type SplitPart = { periodStart: string; periodEnd: string | null; amount: number; after: number };
-
-/** A period that is a calendar year is named by its year; any other is named by its dates. */
-const yearOf = (p: Pick<SplitPart, "periodStart" | "periodEnd">): string | null => {
-  const year = p.periodStart.slice(0, 4);
-  return p.periodStart === `${year}-01-01` && p.periodEnd === `${year}-12-31` ? year : null;
-};
 
 const signed = (n: number, format: (value: number) => string) => (n < 0 ? `−${format(-n)}` : format(n));
 
@@ -35,9 +30,9 @@ export const SplitBalanceRow: React.FC<{
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
   const bUnit = balanceUnit(unit);
-  const currentYear = yearOf(current);
+  const currentYear = calendarYearOf(current);
   const noteOf = (part: SplitPart) => {
-    const year = yearOf(part);
+    const year = calendarYearOf(part);
     const share = { count: part.amount, amount: formatDayAmount(part.amount) };
     return year
       ? t("request.split.fromYear", { ...share, year })

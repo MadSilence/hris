@@ -1,6 +1,6 @@
 import type { CompanyCalendarAbsence } from "@/models/calendar";
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
-import { daysBetween } from "@/components/modules/calendar/lib/boardGeometry";
+import { daysBetween } from "@/lib/date";
 import { hoursOf, type LeaveSpan } from "@/components/modules/timeOff/lib/dayParts";
 import { compareNames } from "@/lib/compareNames";
 
@@ -27,7 +27,7 @@ export const requestSpan = (a: CompanyCalendarAbsence): LeaveSpan & { start: str
 export const LONG_LEAVE_DAYS = 14;
 export const isLongLeave = (a: CompanyCalendarAbsence): boolean => {
   const { start, end } = requestSpan(a);
-  return daysBetween(new Date(`${start}T00:00:00`), new Date(`${end}T00:00:00`)) + 1 >= LONG_LEAVE_DAYS;
+  return daysBetween(start, end) + 1 >= LONG_LEAVE_DAYS;
 };
 
 /** The pill's second part, by what the reader was sent and the scale. */

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowUp01Icon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Checkbox } from "@/components/desact/checkbox";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { useRowWindow } from "@/components/ui/DataTable";
 import { useMeasuredColumns } from "@/components/ui/FittedColumns";
 import { ListMotion } from "@/components/ui/ListMotion";
@@ -44,6 +45,9 @@ export type PeopleColumn = {
   /** A column whose meaning its id cannot say — Skills is a company field, not a system one. */
   headerIcon?: IconSvgElement;
 };
+
+/** The box the list scrolls in. */
+export const PEOPLE_SCROLL_SELECTOR = ".people-grid";
 
 /** Every row reads the grid's columns from the table, so the titles and the rows always agree. */
 const COLUMNS = "var(--people-columns)";
@@ -341,19 +345,13 @@ export default function PeopleTable({
 
   // Infinite scroll: load the next page when the sentinel nears the bottom of the scroll area.
   const scrollRef = useRef<HTMLDivElement | null>(null);
-  const sentinelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const root = scrollRef.current;
-    const target = sentinelRef.current;
-    if (!root || !target || !hasMore || typeof IntersectionObserver === "undefined") return;
-    const obs = new IntersectionObserver((entries) => entries[0]?.isIntersecting && onLoadMore?.(), {
-      root,
-      rootMargin: "300px",
-    });
-    obs.observe(target);
-    return () => obs.disconnect();
-    // `isLoading`: the skeleton has no sentinel, and the people can arrive before it goes.
-  }, [hasMore, onLoadMore, data.length, isLoading, foot]);
+  const end = useReachedEnd({
+    hasMore: Boolean(hasMore),
+    busy: Boolean(isLoadingMore),
+    onReach: () => onLoadMore?.(),
+    margin: "300px",
+    root: PEOPLE_SCROLL_SELECTOR,
+  });
 
   // Only the rows near the viewport are drawn once a long list has been scrolled far.
   const rows = useRowWindow(data.length, scrollRef);
@@ -390,7 +388,7 @@ export default function PeopleTable({
             />
           ))}
           {rows.after > 0 ? <div aria-hidden style={{ height: rows.after }} /> : null}
-          {foot ? <div className="sticky left-0 w-[100cqw]">{foot}</div> : <div ref={sentinelRef} />}
+          {foot ? <div className="sticky left-0 w-[100cqw]">{foot}</div> : <div ref={end} />}
           {isLoadingMore ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : null}
         </>
       )}

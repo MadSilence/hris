@@ -21,7 +21,8 @@ import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionDocuments } from "../../hooks/useDocumentsSection";
 import { isFlagged, isSendable, RequestNewItem, SendForSignatureItem } from "../askingForFile";
-import { DocumentName, FileTypeTile, isRowClick, onRowEnter, SortHeader, VisibilityCell } from "../DocumentPieces";
+import { DocumentName, FileTypeTile, SortHeader, VisibilityCell } from "../DocumentPieces";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { ExpiryCell } from "../ExpiryPieces";
 import {
   CategoryCell,

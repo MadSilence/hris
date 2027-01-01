@@ -13,7 +13,6 @@ export const decideCancellationAction = async (
   submission: DecideCancellationActionInput
 ): Promise<DecideCancellationActionOutput> => {
   try {
-    // userId only rides along so the calling hook knows which cache to invalidate.
     const { requestId, decision } = submission;
     const data =
       decision === "CONFIRM"
@@ -35,7 +34,6 @@ export type CancellationDecision = "CONFIRM" | "DECLINE" | "WITHDRAW";
 
 export type DecideCancellationActionInput = {
   requestId: string;
-  userId: string;
   decision: CancellationDecision;
 };
 

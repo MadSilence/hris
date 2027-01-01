@@ -33,7 +33,6 @@ const open = (over: { firstName?: string; hiredOn?: string; lastDay?: string } =
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <BalanceHistoryDialog
-        userId="u1"
         policy={partialMock<TimeOffPolicy>({ id: "p1", name: "Annual leave", unlimitedQuota: false })}
         balances={[current, balance("b25", 2025)]}
         current={current}

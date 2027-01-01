@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { deviceOf } from "@/components/modules/sessions/components/deviceOf";
 import { ChangesDiff } from "@/components/modules/settings/modules/logs/components/ChangesDiff/ChangesDiff";
 import { DiffRow } from "@/components/modules/settings/modules/logs/components/ChangesDiff/DiffRows";
@@ -49,21 +50,8 @@ export const LogsTable: React.FC<Props> = ({ items, isLoading, isLoadingMore, ha
   }, [catalog]);
   const dayLabel = useDayLabel();
   const [expanded, setExpanded] = React.useState<Set<string>>(new Set());
-  const sentinel = React.useRef<HTMLDivElement | null>(null);
-
   // The page scrolls inside `main`: against the viewport the margin that loads ahead of the reader would not count.
-  React.useEffect(() => {
-    const target = sentinel.current;
-    if (!target || !hasMore) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting && !isLoadingMore) onLoadMore();
-      },
-      { root: target.closest("main"), rootMargin: "300px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  }, [hasMore, isLoadingMore, onLoadMore, items.length]);
+  const end = useReachedEnd({ hasMore: Boolean(hasMore), busy: Boolean(isLoadingMore), onReach: onLoadMore, margin: "300px", root: "main" });
 
   const toggle = (id: string) =>
     setExpanded((current) => {
@@ -106,7 +94,7 @@ export const LogsTable: React.FC<Props> = ({ items, isLoading, isLoadingMore, ha
       </div>
       {!isLoading && instead}
       {/* `data-has-more` tells "the observer never fired" apart from "there was nothing left to fetch". */}
-      <div ref={sentinel} data-has-more={hasMore} />
+      <div ref={end} data-has-more={hasMore} />
       {isLoadingMore && <div className="flex justify-center py-3"><NodRing size="sm" /></div>}
     </>
   );

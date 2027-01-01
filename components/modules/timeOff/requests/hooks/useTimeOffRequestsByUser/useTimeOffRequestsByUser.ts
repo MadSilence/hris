@@ -5,24 +5,12 @@ import {
 } from "@/components/modules/timeOff/utils";
 import { timeOffRequestsService } from "@/components/modules/timeOff/requests/services/timeOffRequestsService";
 
-type UseTimeOffRequestsByUserArgs = {
-  userId: string;
-  /** Only requests touching this year. */
-  year?: number | null;
-  /** Only requests in this status. */
-  status?: string | null;
-};
-
-export const useTimeOffRequestsByUser = ({
-  userId,
-  year = null,
-  status = null,
-}: UseTimeOffRequestsByUserArgs) => {
+export const useTimeOffRequestsByUser = ({ userId }: { userId: string }) => {
   return useQuery({
-    queryKey: getTimeOffRequestsByUserQueryKey(userId, { year, status }),
+    queryKey: getTimeOffRequestsByUserQueryKey(userId),
     queryFn: () => {
       assertTimeOffId(userId, "userId");
-      return timeOffRequestsService.listByUserId(userId, { year, status });
+      return timeOffRequestsService.listByUserId(userId);
     },
     enabled: Boolean(userId && userId !== "undefined"),
   });

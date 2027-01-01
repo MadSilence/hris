@@ -12,9 +12,9 @@ const real = window.IntersectionObserver;
 beforeEach(() => { window.IntersectionObserver = FakeObserver as unknown as typeof IntersectionObserver; });
 afterEach(() => { window.IntersectionObserver = real; });
 
-const List = ({ shown = true, ...ask }: { shown?: boolean; hasMore: boolean; busy: boolean; onReach: () => void; margin?: string }) => {
+const List = ({ shown = true, ...ask }: { shown?: boolean; hasMore: boolean; busy: boolean; onReach: () => void; margin?: string; root?: string }) => {
   const end = useReachedEnd(ask);
-  return shown ? <div ref={end} /> : null;
+  return shown ? <div data-box=""><div ref={end} /></div> : null;
 };
 const only = () => { expect(watching.size).toBe(1); return [...watching][0]; };
 
@@ -44,6 +44,11 @@ it("stops while a page is on its way and watches afresh after it, so an end stil
   expect(only()).not.toBe(first);
   rerender(<List hasMore={false} busy={false} onReach={onReach} />);
   expect(watching.size).toBe(0);
+});
+
+it("measures from the box the list scrolls in", () => {
+  const { container } = render(<List hasMore busy={false} onReach={jest.fn()} margin="200px" root="[data-box]" />);
+  expect(only().options).toEqual({ rootMargin: "200px", root: container.querySelector("[data-box]") });
 });
 
 it("starts once the end is drawn, and does without an observer where the browser has none", () => {

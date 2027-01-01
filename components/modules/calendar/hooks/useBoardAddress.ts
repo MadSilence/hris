@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
-import { isoToDate, localToday, useWeekStartsOn } from "@/lib/date";
+import { dateToISO, isoToDate, localToday, useWeekStartsOn } from "@/lib/date";
 import type { CompanyCalendarGrouping } from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
 import {
@@ -20,7 +20,6 @@ import {
   parseCalendarUrl,
   WAITING_ON_PARAM,
 } from "@/components/modules/calendar/lib/calendarUrlState";
-import { toISO } from "@/components/modules/calendar/lib/dateRange";
 import { isMyTeamFilter } from "@/components/modules/calendar/lib/myTeam";
 
 /** The board's state that is also the page's address: the view, filters, grouping, scale, days and one person. */
@@ -46,7 +45,7 @@ export const useBoardAddress = () => {
   );
   // `?from=` is the first day on screen, exactly as a link carried it; without it the board lands on today.
   const [target, setTarget] = useState(() => ({
-    iso: initial.from ?? toISO(landingDay(localToday(), weekStartsOn, initial.scale)),
+    iso: initial.from ?? dateToISO(landingDay(localToday(), weekStartsOn, initial.scale)),
     nonce: 0,
   }));
   const [visible, setVisible] = useState({ first: target.iso, last: target.iso });
@@ -58,7 +57,7 @@ export const useBoardAddress = () => {
     const landing = landingDay(localToday(), weekStartsOn, scale);
     if (landing < range.start || landing > rangeEnd(range))
       setRange(initialRange(localToday(), weekStartsOn));
-    setTarget((t0) => ({ iso: toISO(landing), nonce: t0.nonce + 1 }));
+    setTarget((t0) => ({ iso: dateToISO(landing), nonce: t0.nonce + 1 }));
   };
   const firstVisible = visible.first;
   const changeScale = useCallback(
@@ -99,7 +98,7 @@ export const useBoardAddress = () => {
       // The board where it lands on today leaves `from` out, so a plain `/calendar` — reloaded tomorrow, or shared —
       // opens on that day's today rather than on a day that has since gone by.
       from:
-        visible.first === toISO(landingDay(localToday(), weekStartsOn, scale)) ? null : visible.first,
+        visible.first === dateToISO(landingDay(localToday(), weekStartsOn, scale)) ? null : visible.first,
       person,
     }),
     [activeView, filters, effectiveGrouping, scale, visible.first, person, weekStartsOn],

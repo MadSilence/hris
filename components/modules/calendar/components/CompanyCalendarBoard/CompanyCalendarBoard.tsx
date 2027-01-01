@@ -6,7 +6,8 @@ import { UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
-import { MONTH_KEYS, WEEKDAY_KEYS, addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
+import { dateToISO, MONTH_KEYS, shiftDate, WEEKDAY_KEYS } from "@/lib/date";
 import {
   DAY_ROW_H,
   EXTEND_BY,
@@ -222,12 +223,12 @@ export const CompanyCalendarBoard: FC<Props> = ({
       const viewport = node.clientWidth - NAME_COL;
       const first = Math.max(0, Math.round(node.scrollLeft / dayW));
       const last = Math.min(range.length - 1, first + Math.max(0, Math.floor(viewport / dayW) - 1));
-      anchor.current = toISO(addDays(range.start, first));
-      onVisibleChange(anchor.current, toISO(addDays(range.start, last)));
+      anchor.current = dateToISO(shiftDate(range.start, first));
+      onVisibleChange(anchor.current, dateToISO(shiftDate(range.start, last)));
 
       const need = extensionNeeded(node.scrollLeft, viewport, range.length * dayW);
       // One request per range: the next one waits until this one has arrived.
-      const key = `${toISO(range.start)}|${range.length}|${need}`;
+      const key = `${dateToISO(range.start)}|${range.length}|${need}`;
       if (need && asked.current !== key) {
         asked.current = key;
         onExtend(need, EXTEND_BY[scale]);
@@ -242,17 +243,13 @@ export const CompanyCalendarBoard: FC<Props> = ({
   }, [boardWidth, range, scale]);
 
   // ── Paging the people follows the scroll ──
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (isGrouped || !node || !hasMore || isLoadingMore || !onLoadMore || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && onLoadMore(), {
-      root: scrollRef.current,
-      rootMargin: "200px",
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [isGrouped, hasMore, isLoadingMore, onLoadMore]);
+  const end = useReachedEnd({
+    hasMore: !isGrouped && Boolean(hasMore),
+    busy: Boolean(isLoadingMore),
+    onReach: () => onLoadMore?.(),
+    margin: "200px",
+    root: CALENDAR_SCROLL_SELECTOR,
+  });
 
   const width = NAME_COL + range.length * dayW;
   const months = useMemo(() => monthSegments(days), [days]);
@@ -351,7 +348,7 @@ export const CompanyCalendarBoard: FC<Props> = ({
                   {foot}
                 </div>
               ) : !overlay && !isGrouped && hasMore ? (
-                <div ref={sentinelRef}>
+                <div ref={end}>
                   {isLoadingMore
                     ? Array.from({ length: 2 }).map((_, r) => <CompanyCalendarSkeletonRow key={`more-${r}`} index={r + 3} />)
                     : <div className="h-px" />}

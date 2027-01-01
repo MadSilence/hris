@@ -8,22 +8,20 @@ import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { cn } from "@/lib/cn";
-import { dateToISO, isoToDate, partsToISO, useShortDates, useWeekStartsOn, localToday } from "@/lib/date";
+import { isoToDate, MONTH_KEYS, partsToISO, useShortDates, useWeekStartsOn, WEEKDAY_KEYS } from "@/lib/date";
 import { leaveClasses } from "@/lib/theme/leave";
-import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { LIVE_STATUSES, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
-import { MONTH_KEYS, WEEKDAY_KEYS } from "@/components/modules/calendar/lib/dateRange";
-import { dayMovedByKey } from "@/components/modules/calendar/lib/dayKeys";
-import { useDayLabel } from "@/components/modules/calendar/hooks/useDayLabel";
-import { useRovingDay } from "@/components/modules/calendar/hooks/useRovingDay";
+import { dayMovedByKey } from "@/lib/dayKeys";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useDayLabel } from "@/components/hooks/useDayLabel";
+import { useRovingDay } from "@/components/hooks/useRovingDay";
 import { inRange, monthWeeks, type DayRange, type MonthCell } from "@/components/modules/timeOff/lib/leaveDays";
 import { balanceUnit, lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { TimeOffRequestCard } from "./TimeOffRequestCard";
 import { halfColumns, isPartDayLeave } from "@/components/modules/timeOff/lib/dayParts";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 
-/** Leave the calendar draws: approved as a fill, waiting as a dashed edge. */
-const SHOWN = new Set<string>([TimeOffRequestStatus.Approved, TimeOffRequestStatus.Pending, TimeOffRequestStatus.CancellationPending]);
 /** Two lanes under the day's number, a holiday's name taking the first; a third thing turns the second into "+N more". */
 const LANES = 2;
 /** The height of a row and of its bars: a low window gets thinner ones, so a day still fits two things. */
@@ -135,6 +133,12 @@ type Pick = { anchor: string; hover: string; by: "pointer" | "keyboard" };
 const rangeOfPick = ({ anchor, hover }: Pick): DayRange =>
   anchor <= hover ? { start: anchor, end: hover } : { start: hover, end: anchor };
 
+type Month = { year: number; month: number };
+const monthOf = (iso: string): Month => {
+  const d = isoToDate(iso);
+  return { year: d.getFullYear(), month: d.getMonth() };
+};
+
 type Props = {
   requests: TimeOffRequest[];
   policyMap: Map<string, TimeOffPolicy>;
@@ -161,13 +165,15 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
   const tCommon = useTranslations("common");
   const shortDates = useShortDates();
   const weekStartsOn = useWeekStartsOn();
-  const today = useMemo(() => localToday(), []);
-  const todayISO = useMemo(() => dateToISO(today), [today]);
-  const [cursor, setCursor] = useState({ year: today.getFullYear(), month: today.getMonth() });
+  const todayISO = useCompanyToday();
+  /** The month turned to; null follows today, whose zone may arrive after the first render. */
+  const [turnedTo, setTurnedTo] = useState<Month | null>(null);
+  const cursor = useMemo(() => turnedTo ?? monthOf(todayISO), [turnedTo, todayISO]);
   const weeks = useMemo(() => monthWeeks(cursor.year, cursor.month, weekStartsOn), [cursor, weekStartsOn]);
   const gridEnd = weeks[weeks.length - 1][6].iso;
   const gridStart = weeks[0][0].iso;
-  const shown = useMemo(() => requests.filter((r) => SHOWN.has(r.status)), [requests]);
+  // Approved is a fill, waiting a dashed edge.
+  const shown = useMemo(() => requests.filter((r) => LIVE_STATUSES.has(r.status)), [requests]);
   const [openKey, setOpenKey] = useState<string | null>(null);
 
   const [pick, setPick] = useState<Pick | null>(null);
@@ -197,8 +203,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
     const target = dayMovedByKey(e.key, iso, weekStartsOn);
     if (target) {
       e.preventDefault();
-      const to = isoToDate(target);
-      setCursor({ year: to.getFullYear(), month: to.getMonth() });
+      setTurnedTo(monthOf(target));
       moveFocusTo(target);
       setPick((p) => {
         if (p) return p.by === "keyboard" ? { ...p, hover: target } : p;
@@ -216,8 +221,9 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
   };
 
   const step = (by: -1 | 1) =>
-    setCursor((c) => {
-      const d = new Date(c.year, c.month + by, 1);
+    setTurnedTo((to) => {
+      const from = to ?? cursor;
+      const d = new Date(from.year, from.month + by, 1);
       return { year: d.getFullYear(), month: d.getMonth() };
     });
 
@@ -264,7 +270,7 @@ export const TimeOffMonth: FC<Props> = ({ requests, policyMap, holidays, isNonWo
           {monthTitle}
         </h2>
         <Button type="button" variant="secondary" size="sm" className="ml-auto"
-                onClick={() => setCursor({ year: today.getFullYear(), month: today.getMonth() })}>
+                onClick={() => setTurnedTo(null)}>
           {tCommon("values.today")}
         </Button>
       </div>

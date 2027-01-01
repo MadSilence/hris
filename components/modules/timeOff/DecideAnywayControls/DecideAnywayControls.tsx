@@ -51,7 +51,10 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
         message: approvedText(target.firstName),
         invalidate: invalidateLeave,
         quietRefusal: true,
-        onRefused: (refused) => onError?.(refused.errorMessage ?? fallbackErrorMessage()),
+        onRefused: (refused) => {
+          onError?.(refused.errorMessage ?? fallbackErrorMessage());
+          void invalidateLeave();
+        },
       });
       if (held) await onDecided?.();
     } finally {

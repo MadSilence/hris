@@ -28,7 +28,7 @@ import { ReportNumbers } from "./ReportNumbers";
 import { CardGrid, ReportSection } from "./ReportSection";
 import { NoReportsMatch } from "./NoReportsMatch";
 import { isMine, SavedReportsTab } from "./SavedReportsTab";
-import { useSectionInView } from "./useInView";
+import { useSectionInView } from "./useSectionInView";
 
 type SectionId = "PINNED" | ReportCategory;
 

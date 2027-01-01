@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/desact/table";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
-import { isRowClick } from "@/components/modules/documents/components/DocumentPieces";
+import { isRowClick } from "@/components/ui/rowOpens";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { StatusBadge } from "@/components/ui/StatusBadge";

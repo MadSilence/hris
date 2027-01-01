@@ -7,18 +7,6 @@ import path from "path";
  */
 
 const ROOT = path.resolve(__dirname, "..");
-const TIME_OFF = "components/modules/settings/modules/time/timeOff/timeOffPolicies/components/";
-
-/** Still raw. A file leaves this list when it is put right; none is added. */
-const STILL_RAW = new Set<string>([
-  `${TIME_OFF}SwitchPolicyDialog/SwitchPolicyDialog.tsx`,
-  `${TIME_OFF}TimeOffMain/TimeOffMain.tsx`,
-  `${TIME_OFF}wizard/PolicyWizardModal.tsx`,
-  "components/modules/timeOff/AssignTimeOffPolicyModal/AssignTimeOffPolicyModal.tsx",
-  "components/modules/timeOff/BalanceHistoryDialog/BalanceHistoryDialog.tsx",
-  "components/modules/timeOff/CancelLeaveRequestDialog/CancelLeaveRequestDialog.tsx",
-  "components/modules/timeOff/RequestTimeOffModal/RequestTimeOffModal.tsx",
-]);
 
 const RAW = /([\w.]+) instanceof Error\b[^?;\n]*\?\s*\1\.message/;
 
@@ -33,8 +21,7 @@ it("shows no error's raw text", () => {
   const offenders = ["app", "components"]
     .flatMap((folder) => sources(path.join(ROOT, folder)))
     .filter((file) => RAW.test(fs.readFileSync(file, "utf8")))
-    .map((file) => path.relative(ROOT, file).split(path.sep).join("/"))
-    .filter((name) => !STILL_RAW.has(name));
+    .map((file) => path.relative(ROOT, file).split(path.sep).join("/"));
   expect(offenders).toEqual([]);
 });
 

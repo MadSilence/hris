@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Notification01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { GroupBandLabel } from "@/components/ui/Grouping";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
@@ -208,7 +209,7 @@ export const AttendanceGrid: FC<Props> = ({
   onRemind, onRemindAll, reminding, empty,
 }) => {
   const t = useTranslations("attendance");
-  const sentinel = useRef<HTMLDivElement | null>(null);
+  const end = useReachedEnd({ hasMore: Boolean(hasNextPage), busy: Boolean(isFetchingNextPage), onReach: onLoadMore });
   // Which groups are folded — for this visit only.
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const toggle = (key: string) =>
@@ -228,16 +229,6 @@ export const AttendanceGrid: FC<Props> = ({
   const remindRow = useCallback((row: AttendanceReportRow) => latest.current.onRemind?.(row), []);
   const totalW = variant === "missing" ? TOTAL_W + REMIND_W : TOTAL_W;
   const { box, column, fade } = useDayColumns<HTMLDivElement>(dates.length, PERSON_W + totalW);
-
-  useEffect(() => {
-    const node = sentinel.current;
-    if (!node || !hasNextPage) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries.some((e) => e.isIntersecting) && !isFetchingNextPage) onLoadMore();
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, onLoadMore]);
 
   const nothing = !isLoading && groups.every((g) => g.rows.length === 0);
   const grouped = groups.length > 1 || (groups[0] && groups[0].key !== "all");
@@ -323,7 +314,7 @@ export const AttendanceGrid: FC<Props> = ({
           ))
         )}
         {hasNextPage && (
-          <div ref={sentinel} className={cn("py-3 text-center text-body text-tertiary", !isFetchingNextPage && "invisible")}>
+          <div ref={end} className={cn("py-3 text-center text-body text-tertiary", !isFetchingNextPage && "invisible")}>
             {t("grid.loadingMore")}
           </div>
         )}

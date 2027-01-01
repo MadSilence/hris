@@ -14,7 +14,7 @@ describe("adjustEmployeeTimeOffBalanceAction", () => {
 
   afterEach(() => { jest.restoreAllMocks(); });
 
-  const submission = { balanceId: "balance-id", userId: "user-id", adjustmentAmount: -2, reason: "Correction" };
+  const submission = { balanceId: "balance-id", adjustmentAmount: -2, reason: "Correction" };
 
   it("adjusts balance", async () => {
     const response = { id: "balance-id" };

@@ -25,8 +25,8 @@ export type BoardGeometry = {
 export type LeaveDecisions = {
   canDecide: (a: CompanyCalendarAbsence) => boolean;
   approve: (approval: LeaveApproval) => void;
-  /** `name`: the person's, for the Decline window's words. */
-  decline: (a: CompanyCalendarAbsence, name?: string) => void;
+  /** `version`: the one its reader saw; `name`: the person's, for the Decline window's words. */
+  decline: (a: CompanyCalendarAbsence, version: number | null, name?: string) => void;
   /** ↗ — the request in full, or nothing when the reader may not open it. */
   openFull: (a: CompanyCalendarAbsence) => ReactNode;
 };

@@ -50,7 +50,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const t = useTranslations("leave");
   const balancesQuery = useEmployeeTimeOffBalancesByUser({ userId });
   const { data: policies, isLoading: policiesLoading } = useTimeOffPolicies();
-  const requestsQuery = useTimeOffRequestsByUser({ userId, year: null, status: null });
+  const requestsQuery = useTimeOffRequestsByUser({ userId });
   const { data: awaiting } = useTimeOffRequestsAwaitingMe();
   const holidaysQuery = useUserPublicHolidays({ userId });
   const { data: person } = useUser(userId);
@@ -199,7 +199,6 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
 
       {historyFor && (
         <BalanceHistoryDialog
-          userId={userId}
           policy={policyMap.get(historyFor)}
           balances={historyBalances}
           current={historyCurrent}

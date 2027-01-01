@@ -38,6 +38,15 @@ const pickFromEachPolicy = <P extends Period>(balances: P[], pick: (periods: P[]
   return [...groups.values()].flatMap((periods) => pick(periods) ?? []);
 };
 
+/**
+ * The year a period is named by; null for one that is named by its dates. A period with no end is its first year: it has
+ * no last date to name.
+ */
+export const calendarYearOf = ({ periodStart, periodEnd }: { periodStart: string; periodEnd?: string | null }): string | null => {
+  const year = periodStart.slice(0, 4);
+  return !periodEnd || (periodStart === `${year}-01-01` && periodEnd === `${year}-12-31`) ? year : null;
+};
+
 type Amounts = Pick<EmployeeTimeOffBalance, "availableBalance" | "currentBalance">;
 
 /**

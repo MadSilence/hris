@@ -69,6 +69,10 @@ export const daysBetween = (from: string, to: string): number => Math.round((utc
 export const wholeMonths = (from: Date, to: Date): number =>
   (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth() - (to.getDate() < from.getDate() ? 1 : 0);
 
+/** A `Date` a number of days away from another, by the calendar. */
+export const shiftDate = (date: Date, days: number): Date =>
+  new Date(date.getFullYear(), date.getMonth(), date.getDate() + days);
+
 /** Minutes from midnight as a clock's text: 540 → `09:00`; past a day's end it stays at `23:59`. */
 export const clockOfMinutes = (minutes: number): string => {
   const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
@@ -77,6 +81,12 @@ export const clockOfMinutes = (minutes: number): string => {
 
 const CALENDAR_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const HAS_ZONE = /(?:[zZ]|[+-]\d{2}:?\d{2})$/;
+
+/**
+ * Whether a text, an address's say, names a real day: the 45th of the 13th month has the shape of a date, and
+ * 30 February would become 2 March.
+ */
+export const isCalendarDay = (value: string): boolean => CALENDAR_DATE.test(value) && dateToISO(isoToDate(value)) === value;
 
 /**
  * A moment from the API as a `Date`. The backend's `LocalDateTime` is a UTC wall-clock written with no zone, which
@@ -401,6 +411,14 @@ export const useDateStyle = (): DateStyle => {
   const personal = useOptionalPersonalFormat();
   return useMemo(() => readerDateStyle(company, personal), [company, personal]);
 };
+
+/** Weekday keys in `Date.getDay()` order; the labels are the `calendar` catalogue's `weekdays.*`. */
+export const WEEKDAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"] as const;
+/** Month keys in `Date.getMonth()` order; the labels are the `calendar` catalogue's `months.*`. */
+export const MONTH_KEYS = [
+  "jan", "feb", "mar", "apr", "may", "jun",
+  "jul", "aug", "sep", "oct", "nov", "dec",
+] as const;
 
 /** The days of the week as the server names them, in `Date.getDay()` order. */
 export const WEEKDAYS: readonly string[] = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];

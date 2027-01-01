@@ -453,7 +453,7 @@ describe("CompanyCalendarBoardContainer", () => {
 
     it("declines in its own small window, with the person's name", () => {
       render(<CompanyCalendarBoardContainer />);
-      act(() => board!.decisions.decline(pending(), "Rūta Jankauskienė"));
+      act(() => board!.decisions.decline(pending(), 4, "Rūta Jankauskienė"));
       expect(screen.getByTestId("decline-dialog")).toHaveTextContent("r1 Rūta");
     });
 

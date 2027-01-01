@@ -17,7 +17,8 @@ import { mergeByDue, SendingTableRow, useDocumentSendings } from "@/components/m
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionSignings } from "../../hooks/useDocumentsSection";
-import { DocumentName, FileTypeTile, isRowClick, onRowEnter } from "../DocumentPieces";
+import { DocumentName, FileTypeTile } from "../DocumentPieces";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import {
   DATE_FIT,
   frameOf,

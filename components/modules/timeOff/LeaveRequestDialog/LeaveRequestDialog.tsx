@@ -261,16 +261,11 @@ const LeaveRequestBody: React.FC<{
   const periodParts = splitRows({ request, balance, laterBalances, pending, answeringCancel });
   const against = pending && isAgainstPolicy(data);
 
-  const refresh = async () => {
-    invalidateNotifications();
-    await queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
-  };
-
   const run = async (act: () => Promise<unknown>, toast?: string) => {
     setError(null);
     try {
       await act();
-      await refresh();
+      invalidateNotifications();
       if (toast) showSuccess(toast);
       onClose();
     } catch (e) {
@@ -296,8 +291,8 @@ const LeaveRequestBody: React.FC<{
   const askToCancel = async () => {
     setError(null);
     try {
-      await cancel.mutateAsync({ requestId: request.id, userId: request.userId, cancellationReason: null });
-      await refresh();
+      await cancel.mutateAsync({ requestId: request.id, cancellationReason: null });
+      invalidateNotifications();
       const after = await queryClient.fetchQuery<TimeOffDecisionContext>({ queryKey: timeOffDecisionQueryKey(requestId) })
         .catch(() => null);
       showSuccess(after?.request.status === TimeOffRequestStatus.Cancelled ? t("full.timeOffCanceled") : t("full.cancelAsked"));
@@ -402,7 +397,7 @@ const LeaveRequestBody: React.FC<{
           <Button type="button" variant="approve" loading={holding}
                   onClick={() => void hold((refusal) => approveLeave(
                     { requestId: request.id, version: request.version, ...acceptedOf(data), name: firstName },
-                    { alsoInvalidate: refresh, ...refusal },
+                    { alsoInvalidate: invalidateNotifications, ...refusal },
                   ))}>
             {against ? t("full.approveAnyway") : t("full.approve")}
           </Button>
@@ -414,7 +409,7 @@ const LeaveRequestBody: React.FC<{
         <span className="ml-auto flex items-center gap-2">
           <Button type="button" variant="secondary" disabled={busy}
                   onClick={() => void run(() => decideCancellation.mutateAsync({
-                    requestId: request.id, userId: request.userId, decision: "DECLINE" }))}>
+                    requestId: request.id, decision: "DECLINE" }))}>
             {t("full.keepIt")}
           </Button>
           <Button type="button" variant="destructive-confirm" loading={holding} disabled={decideCancellation.isPending}
@@ -422,7 +417,7 @@ const LeaveRequestBody: React.FC<{
                     kind: "TIME_OFF_CANCELLATION_CONFIRM",
                     targetId: request.id,
                     message: t("full.timeOffCanceled"),
-                    invalidate: () => Promise.all([invalidateLeave(), refresh()]),
+                    invalidate: () => Promise.all([invalidateLeave(), invalidateNotifications()]),
                     ...refusal,
                   }))}>
             {t("full.cancelTimeOff")}
@@ -434,7 +429,7 @@ const LeaveRequestBody: React.FC<{
       return (
         <Button type="button" variant="secondary" className="ml-auto" loading={decideCancellation.isPending}
                 onClick={() => void run(() => decideCancellation.mutateAsync({
-                  requestId: request.id, userId: request.userId, decision: "WITHDRAW" }), t("full.cancelTakenBack"))}>
+                  requestId: request.id, decision: "WITHDRAW" }), t("full.cancelTakenBack"))}>
           {t("full.keepTimeOff")}
         </Button>
       );
@@ -450,8 +445,8 @@ const LeaveRequestBody: React.FC<{
           againstPolicy={against}
           onEdit={edit}
           onError={setError}
-          onDecided={async () => {
-            await refresh();
+          onDecided={() => {
+            invalidateNotifications();
             onClose();
           }}
         />
@@ -467,7 +462,7 @@ const LeaveRequestBody: React.FC<{
           <Button type="button" variant="ghost" className={cn("text-danger-text", edit ? "-ml-3.5" : "-mr-3.5 ml-auto")}
                   disabled={busy && !cancel.isPending && !holding} loading={cancel.isPending || holding}
                   onClick={() => {
-                    if (own && pending) void hold((refusal) => cancelOwnRequest(request.id, { alsoInvalidate: refresh, ...refusal }));
+                    if (own && pending) void hold((refusal) => cancelOwnRequest(request.id, { alsoInvalidate: invalidateNotifications, ...refusal }));
                     else if (own && approved) void askToCancel();
                     else setCancelOpen(true);
                   }}>
@@ -622,10 +617,7 @@ const LeaveRequestBody: React.FC<{
         workingDays={unit === "working"}
         kind={pending ? "request" : request.endDate < today ? "past" : request.startDate <= today ? "running" : "agreed"}
         onClose={() => setCancelOpen(false)}
-        onCanceled={() => {
-          void queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
-          onClose();
-        }}
+        onCanceled={onClose}
       />
       <DeclineLeaveDialog
         target={declineOpen
@@ -634,10 +626,7 @@ const LeaveRequestBody: React.FC<{
               policyName: policy?.name, policyColor: policy?.color, firstName }
           : null}
         onClose={() => setDeclineOpen(false)}
-        onDeclined={async () => {
-          await queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
-          onClose();
-        }}
+        onDeclined={onClose}
       />
       {editOpen ? (
         <EditDates
@@ -645,10 +634,7 @@ const LeaveRequestBody: React.FC<{
           policies={policies ?? []}
           mayRequestApprovals={data.canRequestApprovals}
           forName={own ? undefined : requesterName ?? undefined}
-          onClose={() => {
-            setEditOpen(false);
-            void queryClient.invalidateQueries({ queryKey: timeOffDecisionQueryKey(requestId) });
-          }}
+          onClose={() => setEditOpen(false)}
         />
       ) : null}
     </>

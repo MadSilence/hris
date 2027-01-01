@@ -1,7 +1,9 @@
 "use client";
 
-import { FC, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useEffect, useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { useInView } from "@/components/hooks/useInView";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { GroupBandLabel } from "@/components/ui/Grouping";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import {
@@ -88,9 +90,6 @@ type SectionProps = Shared & {
   onToggle: () => void;
 };
 
-const scrollerOf = (node: HTMLElement | null): HTMLElement | null =>
-  node ? (node.closest(CALENDAR_SCROLL_SELECTOR) as HTMLElement | null) : null;
-
 const CompanyCalendarGroupSection: FC<SectionProps> = ({
   group,
   grouping,
@@ -106,29 +105,9 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
 }) => {
   const tCommon = useTranslations("common");
   const { geometry, registry } = useBoard();
-  const sectionRef = useRef<HTMLDivElement | null>(null);
-  const [nearScreen, setNearScreen] = useState(false);
-
   // A section loads once it comes within a screen of the viewport, and stays loaded. Forty open groups would otherwise
   // fire forty requests the moment the board is grouped.
-  useEffect(() => {
-    if (nearScreen) return;
-    const node = sectionRef.current;
-    if (!node) return;
-    if (typeof IntersectionObserver === "undefined") {
-      setNearScreen(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) setNearScreen(true);
-      },
-      // The board scrolls inside its own box, so that box is the root.
-      { root: scrollerOf(node), rootMargin: "400px 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [nearScreen]);
+  const { ref: sectionRef, seen: nearScreen } = useInView<HTMLDivElement>({ margin: "400px 0px", root: CALENDAR_SCROLL_SELECTOR });
 
   const peopleRead = useCompanyCalendarPeople({
     q,
@@ -157,25 +136,19 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
   }, [registry, registryKey, users, absences]);
 
   // The next page of this group follows the scroll, like the flat board.
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (collapsed || !node || !hasNextPage || isFetchingNextPage || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) void fetchNextPage();
-      },
-      { root: scrollerOf(node), rootMargin: "200px 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [collapsed, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const end = useReachedEnd({
+    hasMore: !collapsed && hasNextPage,
+    busy: isFetchingNextPage,
+    onReach: fetchNextPage,
+    margin: "200px 0px",
+    root: CALENDAR_SCROLL_SELECTOR,
+  });
 
   // Folding a group the reader is inside — its band stuck at the top, its rows scrolled past — would leave them
   // wherever the next group's rows happen to fall. Bring the band back to the top first.
   const toggle = () => {
     const section = sectionRef.current;
-    const scroller = scrollerOf(section);
+    const scroller = section?.closest(CALENDAR_SCROLL_SELECTOR);
     if (!collapsed && section && scroller) {
       const offset = section.getBoundingClientRect().top - scroller.getBoundingClientRect().top - geometry.headerHeight;
       if (offset < 0) scroller.scrollTop += offset;
@@ -239,7 +212,7 @@ const CompanyCalendarGroupSection: FC<SectionProps> = ({
               <ErrorState compact error={peopleRead.error} onRetry={() => void fetchNextPage()} />
             </div>
           ) : hasNextPage ? (
-            <div ref={sentinelRef}>
+            <div ref={end}>
               {isFetchingNextPage ? <CompanyCalendarSkeletonRow index={1} /> : <div className="h-px" />}
             </div>
           ) : null}
