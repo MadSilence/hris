@@ -52,6 +52,21 @@ describe("run_report", () => {
     datasets.mockResolvedValue({ dataset: "PEOPLE", fields: [], measures: [] });
   });
 
+  it("adds up the groups it cuts, and says no sum it cannot stand by", async () => {
+    const adding = columns.map((c) => (c.key === "headcount" ? { ...c, additive: true } : c));
+    const shown = Math.floor(CELL_LIMIT / 3);
+    const rows = Array.from({ length: shown + 3 }, (_, i) => row(i));
+    const sums = async (value: ReportResult) => {
+      run.mockResolvedValue(value);
+      return ((await runOperation("mcp", "run_report", { measures: [{ id: "headcount" }] })) as { cutSums: unknown }).cutSums;
+    };
+    // An average of what was cut cannot be told from the groups' own.
+    expect(await sums(result(rows, { columns: adding }))).toEqual({ headcount: 3 * 10 + 3 * shown + 3 });
+    expect(await sums(result(rows, { columns: adding, groupsNotShown: 2 }))).toEqual({ headcount: null });
+    const hidden = rows.map((r, i) => (i === shown ? { ...r, suppressed: ["headcount"] } : r));
+    expect(await sums(result(hidden, { columns: adding }))).toEqual({ headcount: null });
+  });
+
   it("sends a definition, never a query, built from the arguments", async () => {
     run.mockResolvedValue(result([]));
     await runOperation("mcp", "run_report", {

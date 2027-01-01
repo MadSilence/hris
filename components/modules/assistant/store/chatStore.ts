@@ -1,5 +1,6 @@
 import { newId } from "@/lib/newId";
 import type { AnswerBlock, Chat, ChatFolder, ChatMessage, ChatOrigin } from "../model/types";
+import { isUuid } from "@/lib/isUuid";
 
 /**
  * The person's chats with noddo, kept on the server so every device shows the same ones. One store per signed-in
@@ -28,8 +29,6 @@ export const LEGACY_KEY_PREFIX = "noddo.chats.";
 /** How long a chat waits after its last change before it is saved: a streamed answer changes it many times. */
 export const SAVE_DELAY_MS = 800;
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 const now = () => new Date().toISOString();
 
 /** A chat's name from the first thing said: one line, at most 80 characters. */
@@ -50,13 +49,13 @@ export const readLegacy = (key: string): ChatState | null => {
     const parsed = JSON.parse(raw) as Partial<ChatState>;
     const folderIds = new Map<string, string>();
     const folders = (Array.isArray(parsed.folders) ? parsed.folders : []).map((folder) => {
-      const id = UUID.test(folder.id) ? folder.id : newId();
+      const id = isUuid(folder.id) ? folder.id : newId();
       folderIds.set(folder.id, id);
       return { ...folder, id };
     });
     const chats = (Array.isArray(parsed.chats) ? parsed.chats : []).map((chat) => ({
       ...chat,
-      id: UUID.test(chat.id) ? chat.id : newId(),
+      id: isUuid(chat.id) ? chat.id : newId(),
       folderId: chat.folderId ? (folderIds.get(chat.folderId) ?? null) : null,
     }));
     return { chats, folders };

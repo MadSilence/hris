@@ -39,9 +39,6 @@ type ChangeBlock = Extract<AnswerBlock, { kind: "change" }>;
 
 const profileHref = (personId: string) => `/organization/people/${encodeURIComponent(personId)}`;
 
-/** A proposal lives this long on the server; after it, the card says so instead of offering a button that fails. */
-const DRAFT_LIFE_MS = 30 * 60 * 1000;
-
 /** The moment, as the product writes a time — kept as text on the block, so it is written when it happens. */
 const hhmm = () => formatTime(new Date());
 
@@ -55,11 +52,15 @@ const MAIN_ICON: Record<ChangeVerb, Parameters<typeof Icon>[0]["icon"]> = {
 
 const NOTE_ICON = { people: UserIcon, calendar: CalendarAdd01Icon } as const;
 
-const useExpired = (createdAt: string, live: boolean) => {
-  const deadline = Date.parse(createdAt) + DRAFT_LIFE_MS;
+/**
+ * Whether the server has let the proposal go: the card then says so instead of offering a button that fails. A card
+ * kept without the moment is older than any proposal; one the server never held does not expire.
+ */
+const useExpired = ({ proposalId, expiresAt }: ChangeBlock, live: boolean) => {
+  const deadline = expiresAt ? Date.parse(expiresAt) : proposalId ? 0 : Infinity;
   const [expired, setExpired] = React.useState(() => live && Date.now() >= deadline);
   React.useEffect(() => {
-    if (!live || expired) return;
+    if (!live || expired || deadline === Infinity) return;
     const timer = setTimeout(() => setExpired(true), Math.max(0, deadline - Date.now()));
     return () => clearTimeout(timer);
   }, [live, expired, deadline]);
@@ -73,12 +74,11 @@ const useExpired = (createdAt: string, live: boolean) => {
  */
 export const ActionCard: React.FC<{
   block: ChangeBlock;
-  createdAt: string;
   onChange: (block: AnswerBlock) => void;
   /** Without it the expired card offers nothing: on the proposals page the asking happened outside noddo. */
   onAskAgain?: () => void;
   onNavigate?: () => void;
-}> = ({ block, createdAt, onChange, onAskAgain, onNavigate }) => {
+}> = ({ block, onChange, onAskAgain, onNavigate }) => {
   const t = useTranslations("assistant.answers.card");
   const tDraft = useTranslations("assistant.draft");
   const say = useProposalWords();
@@ -89,7 +89,7 @@ export const ActionCard: React.FC<{
   const router = useRouter();
   const queries = React.useContext(QueryClientContext);
   const report = block.edit?.kind === "report" ? block.edit : null;
-  const expired = useExpired(createdAt, block.state === "draft" || block.state === "failed");
+  const expired = useExpired(block, block.state === "draft" || block.state === "failed");
 
   const run = async (dismiss: boolean) => {
     if (!block.proposalId) {

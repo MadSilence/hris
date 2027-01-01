@@ -8,8 +8,8 @@ import { hrisTeamsService } from "@/api/modules/teams/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { cut, NOT_VISIBLE, type Operation } from "../operation";
 
-const KINDS = ["department", "team", "office", "legal_entity", "job", "job_family", "job_level"] as const;
-type Kind = (typeof KINDS)[number];
+export const ORG_UNIT_KINDS = ["department", "team", "office", "legal_entity", "job", "job_family", "job_level"] as const;
+type Kind = (typeof ORG_UNIT_KINDS)[number];
 
 const load: Record<Kind, () => Promise<{ id: string; name: string }[]>> = {
   department: () => hrisDepartmentsService.list(),
@@ -31,7 +31,7 @@ export const listOrgUnits = {
   inputSchema: {
     type: "object",
     properties: {
-      kind: { type: "string", enum: KINDS },
+      kind: { type: "string", enum: ORG_UNIT_KINDS },
       query: { type: "string", maxLength: 200, description: "Part of the name." },
     },
     required: ["kind"],

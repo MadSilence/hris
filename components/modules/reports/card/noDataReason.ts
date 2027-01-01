@@ -1,6 +1,7 @@
-import type { ReportDefinition } from "@/api/modules/reports/dto";
+import type { ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
 import type { Scene } from "@/components/illustrations";
 import type { AccessAction, ResourceCode } from "@/models/access";
+import { hasNoData } from "../charts/chartData";
 import type { ReportCategory } from "../ready/readyReports";
 
 export type NoDataReason = "hours" | "gender" | "salaries" | "lifecycle" | "overdue" | "leavers" | "away" | "nothing";
@@ -55,6 +56,10 @@ export const noDataReason = (definition: ReportDefinition): { reason: NoDataReas
 /** A report whose every zero means "nothing wrong" shows its empty state rather than a chart of zeros. */
 export const zeroIsEmpty = (definition: ReportDefinition | null | undefined): boolean =>
   noDataReason(definition ?? {}).reason === "overdue";
+
+/** Whether a run of this report has nothing to draw. */
+export const reportHasNothing = (definition: ReportDefinition | null | undefined, result: ReportResult): boolean =>
+  hasNoData(result, zeroIsEmpty(definition));
 
 /** The empty state's title: "nothing overdue" is good news, not a gap waiting to be filled. */
 export const noDataTitleKey = (reason: NoDataReason): "title" | "overdueTitle" =>

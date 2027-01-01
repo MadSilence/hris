@@ -15,55 +15,20 @@ import { modelClient } from "./client";
 import { SYSTEM_PROMPT, attachedFile, openTemplateOf, turnContext, type AskedOn } from "./prompt";
 import { blocksFor, partialOf, SHOW_TOOL, SHOW_TOOL_NAME, type ShowInput, type ToolRun } from "./answerBlocks";
 import type { ProposalEdit } from "@/api/modules/proposals/dto";
-import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
-import { documentDraftOf, templateEditOf, type TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
+import { flowDraftOf } from "@/api/modules/operations/propose/draftAutomation";
+import { documentDraftOf, templateEditOf } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { hubDraftOf } from "@/api/modules/operations/propose/draftHub";
-import type { DraftEvent } from "@/components/modules/assistant/model/draftKinds";
+import type { ChatEvent, ProposalEvent, StopReason } from "@/components/modules/assistant/model/events";
 import type { DataBlock } from "@/components/modules/assistant/model/blocks";
 import { draftsIn } from "./drafts";
 import { meteredCall, refusedByProvider } from "./modelCall";
 import { withTurn } from "./turnScope";
 import { replayable, withoutThinking } from "./history";
+import { refusalOf } from "./refusal";
 import { assistantTurns, type StoredMessage, type TurnOutcome, type TurnStart } from "./turns";
 import { withoutFaces } from "./answerOnly";
 
-/** Why an answer ended before the model finished it — the panel says each in its own words. */
-export type StopReason =
-  | "refusal"
-  | "cutOff"
-  | "repeated"
-  | "rounds"
-  | "turnSpent"
-  | "signedOut"
-  | "unavailable";
-
-/** A card the assistant prepared; nothing happens until the person applies it. */
-export type ProposalEvent = {
-  id: string;
-  tool: string;
-  summary: unknown;
-  decision?: "APPROVE" | "REJECT";
-  edit?: ProposalEdit;
-  /** A drafted flow, drawn as its draft card with a small map rather than as rows. */
-  flow?: FlowDraftCard;
-};
-
-/** What the browser reads, one JSON object a line. */
-export type ChatEvent =
-  | { type: "conversation"; id: string }
-  | { type: "working"; tool: string }
-  | { type: "text"; text: string }
-  | { type: "blocks"; blocks: DataBlock[] }
-  /** What the answer could not check, in one plain line under it. */
-  | { type: "partial"; text: string }
-  | { type: "proposal"; proposal: ProposalEvent }
-  | DraftEvent
-  /** Changes to the template open in the editor: nothing is in its text until the person keeps them there. */
-  | { type: "templateEdit"; edit: TemplateEditEvent }
-  | { type: "stopped"; reason: StopReason }
-  | { type: "refused"; code: string; params?: string[] }
-  | { type: "failed"; requestId?: string }
-  | { type: "done" };
+export type { ChatEvent, ProposalEvent, StopReason };
 
 /** A file the person attached, as text the browser could read from it. */
 export type AttachedText = { name: string; text: string };
@@ -103,14 +68,19 @@ const resultText = (value: unknown, limit: number): string => {
   return `${text.slice(0, limit)}… [cut: the result was ${text.length} characters; ask for less]`;
 };
 
-type ProposalResult = { id?: unknown; summary?: unknown; card?: unknown; edit?: ProposalEdit; flow?: FlowDraftCard };
+type ProposalResult = { id?: unknown; summary?: unknown; card?: unknown; expiresAt?: unknown; edit?: ProposalEdit };
 
 /** A proposal a propose tool stored: the card the panel draws, in keys the reader's language words. */
-const proposalIn = (value: unknown): { id: string; summary: unknown; edit?: ProposalEdit; flow?: FlowDraftCard } | null => {
+const proposalIn = (value: unknown): Omit<ProposalEvent, "tool"> | null => {
   if (typeof value !== "object" || value === null || !("proposal" in value)) return null;
   const p = (value as { proposal?: ProposalResult }).proposal;
   if (!p || typeof p.id !== "string") return null;
-  return { id: p.id, summary: p.card ?? p.summary ?? null, ...(p.edit ? { edit: p.edit } : {}), ...(p.flow ? { flow: p.flow } : {}) };
+  return {
+    id: p.id,
+    summary: p.card ?? p.summary ?? null,
+    ...(typeof p.expiresAt === "string" ? { expiresAt: p.expiresAt } : {}),
+    ...(p.edit ? { edit: p.edit } : {}),
+  };
 };
 
 /** The model reads a proposal in English words; the card's keys and the edit are the panel's. */
@@ -119,18 +89,20 @@ const forModel = (raw: unknown): unknown => {
   const hub = hubDraftOf(value);
   // Its text is in the model's own call already, and a long one would be paid for twice.
   if (hub) return { drafted: hub.title, note: (value as { note?: unknown }).note };
+  const flow = flowDraftOf(value);
+  if (flow) {
+    const { flow: _drawn, ...said } = value as { flow: unknown };
+    return { drafted: flow.name, ...said };
+  }
   const document = documentDraftOf(value);
   if (document) return { drafted: document.name, note: (value as { note?: unknown }).note };
   const edit = templateEditOf(value);
   if (edit) return { changed: edit.changes.length, note: "Marked in the text. The person keeps or undoes each change there." };
   if (typeof value !== "object" || value === null || !("proposal" in value)) return value;
   const { proposal, ...rest } = value as { proposal: ProposalResult };
-  const { card: _card, edit: _edit, flow: _flow, ...kept } = proposal ?? {};
+  const { card: _card, edit: _edit, expiresAt: _until, ...kept } = proposal ?? {};
   return { ...rest, proposal: kept };
 };
-
-const refusedBy = (error: unknown): { code: string; params?: string[] } | null =>
-  error instanceof ApiError && error.code?.startsWith("AST") ? { code: error.code, params: error.params } : null;
 
 /**
  * One question, answered: opens the turn in Java, calls the model as many rounds as the tools need, runs each tool as
@@ -154,7 +126,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
       ],
     });
   } catch (error) {
-    const refused = refusedBy(error);
+    const refused = refusalOf(error);
     if (refused) emit({ type: "refused", ...refused });
     else if (error instanceof UnauthorizedError) emit({ type: "stopped", reason: "signedOut" });
     else emit({ type: "failed", requestId: error instanceof ApiError ? error.requestId : undefined });
@@ -234,7 +206,7 @@ export const runTurn = async (input: TurnInput, emit: Emit, signal: AbortSignal)
           answer: (reply) => (reply.content.length > 0 ? { role: "assistant", content: reply.content } : null),
         });
       } catch (error) {
-        const refused = refusedBy(error);
+        const refused = refusalOf(error);
         if (refused?.code === errorCodes.assistant.TURN_SPENT) end("turnSpent");
         else if (refused) {
           emit({ type: "refused", ...refused });

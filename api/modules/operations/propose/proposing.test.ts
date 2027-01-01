@@ -46,6 +46,7 @@ describe("a propose tool", () => {
       warnings: ["Already logged: 08:00–09:00."],
     });
     expect(result.proposal.edit).toEqual({ kind: "profile", personId: "u1" });
+    expect(result.proposal.expiresAt).toBe("2026-12-11T12:30:00Z");
   });
 
   it("tells the model a report is saved in its editor, since its card has no Apply", async () => {

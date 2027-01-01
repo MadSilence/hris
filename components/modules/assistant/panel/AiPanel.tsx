@@ -109,6 +109,7 @@ export const AiPanel: React.FC<{ className?: string }> = ({ className }) => {
         {limit && <LimitNote limit={limit} className="mb-2" />}
         <AiField
           state={field}
+          takesFiles
           onSend={(text, files) => send(text, files, context)}
           busy={busy}
           onStop={stop}

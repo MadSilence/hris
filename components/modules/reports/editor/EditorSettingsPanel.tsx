@@ -31,6 +31,7 @@ import {
   isList,
   needsPeriod,
   overPeriod,
+  type AsWritten,
   type ComparePreset,
   type DayPreset,
   type EditorSettings,
@@ -87,6 +88,7 @@ export const EditorSettingsPanel: React.FC<{
   const flatSplits = splits.flatMap((g) => g.options);
   const ownField = settings.measure?.field ? dataset?.fields.find((f) => f.id === settings.measure?.field) : undefined;
   const listing = isList(base) && !settings.measure;
+  const written = words.asWritten(settings, today);
   const periodOnly = needsPeriod(settings.measure, facts);
   const canThenBy = settings.split?.kind === "FIELD" && settings.split.field !== "sys:person" && !period;
   const [thenOpen, setThenOpen] = React.useState(settings.thenBy !== null);
@@ -252,6 +254,7 @@ export const EditorSettingsPanel: React.FC<{
                 <SearchableSelect
                   aria-label={t("settings.period")}
                   options={[
+                    ...(written.period ? [{ value: "AS_WRITTEN", label: written.period }] : []),
                     ...PERIOD_PRESETS.filter((p) => p !== "RANGE").map((p) => ({ value: p, label: t(`periods.${p}`) })),
                     {
                       value: "RANGE",
@@ -261,7 +264,7 @@ export const EditorSettingsPanel: React.FC<{
                     },
                   ]}
                   value={settings.when.period}
-                  onChange={(p) => p && set({ when: { ...settings.when, period: p as PeriodPreset } })}
+                  onChange={(p) => p && set({ when: { ...settings.when, period: p as PeriodPreset | AsWritten } })}
                   findLabel={t("settings.findPeriod")}
                   clearable={false}
                 />
@@ -276,9 +279,12 @@ export const EditorSettingsPanel: React.FC<{
               </>
             ) : (
               <>
-                <DatePresetMenu<DayPreset>
+                <DatePresetMenu<DayPreset | AsWritten>
                   label={t("settings.date")}
-                  presets={DAY_PRESETS.filter((d) => d !== "DATE").map((d) => ({ value: d, label: t(`days.${d}`) }))}
+                  presets={[
+                    ...(written.day ? [{ value: "AS_WRITTEN" as const, label: written.day }] : []),
+                    ...DAY_PRESETS.filter((d) => d !== "DATE").map((d) => ({ value: d, label: t(`days.${d}`) })),
+                  ]}
                   value={settings.when.day}
                   dateValue="DATE"
                   date={settings.when.date}
@@ -292,9 +298,12 @@ export const EditorSettingsPanel: React.FC<{
           </Setting>
 
           {listing ? null : <Setting id={`${ids}-compare`} label={t("settings.compareWith")}>
-            <DatePresetMenu<ComparePreset>
+            <DatePresetMenu<ComparePreset | AsWritten>
               label={t("settings.compareWith")}
-              presets={COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => ({ value: p, label: t(`compare.${p}`) }))}
+              presets={[
+                ...(written.compare ? [{ value: "AS_WRITTEN" as const, label: written.compare }] : []),
+                ...COMPARE_PRESETS.filter((p) => p !== "DATE" && p !== "NONE").map((p) => ({ value: p, label: t(`compare.${p}`) })),
+              ]}
               after={[{ value: "NONE", label: t("compare.NONE") }]}
               value={settings.compare.preset}
               dateValue="DATE"

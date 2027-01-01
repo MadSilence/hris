@@ -56,6 +56,14 @@ describe("the report widget's states", () => {
     expect(screen.getByText("+3 more")).toBeInTheDocument();
   });
 
+  it("Small: a donut's shares are of the whole, the folded groups included", () => {
+    const definition: ReportDefinition = { ...BY_DEPARTMENT, chart: { type: "DONUT" } };
+    const result = headcountByDepartment(6);
+    result.rows = result.rows.map((row) => ({ ...row, values: { headcount: 10 }, suppressed: undefined }));
+    view({ state: "chart", definition, result }, "S");
+    expect(screen.getAllByText("17%")).toHaveLength(3);
+  });
+
   it("Small: a single number for a report without a split", () => {
     view({ state: "chart", definition: TODAY_ONLY, result: headcountToday() }, "S");
     expect(screen.getByText("128")).toBeInTheDocument();

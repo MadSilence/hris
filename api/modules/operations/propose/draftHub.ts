@@ -1,5 +1,6 @@
 import { hrisApiHubService } from "@/api/modules/hub/services";
-import type { InputSchema, Operation, OperationError } from "../operation";
+import { refused, type InputSchema, type Operation, type OperationError } from "../operation";
+import { cleanText } from "./cleanText";
 
 export const HUB_BLOCKS = ["HEADING", "PARAGRAPH", "BULLETS", "NUMBERS"] as const;
 
@@ -20,15 +21,12 @@ const TEXT_MAX = 2000;
 const MAX_BLOCKS = 60;
 const MAX_ITEMS = 30;
 
-const refused = (message: string): OperationError => ({ error: { code: "INVALID_ARGUMENTS", message } });
-const clean = (text: string) => text.replace(/\s+/g, " ").trim();
-
 const written = (args: DraftPostArgs): { title: string; blocks: HubDraftBlock[] } | OperationError => {
-  const title = clean(args.title);
+  const title = cleanText(args.title);
   if (!title) return refused("It needs a title.");
   const blocks = args.blocks.flatMap(({ type, text, items }): HubDraftBlock[] => {
     const isList = type === "BULLETS" || type === "NUMBERS";
-    const words = (isList ? (items?.length ? items : [text ?? ""]) : [text ?? items?.join(" ") ?? ""]).map(clean).filter(Boolean);
+    const words = (isList ? (items?.length ? items : [text ?? ""]) : [text ?? items?.join(" ") ?? ""]).map((line) => cleanText(line)).filter(Boolean);
     return words.length > 0 ? [{ type: type as HubDraftBlock["type"], items: words }] : [];
   });
   return blocks.length > 0 ? { title, blocks } : refused("It needs some text: at least one block with words.");

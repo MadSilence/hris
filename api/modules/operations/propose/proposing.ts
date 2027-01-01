@@ -66,7 +66,7 @@ export const proposing = <A extends Record<string, unknown>>(
     }
     const edit = kind.edit ? await kind.edit(args) : null;
     return {
-      proposal: { id: proposal.id, summary, card: cardOf(preview), ...(edit ? { edit } : {}) },
+      proposal: { id: proposal.id, summary, card: cardOf(preview), expiresAt: proposal.expiresAt, ...(edit ? { edit } : {}) },
       note: edit?.kind === "report" ? SHOWN_FOR_THE_EDITOR : shown(proposal),
     };
   },

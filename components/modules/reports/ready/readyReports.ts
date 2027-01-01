@@ -1,4 +1,5 @@
 import type { ReadyReportCategory, ReportDefinition, ReportTemplateDTO } from "@/api/modules/reports/dto";
+import { isUuid } from "@/lib/isUuid";
 
 /** The seven categories of ready reports, in the order of the page. */
 export const REPORT_CATEGORIES = ["PEOPLE", "HIRING", "LEAVING", "TIME_OFF", "ATTENDANCE", "LIFECYCLE", "PAY"] as const satisfies readonly ReadyReportCategory[];
@@ -65,10 +66,8 @@ export const matchesQuery = (name: string, query: string): boolean => {
   return words.every((w) => haystack.includes(w));
 };
 
-const SAVED_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
 /** A saved report's id is a UUID; anything else a pin or an address holds is a ready report's key. */
-export const isSavedReportId = (id: string): boolean => SAVED_ID.test(id);
+export const isSavedReportId = (id: string): boolean => isUuid(id);
 
 const HIRING_MEASURES = new Set(["hires", "rehires", "early_leavers", "retention_rate"]);
 const LEAVING_MEASURES = new Set(["leavers", "turnover_rate"]);

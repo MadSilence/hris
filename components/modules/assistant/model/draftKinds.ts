@@ -1,8 +1,9 @@
-import type { AgentDraft, AnswerBlock, DocumentDraft, FormDraft, HubDraft, PolicyDraft, RoleDraft, TemplateDraft } from "./types";
+import type { AgentDraft, AnswerBlock, DocumentDraft, FlowDraft, FormDraft, HubDraft, PolicyDraft, RoleDraft, TemplateDraft } from "./types";
 
 /** What each draft carries. A draft is stored nowhere: its card opens it in an editor, filled in. */
 export type Drafts = {
   agent: AgentDraft;
+  flowDraft: FlowDraft;
   formDraft: FormDraft;
   templateDraft: TemplateDraft;
   hubDraft: HubDraft;
@@ -24,6 +25,7 @@ type Card<K extends DraftKind> = Extract<AnswerBlock, { kind: K }>;
 /** Each kind's card in the answer. The server's readers are keyed by the same kinds, so neither side can miss one. */
 const CARDS: { [K in DraftKind]: (id: string, draft: Drafts[K]) => Card<K> } = {
   agent: (id, agent) => ({ kind: "agent", id, version: 1, state: "draft", agent }),
+  flowDraft: (id, flow) => ({ kind: "flowDraft", id, state: "draft", ...flow }),
   formDraft: (id, form) => ({ kind: "formDraft", id, state: "draft", form }),
   templateDraft: (id, template) => ({ kind: "templateDraft", id, state: "draft", template }),
   hubDraft: (id, draft) => ({ kind: "hubDraft", id, state: "draft", draft }),
@@ -35,8 +37,8 @@ const CARDS: { [K in DraftKind]: (id: string, draft: Drafts[K]) => Card<K> } = {
 export const draftCard = <K extends DraftKind>(id: string, event: { kind: K; draft: Drafts[K] }): Card<K> =>
   CARDS[event.kind](id, event.draft);
 
-/** The sentence of each drafted card, the first kind present speaking for an answer with several. A flow is a proposal. */
-const INTROS: Record<DraftKind | "flowDraft", IntroWord> = {
+/** The sentence of each drafted card, the first kind present speaking for an answer with several. */
+const INTROS: Record<DraftKind, IntroWord> = {
   agent: "agentIntro",
   flowDraft: "flowIntro",
   formDraft: "formIntro",

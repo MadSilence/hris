@@ -1,19 +1,8 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
 import { hrisApiHubService } from "@/api/modules/hub/services";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
-import { cut, NOT_VISIBLE, type Operation } from "../operation";
+import { cut, ifAllowed, type Operation } from "../operation";
 
 const contains = (name: string | null, query: string) => (name ?? "").toLowerCase().includes(query);
-
-/** A trash the reader may not open is said as such; any other failure is the call's own. */
-const ifAllowed = async <T>(read: () => Promise<T>): Promise<T | typeof NOT_VISIBLE> => {
-  try {
-    return await read();
-  } catch (error) {
-    if (error instanceof ForbiddenError) return NOT_VISIBLE;
-    throw error;
-  }
-};
 
 /** What waits in the two trashes, as far as the reader may bring it back or manage it. */
 export const listTrash: Operation<{ query?: string }> = {

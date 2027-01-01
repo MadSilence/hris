@@ -13,7 +13,6 @@ import type { HomeWidgetSize } from "@/models/home";
 import {
   buildChart,
   chooseChart,
-  hasNoData,
   measureColumns,
   ReportChart,
   useNumberFormat,
@@ -21,7 +20,7 @@ import {
   type BuiltChart,
   type ChartKind,
 } from "@/components/modules/reports/charts";
-import { periodOf, usePeriodWords } from "@/components/modules/reports/card";
+import { noDataReason, periodOf, reportHasNothing, useNoDataBody, usePeriodWords } from "@/components/modules/reports/card";
 import { useReport, useReportRun, useReportTemplates, useSavedReportRun } from "@/components/modules/reports/hooks";
 import { categorySlug, readyReportsFrom, type ReportCategory } from "@/components/modules/reports/ready";
 import { reportAddress } from "@/components/modules/reports/window";
@@ -32,7 +31,8 @@ import { isSavedReportId, reportWidgetSizes } from "./reportWidgets";
 export type ReportWidgetBody =
   | { state: "loading" }
   | { state: "failed"; onRetry: () => void }
-  | { state: "noData" }
+  /** Worded as the report itself words it. */
+  | { state: "noData"; title?: string; line?: string }
   | { state: "gone"; onRemove?: () => void }
   | { state: "chart"; definition: ReportDefinition; result: ReportResult };
 
@@ -74,13 +74,15 @@ const SmallBody: React.FC<{ built: BuiltChart; definition: ReportDefinition; res
 
   if (kind === "BARS" || kind === "COLUMNS" || kind === "DONUT") {
     const series = built.data.series[0];
-    const rows = built.data.categories
-      .map((c, i) => ({ c, v: series?.values[i]?.value ?? null }))
+    const all = built.data.categories
+      .map((c, i) => ({ c, v: series?.values[i]?.value ?? null }));
+    // "Other" is not listed, but its share is part of the whole.
+    const whole = all.reduce((sum, r) => sum + (r.v ?? 0), 0);
+    const rows = all
       .filter((r) => !r.c.folded)
       .sort((a, b) => (b.v ?? -Infinity) - (a.v ?? -Infinity));
     const shown = rows.slice(0, 3);
     const more = result.rows.length - shown.length;
-    const total = rows.reduce((sum, r) => sum + (r.v ?? 0), 0);
     return (
       <div className="mt-auto flex flex-col gap-1.5">
         <ul className="flex flex-col gap-1.5">
@@ -89,7 +91,7 @@ const SmallBody: React.FC<{ built: BuiltChart; definition: ReportDefinition; res
               key={r.c.key}
               first={i === 0}
               name={r.c.label}
-              value={r.v === null ? "—" : kind === "DONUT" ? format.share(r.v, total) : format.value(r.v, built.data.unit, built.data.currency)}
+              value={r.v === null ? "—" : kind === "DONUT" ? format.share(r.v, whole) : format.value(r.v, built.data.unit, built.data.currency)}
             />
           ))}
         </ul>
@@ -149,7 +151,7 @@ export const ReportWidgetView: React.FC<{
       case "failed":
         return <WidgetError message={t("failed")} onRetry={body.onRetry} size={size} />;
       case "noData":
-        return <WidgetEmpty scene="analytics" title={t("noDataTitle")} line={t("noDataLine")} size={size} />;
+        return <WidgetEmpty scene="analytics" title={body.title ?? t("noDataTitle")} line={body.line ?? t("noDataLine")} size={size} />;
       case "gone":
         return (
           <WidgetEmpty
@@ -290,6 +292,7 @@ export const ReportWidget: React.FC<{
   const router = useRouter();
   const words = usePeriodWords();
   const report = useWidgetReport(reportId);
+  const noDataBody = useNoDataBody();
   const today = React.useMemo(() => isoToday(), []);
 
   let body: ReportWidgetBody;
@@ -297,7 +300,10 @@ export const ReportWidget: React.FC<{
   else if (report.noData) body = { state: "noData" };
   else if (report.error && !report.result) body = { state: "failed", onRetry: report.refetch };
   else if (!report.result || !report.definition) body = { state: "loading" };
-  else if (hasNoData(report.result)) body = { state: "noData" };
+  else if (reportHasNothing(report.definition, report.result)) {
+    const { title, reason } = noDataBody(noDataReason(report.definition), report.category ?? "PEOPLE");
+    body = { state: "noData", title, line: reason };
+  }
   else body = { state: "chart", definition: report.definition, result: report.result };
 
   const period = report.definition ? words(periodOf(report.definition, report.result, today)) : "";

@@ -7,6 +7,7 @@ import { cut, type Operation } from "../operation";
 import { withDepartmentBranches } from "./departmentBranches";
 import { leaveNameWithheld } from "./names";
 import { filterProblem, parseFilter } from "./searchPeople";
+import { windowProblem } from "./window";
 
 type Args = { from: string; to: string; filters?: string[] };
 
@@ -17,8 +18,6 @@ const PAGE = 100;
 export const MAX_PEOPLE = 2000;
 const IDS_PER_CALL = 200;
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 
 /**
  * The calendar's own two reads: the roster the reader may see, then the leave on it. Both are gated and scoped in
@@ -34,6 +33,16 @@ export const roster = async (filters: FilterDTO[] | null): Promise<{ users: Comp
     cursor = page.nextCursor ?? undefined;
   } while (cursor && users.length < MAX_PEOPLE);
   return { users: users.slice(0, MAX_PEOPLE), cut: Boolean(cursor) || users.length > MAX_PEOPLE };
+};
+
+/** The leave of these people that touches the window, soonest first. */
+export const absencesOf = async (users: readonly CompanyCalendarUser[], from: string, to: string): Promise<CompanyCalendarAbsence[]> => {
+  const absences: CompanyCalendarAbsence[] = [];
+  for (let i = 0; i < users.length; i += IDS_PER_CALL) {
+    const userIds = users.slice(i, i + IDS_PER_CALL).map((u) => u.id);
+    absences.push(...(await hrisCompanyCalendarService.absences({ from, to, userIds })));
+  }
+  return absences.sort((a, b) => a.startDate.localeCompare(b.startDate));
 };
 
 export const calendarHref = (from: string, filters: FilterDTO[] | null): string => {
@@ -66,12 +75,8 @@ export const listWhosOut = {
     additionalProperties: false,
   },
   handler: async ({ from, to, filters: texts }) => {
-    if (!ISO.test(from) || !ISO.test(to) || days(from, to) < 1) {
-      return { error: { code: "INVALID_ARGUMENTS", message: "The window needs a first day on or before its last day." } };
-    }
-    if (days(from, to) > MAX_DAYS) {
-      return { error: { code: "INVALID_ARGUMENTS", message: `The window is at most ${MAX_DAYS} days; ask for a shorter one.` } };
-    }
+    const outside = windowProblem(from, to, MAX_DAYS);
+    if (outside) return outside;
     const parsed = (texts ?? []).map((text) => ({ text, filter: parseFilter(text) }));
     const problem = filterProblem(parsed);
     if (problem) return problem;
@@ -79,11 +84,7 @@ export const listWhosOut = {
 
     const [{ users, cut: rosterCut }, isWithheld] = await Promise.all([roster(filters), leaveNameWithheld()]);
     const byId = new Map(users.map((u) => [u.id, u]));
-    const absences: CompanyCalendarAbsence[] = [];
-    for (let i = 0; i < users.length; i += IDS_PER_CALL) {
-      const userIds = users.slice(i, i + IDS_PER_CALL).map((u) => u.id);
-      absences.push(...(await hrisCompanyCalendarService.absences({ from, to, userIds })));
-    }
+    const absences = await absencesOf(users, from, to);
     absences.sort((a, b) => a.startDate.localeCompare(b.startDate) || name(byId.get(a.userId)).localeCompare(name(byId.get(b.userId))));
 
     const items = absences.map((a) => {

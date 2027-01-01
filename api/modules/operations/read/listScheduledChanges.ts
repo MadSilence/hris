@@ -1,14 +1,12 @@
 import { hrisUserScheduledChangesService } from "@/api/modules/users/modules/scheduledChanges/services";
 import { cut, type Operation } from "../operation";
+import { changeWords } from "./scheduledChange";
+import { daysOf, windowProblem } from "./window";
 
 type Args = { from: string; to: string };
 
 /** Java's ceiling too: a year ahead is the furthest anybody plans a person's change. */
 export const MAX_SCHEDULED_WINDOW_DAYS = 366;
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const DAY = 86_400_000;
-const span = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY);
 
 /**
  * Who has a change coming, company-wide. Java reads each person as their profile's list does, so a person or a change
@@ -23,7 +21,7 @@ export const listScheduledChanges = {
     `get_scheduled_changes. The window is at most ${MAX_SCHEDULED_WINDOW_DAYS} days.`,
   kind: "read",
   doors: ["panel", "mcp"],
-  health: "unread",
+  health: "switched",
   inputSchema: {
     type: "object",
     properties: {
@@ -34,29 +32,12 @@ export const listScheduledChanges = {
     additionalProperties: false,
   },
   handler: async ({ from, to }) => {
-    if (!ISO.test(from) || !ISO.test(to) || span(from, to) < 0) {
-      return { error: { code: "INVALID_ARGUMENTS", message: "The window needs a first day on or before its last day." } };
-    }
-    if (span(from, to) > MAX_SCHEDULED_WINDOW_DAYS) {
-      return {
-        error: {
-          code: "INVALID_ARGUMENTS",
-          message: `The window is at most ${MAX_SCHEDULED_WINDOW_DAYS} days; ask for a shorter one.`,
-        },
-      };
-    }
+    // Java counts the days from the first to the last, so a whole year ahead still fits.
+    const wholeYear = daysOf(from, to) === MAX_SCHEDULED_WINDOW_DAYS + 1;
+    const problem = wholeYear ? null : windowProblem(from, to, MAX_SCHEDULED_WINDOW_DAYS);
+    if (problem) return problem;
     const rows = await hrisUserScheduledChangesService.listCompany(from, to);
-    return cut(
-      rows.map(({ person, change }) => ({
-        personId: person.id,
-        personName: person.name,
-        kind: change.kind,
-        what: change.labelKey,
-        effectiveAt: change.effectiveAt,
-        fieldId: change.fieldId,
-        value: change.value?.name ?? null,
-        scheduledBy: change.scheduledBy?.name ?? null,
-      })),
-    );
+    const say = await changeWords(rows.map((row) => row.change));
+    return cut(rows.map(({ person, change }) => ({ personId: person.id, personName: person.name, ...say(change) })));
   },
 } satisfies Operation<Args>;

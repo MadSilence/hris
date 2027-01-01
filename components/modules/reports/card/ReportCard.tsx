@@ -9,27 +9,19 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { Illustration, type Scene } from "@/components/illustrations";
+import { Illustration } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
 import { ReportChart, type BuiltChart } from "../charts";
 import { hoverNames, type CardSharing } from "./cardSharing";
+import type { NoDataBody } from "./useNoDataBody";
 import { ReportCardMenu, type ReportCardActions } from "./ReportCardMenu";
 
 /** The card's body: a chart, or one of its states. */
 export type ReportCardBody =
   | { state: "loading" }
   | { state: "failed"; onRetry: () => void }
-  | {
-      state: "noData";
-      /** One line, saying why. */
-      reason: string;
-      /** In place of "Nothing to show yet", where being empty is the answer itself. */
-      title?: string;
-      scene: Scene;
-      /** Only when data can be added and the reader may open the place where it is entered. */
-      action?: { label: string; href: string };
-    }
+  | NoDataBody
   | { state: "chart"; chart: BuiltChart };
 
 export type ReportCardProps = {

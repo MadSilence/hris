@@ -12,7 +12,8 @@ import { useReportTemplates } from "../hooks";
 import { useReadyReports } from "../ready";
 import type { ReadyReport, ReportCategory } from "../ready/readyReports";
 import { CHART_ICONS } from "./ChartPicker";
-import { fromDefinition } from "./editorModel";
+import { resolveDateRef } from "../period";
+import { fromDefinition, type EditorSettings } from "./editorModel";
 import type { EditorSource } from "./ReportEditor";
 
 /** The chart a ready report is drawn as, by its hint; a report without one is a number. */
@@ -52,13 +53,22 @@ export const NewReportDialog: React.FC<{
   const shown = ready.reports.filter((r) => category === null || r.category === category);
   const categories = ready.categories.filter((c) => ready.reports.some((r) => r.category === c));
 
+  const medium = (iso: string) => formatDate(iso, { style: "medium" });
+  const writtenWords = ({ writtenPeriod }: EditorSettings["when"]): string => {
+    const [from, to] = [writtenPeriod?.from, writtenPeriod?.to].map((ref) => resolveDateRef(ref, today));
+    return from === to ? medium(to) : t("autoName.periods.RANGE", { from: medium(from), to: medium(to) });
+  };
+
   const periodWords = (report: ReadyReport): string => {
     const { when } = fromDefinition(report.definition, today);
     if (when.kind === "PERIOD") {
       return when.period === "RANGE" && when.range
         ? t("autoName.periods.RANGE", { from: formatDate(when.range.start, { style: "medium" }), to: formatDate(when.range.end, { style: "medium" }) })
-        : t(`periods.${when.period}`);
+        : when.period === "AS_WRITTEN"
+          ? writtenWords(when)
+          : t(`periods.${when.period}`);
     }
+    if (when.day === "AS_WRITTEN") return medium(resolveDateRef(when.writtenDay, today));
     return when.day === "DATE" ? formatDate(when.date, { style: "medium" }) : t(`days.${when.day}`);
   };
 

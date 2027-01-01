@@ -3,6 +3,7 @@
  * settings, runs) uses another only through what is declared here. Each part has its own message catalogue; shared
  * words are in `automations`.
  */
+import type { AttachedFile } from "@/components/modules/assistant";
 import type {
   Automation,
   AutomationCatalog,
@@ -124,7 +125,7 @@ export type AutomationIconProps = { icon: string | null; trigger?: TriggerSpec |
 export type AiPromptFieldProps = {
   value: string;
   onChange: (value: string) => void;
-  onSubmit: (value: string) => void;
+  onSubmit: (value: string, files: AttachedFile[]) => void;
   busy?: boolean;
   error?: string | null;
   variant?: "page" | "dialog" | "window";

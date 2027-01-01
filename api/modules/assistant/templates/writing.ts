@@ -1,10 +1,10 @@
-import { ApiError } from "@/components/clients/exceptions";
 import { serializeDoc } from "@/components/modules/hub/document/doc";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
 import { hrisApiDocumentTemplatesService } from "@/api/modules/documentTemplates/services";
 import { modelClient } from "../client";
 import type { DraftCall } from "../draftWithRepair";
 import { attachedFile } from "../prompt";
+import { refusalOf } from "../refusal";
 import { assistantTurns, type TurnStart } from "../turns";
 import { matchBlanks, writeTemplate, type Blank, type DraftField, type TemplateText } from "./drafting";
 import { wordsToWrite } from "./markup";
@@ -18,9 +18,6 @@ const MAX_FILE_CHARS = 60_000;
 type Refused = { kind: "refused"; code: string; params?: string[] };
 export type BegunTemplate = { kind: "begun"; id: string; conversationId: string } | Refused | { kind: "failed" };
 export type MatchedBlanks = { kind: "matched"; fields: Record<string, string> } | Refused | { kind: "failed" };
-
-const refusalOf = (error: unknown): Refused | null =>
-  error instanceof ApiError && error.code?.startsWith("AST") ? { kind: "refused", code: error.code, params: error.params } : null;
 
 const callOf = (turn: TurnStart): DraftCall => ({
   client: modelClient(turn.provider, turn.models.small),
@@ -111,7 +108,7 @@ export const beginTemplate = async (
     });
   } catch (error) {
     const refused = refusalOf(error);
-    if (refused) return refused;
+    if (refused) return { kind: "refused", ...refused };
     throw error;
   }
   const finish = (answer: string | null) =>
@@ -149,7 +146,7 @@ export const matchTemplateBlanks = async (blanks: Blank[]): Promise<MatchedBlank
     turn = await assistantTurns.open({ conversationId: null, question, append: [{ role: "user", content: [{ type: "text", text: question }] }] });
   } catch (error) {
     const refused = refusalOf(error);
-    if (refused) return refused;
+    if (refused) return { kind: "refused", ...refused };
     throw error;
   }
   let found: Record<string, string> | null = null;
@@ -158,7 +155,8 @@ export const matchTemplateBlanks = async (blanks: Blank[]): Promise<MatchedBlank
     found = await matchBlanks(callOf(turn), blanks, fields);
     return found ? { kind: "matched", fields: found } : { kind: "failed" };
   } catch (error) {
-    return refusalOf(error) ?? { kind: "failed" };
+    const refused = refusalOf(error);
+    return refused ? { kind: "refused", ...refused } : { kind: "failed" };
   } finally {
     await assistantTurns.finish(turn.turnId, { outcome: found ? "DONE" : "FAILED", title: null, append: [] }).catch(() => undefined);
   }

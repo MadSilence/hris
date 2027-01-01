@@ -94,6 +94,8 @@ export const useVoice = (text: string, setText: (text: string) => void, appLangu
   // Bumped on every stop, so a microphone that opens after dictation ended is closed at once.
   const session = React.useRef(0);
   const before = React.useRef("");
+  const current = React.useRef(text);
+  current.current = text;
 
   const release = React.useCallback(() => {
     session.current += 1;
@@ -120,11 +122,15 @@ export const useVoice = (text: string, setText: (text: string) => void, appLangu
     rec.continuous = true;
     rec.interimResults = true;
     before.current = text;
+    let left = text;
     rec.onresult = (event) => {
+      // The last words may come after ✓: they finish what was dictated, never a field sent or edited since.
+      if (recognition.current !== rec && current.current !== left) return;
       let heard = "";
       for (let i = 0; i < event.results.length; i += 1) heard += event.results[i][0].transcript;
       const lead = before.current.trim();
-      setText(lead ? `${lead} ${heard.trim()}` : heard.trim());
+      left = lead ? `${lead} ${heard.trim()}` : heard.trim();
+      setText(left);
     };
     const ended = () => {
       setListening(false);

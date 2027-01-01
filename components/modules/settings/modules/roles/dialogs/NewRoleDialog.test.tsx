@@ -60,6 +60,6 @@ it("hands what was described to noddo AI, and nothing when nothing was", async (
   expect(screen.getByText("Write a few words first")).toBeInTheDocument();
   await userEvent.type(screen.getByLabelText("Describe what this role does"), "Accountants who see pay");
   await userEvent.click(screen.getByRole("button", { name: "Draft with AI" }));
-  expect(mockAsk).toHaveBeenCalledWith(expect.stringContaining("Accountants who see pay"));
+  expect(mockAsk).toHaveBeenCalledWith(expect.stringContaining("Accountants who see pay"), []);
   expect(mockCreate).not.toHaveBeenCalled();
 });

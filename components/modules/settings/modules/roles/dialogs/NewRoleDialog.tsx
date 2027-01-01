@@ -61,14 +61,15 @@ export const NewRoleDialog: React.FC<{ open: boolean; roles: Role[]; onOpenChang
           <label htmlFor={id} className="mb-1.5 text-label text-primary">{t("describe")}</label>
           <AiField
             state={field}
+            takesFiles
             id={id}
             size="big"
             label={t("describe")}
             hint={t("describeHint")}
             draft={{ label: t("draft"), busyLabel: t("drafting") }}
-            onSend={(text) => {
+            onSend={(text, files) => {
               onOpenChange(false);
-              ask(t("ask", { text: text.trim() }));
+              ask(t("ask", { text: text.trim() }), files);
             }}
             autoFocus
           />

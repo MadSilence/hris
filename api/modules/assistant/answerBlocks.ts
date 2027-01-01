@@ -6,13 +6,16 @@ import { WITHHELD } from "@/api/modules/operations/healthScope";
 import { settingsGroups } from "@/components/modules/settings/config/settings.config";
 import type {
   ChangeRow,
+  ChartPoint,
   DataBlock,
+  FigureStyle,
   HolidayRow,
   PageKey,
   PageView,
   PeopleRow,
   Place,
   SettingKey,
+  TableCell,
   TaskRow,
   TeamRow,
   WaitingRow,
@@ -579,7 +582,24 @@ const teamsBlock = (runs: ToolRun[], ids?: string[]): DataBlock | null => {
   return { kind: "teams", rows, place: { kind: "orgChart", href: `/organization/chart?view=${view}` } };
 };
 
-type ReportCell = string | number | null;
+type Figure = { value: number; currency?: string };
+
+/** A measure's figures in one row: one, one per currency for money, or none when it is empty or hidden. */
+const figuresOf = (value: unknown): Figure[] => {
+  const one = num(value);
+  if (one !== null) return [{ value: one }];
+  return arr(value).map(obj).flatMap((a) => {
+    const amount = num(a.amount);
+    const currency = str(a.currency);
+    return amount !== null && currency ? [{ value: amount, currency }] : [];
+  });
+};
+
+const unitOf = (measure: Obj, currency?: string): FigureStyle =>
+  currency ? { unit: "money", currency } : measure.percent === true ? { unit: "percent" } : {};
+
+/** Groups a bar chart or a ring names before the rest folds into "Other". */
+const NAMED_GROUPS = { bar: 5, donut: 2 } as const;
 
 /** A report as a number, a table or a chart — whichever its shape is, or the chart the model asked for. */
 const reportBlock = (runs: ToolRun[], ctx: BlockContext, chart?: "bar" | "line" | "donut"): DataBlock | null => {
@@ -591,14 +611,13 @@ const reportBlock = (runs: ToolRun[], ctx: BlockContext, chart?: "bar" | "line" 
   const dimensions = columns.filter((c) => c.kind !== "MEASURE");
   const rows = arr(r.rows).map(obj);
   const place: Place = { kind: "report", href: "/reports" };
-  const valueOf = (row: Obj, key: unknown): number | null => num(obj(row.values)[String(key)]);
+  const rawOf = (row: Obj, key: unknown): unknown => obj(row.values)[String(key)];
   const asOf = str(r.asOf) ?? (r.timeMode === "RANGE" ? null : ctx.today);
 
   if (dimensions.length === 0) {
     const source = r.totals ? obj(r.totals) : (rows[0] ?? {});
     const figures = measures
-      .map((m) => ({ value: valueOf(source, m.key), label: str(m.label) ?? "" }))
-      .filter((f): f is { value: number; label: string } => f.value !== null)
+      .flatMap((m) => figuresOf(rawOf(source, m.key)).map((f) => ({ value: f.value, label: str(m.label) ?? "", ...unitOf(m, f.currency) })))
       .slice(0, 3);
     if (figures.length === 0) return null;
     return { kind: "number", figures, asOf, from: str(r.from), to: str(r.to), place };
@@ -608,31 +627,63 @@ const reportBlock = (runs: ToolRun[], ctx: BlockContext, chart?: "bar" | "line" 
     arr(row.group)
       .map((g) => str(obj(g).label) ?? str(obj(g).value) ?? "")
       .join(" · ");
-  const shape = chart ?? (r.shape === "SERIES" ? "line" : null);
-  if (shape && measures[0]) {
-    const points = rows
-      .map((row) => ({ label: labelOf(row), value: valueOf(row, measures[0].key) }))
-      .filter((p): p is { label: string; value: number } => p.value !== null);
-    if (points.length === 0) return null;
-    const title = str(measures[0].label) ?? "";
-    if (shape === "line") return { kind: "chart", chart: "line", title, points, place };
-    const limit = shape === "donut" ? 2 : 5;
-    const sorted = shape === "donut" ? [...points].sort((a, b) => b.value - a.value) : points;
-    const top = sorted.length > limit + 1 ? sorted.slice(0, limit) : sorted;
-    const other = sorted.length > top.length ? sorted.slice(top.length).reduce((s, p) => s + p.value, 0) : null;
-    return { kind: "chart", chart: shape, title, points: top, other, place: { kind: "reports", href: "/reports" } };
+  const series = r.shape === "SERIES";
+  const shape = chart ?? (series ? "line" : null);
+  const measure = measures[0];
+  const totalRows = num(r.totalRows) ?? rows.length;
+  // A chart draws one currency; amounts in several stand side by side in a table instead.
+  const currencies = new Set(measure ? rows.flatMap((row) => figuresOf(rawOf(row, measure.key)).map((f) => f.currency)) : []);
+  if (shape && measure && currencies.size <= 1) {
+    const groups = rows.map((row) => ({ label: labelOf(row), value: figuresOf(rawOf(row, measure.key))[0]?.value ?? null }));
+    const drawn = (list: typeof groups) => list.filter((p): p is ChartPoint => p.value !== null);
+    if (drawn(groups).length === 0) return null;
+    const title = str(measure.label) ?? "";
+    const unit = unitOf(measure, [...currencies][0]);
+    const additive = measure.additive === true;
+    // Periods keep their order, so too many of them make a line rather than the first few bars.
+    if (shape === "line" || (series && groups.length > NAMED_GROUPS.bar + 1)) {
+      return { kind: "chart", chart: "line", title, points: drawn(groups), ...unit, place };
+    }
+
+    const biggest = series ? groups : [...groups].sort((a, b) => (b.value ?? -Infinity) - (a.value ?? -Infinity));
+    const folded = (limit: number) => {
+      const named = biggest.length > limit + 1 || totalRows > rows.length ? biggest.slice(0, limit) : biggest;
+      const rest = biggest.slice(named.length);
+      const cut = totalRows > rows.length ? (figuresOf(obj(r.cutSums)[String(measure.key)])[0]?.value ?? null) : 0;
+      const known = cut !== null && [...named, ...rest].every((p) => p.value !== null);
+      const some = named.length < totalRows;
+      return { points: drawn(named), other: additive && known && some ? rest.reduce((sum, p) => sum + (p.value ?? 0), cut) : null, whole: known, some };
+    };
+    const ring = shape === "donut" && additive ? folded(NAMED_GROUPS.donut) : null;
+    // A ring's shares need every part: with one hidden, or a measure that does not add up, bars say what is known.
+    const { points, other, some } = ring?.whole ? ring : folded(NAMED_GROUPS.bar);
+    return {
+      kind: "chart",
+      chart: ring?.whole ? "donut" : "bar",
+      title,
+      points,
+      other,
+      ...(some && other === null ? { groups: totalRows } : {}),
+      ...unit,
+      place: { kind: "reports", href: "/reports" },
+    };
   }
 
-  const cell = (row: Obj, c: Obj, i: number): ReportCell =>
-    c.kind === "MEASURE" ? valueOf(row, c.key) : (str(obj(arr(row.group)[i]).label) ?? str(obj(arr(row.group)[i]).value));
+  const measureCell = (row: Obj, key: unknown): TableCell => {
+    const figures = figuresOf(rawOf(row, key));
+    if (figures.length === 0) return null;
+    return figures[0].currency ? figures.map((f) => ({ currency: f.currency ?? "", amount: f.value })) : figures[0].value;
+  };
+  const cell = (row: Obj, c: Obj, i: number): TableCell =>
+    c.kind === "MEASURE" ? measureCell(row, c.key) : (str(obj(arr(row.group)[i]).label) ?? str(obj(arr(row.group)[i]).value));
   const tableColumns = [...dimensions, ...measures];
   const dimIndex = (c: Obj) => dimensions.indexOf(c);
   return {
     kind: "table",
-    columns: tableColumns.map((c) => ({ label: str(c.label) ?? "", numeric: c.kind === "MEASURE" })),
+    columns: tableColumns.map((c) => ({ label: str(c.label) ?? "", numeric: c.kind === "MEASURE", ...(c.percent === true ? { unit: "percent" as const } : {}) })),
     rows: rows.map((row) => tableColumns.map((c) => cell(row, c, dimIndex(c)))),
-    totals: r.totals ? tableColumns.map((c) => (c.kind === "MEASURE" ? valueOf(obj(r.totals), c.key) : null)) : null,
-    totalRows: num(r.totalRows) ?? rows.length,
+    totals: r.totals ? tableColumns.map((c) => (c.kind === "MEASURE" ? measureCell(obj(r.totals), c.key) : null)) : null,
+    totalRows,
     place,
   };
 };

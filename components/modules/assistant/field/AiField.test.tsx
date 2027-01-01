@@ -1,16 +1,36 @@
 import * as React from "react";
-import { fireEvent, render, renderHook, screen } from "@testing-library/react";
+import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { AiField, useAiFieldState } from "./AiField";
 import { recognitionLanguage } from "./useVoice";
+import type { AttachedFile } from "../model/types";
 import { useChatDay } from "../state/useChatDay";
 
-const Field: React.FC<{ onSend: (text: string) => void; size?: "big" | "compact" }> = ({ onSend, size }) => {
+// jsdom's File cannot read its text.
+const textFile = Object.assign(new File(["Day one"], "checklist.txt", { type: "text/plain" }), { text: async () => "Day one" });
+
+const Field: React.FC<{ onSend: (text: string, files: AttachedFile[]) => void; size?: "big" | "compact" }> = ({ onSend, size }) => {
   const state = useAiFieldState();
-  return <AiField state={state} size={size} onSend={(text) => onSend(text)} />;
+  return <AiField state={state} size={size} takesFiles onSend={onSend} />;
 };
+const TextOnly: React.FC<{ size?: "big" | "compact" }> = ({ size }) => <AiField state={useAiFieldState()} size={size} onSend={jest.fn()} />;
 
 describe("AiField", () => {
   const follows = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("hands over the files with the text, and has no + where nobody reads them", async () => {
+    const onSend = jest.fn();
+    const { container, unmount } = render(<Field onSend={onSend} />);
+    fireEvent.change(container.querySelector("input[type=file]")!, { target: { files: [textFile] } });
+    await screen.findByRole("button", { name: /checklist\.txt/ });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(onSend).toHaveBeenCalledWith("", [expect.objectContaining({ name: "checklist.txt" })]);
+    unmount();
+    for (const size of ["big", "compact"] as const) {
+      const only = render(<TextOnly size={size} />);
+      expect(screen.queryByRole("button", { name: "Attach a file" })).toBeNull();
+      only.unmount();
+    }
+  });
 
   it("starts the compact row with + and ends it with Send", () => {
     render(<Field onSend={jest.fn()} />);
@@ -39,7 +59,28 @@ describe("AiField", () => {
     expect(onSend).not.toHaveBeenCalled();
     fireEvent.keyDown(text, { key: "Enter" });
 
-    expect(onSend).toHaveBeenCalledWith("Who is out?");
+    expect(onSend).toHaveBeenCalledWith("Who is out?", []);
+    expect(text).toHaveValue("");
+  });
+});
+
+describe("dictation", () => {
+  type Heard = { resultIndex: number; results: { transcript: string }[][] };
+  const recogniser = { onresult: null as ((event: Heard) => void) | null, start: jest.fn(), stop: jest.fn(), abort: jest.fn() };
+  const hear = (words: string) => act(() => recogniser.onresult?.({ resultIndex: 0, results: [[{ transcript: words }]] }));
+  beforeEach(() => Object.assign(window, { SpeechRecognition: jest.fn(() => recogniser) }));
+  afterEach(() => Object.assign(window, { SpeechRecognition: undefined }));
+
+  it("takes the last words after it is kept, and none once the text was sent", () => {
+    render(<Field onSend={jest.fn()} />);
+    const text = screen.getByLabelText("Message noddo");
+    fireEvent.click(screen.getByRole("button", { name: "Speak" }));
+    hear("who is");
+    fireEvent.click(screen.getByRole("button", { name: "Keep the words" }));
+    hear("Who is out?");
+    expect(text).toHaveValue("Who is out?");
+    fireEvent.keyDown(text, { key: "Enter" });
+    hear("Who is out? Today");
     expect(text).toHaveValue("");
   });
 });

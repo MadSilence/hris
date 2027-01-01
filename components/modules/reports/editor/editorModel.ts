@@ -6,13 +6,13 @@ import type {
   ReportDimension,
   ReportMeasureKind,
   ReportRange,
-  ReportRelativeDate,
   ReportStep,
   ReportTime,
 } from "@/api/modules/reports/dto";
 import type { FilterDTO } from "@/models/user/fields";
-import { dateToISO, isoToDate } from "@/lib/date";
+import { isoToDate, isoToday } from "@/lib/date";
 import { chartHint, type ChartKind } from "../charts";
+import { periodOfRange, rangeOfPeriod, resolveDateRef, sameDateRef, type NamedPeriod, type PeriodRefs } from "../period";
 import type { TimeSplit } from "./editorCatalogue";
 
 /**
@@ -20,10 +20,13 @@ import type { TimeSplit } from "./editorCatalogue";
  * definition. Pure: the window holds the state, this decides what it means.
  */
 
+/** Dates none of the lists below names: kept as the report says them and worded by the days they fall on. */
+export type AsWritten = "AS_WRITTEN";
+
 export type DayPreset = "TODAY" | "END_OF_LAST_MONTH" | "END_OF_LAST_QUARTER" | "END_OF_LAST_YEAR" | "DATE";
 export const DAY_PRESETS: readonly DayPreset[] = ["TODAY", "END_OF_LAST_MONTH", "END_OF_LAST_QUARTER", "END_OF_LAST_YEAR", "DATE"];
 
-export type PeriodPreset = "LAST_30_DAYS" | "LAST_12_MONTHS" | "THIS_YEAR" | "LAST_YEAR" | "LAST_QUARTER" | "RANGE";
+export type PeriodPreset = Exclude<NamedPeriod, "LAST_3_MONTHS"> | "RANGE";
 export const PERIOD_PRESETS: readonly PeriodPreset[] = ["LAST_30_DAYS", "LAST_12_MONTHS", "THIS_YEAR", "LAST_YEAR", "LAST_QUARTER", "RANGE"];
 
 export type ComparePreset = "NONE" | "MONTH" | "QUARTER" | "YEAR" | "DATE";
@@ -43,14 +46,16 @@ export type EditorSettings = {
   people: { some: boolean; filters: FilterDTO[]; includeInactive: boolean };
   when: {
     kind: "DAY" | "PERIOD";
-    day: DayPreset;
+    day: DayPreset | AsWritten;
     /** Another date, `yyyy-MM-dd`. */
     date: string;
-    period: PeriodPreset;
+    period: PeriodPreset | AsWritten;
     /** Another period. */
     range: { start: string; end: string } | null;
+    writtenDay?: ReportDateRef;
+    writtenPeriod?: PeriodRefs;
   };
-  compare: { preset: ComparePreset; date: string };
+  compare: { preset: ComparePreset | AsWritten; date: string; written?: ReportDateRef };
   chart: ChartKind | null;
 };
 
@@ -67,12 +72,8 @@ export const emptySettings = (today: string): EditorSettings => ({
   chart: null,
 });
 
-/** "The last 30 days" is today moved by `-P29D`: the engine reads the offset. */
 type DateRef = ReportDateRef;
-const rel = (relative: ReportRelativeDate, offset?: string): DateRef => ({
-  relative,
-  ...(offset ? { offset } : {}),
-});
+const rel = (relative: DateRef["relative"]): DateRef => ({ relative });
 const fixed = (date: string): DateRef => ({ date });
 
 /**
@@ -92,39 +93,32 @@ const DAY_MS = 86_400_000;
 
 const spanDays = (start: string, end: string) => Math.round((isoToDate(end).getTime() - isoToDate(start).getTime()) / DAY_MS);
 
+const rangeOf = (when: EditorSettings["when"]): PeriodRefs => {
+  if (when.period === "RANGE") return when.range ? { from: fixed(when.range.start), to: fixed(when.range.end) } : rangeOfPeriod("LAST_12_MONTHS");
+  if (when.period === "AS_WRITTEN") return when.writtenPeriod ?? rangeOfPeriod("LAST_12_MONTHS");
+  return rangeOfPeriod(when.period);
+};
+
 /** The step of a period's line when no time split names one: weeks for a month, months for a year, quarters beyond. */
 export const autoStep = (when: EditorSettings["when"]): ReportStep => {
-  switch (when.period) {
-    case "LAST_30_DAYS":
-      return "WEEK";
-    case "RANGE": {
-      if (!when.range) return "MONTH";
-      const days = spanDays(when.range.start, when.range.end);
-      return days <= 62 ? "WEEK" : days <= 731 ? "MONTH" : "QUARTER";
-    }
-    default:
-      return "MONTH";
-  }
+  if (when.period === "LAST_30_DAYS") return "WEEK";
+  if (when.period !== "RANGE" && when.period !== "AS_WRITTEN") return "MONTH";
+  if (when.period === "RANGE" && !when.range) return "MONTH";
+  const { from, to } = rangeOf(when);
+  const today = isoToday();
+  const days = spanDays(resolveDateRef(from, today), resolveDateRef(to, today));
+  return days <= 62 ? "WEEK" : days <= 731 ? "MONTH" : "QUARTER";
 };
 
-const rangeOf = (when: EditorSettings["when"]): { from: DateRef; to: DateRef } => {
-  switch (when.period) {
-    case "LAST_30_DAYS":
-      return { from: rel("TODAY", "-P29D"), to: rel("TODAY") };
-    case "LAST_12_MONTHS":
-      return { from: rel("SAME_DATE_LAST_YEAR"), to: rel("TODAY") };
-    case "THIS_YEAR":
-      return { from: rel("START_OF_THIS_YEAR"), to: rel("TODAY") };
-    case "LAST_YEAR":
-      return { from: rel("START_OF_LAST_YEAR"), to: rel("END_OF_LAST_YEAR") };
-    case "LAST_QUARTER":
-      return { from: rel("START_OF_LAST_QUARTER"), to: rel("END_OF_LAST_QUARTER") };
-    case "RANGE":
-      return when.range ? { from: fixed(when.range.start), to: fixed(when.range.end) } : { from: rel("SAME_DATE_LAST_YEAR"), to: rel("TODAY") };
-  }
+const dayOf = (when: EditorSettings["when"]): DateRef => {
+  if (when.day === "DATE") return fixed(when.date);
+  if (when.day === "AS_WRITTEN") return when.writtenDay ?? rel("TODAY");
+  return rel(when.day);
 };
 
-const dayOf = (when: EditorSettings["when"]): DateRef => (when.day === "DATE" ? fixed(when.date) : rel(when.day));
+/** The day the report is read on: the day picked, or the period's last. What it is compared with counts from here. */
+export const readOn = (when: EditorSettings["when"], today: string): string =>
+  resolveDateRef(when.kind === "PERIOD" ? rangeOf(when).to : dayOf(when), today);
 
 const compareOf = (compare: EditorSettings["compare"]): DateRef | null => {
   switch (compare.preset) {
@@ -138,8 +132,17 @@ const compareOf = (compare: EditorSettings["compare"]): DateRef | null => {
       return rel("SAME_DATE_LAST_YEAR");
     case "DATE":
       return fixed(compare.date);
+    case "AS_WRITTEN":
+      return compare.written ?? null;
   }
 };
+
+const populationOf = (people: EditorSettings["people"]) => ({
+  filters: people.some && people.filters.length > 0 ? people.filters : null,
+  includeInactive: people.includeInactive || null,
+});
+
+const measureOf = (measure: Pick<MeasureChoice, "id" | "field">) => ({ id: measure.id, ...(measure.field ? { field: measure.field } : {}) });
 
 const dimensionOf = (split: Extract<SplitChoice, { kind: "FIELD" }>): ReportDimension => ({
   field: split.field,
@@ -151,16 +154,67 @@ const dimensionOf = (split: Extract<SplitChoice, { kind: "FIELD" }>): ReportDime
 export const isList = (base: ReportDefinition | null | undefined): boolean =>
   base?.shape === "TABLE" || (base?.shape as string | undefined) === "CHANGES";
 
-/** The charts this report may be drawn as, the first picked by default (the rule behind the picture buttons). */
-export const chartsThatFit = (settings: EditorSettings, facts: MeasureFacts | null, base?: ReportDefinition | null): ChartKind[] => {
-  if (!settings.measure) return isList(base) ? ["TABLE"] : [];
+const sameJson = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+type Untouched = { measure: boolean; split: boolean; steps: boolean; people: boolean; when: boolean; compare: boolean; chart: boolean };
+
+/**
+ * Which settings still say what `base` was read as. A definition holds more than the settings can say, so the part a
+ * setting feeds is written anew only once that setting changed.
+ */
+const untouchedOf = (settings: EditorSettings, base: ReportDefinition | null | undefined): Untouched | null => {
+  if (!base) return null;
+  const was = fromDefinition(base, settings.when.date);
+  const splits = (s: EditorSettings) => [s.split?.kind === "FIELD" ? dimensionOf(s.split) : s.split, s.thenBy ? dimensionOf(s.thenBy) : null];
+  const step = (s: EditorSettings) => (s.split?.kind === "TIME" ? s.split.step : null);
+  const said = (when: EditorSettings["when"]) => (when.kind === "PERIOD" ? rangeOf(when) : dayOf(when));
+  const measure = (m: MeasureChoice | null) => (m ? { dataset: m.dataset, ...measureOf(m) } : null);
+  return {
+    measure: sameJson(measure(settings.measure), measure(was.measure)),
+    split: sameJson(splits(settings), splits(was)),
+    steps: step(settings) === step(was),
+    people: sameJson(populationOf(settings.people), populationOf(was.people)),
+    when: settings.when.kind === was.when.kind && sameJson(said(settings.when), said(was.when)),
+    compare: sameJson(compareOf(settings.compare), compareOf(was.compare)),
+    chart: settings.chart === was.chart,
+  };
+};
+
+/** One figure a group for the whole period, as `base` counts it, rather than a line through it. */
+const totalsPeriod = (settings: EditorSettings, base: ReportDefinition | null | undefined, same: Untouched | null): boolean =>
+  Boolean(same?.measure) &&
+  base?.time?.mode === "RANGE" &&
+  (base.shape === "AGGREGATE" || base.shape === "FLOW") &&
+  overPeriod(settings) &&
+  settings.split?.kind !== "TIME";
+
+/** The chart `base` names, while what it is drawn from is still the same. */
+const ownChart = (settings: EditorSettings, base: ReportDefinition | null | undefined, same: Untouched | null): ChartKind | null => {
+  if (!same?.measure || !same.split || (base?.time?.mode === "RANGE") !== overPeriod(settings)) return null;
+  const hint = chartHint(base?.chart?.type);
+  return hint === "BAR" ? "BARS" : hint;
+};
+
+const chartsByRule = (settings: EditorSettings, facts: MeasureFacts | null, totals: boolean): ChartKind[] => {
   const field = settings.split?.kind === "FIELD" ? settings.split : null;
   if (field?.field === "sys:person") return ["TABLE"];
   const rate = facts?.percent ?? false;
-  if (overPeriod(settings)) return field ? ["MULTI_LINE", "HEAT_MAP", "TABLE"] : ["LINE", "COLUMNS", "NUMBER"];
+  const parts: ChartKind[] = rate ? ["BARS", "COLUMNS", "NUMBER"] : ["BARS", "COLUMNS", "DONUT", "NUMBER"];
+  if (totals && field && !settings.thenBy) return [...parts, "MULTI_LINE", "HEAT_MAP"];
+  if (totals && !field) return ["NUMBER", "LINE", "COLUMNS"];
+  if (overPeriod(settings) && !totals) return field ? ["MULTI_LINE", "HEAT_MAP", "TABLE"] : ["LINE", "COLUMNS", "NUMBER"];
   if (!field) return ["NUMBER"];
   if (settings.thenBy) return rate ? ["HEAT_MAP", "TABLE"] : ["STACKED_BARS", "HEAT_MAP", "TABLE"];
-  return rate ? ["BARS", "COLUMNS", "NUMBER"] : ["BARS", "COLUMNS", "DONUT", "NUMBER"];
+  return parts;
+};
+
+/** The charts this report may be drawn as, the first picked by default (the rule behind the picture buttons). */
+export const chartsThatFit = (settings: EditorSettings, facts: MeasureFacts | null, base?: ReportDefinition | null): ChartKind[] => {
+  if (!settings.measure) return isList(base) ? ["TABLE"] : [];
+  const same = untouchedOf(settings, base);
+  const fits = chartsByRule(settings, facts, totalsPeriod(settings, base, same));
+  const own = ownChart(settings, base, same);
+  return own && !fits.includes(own) ? [own, ...fits] : fits;
 };
 
 /** The chart drawn: the one picked while it fits, else the first that does. */
@@ -169,110 +223,99 @@ export const chartOf = (settings: EditorSettings, facts: MeasureFacts | null, ba
   return settings.chart && fits.includes(settings.chart) ? settings.chart : fits[0] ?? null;
 };
 
-const sameJson = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-
 /**
  * The definition the settings describe, or null while nothing is picked. What the settings cannot say — a template's
- * sort and limit, its other measures — is kept from `base` while the part it belongs to is unchanged.
+ * sort and limit, its other measures, a rolling window, a date no list names — is kept from `base` while the setting it
+ * belongs to is unchanged.
  */
 export const toDefinition = (
   settings: EditorSettings,
   facts: MeasureFacts | null,
   base?: ReportDefinition | null,
 ): ReportDefinition | null => {
-  const calendars = aboutCalendars(settings.measure);
-  const population = calendars
-    ? null
-    : {
-        filters: settings.people.some && settings.people.filters.length > 0 ? settings.people.filters : null,
-        includeInactive: settings.people.includeInactive || null,
-      };
+  const same = untouchedOf(settings, base);
+  const people = same?.people ? base?.population : populationOf(settings.people);
   if (!settings.measure) {
     if (!base || !isList(base)) return null;
     const time: ReportTime = overPeriod(settings)
       ? { ...base.time, mode: "RANGE", range: { ...base.time?.range, ...rangeOf(settings.when) } }
       : { mode: "AS_OF", asOf: dayOf(settings.when) };
-    // Untouched, the time stays as it was written: "today" may be said in two ways.
-    const said = (when: EditorSettings["when"]) => (when.kind === "PERIOD" ? rangeOf(when) : dayOf(when));
-    const same = sameJson(said(settings.when), said(fromDefinition(base, settings.when.date).when));
-    return { ...base, population, ...(same ? {} : { time }) };
+    return { ...base, population: people, ...(same?.when ? {} : { time }) };
   }
 
+  const calendars = aboutCalendars(settings.measure);
+  const sameDataset = Boolean(base) && (base?.dataset ?? "PEOPLE") === settings.measure.dataset;
   const period = overPeriod(settings) || needsPeriod(settings.measure, facts);
+  const sameSpan = (base?.time?.mode === "RANGE") === period;
+  const totals = totalsPeriod(settings, base, same);
   const chart = chartOf(settings, facts, base);
+  const own = Boolean(same?.chart && same.measure && same.split && sameSpan);
   // Number picked is the number alone with its comparison: a split would draw its parts under it.
-  const fieldSplit = settings.split?.kind === "FIELD" && !(chart === "NUMBER" && !period) ? settings.split : null;
-  const groupBy: ReportDimension[] = [];
-  if (fieldSplit) groupBy.push(dimensionOf(fieldSplit));
-  if (fieldSplit && settings.thenBy && !period) groupBy.push(dimensionOf(settings.thenBy));
+  const alone = chart === "NUMBER" && (!period || totals) && !own;
+  const fieldSplit = settings.split?.kind === "FIELD" && !alone ? settings.split : null;
+
+  const drawnOverTime = chart === "LINE" || chart === "MULTI_LINE" || (chart === "COLUMNS" && !fieldSplit) || (chart === "HEAT_MAP" && !settings.thenBy);
+  const shape: ReportDefinition["shape"] = !period ? "AGGREGATE" : totals && (own || !drawnOverTime) ? base?.shape : "SERIES";
+
+  const sameGroups = sameDataset && same?.split && sameSpan && shape === base?.shape && !alone;
+  const picked = [fieldSplit, shape === "SERIES" ? null : fieldSplit && settings.thenBy].flatMap((split) => (split ? [dimensionOf(split)] : []));
+  const groupBy = sameGroups ? base?.groupBy : picked.length > 0 ? picked : null;
 
   const compareTo = compareOf(settings.compare);
-  let time: ReportTime;
+  let time: ReportTime | null | undefined;
   if (calendars) {
-    time = { mode: "LIVE" };
+    time = sameDataset ? base?.time : { mode: "LIVE" };
   } else if (period) {
-    const step: ReportStep = settings.split?.kind === "TIME" ? settings.split.step : autoStep(settings.when);
-    const range: ReportRange = { ...rangeOf(settings.when), step };
+    const written = same?.when && sameSpan ? base?.time?.range : null;
+    const step =
+      settings.split?.kind === "TIME" ? settings.split.step : ((same?.steps ? written?.step : null) ?? (shape === "SERIES" ? autoStep(settings.when) : null));
+    const window = shape === "SERIES" && same?.measure ? base?.time?.range?.window : null;
+    const { from, to } = written ?? rangeOf(settings.when);
+    const range: ReportRange = { from, to, ...(step ? { step } : {}), ...(window ? { window } : {}) };
     time = { mode: "RANGE", range, ...(compareTo ? { compareTo } : {}) };
+  } else if (same?.when && same.compare && sameSpan) {
+    time = base?.time;
   } else {
     time = { mode: "AS_OF", asOf: dayOf(settings.when), ...(compareTo ? { compareTo } : {}) };
   }
 
-  const measure = { id: settings.measure.id, ...(settings.measure.field ? { field: settings.measure.field } : {}) };
-  const baseMeasures = base?.measures ?? [];
-  const sameMeasure = sameJson(baseMeasures[0] ? { id: baseMeasures[0].id, ...(baseMeasures[0].field ? { field: baseMeasures[0].field } : {}) } : null, measure);
-  const measures = sameMeasure && baseMeasures.length > 1 ? [measure, ...baseMeasures.slice(1)] : [measure];
-  const keepOrder = sameMeasure && sameJson(base?.groupBy ?? [], groupBy);
+  const keepOrder = same?.measure && sameJson(base?.groupBy ?? [], groupBy ?? []);
 
   return {
     definitionVersion: base?.definitionVersion ?? null,
     dataset: settings.measure.dataset,
-    population,
-    shape: period ? "SERIES" : "AGGREGATE",
-    groupBy: groupBy.length > 0 ? groupBy : null,
-    measures,
+    population: calendars ? (sameDataset ? base?.population : null) : people,
+    shape,
+    groupBy,
+    measures: same?.measure ? base?.measures : [measureOf(settings.measure)],
     time,
     ...(keepOrder && base?.sort ? { sort: base.sort } : {}),
     ...(keepOrder && base?.limit ? { limit: base.limit } : {}),
-    chart: chart ? { type: chart } : null,
+    chart: own ? base?.chart : chart ? { type: chart } : null,
   };
 };
 
-const DAY_RELATIVES: Record<string, DayPreset> = {
-  TODAY: "TODAY",
-  END_OF_LAST_MONTH: "END_OF_LAST_MONTH",
-  END_OF_LAST_QUARTER: "END_OF_LAST_QUARTER",
-  END_OF_LAST_YEAR: "END_OF_LAST_YEAR",
+/** A saved range back to the list's words; one the list does not name is kept as it is written. */
+const periodSaid = (range: ReportRange | null | undefined): Pick<EditorSettings["when"], "period" | "range" | "writtenPeriod"> => {
+  const named = periodOfRange(range);
+  if (named && named !== "LAST_3_MONTHS") return { period: named, range: null };
+  const { from, to } = range ?? {};
+  if (from?.date && to?.date && !from.offset && !to.offset) return { period: "RANGE", range: { start: from.date, end: to.date } };
+  return { period: "AS_WRITTEN", range: null, writtenPeriod: { from: from ?? rel("TODAY"), to: to ?? rel("TODAY") } };
 };
 
-const COMPARE_RELATIVES: Record<string, ComparePreset> = {
-  SAME_DATE_LAST_MONTH: "MONTH",
-  SAME_DATE_LAST_QUARTER: "QUARTER",
-  SAME_DATE_LAST_YEAR: "YEAR",
+const daySaid = (ref: DateRef | null | undefined, today: string): Pick<EditorSettings["when"], "day" | "date" | "writtenDay"> => {
+  const named = DAY_PRESETS.find((d) => d !== "DATE" && sameDateRef(ref, rel(d)));
+  if (named) return { day: named, date: today };
+  if (ref?.date && !ref.offset) return { day: "DATE", date: ref.date };
+  return ref ? { day: "AS_WRITTEN", date: today, writtenDay: ref } : { day: "TODAY", date: today };
 };
 
-const relativeOf = (ref: DateRef | null | undefined): string | null => ref?.relative ?? null;
-
-/** A saved range back to the list's words: a rolling or calendar period by its dates, anything else as a fixed range. */
-const periodPresetOf = (range: ReportRange | null | undefined, resolved?: { from?: string; to?: string }): {
-  period: PeriodPreset;
-  range: { start: string; end: string } | null;
-} => {
-  const from = range?.from;
-  const to = range?.to;
-  const f = relativeOf(from);
-  const tt = relativeOf(to);
-  if (tt === "TODAY" || !to) {
-    if (f === "SAME_DATE_LAST_MONTH" || (f === "TODAY" && from?.offset)) return { period: "LAST_30_DAYS", range: null };
-    if (f === "SAME_DATE_LAST_YEAR") return { period: "LAST_12_MONTHS", range: null };
-    if (f === "START_OF_THIS_YEAR") return { period: "THIS_YEAR", range: null };
-  }
-  if (f === "START_OF_LAST_YEAR" && tt === "END_OF_LAST_YEAR") return { period: "LAST_YEAR", range: null };
-  if (f === "START_OF_LAST_QUARTER" && tt === "END_OF_LAST_QUARTER") return { period: "LAST_QUARTER", range: null };
-  const start = from?.date ?? resolved?.from;
-  const end = to?.date ?? resolved?.to;
-  if (start && end) return { period: "RANGE", range: { start, end } };
-  return { period: "LAST_12_MONTHS", range: null };
+const compareSaid = (ref: DateRef | null | undefined, today: string): EditorSettings["compare"] => {
+  if (!ref) return { preset: "NONE", date: today };
+  const named = COMPARE_PRESETS.find((p) => p !== "DATE" && p !== "NONE" && sameDateRef(ref, compareOf({ preset: p, date: today })));
+  if (named) return { preset: named, date: today };
+  return ref.date && !ref.offset ? { preset: "DATE", date: ref.date } : { preset: "AS_WRITTEN", date: today, written: ref };
 };
 
 const TIME_BUCKETS = new Set<string>(["MONTH", "QUARTER", "YEAR"]);
@@ -300,19 +343,13 @@ export const fromDefinition = (definition: ReportDefinition | null | undefined, 
 
   const time = definition.time;
   if (time?.mode === "RANGE") {
-    const { period, range } = periodPresetOf(time.range);
-    settings.when = { ...settings.when, kind: "PERIOD", period, range };
+    settings.when = { ...settings.when, kind: "PERIOD", ...periodSaid(time.range) };
     const step = time.range?.step;
-    if (!one && step && step !== autoStep(settings.when) && step !== "WEEK") settings.split = { kind: "TIME", step };
+    if (!one && definition.shape === "SERIES" && step && step !== autoStep(settings.when) && step !== "WEEK") settings.split = { kind: "TIME", step };
   } else if (time?.mode === "AS_OF") {
-    const r = relativeOf(time.asOf);
-    if (r && DAY_RELATIVES[r]) settings.when = { ...settings.when, kind: "DAY", day: DAY_RELATIVES[r] };
-    else if (time.asOf?.date) settings.when = { ...settings.when, kind: "DAY", day: "DATE", date: time.asOf.date };
+    settings.when = { ...settings.when, kind: "DAY", ...daySaid(time.asOf, today) };
   }
-  const compare = time?.compareTo as DateRef | null | undefined;
-  const c = relativeOf(compare);
-  if (c && COMPARE_RELATIVES[c]) settings.compare = { preset: COMPARE_RELATIVES[c], date: today };
-  else if (compare?.date) settings.compare = { preset: "DATE", date: compare.date };
+  settings.compare = compareSaid(time?.compareTo, today);
 
   const hint = chartHint(definition.chart?.type);
   settings.chart = hint === "BAR" ? "BARS" : hint;
@@ -328,23 +365,6 @@ export const withMeasure = (settings: EditorSettings, measure: MeasureChoice, fa
     next.thenBy = null;
   }
   return next;
-};
-
-/** The date a day preset falls on, for the sentence: the engine resolves the same relative dates. */
-export const resolveDay = (preset: DayPreset, date: string, today: string): string => {
-  const d = isoToDate(today);
-  switch (preset) {
-    case "TODAY":
-      return today;
-    case "DATE":
-      return date;
-    case "END_OF_LAST_MONTH":
-      return dateToISO(new Date(d.getFullYear(), d.getMonth(), 0));
-    case "END_OF_LAST_QUARTER":
-      return dateToISO(new Date(d.getFullYear(), Math.floor(d.getMonth() / 3) * 3, 0));
-    case "END_OF_LAST_YEAR":
-      return dateToISO(new Date(d.getFullYear(), 0, 0));
-  }
 };
 
 /** Whether the settings are ready to run: something to count, and the dates a choice needs. */

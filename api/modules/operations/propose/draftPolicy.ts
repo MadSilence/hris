@@ -1,7 +1,7 @@
 import { hrisLeaveLawService } from "@/api/modules/timeOff/leaveLaw/services";
 import { LeaveTypeCategory, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
 import { hrisLeaveTypesService } from "@/api/modules/timeOff/leaveTypes/services";
-import type { Operation, OperationError } from "../operation";
+import { refused, type Operation, type OperationError } from "../operation";
 import { compareWithLaw, type LawComparison } from "./policyLaw";
 
 const CATEGORIES = Object.values(LeaveTypeCategory);
@@ -59,8 +59,6 @@ type DraftPolicyArgs = {
   countryCode?: string;
   lawKey?: string;
 };
-
-const refused = (message: string): OperationError => ({ error: { code: "INVALID_ARGUMENTS", message } });
 
 const amount = (text: string | undefined): number | null => {
   const n = text?.trim() ? Number(text.trim().replace(",", ".")) : NaN;

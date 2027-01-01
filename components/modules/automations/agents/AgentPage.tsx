@@ -121,9 +121,10 @@ export const AgentPage: React.FC<{ agentId: string }> = ({ agentId }) => {
           </div>
           <AiField
             state={field}
+            takesFiles
             chip={{ label: tChip("named", { name: agent.name }) }}
             placeholder={t("placeholder")}
-            onSend={(text) => ask(text)}
+            onSend={ask}
             className="mx-auto mt-3 w-full max-w-[728px]"
           />
         </section>

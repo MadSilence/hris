@@ -6,8 +6,7 @@ import { getUserServer } from "@/server/users/users";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/components/clients/exceptions";
 import { RenewSession } from "@/components/auth/RenewSession";
-
-const PERSON_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from "@/lib/isUuid";
 
 export default async function UserTabsLayout({
   children,
@@ -18,7 +17,7 @@ export default async function UserTabsLayout({
 }) {
   const { id } = await params;
   // A person's id is a UUID: anything else in the address names nobody, and asking for it only answers an error.
-  if (!PERSON_ID.test(id)) notFound();
+  if (!isUuid(id)) notFound();
 
   // Caught here rather than in an error boundary: this throws during the server render, and Next
   // strips the error's class on the way to the client, so `instanceof` would not survive the trip.

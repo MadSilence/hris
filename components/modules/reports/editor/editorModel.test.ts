@@ -1,3 +1,6 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
+import type { ReportDefinition } from "@/api/modules/reports/dto";
 import {
   autoStep,
   chartOf,
@@ -162,5 +165,91 @@ describe("a report on public holidays", () => {
     const settings = holidays({ split: { kind: "FIELD", field: "holiday:calendar" } });
     expect(isComplete(settings)).toBe(true);
     expect(chartsThatFit(settings, STOCK)).not.toContain("MULTI_LINE");
+  });
+});
+
+describe("a report opened and saved without a change", () => {
+  const TEMPLATES = path.resolve(__dirname, "../../../../../hris-api/src/main/resources/data/templates/report");
+  const FLOWS = new Set(["hires", "rehires", "leavers", "turnover_rate", "retention_rate", "early_leavers", "transfers", "promotions"]);
+  const factsFor = (definition: ReportDefinition): MeasureFacts | null => {
+    const id = definition.measures?.[0]?.id;
+    return id ? { kind: FLOWS.has(id) ? "FLOW" : "STOCK", percent: /_rate$|share$|pay_gap/.test(id) } : null;
+  };
+  const same = (definition: ReportDefinition) =>
+    expect(toDefinition(fromDefinition(definition, TODAY), factsFor(definition), definition)).toEqual(definition);
+
+  const shipped = existsSync(TEMPLATES)
+    ? readdirSync(TEMPLATES).map((file): [string, ReportDefinition] => [
+        file,
+        JSON.parse(readFileSync(path.join(TEMPLATES, file), "utf8")).items[0].report,
+      ])
+    : [];
+
+  it.each(shipped.length > 0 ? shipped : ([["none beside hris", { shape: "TABLE", columns: [] }]] as [string, ReportDefinition][]))(
+    "%s stays the report it was",
+    (_file, definition) => same(definition),
+  );
+
+  const ROLLING: ReportDefinition = {
+    definitionVersion: 1,
+    dataset: "PEOPLE",
+    shape: "SERIES",
+    measures: [{ id: "turnover_rate" }],
+    time: { mode: "RANGE", range: { from: { relative: "SAME_DATE_LAST_YEAR" }, to: { relative: "TODAY" }, step: "MONTH", window: "YEAR" } },
+    chart: { type: "LINE" },
+  };
+
+  it("keeps dates no list names, and what they are compared with", () => {
+    same({
+      definitionVersion: 1,
+      dataset: "PEOPLE",
+      shape: "AGGREGATE",
+      groupBy: [{ field: "sys:hire_date", bucket: "YEAR" }],
+      measures: [{ id: "headcount" }],
+      time: { mode: "AS_OF", asOf: { relative: "TODAY", offset: "-P1D" }, compareTo: { relative: "SAME_DATE_LAST_YEAR", offset: "-P1M" } },
+      chart: { type: "COLUMN" },
+    });
+  });
+
+  it("another period keeps the rolling window the rate is measured over", () => {
+    const settings = fromDefinition(ROLLING, TODAY);
+    const next = toDefinition({ ...settings, when: { ...settings.when, period: "THIS_YEAR" } }, RATE, ROLLING);
+    expect(next?.time?.range).toEqual({ from: { relative: "START_OF_THIS_YEAR" }, to: { relative: "TODAY" }, step: "MONTH", window: "YEAR" });
+  });
+
+  it("narrowing the people leaves the next eight weeks where they are", () => {
+    const ahead: ReportDefinition = {
+      dataset: "TIME_OFF",
+      shape: "SERIES",
+      measures: [{ id: "people_away" }],
+      time: { mode: "RANGE", range: { from: { relative: "TODAY" }, to: { relative: "TODAY", offset: "P8W" }, step: "WEEK" } },
+      chart: { type: "COLUMN" },
+    };
+    const settings = fromDefinition(ahead, TODAY);
+    expect(settings.when.period).toBe("AS_WRITTEN");
+    const filters = [{ field: "sys:office", op: "in" as const, values: ["o1"] }];
+    const next = toDefinition({ ...settings, people: { some: true, filters, includeInactive: false } }, STOCK, ahead);
+    expect(next?.population?.filters).toEqual(filters);
+    expect(next?.time).toEqual(ahead.time);
+  });
+
+  it("totals over a period stay totals until a line is asked for", () => {
+    const byDepartment: ReportDefinition = {
+      dataset: "PEOPLE",
+      shape: "FLOW",
+      groupBy: [{ field: "sys:department" }],
+      measures: [{ id: "hires" }],
+      time: { mode: "RANGE", range: { from: { relative: "START_OF_THIS_YEAR" }, to: { relative: "TODAY" } } },
+      chart: { type: "BAR" },
+    };
+    const settings = fromDefinition(byDepartment, TODAY);
+    const last = toDefinition({ ...settings, when: { ...settings.when, period: "LAST_YEAR" } }, FLOW, byDepartment);
+    expect(last).toMatchObject({ shape: "FLOW", chart: { type: "BAR" }, time: { range: { from: { relative: "START_OF_LAST_YEAR" } } } });
+    expect(toDefinition({ ...settings, chart: "MULTI_LINE" }, FLOW, byDepartment)).toMatchObject({ shape: "SERIES", time: { range: { step: "MONTH" } } });
+    expect(toDefinition({ ...settings, split: { kind: "TIME", step: "QUARTER" } }, FLOW, byDepartment)).toMatchObject({
+      shape: "SERIES",
+      groupBy: null,
+      time: { range: { step: "QUARTER" } },
+    });
   });
 });

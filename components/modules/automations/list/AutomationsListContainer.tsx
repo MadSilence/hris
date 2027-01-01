@@ -245,7 +245,7 @@ export const AutomationsListContainer: React.FC<{
               <AiPromptField
                 value={prompt}
                 onChange={setPrompt}
-                onSubmit={(value) => ask(value)}
+                onSubmit={ask}
                 variant="page"
                 className="text-left"
               />

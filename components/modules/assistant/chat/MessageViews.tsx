@@ -4,15 +4,12 @@ import * as React from "react";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
-import { toast } from "sonner";
 import {
   AiMagicIcon,
   AlertCircleIcon,
   ArrowDown01Icon,
-  ArrowReloadHorizontalIcon,
   ArrowRight02Icon,
   CheckmarkCircle02Icon,
-  Copy01Icon,
   InboxIcon,
   Mail01Icon,
   PencilEdit02Icon,
@@ -24,7 +21,6 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { cn } from "@/lib/cn";
@@ -33,6 +29,7 @@ import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel
 import type { DataBlock, Place } from "../model/blocks";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
+import { AnswerActions } from "./AnswerActions";
 import { ANSWER_TEXT, CARD_FRAME } from "./cardFrame";
 import { DraftedLabel } from "./DraftCard";
 import { FormDraftCard } from "./FormDraftCard";
@@ -230,34 +227,6 @@ const FlowDraftCard = React.lazy(() => import("./FlowDraftCard").then((m) => ({ 
 
 const DocumentDraftCard = React.lazy(() => import("./DocumentDraftCard").then((m) => ({ default: m.DocumentDraftCard })));
 
-/** Copy · Ask again, under an answer. Nothing rates an answer: no rating would be kept anywhere. */
-export const AnswerActions: React.FC<{ text: string; onAskAgain?: () => void }> = ({ text, onAskAgain }) => {
-  const t = useTranslations("assistant.message");
-  const action = (label: string, icon: Parameters<typeof Icon>[0]["icon"], onClick: () => void) => (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <button
-          type="button"
-          aria-label={label}
-          onClick={onClick}
-          className="flex size-8 items-center justify-center rounded-control text-tertiary outline-none hover:bg-mist hover:text-primary focus-visible:shadow-focus"
-        >
-          <Icon icon={icon} size="sm" />
-        </button>
-      </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
-    </Tooltip>
-  );
-  return (
-    <div className="-ml-2 flex items-center gap-0.5">
-      {action(t("copy"), Copy01Icon, () => {
-        void navigator.clipboard?.writeText(text).then(() => toast(t("copied")));
-      })}
-      {onAskAgain && action(t("askAgain"), ArrowReloadHorizontalIcon, onAskAgain)}
-    </div>
-  );
-};
-
 /** A calm line in the answer's place: an icon and grey words. */
 const QuietLine: React.FC<{ icon: Parameters<typeof Icon>[0]["icon"]; text: string }> = ({ icon, text }) => (
   <p className={cn("flex items-start gap-2 text-secondary", ANSWER_TEXT)}>
@@ -377,7 +346,6 @@ export const NoddoMessage: React.FC<NoddoMessageProps> = ({ message, onBlockChan
                 <ActionCard
                   key={i}
                   block={block}
-                  createdAt={message.at}
                   onChange={(next) => onBlockChange(i, next)}
                   onAskAgain={onRetry}
                   onNavigate={onNavigate}

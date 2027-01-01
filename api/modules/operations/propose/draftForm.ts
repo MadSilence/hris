@@ -1,4 +1,5 @@
-import type { Operation, OperationError } from "../operation";
+import { refused, type Operation, type OperationError } from "../operation";
+import { cleanText, orNull } from "./cleanText";
 import { FORM_CATEGORIES, type FormCategory, type FormQuestion, type QuestionType, type ScaleStyle } from "@/models/forms";
 import { newQuestionId } from "@/models/forms/questions";
 
@@ -43,28 +44,24 @@ type DraftFormArgs = { name: string; category: FormCategory; description?: strin
 /** A form drafted in the chat, as its card draws it and the editor opens it. */
 export type FormDraftCard = { name: string; description: string | null; category: FormCategory; questions: FormQuestion[] };
 
-const clean = (value: string | undefined, max: number): string => (value ?? "").replace(/\s+/g, " ").trim().slice(0, max);
-
-const orNull = (value: string): string | null => (value === "" ? null : value);
-
 const isChoice = (type: QuestionType) => type === "SINGLE_CHOICE" || type === "MULTIPLE_CHOICE";
 
 const isDraftType = (type: unknown): type is DraftQuestionArgs["type"] =>
   (DRAFT_QUESTION_TYPES as readonly unknown[]).includes(type);
 
 const question = (q: DraftQuestionArgs): FormQuestion | string => {
-  const label = clean(q.label, LABEL_MAX);
+  const label = cleanText(q.label, LABEL_MAX);
   // The schema already leaves these out; a call that slips past it is refused, not drawn.
   if (!isDraftType(q.type)) return `"${label}" asks for ${String(q.type)}, which a drafted form cannot hold.`;
   const base: FormQuestion = {
     id: newQuestionId(),
     type: q.type,
     label,
-    description: orNull(clean(q.description, QUESTION_DESCRIPTION_MAX)),
+    description: orNull(cleanText(q.description, QUESTION_DESCRIPTION_MAX)),
     required: q.required !== false,
   };
   if (isChoice(q.type)) {
-    const options = [...new Set((q.options ?? []).map((o) => clean(o, OPTION_MAX)).filter((o) => o !== ""))].slice(0, MAX_OPTIONS);
+    const options = [...new Set((q.options ?? []).map((o) => cleanText(o, OPTION_MAX)).filter((o) => o !== ""))].slice(0, MAX_OPTIONS);
     // The editor can save one with fewer, but it cannot be sent: the model is asked for the options now.
     if (options.length < 2) return `"${label}" is a choice and needs at least two options.`;
     return { ...base, options };
@@ -76,21 +73,19 @@ const question = (q: DraftQuestionArgs): FormQuestion | string => {
       scale:
         style === "STARS"
           ? { style, low: null, high: null }
-          : { style, low: orNull(clean(q.scaleLow, SCALE_LABEL_MAX)), high: orNull(clean(q.scaleHigh, SCALE_LABEL_MAX)) },
+          : { style, low: orNull(cleanText(q.scaleLow, SCALE_LABEL_MAX)), high: orNull(cleanText(q.scaleHigh, SCALE_LABEL_MAX)) },
     };
   }
   return base;
 };
 
-const refused = (message: string): OperationError => ({ error: { code: "INVALID_ARGUMENTS", message } });
-
 /** The draft as the handler builds it, or the sentence that says why there is none. */
 export const normaliseFormDraft = (args: DraftFormArgs): FormDraftCard | OperationError => {
-  const name = clean(args.name, NAME_MAX);
+  const name = cleanText(args.name, NAME_MAX);
   if (!name) return refused("The form needs a name.");
   const questions: FormQuestion[] = [];
   for (const q of args.questions.slice(0, MAX_QUESTIONS)) {
-    if (!clean(q.label, LABEL_MAX)) continue;
+    if (!cleanText(q.label, LABEL_MAX)) continue;
     const built = question(q);
     if (typeof built === "string") return refused(built);
     questions.push(built);

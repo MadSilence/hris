@@ -16,14 +16,14 @@ import { Illustration } from "@/components/illustrations";
 import { SaveBeforeLeavingDialog } from "@/components/ui/SaveBeforeLeavingDialog";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
-import { ToolWindowHeader } from "@/components/modules/automations/editor/frame/ToolBlock";
+import { ToolWindow, ToolWindowBody } from "@/components/ui/ToolWindow";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { isoToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import { buildChart, hasNoData, ReportChart } from "../charts";
+import { buildChart, ReportChart } from "../charts";
 // Past the folder's index on purpose: it also carries the report window, and with it the server actions.
 import { ReportTableColumns, ReportWindowTable, ReportWindowTotal } from "../window/ReportWindowTable";
-import { noDataReason, noDataTitleKey, zeroIsEmpty, type NoDataReason } from "../card";
+import { noDataReason, noDataTitleKey, reportHasNothing, type NoDataReason } from "../card";
 import { useCreateReport, useReport, useReportRun, useUpdateReport } from "../hooks";
 import type { ReadyReport } from "../ready/readyReports";
 import type { EditorDataset } from "./editorCatalogue";
@@ -39,8 +39,10 @@ import {
   type MeasureChoice,
   type MeasureFacts,
 } from "./editorModel";
-import { ReportAiComposer, ReportAiWindow, reportAiDraft, type ReportAiTurn } from "./ai";
-import { useChatEcho } from "@/components/modules/assistant";
+import type { ReportDraft } from "@/api/modules/assistant/reportDrafting";
+import { EditorAiComposer, EditorAiWindow, useEditorAi } from "@/components/modules/assistant";
+import { ReportAiStart } from "./ai/ReportAiStart";
+import { draftReportInEditorAction } from "./ai/reportAiActions";
 import { EditorSettingsPanel } from "./EditorSettingsPanel";
 import { ReportSentence } from "./ReportSentence";
 import { useEditorDatasets } from "./useEditorDatasets";
@@ -55,6 +57,9 @@ export type EditorSource =
   | { kind: "saved"; id: string }
   /** A report drafted in the chat: unsaved until Save report, its noddo AI going on with that chat. */
   | { kind: "drafted"; key: string; name: string; definition: ReportDefinition; conversationId: string | null };
+
+/** What the author is building: the settings, and the draft of noddo AI under them. */
+type EditorState = { settings: EditorSettings | null; drafted: ReportDefinition | null };
 
 /** Nothing for the first two seconds, then the skeletons: a quick load never flashes a shape. */
 const useAfter = (ms: number) => {
@@ -179,7 +184,6 @@ const EditorBody: React.FC<{
   const [renaming, setRenaming] = React.useState(false);
   const firstPrompt = source.kind === "scratch" ? (source.aiPrompt ?? null) : null;
   const fromChat = source.kind === "drafted" ? source.conversationId : null;
-  const chat = useChatEcho(fromChat);
   const [tool, setTool] = React.useState<"ai" | "settings" | null>(firstPrompt || fromChat ? "ai" : "settings");
   const [leaving, setLeaving] = React.useState(false);
   const snapshot = React.useRef<string | null>(null);
@@ -217,52 +221,19 @@ const EditorBody: React.FC<{
   const run = useReportRun(definition, null, definition !== null);
 
   // ── noddo AI: a draft lands on the report at once, unsaved, with Undo ─────────────────────────────
-  const [aiValue, setAiValue] = React.useState("");
-  const [aiTurns, setAiTurns] = React.useState<ReportAiTurn[]>([]);
-  const [aiBusy, setAiBusy] = React.useState(false);
-  const conversation = React.useRef<string | null>(fromChat);
-  const aiUndo = React.useRef(
-    new Map<number, { settings: EditorSettings; drafted: ReportDefinition | null }>(),
-  );
-  const askAi = async (prompt: string) => {
-    if (!settings || aiBusy) return;
-    const turnId = Date.now();
-    setAiTurns((turns) => [...turns, { id: turnId, prompt, reply: null }]);
-    setAiValue("");
-    setAiBusy(true);
-    try {
-      const answer = await reportAiDraft(prompt, definition ?? base, conversation.current);
-      conversation.current = answer.conversationId;
-      const { reply } = answer;
-      if ((reply.kind === "draft" || reply.kind === "cantDo") && reply.definition) {
-        aiUndo.current.set(turnId, { settings, drafted });
-        setDrafted(reply.definition);
-        setSettings(fromDefinition(reply.definition, today));
-      }
-      setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, reply } : turn)));
-      if (reply.kind === "draft" || reply.kind === "cantDo") chat.echo(prompt, reply.message);
-    } catch {
-      setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, reply: { kind: "error" } } : turn)));
-    } finally {
-      setAiBusy(false);
-    }
-  };
-  const askedOnLoad = React.useRef(false);
-  React.useEffect(() => {
-    if (!firstPrompt || !settings || askedOnLoad.current) return;
-    askedOnLoad.current = true;
-    void askAi(firstPrompt);
-    // Once, as soon as the editor has its settings.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [firstPrompt, settings]);
-  const undoAi = (turnId: number) => {
-    const before = aiUndo.current.get(turnId);
-    if (before) {
-      setSettings(before.settings);
-      setDrafted(before.drafted);
-    }
-    setAiTurns((turns) => turns.map((turn) => (turn.id === turnId ? { ...turn, undone: true } : turn)));
-  };
+  const ai = useEditorAi<ReportDraft, EditorState>({
+    state: { settings, drafted },
+    same: (one, other) => JSON.stringify(one) === JSON.stringify(other),
+    put: (next) => {
+      setSettings(next.settings);
+      setDrafted(next.drafted);
+    },
+    request: (prompt, _state, conversationId) => draftReportInEditorAction(prompt, definition ?? base, conversationId),
+    landed: ({ definition: next }) => (next ? { state: { settings: fromDefinition(next, today), drafted: next } } : null),
+    fromChat,
+    firstPrompt,
+    ready: settings !== null,
+  });
 
   /** A change of settings; one that moves the report to charts the picked one is not among says so, with Undo. */
   const change = (next: EditorSettings) => {
@@ -455,34 +426,39 @@ const EditorBody: React.FC<{
               ))}
             </div>
             {tool === "ai" ? (
-              <section
+              <ToolWindow
+                title={t("tools.ai")}
                 aria-label={t("tools.ai")}
-                className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-card rounded-tl-none border border-divider bg-card shadow-dialog"
+                width={400}
+                closeLabel={t("tools.closeAi")}
+                onClose={() => setTool(null)}
+                className="h-auto shrink-0"
               >
-                <ToolWindowHeader title={t("tools.ai")} onClose={() => setTool(null)} closeLabel={t("tools.closeAi")} />
-                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
-                  <ReportAiWindow turns={aiTurns} fromChat={Boolean(fromChat)} earlier={chat.earlier} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
-                </div>
-                <ReportAiComposer
-                  value={aiValue}
-                  busy={aiBusy}
-                  asked={aiTurns.length > 0}
-                  onChange={setAiValue}
-                  onSubmit={(p) => void askAi(p)}
+                <ToolWindowBody>
+                  <EditorAiWindow
+                    ai={ai}
+                    words={{ notConnected: t("ai.notConnected"), error: t("ai.error"), drafted: t("ai.drafted") }}
+                    start={<ReportAiStart onAsk={(prompt) => void ai.ask(prompt)} />}
+                  />
+                </ToolWindowBody>
+                <EditorAiComposer
+                  ai={ai}
+                  label={t("ai.label")}
+                  about={t("ai.about")}
+                  placeholder={ai.turns.length > 0 ? t("ai.askForChange") : t("ai.placeholder")}
                 />
-              </section>
+              </ToolWindow>
             ) : null}
             {tool === "settings" ? (
-              <section
+              <ToolWindow
+                title={t("tools.settings")}
                 aria-label={t("tools.settings")}
-                className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-card rounded-tl-none border border-divider bg-card shadow-dialog"
+                width={400}
+                closeLabel={t("tools.close")}
+                onClose={() => setTool(null)}
+                className="h-auto shrink-0"
               >
-                <ToolWindowHeader
-                  title={t("tools.settings")}
-                  onClose={() => setTool(null)}
-                  closeLabel={t("tools.close")}
-                />
-                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+                <ToolWindowBody>
                   <EditorSettingsPanel
                     settings={settings}
                     facts={facts}
@@ -495,8 +471,8 @@ const EditorBody: React.FC<{
                     onChange={change}
                     base={base}
                   />
-                </div>
-              </section>
+                </ToolWindowBody>
+              </ToolWindow>
             ) : null}
             {/* The card hugs the report; the grey stage shows under a short one. */}
             <div className="scroll-thumb ml-5 min-w-0 flex-1 overflow-y-auto pb-1">
@@ -625,7 +601,7 @@ const ReportPreview: React.FC<{
       </div>
     );
   }
-  if (hasNoData(result, { zeroIsEmpty: zeroIsEmpty(definition) })) {
+  if (reportHasNothing(definition, result)) {
     return (
       <EmptyState
         scene="analytics"

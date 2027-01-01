@@ -1,4 +1,12 @@
-import { askLive, limitLiftsAt, previewEnabled } from "./noddoAssistant";
+import { operationsFor } from "@/api/modules/operations";
+import { askLive, limitLiftsAt, NO_TOPIC, previewEnabled, topicOf } from "./noddoAssistant";
+
+describe("the working line", () => {
+  it("names every tool's subject, or the tool is listed as having none", () => {
+    const tools = operationsFor("panel").map((o) => o.name);
+    expect(tools.filter((name) => topicOf(name) === "other").sort()).toEqual([...NO_TOPIC].sort());
+  });
+});
 
 describe("the assistant's preview", () => {
   const env = process.env;
@@ -95,7 +103,7 @@ describe("a drafted agent in the live answer", () => {
       body: stream([
         { type: "conversation", id: "conv-1" },
         { type: "text", text: "Done." },
-        { type: "proposal", proposal: { id: "p1", tool: "draft_automation", summary: {}, flow: { name: "Welcome new joiners", definition } } },
+        { type: "draft", kind: "flowDraft", draft: { name: "Welcome new joiners", definition } },
         { type: "done" },
       ]),
     });
@@ -121,7 +129,7 @@ describe("a drafted agent in the live answer", () => {
       type: "answer",
       blocks: [
         { kind: "text", text: words.flowIntro },
-        expect.objectContaining({ kind: "flowDraft", proposalId: "p1", name: "Welcome new joiners", state: "draft", conversationId: "conv-1" }),
+        expect.objectContaining({ kind: "flowDraft", name: "Welcome new joiners", state: "draft", conversationId: "conv-1" }),
       ],
     });
   });

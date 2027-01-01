@@ -4,5 +4,6 @@ export * from "./cardSharing";
 export * from "./reportPeriod";
 export * from "./usePeriodWords";
 export * from "./noDataReason";
+export * from "./useNoDataBody";
 export * from "./finding";
 export * from "./useFindingWords";

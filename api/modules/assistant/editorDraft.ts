@@ -1,9 +1,9 @@
-import { ApiError } from "@/components/clients/exceptions";
 import type { AutomationDefinition } from "@/models/automations";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
 import { modelClient } from "./client";
 import { draftDefinition, type Draft } from "./drafting";
 import { draftReport, type ReportDraft } from "./reportDrafting";
+import { refusalOf } from "./refusal";
 import { assistantTurns, type TurnStart } from "./turns";
 
 export type EditorReply<D> =
@@ -13,9 +13,6 @@ export type EditorReply<D> =
 
 export type EditorDraft = EditorReply<Draft>;
 export type ReportEditorDraft = EditorReply<ReportDraft>;
-
-const refusalOf = (error: unknown) =>
-  error instanceof ApiError && error.code?.startsWith("AST") ? { kind: "refused" as const, code: error.code, params: error.params } : null;
 
 /**
  * One prompt of an editor's noddo AI, on a turn of its own so the limits and the budget hold. With a conversation —
@@ -36,7 +33,7 @@ const onTurn = async <D extends { message: string }>(
     });
   } catch (error) {
     const refused = refusalOf(error);
-    if (refused) return refused;
+    if (refused) return { kind: "refused", ...refused };
     throw error;
   }
   let outcome: "DONE" | "FAILED" = "FAILED";
@@ -48,7 +45,8 @@ const onTurn = async <D extends { message: string }>(
     answer = drafted.message;
     return { kind: "drafted", draft: drafted, conversationId: turn.conversationId };
   } catch (error) {
-    return refusalOf(error) ?? { kind: "failed" };
+    const refused = refusalOf(error);
+    return refused ? { kind: "refused", ...refused } : { kind: "failed" };
   } finally {
     await assistantTurns
       .finish(turn.turnId, {

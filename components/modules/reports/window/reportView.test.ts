@@ -38,35 +38,35 @@ const money = (): ReportResult => ({
 
 describe("a quick look at a report", () => {
   it("splits by another field without touching the rest of the report", () => {
-    const next = applyView(byDepartment, { split: "sys:office" }, "2026-12-10");
+    const next = applyView(byDepartment, { split: "sys:office" });
     expect(next.groupBy).toEqual([{ field: "sys:office" }]);
     expect(next.time).toBe(byDepartment.time);
     expect(byDepartment.groupBy).toEqual([{ field: "sys:department" }]);
   });
 
   it("moves the date and keeps what it is compared with", () => {
-    expect(applyView(byDepartment, { date: "END_OF_LAST_MONTH" }, "2026-12-10").time).toEqual({
+    expect(applyView(byDepartment, { date: "END_OF_LAST_MONTH" }).time).toEqual({
       mode: "AS_OF",
       asOf: { relative: "END_OF_LAST_MONTH" },
       range: null,
       compareTo: { relative: "SAME_DATE_LAST_YEAR" },
     });
-    expect(applyView(byDepartment, { date: { date: "2026-06-30" } }, "2026-12-10").time?.asOf).toEqual({ date: "2026-06-30" });
+    expect(applyView(byDepartment, { date: { date: "2026-06-30" } }).time?.asOf).toEqual({ date: "2026-06-30" });
   });
 
   it("counts a period ending today from the chosen start", () => {
     const flow: ReportDefinition = { ...byDepartment, time: { mode: "RANGE", range: { step: "MONTH" } } };
-    expect(applyView(flow, { range: "LAST_3_MONTHS" }, "2026-12-10").time?.range).toEqual({
-      from: { date: "2026-09-10" },
+    expect(applyView(flow, { range: "LAST_3_MONTHS" }).time?.range).toEqual({
+      from: { relative: "TODAY", offset: "-P3M" },
       to: { relative: "TODAY" },
       step: "MONTH",
     });
   });
 
   it("runs a saved report under its own id when only the time changed, and as a definition after a new split", () => {
-    expect(runPlan(byDepartment, {}, "2026-12-10")).toEqual({ kind: "SAVED", time: null });
-    expect(runPlan(byDepartment, { date: "END_OF_LAST_YEAR" }, "2026-12-10")).toMatchObject({ kind: "SAVED", time: { mode: "AS_OF" } });
-    expect(runPlan(byDepartment, { split: "sys:office" }, "2026-12-10").kind).toBe("UNSAVED");
+    expect(runPlan(byDepartment, {})).toEqual({ kind: "SAVED", time: null });
+    expect(runPlan(byDepartment, { date: "END_OF_LAST_YEAR" })).toMatchObject({ kind: "SAVED", time: { mode: "AS_OF" } });
+    expect(runPlan(byDepartment, { split: "sys:office" }).kind).toBe("UNSAVED");
   });
 
   it("does not count a currency as a changed view", () => {
@@ -99,7 +99,7 @@ describe("who the report is for", () => {
     expect(quickChanges(narrowed, undefined, undefined).somePeople).toBe(true);
     expect(quickChanges({ ...narrowed, population: null }, undefined, undefined).somePeople).toBe(false);
     expect(isViewChanged({ everyone: true })).toBe(true);
-    const plan = runPlan(narrowed, { everyone: true }, "2026-12-10");
+    const plan = runPlan(narrowed, { everyone: true });
     expect(plan.kind === "UNSAVED" && plan.definition.population).toEqual({ filters: [], includeInactive: false });
   });
 });

@@ -4,10 +4,9 @@ import { ApiError } from "@/components/clients/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
-import type { DataBlock } from "../model/blocks";
-import { draftCard, introOf, type DraftEvent, type IntroWord } from "../model/draftKinds";
-import type { ProposalChange, ProposalEdit, ProposalNote } from "@/api/modules/proposals/dto";
-import type { AutomationDefinition } from "@/models/automations";
+import { draftCard, introOf, type IntroWord } from "../model/draftKinds";
+import type { ChatEvent, ProposalEvent, StopReason } from "../model/events";
+import type { ProposalChange, ProposalNote } from "@/api/modules/proposals/dto";
 import { asWords } from "@/models/proposals/proposalWords";
 
 /**
@@ -32,9 +31,6 @@ export type TurnEvent =
   | { type: "templateEdit"; edit: TemplateEditEvent }
   | { type: "conversation"; id: string };
 
-/** Why the server stopped an answer early. */
-export type StopWhy = "refusal" | "cutOff" | "repeated" | "rounds" | "turnSpent" | "signedOut" | "unavailable";
-
 /** What a working line may say about a tool: its family, never its raw name. */
 export type WorkingTopic = "people" | "timeOff" | "tasks" | "holidays" | "reports" | "help" | "automations" | "other";
 
@@ -43,7 +39,7 @@ export type LiveWords = {
   working: (topic: WorkingTopic) => string;
   /** The same step once it is done: "Checked time off". */
   done: (topic: WorkingTopic) => string;
-  stopped: (why: StopWhy) => string;
+  stopped: (why: StopReason) => string;
   /** A file noddo could not read, said in one calm line. */
   unreadable: (name: string, why: NonNullable<AttachedFile["unreadable"]>) => string;
   /** The question sent when the person attached a file and wrote nothing. */
@@ -64,8 +60,11 @@ const TOPICS: Record<string, WorkingTopic> = {
   list_scheduled_changes: "people",
   list_person_documents: "people",
   list_expiring_documents: "people",
+  list_documents_out_for_signature: "people",
   list_person_reviews: "people",
   get_review_cycle_status: "people",
+  propose_profile_update: "people",
+  propose_assignment: "people",
   get_time_off_balances: "timeOff",
   list_time_off_requests: "timeOff",
   list_whos_out: "timeOff",
@@ -75,39 +74,57 @@ const TOPICS: Record<string, WorkingTopic> = {
   get_attendance: "timeOff",
   list_missing_hours: "timeOff",
   list_time_off_policies: "timeOff",
+  draft_time_off_policy: "timeOff",
+  propose_time_off_request: "timeOff",
+  propose_time_off_decision: "timeOff",
+  propose_attendance_entry: "timeOff",
   list_my_tasks: "tasks",
   list_waiting_on_me: "tasks",
   get_onboarding_status: "tasks",
+  propose_task: "tasks",
   propose_task_change: "tasks",
   propose_process_start: "tasks",
-  list_documents_out_for_signature: "people",
   list_public_holidays: "holidays",
   propose_holiday_calendars: "holidays",
   list_report_fields: "reports",
   run_report: "reports",
   explain_change: "reports",
+  propose_report: "reports",
   search_help: "help",
   read_help_article: "help",
   get_automation_catalog: "automations",
   list_automation_runs: "automations",
+  draft_automation: "automations",
 };
 
-export const topicOf = (tool: string): WorkingTopic =>
-  TOPICS[tool] ?? (tool.includes("automation") ? "automations" : tool.includes("time_off") ? "timeOff" : "other");
+/** Tools whose subject has no words of its own: the line then says only that noddo is looking. */
+export const NO_TOPIC: readonly string[] = [
+  "get_my_pay",
+  "get_role",
+  "get_person_access",
+  "who_may_access",
+  "explain_person_access",
+  "list_forms",
+  "list_form_sendings",
+  "get_form_answers",
+  "search_hub",
+  "read_hub_page",
+  "search_activity",
+  "draft_agent",
+  "draft_form",
+  "draft_lifecycle_template",
+  "draft_document_template",
+  "edit_document_template",
+  "draft_hub_post",
+  "draft_hub_page",
+  "draft_role",
+  "propose_role_change",
+  "propose_role_access",
+  "propose_jobs",
+  "propose_hand_over",
+];
 
-type ServerEvent =
-  | { type: "conversation"; id: string }
-  | { type: "working"; tool: string }
-  | { type: "text"; text: string }
-  | { type: "blocks"; blocks: DataBlock[] }
-  | { type: "partial"; text: string }
-  | { type: "proposal"; proposal: ProposalEventIn }
-  | DraftEvent
-  | { type: "templateEdit"; edit: TemplateEditEvent }
-  | { type: "stopped"; reason: StopWhy }
-  | { type: "refused"; code: string; params?: string[] }
-  | { type: "failed"; requestId?: string }
-  | { type: "done" };
+export const topicOf = (tool: string): WorkingTopic => TOPICS[tool] ?? "other";
 
 const verbOf = (tool: string, decision?: "APPROVE" | "REJECT"): ChangeVerb =>
   tool === "propose_time_off_request"
@@ -120,24 +137,16 @@ const verbOf = (tool: string, decision?: "APPROVE" | "REJECT"): ChangeVerb =>
         ? "save"
         : "apply";
 
-export type ProposalEventIn = {
-  id: string;
-  tool: string;
-  summary: unknown;
-  decision?: "APPROVE" | "REJECT";
-  edit?: ProposalEdit;
-  flow?: { name: string; definition: AutomationDefinition };
-};
-
 type ChangeIn = { name?: unknown; from?: unknown; to?: unknown } & Pick<ProposalChange, "person" | "country" | "face">;
 
 /** A proposal's card: the rows a propose tool described, drawn as a change to apply. */
-export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: "change" }> => {
+export const proposalBlock = (p: ProposalEvent): Extract<AnswerBlock, { kind: "change" }> => {
   const s = (p.summary ?? {}) as { title?: unknown; changes?: ChangeIn[]; from?: unknown; warnings?: unknown; notes?: unknown; done?: unknown };
   return {
     kind: "change",
     id: p.id,
     proposalId: p.id,
+    ...(p.expiresAt ? { expiresAt: p.expiresAt } : {}),
     state: "draft",
     from: asWords(s.from) ?? "",
     changes: (Array.isArray(s.changes) ? s.changes : []).map((c) => ({
@@ -157,9 +166,13 @@ export const proposalBlock = (p: ProposalEventIn): Extract<AnswerBlock, { kind: 
   };
 };
 
-/** A report card opens its editor on the chat it was drafted in. */
-const withConversation = (block: Extract<AnswerBlock, { kind: "change" }>, conversationId: string | null | undefined) =>
-  block.edit?.kind === "report" ? { ...block, edit: { ...block.edit, conversationId: conversationId ?? null } } : block;
+/** A report's and a flow's card open their editor on the chat they were drafted in. */
+const withConversation = (block: AnswerBlock, conversationId: string | null): AnswerBlock =>
+  block.kind === "flowDraft"
+    ? { ...block, conversationId }
+    : block.kind === "change" && block.edit?.kind === "report"
+      ? { ...block, edit: { ...block.edit, conversationId } }
+      : block;
 
 /** The refusals that mean "no assistant here" rather than "not this question". */
 const NOT_HERE = new Set<string>([errorCodes.assistant.UNAVAILABLE]);
@@ -188,7 +201,7 @@ const refusalBlock = (code: string, params?: string[]): AnswerBlock =>
       : { kind: "cannotDo", text: messageForCode(code, undefined, params) };
 
 /** Reads the server's lines as they come; a line split across chunks waits for its end. */
-async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<ServerEvent> {
+async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<ChatEvent> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
@@ -200,11 +213,11 @@ async function* lines(body: ReadableStream<Uint8Array>): AsyncGenerator<ServerEv
     while (cut >= 0) {
       const line = buffer.slice(0, cut).trim();
       buffer = buffer.slice(cut + 1);
-      if (line) yield JSON.parse(line) as ServerEvent;
+      if (line) yield JSON.parse(line) as ChatEvent;
       cut = buffer.indexOf("\n");
     }
   }
-  if (buffer.trim()) yield JSON.parse(buffer) as ServerEvent;
+  if (buffer.trim()) yield JSON.parse(buffer) as ChatEvent;
 }
 
 const askedOn = (context: ChatContext | null) =>
@@ -259,7 +272,7 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
   let conversation = input.conversationId;
   const events = lines(response.body);
   for (;;) {
-    let next: IteratorResult<ServerEvent>;
+    let next: IteratorResult<ChatEvent>;
     try {
       next = await events.next();
     } catch (error) {
@@ -295,22 +308,10 @@ export async function* askLive(input: AskInput, words: LiveWords): AsyncGenerato
         partial.push({ kind: "partial", text: event.text });
         break;
       case "proposal":
-        cards.push(
-          event.proposal.flow
-            ? {
-                kind: "flowDraft",
-                id: id(),
-                proposalId: event.proposal.id,
-                name: event.proposal.flow.name,
-                definition: event.proposal.flow.definition,
-                state: "draft",
-                conversationId: conversation,
-              }
-            : withConversation(proposalBlock(event.proposal), conversation),
-        );
+        cards.push(withConversation(proposalBlock(event.proposal), conversation));
         break;
       case "draft":
-        cards.push(draftCard(id(), event));
+        cards.push(withConversation(draftCard(id(), event), conversation));
         break;
       case "templateEdit":
         changed += event.edit.changes.length;

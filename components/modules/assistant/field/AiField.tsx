@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { AddIcon, ArrowUp02Icon, Cancel01Icon, Mic01Icon, Pdf01Icon, File01Icon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
+import { NodRing } from "@/components/desact/nod";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { MiddleTruncate } from "@/components/ui/MiddleTruncate";
 import { FieldError } from "@/components/desact/field-error";
@@ -144,7 +145,6 @@ export type AiFieldSize = "big" | "compact";
 
 type AiFieldProps = {
   state: AiFieldState;
-  onSend: (text: string, files: AttachedFile[]) => void;
   /** noddo is working: Send becomes Stop, in the accent colour; "Draft with AI" turns into its busy words. */
   busy?: boolean;
   onStop?: () => void;
@@ -166,16 +166,21 @@ type AiFieldProps = {
   describedBy?: string;
   autoFocus?: boolean;
   className?: string;
-};
+} & (
+  | { takesFiles: true; onSend: (text: string, files: AttachedFile[]) => void }
+  /** Without `takesFiles` there is no "+": a file nobody reads cannot be attached. */
+  | { takesFiles?: false; onSend: (text: string) => void }
+);
 
 /**
  * The one box wherever AI takes input — the panel, the Chat screen, Chat start, Agents & flows, the editor's AI
  * window: white, a hairline, the level-2 shadow; the border lights up in the company colour on hover, focus and while
- * there is text — never a grey fill. "+" sits bottom left, the microphone beside the main button, which is last.
+ * there is text — never a grey fill. "+", where files are read, sits bottom left, the microphone beside the main button, which is last.
  * No spark inside: the spark belongs to whatever holds the box.
  */
 export const AiField: React.FC<AiFieldProps> = ({
   state,
+  takesFiles = false,
   onSend,
   busy = false,
   onStop,
@@ -267,10 +272,10 @@ export const AiField: React.FC<AiFieldProps> = ({
     <Button type="button" {...draft.hint} size="sm" onClick={send} loading={busy} className="ml-2">
       {busy ? draft.busyLabel : draft.label}
     </Button>
-  ) : busy ? (
-    <SendButton label={t("stop")} icon={StopIcon} onClick={() => onStop?.()} />
+  ) : busy && onStop ? (
+    <SendButton label={t("stop")} icon={StopIcon} onClick={onStop} />
   ) : (
-    <SendButton label={t("send")} icon={ArrowUp02Icon} onClick={send} />
+    <SendButton label={t("send")} icon={ArrowUp02Icon} onClick={send} busy={busy} />
   );
 
   const right = (
@@ -286,7 +291,7 @@ export const AiField: React.FC<AiFieldProps> = ({
     </div>
   );
 
-  const attach = (
+  const attach = takesFiles && (
     <span className="flex shrink-0" onClick={(event) => event.stopPropagation()}>
       <AttachButton onFiles={addFiles} />
     </span>
@@ -317,7 +322,7 @@ export const AiField: React.FC<AiFieldProps> = ({
         ) : (
           <>
             {chips}
-            <span className="-ml-1.5 flex">{attach}</span>
+            <span className={cn("flex", attach && "-ml-1.5")}>{attach}</span>
             {textarea}
             {right}
           </>
@@ -328,14 +333,20 @@ export const AiField: React.FC<AiFieldProps> = ({
   );
 };
 
-const SendButton: React.FC<{ label: string; icon: Parameters<typeof Icon>[0]["icon"]; onClick: () => void }> = ({ label, icon, onClick }) => (
+const SendButton: React.FC<{ label: string; icon: Parameters<typeof Icon>[0]["icon"]; onClick: () => void; busy?: boolean }> = ({
+  label,
+  icon,
+  onClick,
+  busy = false,
+}) => (
   <button
     type="button"
     aria-label={label}
+    aria-busy={busy || undefined}
     onClick={onClick}
     className="ml-2 flex size-10 shrink-0 items-center justify-center rounded-tint bg-accent text-on-accent outline-none hover:bg-accent-hover focus-visible:shadow-focus"
   >
-    <Icon icon={icon} size="md" />
+    {busy ? <NodRing size="sm" label="" className="text-current" /> : <Icon icon={icon} size="md" />}
   </button>
 );
 

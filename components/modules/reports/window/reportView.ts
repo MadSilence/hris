@@ -8,8 +8,8 @@ import type {
   ReportRow,
   ReportTime,
 } from "@/api/modules/reports/dto";
-import { dateToISO, isoToDate } from "@/lib/date";
 import { currencies, mainCurrency, measureColumns } from "../charts";
+import { rangeOfPeriod, type NamedPeriod } from "../period";
 
 /** A ready date of the date select, or a day picked in the calendar. */
 export type DateChoice = Extract<
@@ -25,7 +25,7 @@ export const DATE_CHOICES = [
   "SAME_DATE_LAST_YEAR",
 ] as const;
 
-export const RANGE_CHOICES = ["LAST_30_DAYS", "LAST_3_MONTHS", "LAST_12_MONTHS", "THIS_YEAR"] as const;
+export const RANGE_CHOICES = ["LAST_30_DAYS", "LAST_3_MONTHS", "LAST_12_MONTHS", "THIS_YEAR"] as const satisfies readonly NamedPeriod[];
 export type RangeChoice = (typeof RANGE_CHOICES)[number];
 
 /**
@@ -48,32 +48,13 @@ export const isViewChanged = (view: ReportView): boolean => Boolean(view.split |
 export const splitIndex = (definition: ReportDefinition): number =>
   (definition.groupBy ?? []).findIndex((d) => !d.bucket && d.field !== "sys:person");
 
-const minusMonths = (today: string, months: number): string => {
-  const d = isoToDate(today);
-  d.setMonth(d.getMonth() - months);
-  return dateToISO(d);
-};
-
-const rangeFrom = (choice: RangeChoice, today: string) => {
-  switch (choice) {
-    case "LAST_30_DAYS":
-      return { relative: "SAME_DATE_LAST_MONTH" as const };
-    case "LAST_3_MONTHS":
-      return { date: minusMonths(today, 3) };
-    case "LAST_12_MONTHS":
-      return { relative: "SAME_DATE_LAST_YEAR" as const };
-    case "THIS_YEAR":
-      return { relative: "START_OF_THIS_YEAR" as const };
-  }
-};
-
-const timeOf = (time: ReportTime | null | undefined, view: ReportView, today: string): ReportTime | null | undefined => {
+const timeOf = (time: ReportTime | null | undefined, view: ReportView): ReportTime | null | undefined => {
   if (view.range) {
     return {
       ...time,
       mode: "RANGE",
       asOf: null,
-      range: { from: rangeFrom(view.range, today), to: { relative: "TODAY" }, step: time?.range?.step ?? null },
+      range: { ...rangeOfPeriod(view.range), step: time?.range?.step ?? null },
     };
   }
   if (view.date) {
@@ -84,8 +65,8 @@ const timeOf = (time: ReportTime | null | undefined, view: ReportView, today: st
   return time;
 };
 
-/** The definition as this view counts it. `today` is `yyyy-MM-dd`. */
-export const applyView = (definition: ReportDefinition, view: ReportView, today: string): ReportDefinition => {
+/** The definition as this view counts it. */
+export const applyView = (definition: ReportDefinition, view: ReportView): ReportDefinition => {
   let next: ReportDefinition = definition;
   const at = splitIndex(definition);
   if (view.split && at >= 0) {
@@ -93,7 +74,7 @@ export const applyView = (definition: ReportDefinition, view: ReportView, today:
     groupBy[at] = { field: view.split };
     next = { ...next, groupBy };
   }
-  if (view.date || view.range) next = { ...next, time: timeOf(definition.time, view, today) };
+  if (view.date || view.range) next = { ...next, time: timeOf(definition.time, view) };
   if (view.everyone && definition.population) next = { ...next, population: { ...definition.population, filters: [] } };
   return next;
 };
@@ -105,10 +86,9 @@ export const applyView = (definition: ReportDefinition, view: ReportView, today:
 export const runPlan = (
   definition: ReportDefinition,
   view: ReportView,
-  today: string,
 ): { kind: "SAVED"; time: ReportTime | null } | { kind: "UNSAVED"; definition: ReportDefinition } => {
-  if (view.split || view.everyone) return { kind: "UNSAVED", definition: applyView(definition, view, today) };
-  if (view.date || view.range) return { kind: "SAVED", time: timeOf(definition.time, view, today) ?? null };
+  if (view.split || view.everyone) return { kind: "UNSAVED", definition: applyView(definition, view) };
+  if (view.date || view.range) return { kind: "SAVED", time: timeOf(definition.time, view) ?? null };
   return { kind: "SAVED", time: null };
 };
 

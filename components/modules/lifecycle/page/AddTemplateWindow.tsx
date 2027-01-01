@@ -90,15 +90,16 @@ export const AddTemplateWindow: React.FC<{ open: boolean; onOpenChange: (open: b
           <label htmlFor={promptId} className="mb-1.5 text-label text-primary">{t("lifecyclePage.addTemplate.label")}</label>
           <AiField
             state={state}
+            takesFiles
             id={promptId}
             size="big"
             label={t("lifecyclePage.addTemplate.label")}
             placeholder={t("lifecyclePage.addTemplate.example")}
             hint={t("lifecyclePage.addTemplate.hint")}
             draft={{ label: t("lifecyclePage.addTemplate.draft"), busyLabel: t("lifecyclePage.addTemplate.draft") }}
-            onSend={(text) => {
+            onSend={(text, files) => {
               onOpenChange(false);
-              ask(text.trim());
+              ask(text.trim(), files);
             }}
             autoFocus
           />

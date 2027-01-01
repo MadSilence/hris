@@ -1,5 +1,8 @@
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services";
-import { NOT_VISIBLE } from "../operation";
+import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
+import { NotFoundError } from "@/components/clients/exceptions";
+import { displayName } from "@/models/user/personName";
+import { ifAllowed, NOT_VISIBLE } from "../operation";
 import { healthDataAllowed, WITHHELD } from "../healthScope";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto/LeaveTypeCategory";
 
@@ -12,17 +15,34 @@ export type PolicyNames = ((id: string) => string) & { color: (id: string) => st
  * a colour can name it as well as its name.
  */
 export const policyNames = async (): Promise<PolicyNames> => {
-  try {
-    const policies = await hrisTimeOffPoliciesService.list();
-    const health = healthDataAllowed();
-    const withheld = (p: (typeof policies)[number]) => !health && p.leaveTypeCategory === LeaveTypeCategory.Sick;
-    const byId = new Map(policies.map((p) => [p.id, withheld(p) ? WITHHELD : p.name]));
-    const colours = new Map(policies.map((p) => [p.id, withheld(p) ? null : (p.color ?? null)]));
-    return Object.assign((id: string) => byId.get(id) ?? NOT_VISIBLE, { color: (id: string) => colours.get(id) ?? null });
-  } catch {
-    return Object.assign(() => NOT_VISIBLE, { color: () => null });
-  }
+  const policies = await ifAllowed(() => hrisTimeOffPoliciesService.list());
+  if (policies === NOT_VISIBLE) return Object.assign(() => NOT_VISIBLE, { color: () => null });
+  const health = healthDataAllowed();
+  const withheld = (p: (typeof policies)[number]) => !health && p.leaveTypeCategory === LeaveTypeCategory.Sick;
+  const byId = new Map(policies.map((p) => [p.id, withheld(p) ? WITHHELD : p.name]));
+  const colours = new Map(policies.map((p) => [p.id, withheld(p) ? null : (p.color ?? null)]));
+  return Object.assign((id: string) => byId.get(id) ?? NOT_VISIBLE, { color: (id: string) => colours.get(id) ?? null });
 };
+
+/** The names of people an answer knows by id only. */
+export const peopleNames = async (ids: readonly string[]): Promise<(id: string) => string> => {
+  const names = new Map(
+    await Promise.all(
+      [...new Set(ids)].map(async (id) => {
+        const name = await ifAllowed(() => hrisApiUsersService.getUser(id).then(displayName)).catch((error) => {
+          // Somebody who is gone must not cost the reader the rest of the list.
+          if (error instanceof NotFoundError) return NOT_VISIBLE;
+          throw error;
+        });
+        return [id, name] as const;
+      }),
+    ),
+  );
+  return (id) => names.get(id) ?? NOT_VISIBLE;
+};
+
+/** What a reference is said by: null when there is nobody, {@link NOT_VISIBLE} when the name is hidden. */
+export const named = (ref: { name: string | null } | null | undefined): string | null => (ref ? (ref.name ?? NOT_VISIBLE) : null);
 
 /** The title of a task that asks for a leave's document would say "doctor's note", so a model reads a plain one. */
 export const taskTitle = (task: { title: string; timeOff?: unknown }): string =>

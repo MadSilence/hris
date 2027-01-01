@@ -2,10 +2,10 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon, Clock01Icon, Layers01Icon, AiMagicIcon, AddSquareIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
+import { Clock01Icon, Layers01Icon, AiMagicIcon, AddSquareIcon, UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
+import { ToolWindow, ToolWindowBody } from "@/components/ui/ToolWindow";
 import { cn } from "@/lib/cn";
 
 /** The windows of the left: the five tools, and what opens there without a button of its own. */
@@ -73,10 +73,7 @@ export const ToolBlock: React.FC<{
   );
 };
 
-/**
- * The tool window, joined to the block with no corner where they meet. `footer` is pinned to the window's bottom (Add
- * a step's hint, noddo AI's composer). The runs part's windows bring the same frame.
- */
+/** A tool's window with a body that scrolls; `footer` is pinned under it (Add a step's hint, noddo AI's box). */
 export const ToolWindowFrame: React.FC<{
   title: string;
   width: 320 | 400;
@@ -85,28 +82,12 @@ export const ToolWindowFrame: React.FC<{
   footer?: React.ReactNode;
   /** The body's own padding; Add a step and noddo AI lay out their own. */
   bodyClassName?: string;
-}> = ({ title, width, onClose, children, footer, bodyClassName = "px-5 py-4" }) => {
+}> = ({ title, width, onClose, children, footer, bodyClassName }) => {
   const t = useTranslations("automationsEditor");
   return (
-    <section
-      aria-label={title}
-      className={cn(
-        "flex h-full min-h-0 flex-col overflow-hidden rounded-card rounded-tl-none border border-divider bg-card shadow-dialog",
-        width === 320 ? "w-[320px]" : "w-[400px]",
-      )}
-    >
-      <ToolWindowHeader title={title} onClose={onClose} closeLabel={t("tools.close")} />
-      <div className={cn("min-h-0 flex-1 overflow-y-auto", bodyClassName)}>{children}</div>
+    <ToolWindow title={title} aria-label={title} width={width} closeLabel={t("tools.close")} onClose={onClose}>
+      <ToolWindowBody className={bodyClassName}>{children}</ToolWindowBody>
       {footer}
-    </section>
+    </ToolWindow>
   );
 };
-
-export const ToolWindowHeader: React.FC<{ title: React.ReactNode; onClose: () => void; closeLabel: string }> = ({ title, onClose, closeLabel }) => (
-  <header className="flex h-[53px] shrink-0 items-center gap-2 border-b border-divider pr-2 pl-4">
-    <h2 className="min-w-0 flex-1 truncate text-card-title text-primary">{title}</h2>
-    <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label={closeLabel}>
-      <Icon icon={Cancel01Icon} />
-    </Button>
-  </header>
-);

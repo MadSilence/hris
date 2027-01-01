@@ -11,15 +11,13 @@ import { canAccess } from "@/models/access";
 import { isoToday } from "@/lib/date";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { buildChart, hasNoData, mainCurrency, measureColumns } from "../charts";
+import { buildChart, mainCurrency, measureColumns } from "../charts";
 import {
   asOfDate,
-  CATEGORY_SCENES,
-  NO_DATA_PLACES,
   noDataOfReady,
   noDataReason,
-  zeroIsEmpty,
-  noDataTitleKey,
+  reportHasNothing,
+  useNoDataBody,
   periodOf,
   findingOf,
   useFindingWords,
@@ -138,8 +136,8 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const today = isoToday();
 
   const definition = opened?.definition ?? null;
-  const effective = definition ? applyView(definition, view, today) : null;
-  const plan = definition && opened?.saved ? runPlan(definition, view, today) : null;
+  const effective = definition ? applyView(definition, view) : null;
+  const plan = definition && opened?.saved ? runPlan(definition, view) : null;
   const savedRequest = plan?.kind === "SAVED" && plan.time ? { time: plan.time } : {};
   const savedRun = useSavedReportRun(opened?.saved && plan?.kind === "SAVED" ? reportId : null, savedRequest);
   const unsavedRun = useReportRun(
@@ -172,18 +170,10 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
   const viewOnly = opened?.level === "VIEW";
   const onHome = useReportOnHome(reportId, { name: title, period: words(periodOf(definition, result, today)), definition, result });
 
+  const noDataBody = useNoDataBody();
   const body: WindowBody = (() => {
     if (opened?.noData) {
-      const { reason, place } = noDataOfReady(opened.definition, opened.noData.fillAt);
-      const where = place ? NO_DATA_PLACES[place] : null;
-      const mayOpen = where ? canAccess({ access, resource: where.resource, action: where.action }) : false;
-      return {
-        state: "noData",
-        reason: t(`card.noData.reasons.${reason}`),
-        title: noDataTitleKey(reason) === "title" ? undefined : t(`card.noData.${noDataTitleKey(reason)}`),
-        scene: CATEGORY_SCENES[opened.category],
-        action: where && place && mayOpen ? { label: t(`card.noData.open.${place}`), href: where.href } : undefined,
-      };
+      return noDataBody(noDataOfReady(opened.definition, opened.noData.fillAt), opened.category);
     }
     const failure = openError ?? (run.error && !run.data ? run.error : null);
     if (failure) {
@@ -203,18 +193,9 @@ export const ReportWindow: React.FC<{ reportId: string; onClose: () => void; onE
       };
     }
     if (!result || !effective) return { state: "loading" };
-    if (hasNoData(result, { zeroIsEmpty: zeroIsEmpty(effective) })) {
+    if (reportHasNothing(effective, result)) {
       if (changed) return { state: "nobody", onReset: () => setView({}) };
-      const { reason, place } = noDataReason(effective);
-      const where = place ? NO_DATA_PLACES[place] : null;
-      const mayOpen = where ? canAccess({ access, resource: where.resource, action: where.action }) : false;
-      return {
-        state: "noData",
-        reason: t(`card.noData.reasons.${reason}`),
-        title: noDataTitleKey(reason) === "title" ? undefined : t(`card.noData.${noDataTitleKey(reason)}`),
-        scene: CATEGORY_SCENES[opened?.category ?? "PEOPLE"],
-        action: where && place && mayOpen ? { label: t(`card.noData.open.${place}`), href: where.href } : undefined,
-      };
+      return noDataBody(noDataReason(effective), opened?.category ?? "PEOPLE");
     }
     return { state: "chart", chart: buildChart(effective, result, "window"), result };
   })();

@@ -346,7 +346,7 @@ describe("the states", () => {
 
     fireEvent.change(screen.getByLabelText("Describe what should happen"), { target: { value: "Remind managers" } });
     fireEvent.click(screen.getByRole("button", { name: "Draft with AI" }));
-    expect(ask).toHaveBeenLastCalledWith("Remind managers");
+    expect(ask).toHaveBeenLastCalledWith("Remind managers", []);
   });
 
   it("an error, with a way to try again", () => {

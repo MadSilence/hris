@@ -15,6 +15,10 @@ const task = {
   subject: { id: ME, name: "Ann Lee" }, assignee: { id: ID, name: "Bo Ray" }, dueDate: DAY, waitingFor: [],
 };
 const absence = { userId: ME, startDate: DAY, endDate: DAY, status: "APPROVED", policyName: "Sick leave", policyColor: "red" };
+const planned = {
+  id: "c1", kind: "ASSIGNMENT_START", labelKey: "ASSIGNMENT_START.POLICY", effectiveAt: DAY, scheduledBy: null, fieldId: "sys:policy",
+  value: { id: "pol1", name: "Sick leave" }, subject: null,
+};
 const report = {
   shape: "AGGREGATE",
   columns: [{ key: "time_off:category", label: "Leave category", kind: "DIMENSION" }, { key: "sick_days", label: "Days of sick leave", kind: "MEASURE" }],
@@ -76,6 +80,9 @@ jest.mock("@/api/modules/notifications/services", () => ({
     waitingOnMe: async () => ({ count: 2, requests: [request], tasks: [task], envelopes: [], agreements: [], hours: null }),
   },
 }));
+jest.mock("@/api/modules/users/modules/scheduledChanges/services", () => ({
+  hrisUserScheduledChangesService: { listByUserId: async () => [planned], listCompany: async () => [{ person: { id: ME, name: "Ann Lee" }, change: planned }] },
+}));
 jest.mock("@/api/modules/activityLog/services", () => ({
   hrisActivityLogService: {
     search: async () => ({
@@ -122,6 +129,8 @@ const window = { from: DAY, to: DAY };
 const CALLS: Record<string, Record<string, unknown>> = {
   get_person: { personId: ME },
   search_people: { fields: ["sys:policy"] },
+  get_scheduled_changes: { personId: ME },
+  list_scheduled_changes: window,
   get_attendance: { personId: ME, ...window },
   get_team_staffing: { teamId: ID, ...window },
   get_time_off_balances: { personId: ME },

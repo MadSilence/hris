@@ -1,23 +1,11 @@
 import { hrisPublicHolidayCalendarsService } from "@/api/modules/publicHolidays/calendars/services";
 import { hrisPublicHolidaysService } from "@/api/modules/publicHolidays/holidays/services";
 import { hrisUserPublicHolidaysService } from "@/api/modules/publicHolidays/userHolidays/services";
-import { ForbiddenError } from "@/components/clients/exceptions";
-import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import { daysOffOf } from "@/models/publicHolidays/daysOff";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
-import { cut, NOT_VISIBLE, type Operation } from "../operation";
+import { cut, ifAllowed, NOT_VISIBLE, type Operation } from "../operation";
 
 type Args = { year: number; calendarId?: string; personId?: string };
-
-/** Reading the calendars is a right of its own; a reader without it still reads the days, with the name withheld. */
-const calendarList = async (): Promise<HolidayCalendar[] | null> => {
-  try {
-    return await hrisPublicHolidayCalendarsService.list();
-  } catch (error) {
-    if (!(error instanceof ForbiddenError)) throw error;
-    return null;
-  }
-};
 
 const dayView = (h: PublicHoliday, calendarName: string) => ({
   name: h.name,
@@ -68,7 +56,9 @@ export const listPublicHolidays = {
         })),
       );
     }
-    const calendars = await calendarList();
+    // Reading the calendars is a right of its own; a reader without it still reads the days, with the name withheld.
+    const listed = await ifAllowed(() => hrisPublicHolidayCalendarsService.list());
+    const calendars = listed === NOT_VISIBLE ? null : listed;
     const nameOf = (id: string) => calendars?.find((c) => c.id === id)?.name ?? NOT_VISIBLE;
     if (calendarId) {
       const days = await hrisPublicHolidaysService.list(calendarId, year);

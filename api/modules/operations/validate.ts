@@ -1,6 +1,6 @@
 import type { InputSchema, PropertySchema } from "./operation";
+import { isUuid } from "@/lib/isUuid";
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -40,7 +40,7 @@ const check = (p: PropertySchema, value: unknown): string | null => {
     case "string": {
       if (typeof value !== "string") return "must be a string";
       if (p.maxLength !== undefined && value.length > p.maxLength) return `at most ${p.maxLength} characters`;
-      if (p.format === "uuid" && !UUID.test(value)) return "must be an id";
+      if (p.format === "uuid" && !isUuid(value)) return "must be an id";
       if (p.format === "date" && !DATE.test(value)) return "must be a date, YYYY-MM-DD";
       if (p.enum && !p.enum.includes(value)) return `must be one of ${p.enum.join(", ")}`;
       return null;

@@ -12,7 +12,7 @@ const proposal = (over: Partial<ProposalView> = {}): ProposalView => ({
   preview: { title: { key: "title.report", values: { name: "Headcount" } }, changes: [], fingerprint: "f" },
   status: "PROPOSED",
   errorCode: null,
-  createdAt: new Date().toISOString(),
+  expiresAt: new Date(Date.now() + 600_000).toISOString(),
   ...over,
 });
 

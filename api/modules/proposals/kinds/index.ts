@@ -1,5 +1,4 @@
 import type { ProposalKind } from "./proposalKind";
-import { automationDraft } from "./automationDraft";
 import { assignmentKind } from "./assignment";
 import { attendanceEntryKind } from "./attendanceEntry";
 import { handOverKind } from "./handOver";
@@ -33,7 +32,6 @@ export { timeOffRequestKind } from "./timeOffRequest";
 
 /** Every kind, by its operation. A proposal whose kind is not here cannot be applied from noddo. */
 export const PROPOSAL_KINDS: readonly ProposalKind[] = [
-  automationDraft,
   timeOffRequestKind,
   timeOffDecisionKind,
   profileUpdateKind,

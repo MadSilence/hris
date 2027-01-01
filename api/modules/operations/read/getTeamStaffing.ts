@@ -1,34 +1,16 @@
-import { UnauthorizedError } from "@/components/clients/exceptions";
-import { hrisCompanyCalendarService } from "@/api/modules/calendar/services";
 import { hrisTeamsService } from "@/api/modules/teams/services";
-import type { CompanyCalendarAbsence } from "@/models/calendar";
 import type { FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import { WITHHELD } from "../healthScope";
-import { cut, NOT_VISIBLE, type Operation } from "../operation";
-import { calendarHref, roster } from "./listWhosOut";
+import { cut, ifAllowed, NOT_VISIBLE, type Operation } from "../operation";
+import { absencesOf, calendarHref, roster } from "./listWhosOut";
 import { leaveNameWithheld } from "./names";
+import { daysOf, plusDays, windowProblem } from "./window";
 
 type Args = { teamId: string; from: string; to: string };
 
 /** A month: staffing is read day by day, and a longer window is a report. */
 export const MAX_STAFFING_DAYS = 31;
-const IDS_PER_CALL = 200;
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
-const DAY = 86_400_000;
-const days = (from: string, to: string) => Math.round((Date.parse(to) - Date.parse(from)) / DAY) + 1;
-const plus = (iso: string, n: number) => new Date(Date.parse(iso) + n * DAY).toISOString().slice(0, 10);
-
-/** The team's name, or that the reader may not read the team itself — the roster may still be theirs to see. */
-const teamName = async (teamId: string): Promise<string> => {
-  try {
-    return (await hrisTeamsService.getById(teamId)).name;
-  } catch (error) {
-    if (error instanceof UnauthorizedError) throw error;
-    return NOT_VISIBLE;
-  }
-};
 
 /**
  * Who of a team is away against how many it has, composed from the company calendar's two reads — the same roster
@@ -54,26 +36,15 @@ export const getTeamStaffing = {
     additionalProperties: false,
   },
   handler: async ({ teamId, from, to }) => {
-    if (!ISO.test(from) || !ISO.test(to) || days(from, to) < 1) {
-      return { error: { code: "INVALID_ARGUMENTS", message: "The window needs a first day on or before its last day." } };
-    }
-    if (days(from, to) > MAX_STAFFING_DAYS) {
-      return {
-        error: { code: "INVALID_ARGUMENTS", message: `The window is at most ${MAX_STAFFING_DAYS} days; ask for a shorter one.` },
-      };
-    }
+    const outside = windowProblem(from, to, MAX_STAFFING_DAYS);
+    if (outside) return outside;
     const filters: FilterDTO[] = [{ field: "sys:team", op: "has_any", values: [teamId] }];
-    const [name, { users, cut: rosterCut }, isWithheld] = await Promise.all([teamName(teamId), roster(filters), leaveNameWithheld()]);
+    const [team, { users, cut: rosterCut }, isWithheld] = await Promise.all([ifAllowed(() => hrisTeamsService.getById(teamId)), roster(filters), leaveNameWithheld()]);
     const byId = new Map(users.map((u) => [u.id, u]));
-    const absences: CompanyCalendarAbsence[] = [];
-    for (let i = 0; i < users.length; i += IDS_PER_CALL) {
-      const userIds = users.slice(i, i + IDS_PER_CALL).map((u) => u.id);
-      absences.push(...(await hrisCompanyCalendarService.absences({ from, to, userIds })));
-    }
-    absences.sort((a, b) => a.startDate.localeCompare(b.startDate));
+    const absences = await absencesOf(users, from, to);
 
-    const daily = Array.from({ length: days(from, to) }, (_, i) => {
-      const date = plus(from, i);
+    const daily = Array.from({ length: daysOf(from, to) }, (_, i) => {
+      const date = plusDays(from, i);
       const covering = absences.filter((a) => a.startDate <= date && date <= a.endDate);
       const away = new Set(covering.filter((a) => a.status === "APPROVED").map((a) => a.userId));
       const pending = new Set(covering.filter((a) => !away.has(a.userId)).map((a) => a.userId));
@@ -94,7 +65,8 @@ export const getTeamStaffing = {
     });
     return {
       teamId,
-      teamName: name,
+      // The roster may be the reader's to see where the team itself is not.
+      teamName: team === NOT_VISIBLE ? NOT_VISIBLE : team.name,
       members: users.length,
       rosterCut,
       days: daily,

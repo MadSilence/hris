@@ -42,13 +42,9 @@
     "label": "Ask noddo AI about this report",
     "placeholder": "Describe your report",
     "askForChange": "Ask for a change",
-    "you": "You",
     "drafted": "Drafted by AI — review before saving",
     "notConnected": "noddo AI isn’t connected yet. Pick the settings yourself — your text is kept.",
     "error": "We couldn’t get an answer. Your question is kept.",
-    "tryAgain": "Try again",
-    "undo": "Undo",
-    "openedFromChat": "Opened from Chat",
     "emptyTitle": "Your report shows up here",
     "emptyLine": "Describe it on the left."
   },

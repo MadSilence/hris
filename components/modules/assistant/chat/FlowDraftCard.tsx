@@ -5,12 +5,12 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useAutomation } from "@/components/modules/automations/hooks";
+import { createAutomationAction } from "@/components/modules/automations/actions/automationActions";
+import { useAutomation, useInvalidateAutomations } from "@/components/modules/automations/hooks";
 import { STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
 import { useAutomationWords } from "@/components/modules/automations/settings";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import type { AnswerBlock } from "../model/types";
-import { applyProposalAction, dismissProposalAction } from "../actions";
 import { DraftCard } from "./DraftCard";
 import { DraftMap } from "./DraftMap";
 
@@ -67,6 +67,7 @@ export const FlowDraftCard: React.FC<{
 }> = ({ block, onChange, onNavigate }) => {
   const t = useTranslations("assistant.flowCard");
   const router = useRouter();
+  const invalidate = useInvalidateAutomations();
   const [busy, setBusy] = React.useState(false);
   // Once opened, the flow is edited in its editor: the card shows what it is now, not what was drafted.
   const { data: live } = useAutomation(block.state === "opened" ? block.automationId ?? null : null);
@@ -81,22 +82,15 @@ export const FlowDraftCard: React.FC<{
   const open = async () => {
     if (block.automationId) return go(block.automationId);
     setBusy(true);
-    const result = await applyProposalAction(block.proposalId);
+    const result = await createAutomationAction({ name: block.name, definition: block.definition });
     setBusy(false);
-    const automationId = result.status === ActionStatus.SUCCESS ? result.data?.automationId : null;
-    if (!automationId) {
-      onChange({ ...block, state: "failed", failure: result.status === ActionStatus.SUCCESS ? undefined : (result.errorMessage ?? undefined) });
+    if (result.status !== ActionStatus.SUCCESS || !result.data) {
+      onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });
       return;
     }
-    onChange({ ...block, state: "opened", automationId });
-    go(automationId);
-  };
-
-  const dismiss = async () => {
-    setBusy(true);
-    await dismissProposalAction(block.proposalId);
-    setBusy(false);
-    onChange({ ...block, state: "dismissed" });
+    void invalidate();
+    onChange({ ...block, state: "opened", automationId: result.data.id, failure: undefined });
+    go(result.data.id);
   };
 
   if (block.state === "dismissed") {
@@ -110,7 +104,7 @@ export const FlowDraftCard: React.FC<{
       title={live?.name ?? block.name}
       opening={busy}
       failure={block.state === "failed" ? block.failure : undefined}
-      onDismiss={() => void dismiss()}
+      onDismiss={() => onChange({ ...block, state: "dismissed" })}
       onOpen={() => void open()}
       opened={opened ? { status: <OnLine automationId={opened} />, onOpen: () => go(opened) } : null}
     >

@@ -89,9 +89,9 @@ export const NewAutomationDialog: React.FC<{
         <AiPromptField
           value={prompt}
           onChange={setPrompt}
-          onSubmit={(value) => {
+          onSubmit={(value, files) => {
             onOpenChange(false);
-            ask(value);
+            ask(value, files);
           }}
           variant="dialog"
           autoFocus={!atTemplates}

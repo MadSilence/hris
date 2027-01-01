@@ -1,9 +1,7 @@
 import { hrisNotificationsService } from "@/api/modules/notifications/services";
-import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { displayName } from "@/models/user/personName";
-import { cut, LIST_LIMIT, NOT_VISIBLE, type Operation } from "../operation";
+import { cut, LIST_LIMIT, type Operation } from "../operation";
 import { requestView } from "./listTimeOffRequests";
-import { policyNames, taskTitle } from "./names";
+import { named, peopleNames, policyNames, taskTitle } from "./names";
 
 /** Everything the inbox's Waiting on you holds, so the count said here is the count on the screen. */
 export const listWaitingOnMe: Operation = {
@@ -16,14 +14,11 @@ export const listWaitingOnMe: Operation = {
   inputSchema: { type: "object", properties: {}, additionalProperties: false },
   handler: async () => {
     const [waiting, policy] = await Promise.all([hrisNotificationsService.waitingOnMe(), policyNames()]);
-    const ids = [...new Set(waiting.requests.slice(0, LIST_LIMIT).map((r) => r.userId))];
-    const people = new Map(
-      await Promise.all(ids.map(async (id) => [id, await hrisApiUsersService.getUser(id).then(displayName, () => NOT_VISIBLE)] as const)),
-    );
+    const person = await peopleNames(waiting.requests.slice(0, LIST_LIMIT).map((r) => r.userId));
     return {
       total: waiting.count,
-      timeOffRequests: cut(waiting.requests.map((r) => ({ ...requestView(r, policy), personName: people.get(r.userId) ?? NOT_VISIBLE }))),
-      tasks: cut(waiting.tasks.map((t) => ({ id: t.id, title: taskTitle(t), about: t.subject?.name ?? null, dueDate: t.dueDate }))),
+      timeOffRequests: cut(waiting.requests.map((r) => ({ ...requestView(r, policy), personName: person(r.userId) }))),
+      tasks: cut(waiting.tasks.map((t) => ({ id: t.id, title: taskTitle(t), about: named(t.subject), dueDate: t.dueDate }))),
       documentsToSign: cut(waiting.envelopes.map((e) => ({ title: e.title, sentBy: e.sentByName ?? null, dueOn: e.expiresAt, link: `/documents/sign/${e.id}` }))),
       pagesToAgree: cut(waiting.agreements.map((a) => ({ title: a.title, dueOn: a.dueOn, overdue: a.overdue, link: `/hub/handbook/${a.pageId}` }))),
       daysWithNoHours: waiting.hours?.days ?? [],

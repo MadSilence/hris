@@ -5,14 +5,13 @@ import { FlowDraftCard } from "./FlowDraftCard";
 
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-const apply = jest.fn();
-const dismiss = jest.fn();
-jest.mock("../actions", () => ({
-  applyProposalAction: (...args: unknown[]) => apply(...args),
-  dismissProposalAction: (...args: unknown[]) => dismiss(...args),
-}));
+const create = jest.fn();
+jest.mock("@/components/modules/automations/actions/automationActions", () => ({ createAutomationAction: (...args: unknown[]) => create(...args) }));
 const automation = jest.fn();
-jest.mock("@/components/modules/automations/hooks", () => ({ useAutomation: (id: string | null) => automation(id) }));
+jest.mock("@/components/modules/automations/hooks", () => ({
+  useAutomation: (id: string | null) => automation(id),
+  useInvalidateAutomations: () => jest.fn(),
+}));
 jest.mock("@/components/modules/automations/settings", () => ({
   useAutomationWords: () => ({
     triggerTitle: () => "Start date in 7 days",
@@ -24,7 +23,6 @@ type FlowBlock = Extract<AnswerBlock, { kind: "flowDraft" }>;
 const block = (patch: Partial<FlowBlock> = {}): FlowBlock => ({
   kind: "flowDraft",
   id: "b1",
-  proposalId: "p1",
   name: "Welcome new joiners",
   definition: {
     trigger: { type: "PERSON_HIRED" },
@@ -42,8 +40,7 @@ const block = (patch: Partial<FlowBlock> = {}): FlowBlock => ({
 describe("FlowDraftCard", () => {
   beforeEach(() => {
     push.mockReset();
-    apply.mockReset();
-    dismiss.mockReset();
+    create.mockReset();
     automation.mockReset().mockReturnValue({ data: undefined });
   });
 
@@ -58,15 +55,25 @@ describe("FlowDraftCard", () => {
   });
 
   it("Open in editor creates the flow and opens its editor on this chat", async () => {
-    apply.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { status: "APPLIED", sentTo: null, automationId: "a1" } });
+    create.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "a1" } });
     const onChange = jest.fn();
     render(<FlowDraftCard block={block()} onChange={onChange} />);
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: "Open in editor" }));
     });
-    expect(apply).toHaveBeenCalledWith("p1");
+    expect(create).toHaveBeenCalledWith({ name: "Welcome new joiners", definition: block().definition });
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ state: "opened", automationId: "a1" }));
     expect(push).toHaveBeenCalledWith("/automations/a1?chat=conv-1");
+  });
+
+  it("a card kept from before, with a proposal long expired, still opens from its own definition", async () => {
+    create.mockResolvedValue({ status: ActionStatus.SUCCESS, data: { id: "a2" } });
+    const onChange = jest.fn();
+    render(<FlowDraftCard block={{ ...block({ state: "failed", failure: "Too old" }), proposalId: "p1" } as FlowBlock} onChange={onChange} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Open in editor|Try again/ }));
+    });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ state: "opened", automationId: "a2" }));
   });
 
   it("once opened, shows the flow as it is now: its name and map, not the draft's", () => {

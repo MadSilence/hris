@@ -6,10 +6,11 @@ export { useAssistantAbsent, useAssistantShown } from "./state/useAssistantStatu
 export { AiPanel } from "./panel/AiPanel";
 export { AiEdgeTab } from "./panel/AiEdgeTab";
 export { AiField, AttachButton, MicButton, ContextChip, FileChip, useAiFieldState, useControlledAiFieldState, VoiceControls, type AiFieldSize } from "./field/AiField";
+export { EditorAiComposer, EditorAiWindow, type EditorAiWords } from "./editor/EditorAiWindow";
+export { useEditorAi, type EditorAi } from "./editor/useEditorAi";
 export { useVoice } from "./field/useVoice";
 export { ChatThread } from "./chat/ChatThread";
 export { EarlierLines } from "./chat/EarlierLines";
-export { AnswerActions } from "./chat/MessageViews";
 export { AgentDraftCard, KindMark } from "./chat/AgentDraftCard";
 export { useContextLabel, useIdeas, usePageName } from "./chat/contextWords";
 export { byNewest, titleFrom } from "./store/chatStore";

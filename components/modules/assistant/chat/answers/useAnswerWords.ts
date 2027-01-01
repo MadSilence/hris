@@ -3,10 +3,11 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { useShortDates, daysBetween, isoToday } from "@/lib/date";
+import { useNumberFormat } from "@/lib/figureFormat";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { labelOfChange } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
-import type { ChangeRow, DataBlock, Place, RowValue } from "../../model/blocks";
+import type { ChangeRow, DataBlock, FigureStyle, Place, RowValue, TableCell } from "../../model/blocks";
 
 type PageBlock = Extract<DataBlock, { kind: "page" }>;
 
@@ -22,10 +23,17 @@ export const useAnswerWords = () => {
   const tCommon = useTranslations("common");
   const tNav = useTranslations("navigation");
   const dates = useShortDates();
+  const format = useNumberFormat();
 
   return React.useMemo(() => {
     const value = (v: RowValue | null | undefined) =>
       !v ? "" : v.kind === "text" ? v.text : dates.range(v.start, v.end ?? v.start, { weekday: !v.end || v.end === v.start });
+    const figure = (n: number, { unit = "number", currency }: FigureStyle = {}) => format.value(n, unit, currency);
+    const cell = (c: TableCell, unit?: FigureStyle["unit"]): string => {
+      if (c === null) return "";
+      if (Array.isArray(c)) return c.map((a) => figure(a.amount, { unit: "money", currency: a.currency })).join(" · ");
+      return typeof c === "number" ? figure(c, { unit }) : c;
+    };
     const place = (p: Place) => (p.kind === "theirTimeOff" || p.kind === "rolePeople" ? t(`link.${p.kind}`, { name: p.name ?? "" }) : t(`link.${p.kind}`));
     const pageName = (p: PageBlock): string => (p.name ? p.name : p.page === "setting" && p.setting ? tNav(`settingsMenu.items.${p.setting}`) : t(`page.name.${p.page}`));
     /** The button that opens a page, where the answer has more to it than the page. */
@@ -57,7 +65,7 @@ export const useAnswerWords = () => {
           if (block.hidden) lines.push(t("person.private"));
           break;
         case "number":
-          for (const f of block.figures) lines.push(`${f.value} ${f.label}`);
+          for (const f of block.figures) lines.push(`${figure(f.value, f)} ${f.label}`);
           break;
         case "balance":
           for (const r of block.rows) lines.push(`${r.name}: ${formatDayAmount(r.left)} ${t("balance.daysLeft", { count: r.left })}`);
@@ -66,13 +74,14 @@ export const useAnswerWords = () => {
           break;
         case "table":
           lines.push(block.columns.map((c) => c.label).join("\t"));
-          for (const row of block.rows) lines.push(row.map((c) => c ?? "").join("\t"));
-          if (block.totals) lines.push([t("table.total"), ...block.totals.slice(1).map((c) => c ?? "")].join("\t"));
+          for (const row of block.rows) lines.push(row.map((c, i) => cell(c, block.columns[i]?.unit)).join("\t"));
+          if (block.totals) lines.push([t("table.total"), ...block.totals.slice(1).map((c, i) => cell(c, block.columns[i + 1]?.unit))].join("\t"));
           break;
         case "chart":
           lines.push(block.title);
-          for (const p of block.points) lines.push(`${p.label}: ${p.value}`);
-          if (block.other) lines.push(`${t("chart.other")}: ${block.other}`);
+          for (const p of block.points) lines.push(`${p.label}: ${figure(p.value, block)}`);
+          if (block.other) lines.push(`${t("chart.other")}: ${figure(block.other, block)}`);
+          if (block.groups) lines.push(t("table.showing", { shown: block.points.length, total: block.groups }));
           break;
         case "dates":
           for (const r of block.rows) lines.push(`${dates.range(r.date, r.endDate ?? r.date, { weekday: true })} · ${r.name}`);
@@ -109,8 +118,8 @@ export const useAnswerWords = () => {
       return lines.join("\n");
     };
 
-    return { t, dates, value, place, pageName, openPage, change, lateBy, hidden, days, plainOf };
-  }, [t, tCommon, tNav, dates]);
+    return { t, dates, value, figure, cell, place, pageName, openPage, change, lateBy, hidden, days, plainOf };
+  }, [t, tCommon, tNav, dates, format]);
 };
 
 export type AnswerWords = ReturnType<typeof useAnswerWords>;

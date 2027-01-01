@@ -58,9 +58,10 @@ import type {
   TriggerSpec,
 } from "@/models/automations";
 import { AutomationCanvas, type CanvasInsets, type WindowSpan } from "./canvas/AutomationCanvas";
-import { AiComposer, AiWindow } from "./ai/AiWindow";
-import { noddoAiDraft, type AiTurn } from "./ai/noddoAiDraft";
-import { useChatEcho } from "@/components/modules/assistant";
+import { changedSteps } from "./ai/changedSteps";
+import { draftInEditorAction } from "./ai/noddoAiActions";
+import type { Draft } from "@/api/modules/assistant/drafting";
+import { EditorAiComposer, EditorAiWindow, useEditorAi } from "@/components/modules/assistant";
 import { RunsGoingDialog } from "./dialogs/RunsGoingDialog";
 import { TurnOnDialog, type WaitingKind } from "./dialogs/TurnOnDialog";
 import { CanvasBanner } from "./frame/CanvasBanner";
@@ -228,6 +229,28 @@ export const AutomationEditor: React.FC<{
       }),
     [],
   );
+
+  /** Undo stands while the definition is still what the act left: the first change after it takes the offer back. */
+  const undoOffer = React.useRef<{ toast: string | number; after: AutomationDefinition } | null>(null);
+  const offerUndo = React.useCallback(
+    (message: string, before: AutomationDefinition, after: AutomationDefinition) => {
+      if (undoOffer.current) toast.dismiss(undoOffer.current.toast);
+      const shown = showUndoToast({
+        message,
+        onUndo: () => {
+          if (sameDefinition(draftRef.current.definition, after)) setDefinition(before);
+        },
+      });
+      undoOffer.current = { toast: shown, after };
+    },
+    [setDefinition],
+  );
+  React.useEffect(() => {
+    const offer = undoOffer.current;
+    if (!offer || sameDefinition(definition, offer.after)) return;
+    undoOffer.current = null;
+    toast.dismiss(offer.toast);
+  }, [definition]);
 
   const [persisted, setPersistedState] = React.useState<EditorDraft>(initial.persisted);
   // Read by saves that run after a render: the latest of each, not the one the closure saw.
@@ -443,15 +466,16 @@ export const AutomationEditor: React.FC<{
   const remove = React.useCallback(
     (stepId: string) => {
       const before = definition;
+      const after = removeStep(before, stepId);
       const step = findStep(before, stepId);
-      setDefinition(removeStep(before, stepId));
+      setDefinition(after);
       setSelection((s) => (s?.kind === "step" && s.id === stepId ? null : s));
       setMenuOpen(false);
       if (step) setAnnouncement(t("canvas.removed", { title: titleOf(step) }));
       // A change inside the editor, saved by itself and as easily put back: Undo, no confirm.
-      showUndoToast({ message: t("settings.removed"), onUndo: () => setDefinition(before) });
+      offerUndo(t("settings.removed"), before, after);
     },
-    [definition, setDefinition, t, titleOf],
+    [definition, setDefinition, offerUndo, t, titleOf],
   );
   const duplicate = (stepId: string) => {
     const copyId = newStepId(definition, baseline.definition);
@@ -781,7 +805,7 @@ export const AutomationEditor: React.FC<{
       setDraft((d) => ({ ...d, definition: live }));
       setPersisted({ ...persistedRef.current, definition: live });
       setProblemsFor(null);
-      showUndoToast({ message: t("toasts.changesDiscarded"), onUndo: () => setDefinition(before) });
+      offerUndo(t("toasts.changesDiscarded"), before, live);
     } catch (error) {
       showError(error);
     } finally {
@@ -927,54 +951,20 @@ export const AutomationEditor: React.FC<{
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guard.pendingHref]);
 
-  // ── noddo AI (answered, never drafted) ──────────────────────────────────────────────
-  const [aiValue, setAiValue] = React.useState(initial.aiPrompt ?? "");
-  const [aiTurns, setAiTurns] = React.useState<AiTurn[]>([]);
-  const [aiBusy, setAiBusy] = React.useState(false);
-  const aiUndo = React.useRef(new Map<number, AutomationDefinition>());
-  const aiConversation = React.useRef({ id: initial.fromChat ?? null });
-  const chat = useChatEcho(initial.fromChat);
-  const askAi = React.useCallback(
-    async (prompt: string) => {
-      const turnId = Date.now();
-      setAiTurns((turns) => [...turns, { id: turnId, prompt, reply: null }]);
-      setAiValue("");
-      setAiBusy(true);
-      try {
-        const before = draftRef.current.definition;
-        const reply = await noddoAiDraft(prompt, before, aiConversation.current);
-        // A reply that changes no step leaves the draft as it was: nothing to save, nothing to undo.
-        if ((reply.kind === "draft" || reply.kind === "cantDo") && reply.changedSteps > 0) {
-          aiUndo.current.set(turnId, before);
-          setDefinition(reply.definition);
-        }
-        setAiTurns((turns) =>
-          turns.map((turn) => (turn.id === turnId ? { ...turn, reply } : turn)),
-        );
-        if (reply.kind === "draft" || reply.kind === "cantDo") chat.echo(prompt, reply.message);
-      } catch {
-        setAiTurns((turns) =>
-          turns.map((turn) => (turn.id === turnId ? { ...turn, reply: { kind: "error" } } : turn)),
-        );
-      } finally {
-        setAiBusy(false);
-      }
+  // ── noddo AI: a draft lands on the canvas at once ────────────────────────────────────────
+  const ai = useEditorAi<Draft, AutomationDefinition>({
+    state: definition,
+    same: sameDefinition,
+    put: setDefinition,
+    request: draftInEditorAction,
+    landed: ({ definition: next }, before) => {
+      // A reply that changes no step leaves the draft as it was: nothing to save, nothing to undo.
+      const count = changedSteps(before, next);
+      return count > 0 ? { state: next, changed: t("ai.changed", { count }) } : null;
     },
-    [setDefinition, chat],
-  );
-  const undoAi = (turnId: number) => {
-    const before = aiUndo.current.get(turnId);
-    if (before) setDefinition(before);
-    setAiTurns((turns) =>
-      turns.map((turn) => (turn.id === turnId ? { ...turn, undone: true } : turn)),
-    );
-  };
-  const askedOnLoad = React.useRef(false);
-  React.useEffect(() => {
-    if (!initial.aiPrompt || askedOnLoad.current) return;
-    askedOnLoad.current = true;
-    void askAi(initial.aiPrompt);
-  }, [initial.aiPrompt, askAi]);
+    fromChat: initial.fromChat,
+    firstPrompt: initial.aiPrompt,
+  });
 
   // ── read mode hides what cannot be used there ────────────────────────────────────────────
   React.useEffect(() => {
@@ -1059,15 +1049,14 @@ export const AutomationEditor: React.FC<{
             width={400}
             onClose={() => setTool(null)}
             footer={
-              <AiComposer
-                value={aiValue}
-                busy={aiBusy}
-                onChange={setAiValue}
-                onSubmit={(p) => void askAi(p)}
-              />
+              <EditorAiComposer ai={ai} label={t("ai.composerLabel")} placeholder={t("ai.composerPlaceholder")} />
             }
           >
-            <AiWindow turns={aiTurns} fromChat={Boolean(initial.fromChat)} earlier={chat.earlier} onSubmit={(p) => void askAi(p)} onUndo={undoAi} />
+            <EditorAiWindow
+              ai={ai}
+              words={{ notConnected: t("ai.notConnected"), error: t("ai.error"), drafted: t("ai.draftedLabel") }}
+              start={<p className="text-body text-tertiary">{t("ai.intro")}</p>}
+            />
           </ToolWindowFrame>
         );
       case "add":

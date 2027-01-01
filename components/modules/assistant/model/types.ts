@@ -7,7 +7,7 @@
 import type { DataBlock } from "./blocks";
 import type { ProposalChange, ProposalEdit, ProposalNote, ProposalRefusal } from "@/api/modules/proposals/dto";
 import type { Words } from "@/models/proposals/proposalWords";
-import type { AutomationDefinition } from "@/models/automations";
+import type { FlowDraftCard } from "@/api/modules/operations/propose/draftAutomation";
 import type { DocumentDraftCard } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import type { FormDraftCard } from "@/api/modules/operations/propose/draftForm";
 import type { HubDraftCard } from "@/api/modules/operations/propose/draftHub";
@@ -63,6 +63,9 @@ export type AgentDraft = {
 
 export type AgentChannel = "inbox" | "email" | "chat";
 
+/** A flow drafted in the chat: its name, trigger and steps. */
+export type FlowDraft = FlowDraftCard;
+
 /** A form drafted in the chat: its name, category and questions, each with its id already. */
 export type FormDraft = FormDraftCard;
 
@@ -106,6 +109,8 @@ export type AnswerBlock =
       state: "draft" | "applied" | "dismissed" | "failed";
       /** A change the server holds as a proposal: Apply applies it there, as the person. */
       proposalId?: string;
+      /** Until when the server holds it; a card from before this was sent is past it. */
+      expiresAt?: string;
       /** The sentence of a failed apply, from the error catalogue. */
       failure?: string;
       /** The card's own title and warnings, as the proposal described them. */
@@ -150,9 +155,8 @@ export type AnswerBlock =
   | {
       kind: "flowDraft";
       id: string;
-      proposalId: string;
       name: string;
-      definition: AutomationDefinition;
+      definition: FlowDraft["definition"];
       /** `opened`: created and opened in its editor; whether it is on is read from the flow itself. */
       state: "draft" | "dismissed" | "opened" | "failed";
       /** The chat it was drafted in, which the editor's noddo AI goes on with. */

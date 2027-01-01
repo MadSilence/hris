@@ -3,8 +3,10 @@ import { hrisApiReportsService } from "@/api/modules/reports/services";
 import { UnauthorizedError } from "@/components/clients/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
 import type {
+  ReportAmount,
   ReportBucket,
   ReportDataset,
+  ReportDateRef,
   ReportDefinition,
   ReportMeasureValue,
   ReportResult,
@@ -18,6 +20,8 @@ import { NOT_VISIBLE, type Operation, type PropertySchema } from "../operation";
 import {
   MEASURE_SCHEMA,
   POPULATION_SCHEMA,
+  DATE_REF_WORDS,
+  parseDateRef,
   toMeasure,
   toPopulation,
   unreadableFilter,
@@ -48,13 +52,26 @@ export type ReportArgs = PopulationArgs & {
 
 const invalid = (message: string) => ({ error: { code: "INVALID_ARGUMENTS", message } });
 
+const DATES = ["asOf", "from", "to", "compareTo"] as const;
+
+/** How a change to an open report says its comparison goes. */
+export const NO_COMPARISON = "NONE";
+
 const timeOf = (args: ReportArgs): ReportTime | string => {
   const range = args.from !== undefined || args.to !== undefined;
   if (range && args.asOf) return "Give a date or a range, not both.";
   if (range && (!args.from || !args.to)) return "A range needs both from and to.";
-  const compareTo = args.compareTo ? { date: args.compareTo } : null;
-  if (range) return { mode: "RANGE", range: { from: { date: args.from }, to: { date: args.to }, step: args.step ?? null }, compareTo };
-  if (args.asOf) return { mode: "AS_OF", asOf: { date: args.asOf }, compareTo };
+  const read: Partial<Record<(typeof DATES)[number], ReportDateRef>> = {};
+  for (const key of DATES) {
+    const text = args[key];
+    if (!text || (key === "compareTo" && text === NO_COMPARISON)) continue;
+    const ref = parseDateRef(text);
+    if (!ref) return `The date "${text}" cannot be read. Give ${DATE_REF_WORDS}`;
+    read[key] = ref;
+  }
+  const compareTo = read.compareTo ?? null;
+  if (range) return { mode: "RANGE", range: { from: read.from, to: read.to, step: args.step ?? null }, compareTo };
+  if (read.asOf) return { mode: "AS_OF", asOf: read.asOf, compareTo };
   return { mode: "LIVE", compareTo };
 };
 
@@ -69,6 +86,24 @@ const rowView = (row: ReportRow) => ({
   ...(row.compare ? { compare: values(row, row.compare) } : {}),
   people: row.people ?? null,
 });
+
+/**
+ * What the groups cut from the answer add up to, for each measure that adds up: null when one of them is hidden or was
+ * already past the report's own limit, since the sum would then be short.
+ */
+const cutSums = (result: ReportResult, cut: ReportRow[]): Record<string, ReportMeasureValue> =>
+  Object.fromEntries(
+    result.columns
+      .filter((c) => c.kind === "MEASURE" && c.additive)
+      .map(({ key }) => {
+        if (result.groupsNotShown || cut.some((row) => row.suppressed?.includes(key))) return [key, null];
+        const amounts = cut.flatMap<ReportAmount>((row) => (Array.isArray(row.values?.[key]) ? row.values[key] : []));
+        if (amounts.length === 0) return [key, cut.reduce((sum, row) => sum + (typeof row.values?.[key] === "number" ? row.values[key] : 0), 0)];
+        const byCurrency = new Map<string, number>();
+        for (const a of amounts) byCurrency.set(a.currency, (byCurrency.get(a.currency) ?? 0) + a.amount);
+        return [key, [...byCurrency].map(([currency, amount]) => ({ currency, amount }))];
+      }),
+  );
 
 /**
  * The result cut to {@link CELL_LIMIT} cells, with everything the report says about itself — who it could not count,
@@ -86,12 +121,13 @@ export const reportView = (result: ReportResult) => {
     from: result.from ?? null,
     to: result.to ?? null,
     compareTo: result.compareTo ?? null,
-    columns: result.columns.map((c) => ({ key: c.key, label: c.label, kind: c.kind, percent: c.percent ?? false })),
+    columns: result.columns.map((c) => ({ key: c.key, label: c.label, kind: c.kind, percent: c.percent ?? false, additive: c.additive ?? false })),
     rows: shown.map(rowView),
     totalRows,
     totalColumns: result.columns.length,
     truncated: shown.length < totalRows,
     groupsNotShown: result.groupsNotShown ?? 0,
+    cutSums: shown.length < totalRows ? cutSums(result, result.rows.slice(shown.length)) : null,
     totals: result.totals ? rowView(result.totals) : null,
     people: result.total ?? null,
     narrowedBy: result.narrowedBy ?? [],
@@ -118,11 +154,11 @@ export const REPORT_PROPERTIES: Record<string, PropertySchema> = {
       additionalProperties: false,
     },
   },
-  asOf: { type: "string", format: "date", description: "Run on this past date instead of today." },
-  from: { type: "string", format: "date" },
-  to: { type: "string", format: "date" },
+  asOf: { type: "string", maxLength: 40, description: `Run on this past date instead of today: ${DATE_REF_WORDS}` },
+  from: { type: "string", maxLength: 40, description: "The first day of a range, written as asOf is." },
+  to: { type: "string", maxLength: 40, description: "Its last day, written as asOf is." },
   step: { type: "string", enum: STEPS },
-  compareTo: { type: "string", format: "date", description: "A second date shown beside each figure." },
+  compareTo: { type: "string", maxLength: 40, description: "A second date shown beside each figure, written as asOf is." },
 };
 
 /** The definition these arguments compose, or the sentence that says why they compose none. */
