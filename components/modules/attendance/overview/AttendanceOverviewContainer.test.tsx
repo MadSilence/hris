@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import type { AttendanceReportPage, AttendanceReportRow } from "@/models/attendance";
 import { partialMock } from "@/test/types";
 import { AttendanceOverviewContainer } from "./AttendanceOverviewContainer";
@@ -8,20 +9,27 @@ const mockHold = jest.fn();
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (...args: unknown[]) => mockHold(...args) }));
 const idle = { mutate: jest.fn(), isPending: false };
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }));
+let mockGroup: string | null = null;
+let mockFields: object[] = [];
+const mockAsked = jest.fn();
 jest.mock("./useAttendanceView", () => ({
+  ...jest.requireActual("./useAttendanceView"),
   useAttendanceView: () => ({
-    view: { tab: "missing", date: null, query: "", filters: [], group: "none", view: null, search: "" },
+    view: { tab: "missing", date: null, query: "", filters: [], group: mockGroup, view: null, search: "" },
     setTab: jest.fn(), setDate: jest.fn(), setQuery: jest.fn(), setFilters: jest.fn(), setGroup: jest.fn(), apply: jest.fn(),
   }),
 }));
-jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => ({ data: mockFields, isLoading: false }) }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: { id: "c1" } }) }));
 jest.mock("@/components/modules/attendance/hooks", () => ({
   usePayPeriod: () => ({
     data: { from: "2026-12-01", to: "2026-12-03", previousFrom: "2026-11-01", nextFrom: "2027-01-01", today: "2026-12-03" }, error: null,
   }),
-  useAttendanceReport: () => mockReport,
+  useAttendanceReport: (question: object) => {
+    mockAsked(question);
+    return mockReport;
+  },
   useAttendanceViews: () => ({ data: [] }),
   useAttendanceViewMutations: () => ({ create: idle, update: idle, remove: idle, reorder: idle }),
   useInvalidateAttendance: () => jest.fn(),
@@ -46,6 +54,34 @@ const firstPage = partialMock<AttendanceReportPage>({ items: [], nextCursor: "ne
 const report = (over: object) => ({
   data: { pages: [firstPage] }, error: null, isLoading: false, hasNextPage: true, isFetchNextPageError: false, refetch: jest.fn(),
   fetchNextPage: jest.fn(), ...over,
+});
+
+describe("the Group menu", () => {
+  const readable = (id: string) => ({ id, viewScopes: ["COMPANY"] });
+  afterEach(() => {
+    mockGroup = null;
+    mockFields = [];
+  });
+
+  it("offers what the reader may see of everybody, and never the office", async () => {
+    mockFields = [readable("sys:department"), readable("sys:office"), { id: "sys:team", viewScopes: ["SELF"] }];
+    mockReport = report({});
+    render(<AttendanceOverviewContainer />);
+    await userEvent.click(screen.getByRole("button", { name: "Group" }));
+    const options = screen.getAllByRole("menuitemradio").map((option) => option.textContent);
+    expect(options).toEqual(["None", "Department"]);
+  });
+
+  it("shows everybody ungrouped when a link names a grouping the reader may not use", () => {
+    mockGroup = "TEAM";
+    mockFields = [readable("sys:department")];
+    mockReport = report({});
+    render(<AttendanceOverviewContainer />);
+    expect(mockAsked).toHaveBeenLastCalledWith(expect.objectContaining({ groupBy: null }));
+    mockGroup = "DEPARTMENT";
+    render(<AttendanceOverviewContainer />);
+    expect(mockAsked).toHaveBeenLastCalledWith(expect.objectContaining({ groupBy: "DEPARTMENT" }));
+  });
 });
 
 it("counts who is missing hours, not everyone, while the other tab's rows are still shown", () => {

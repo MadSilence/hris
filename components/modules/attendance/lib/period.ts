@@ -1,4 +1,13 @@
+import type { AttendancePayPeriod } from "@/models/attendance";
+
 /** Times of day are `HH:mm` and durations minutes — plain strings and numbers, so no timezone can move a day. */
+
+/** A pay period as the log and the report are asked for it: hours are expected up to today only while it is running. */
+export const payWindowOf = ({ from, to, today }: Pick<AttendancePayPeriod, "from" | "to" | "today">) => ({
+  from,
+  to,
+  expectedUntil: today >= from && today <= to ? today : null,
+});
 
 /** `"09:30"` → `570`. Anything that is not `HH:mm` within a day is `null`. */
 export const minutesOfDay = (value: string): number | null => {

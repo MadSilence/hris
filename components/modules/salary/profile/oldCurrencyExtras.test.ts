@@ -1,5 +1,5 @@
 import type { SalaryExtraDTO } from "@/models/salary";
-import { dayBefore, endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
+import { endBefore, extrasInOtherCurrencyOn } from "./oldCurrencyExtras";
 
 const extra = (over: Partial<SalaryExtraDTO>): SalaryExtraDTO => ({
   id: over.name ?? "x",
@@ -37,7 +37,6 @@ describe("the extras in the way of a new currency", () => {
   });
 
   it("ends a running one the day before, and removes one that would only start on the date or later", () => {
-    expect(dayBefore("2027-03-01")).toBe("2027-02-28");
     const ended = endBefore(extra({ name: "Lunch" }), move);
     expect(ended).toEqual({ kind: "end", write: expect.objectContaining({ until: "2027-03-31", version: 3, currency: "EUR" }) });
     expect(endBefore(extra({ name: "Later", from: "2027-05-01" }), move)).toEqual({ kind: "remove" });

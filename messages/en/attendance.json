@@ -195,12 +195,6 @@
   "share": {
     "keeps": "The link opens the page as you see it now:"
   },
-  "group": {
-    "label": "Group",
-    "none": "No grouping",
-    "team": "Team",
-    "department": "Department"
-  },
   "legend": {
     "logged": "Logged",
     "overtime": "Overtime",

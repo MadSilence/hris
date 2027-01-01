@@ -1,6 +1,5 @@
-import { dateToISO, isoToDate } from "@/lib/date";
+import { addDays } from "@/lib/date";
 import type { SalaryExtraDTO, SalaryExtraWrite } from "@/models/salary";
-
 
 /**
  * The amount extras the server refuses a new currency over: in another currency, and still paid on or after the
@@ -16,12 +15,6 @@ export const percentagesOn = (extras: SalaryExtraDTO[], date: string): SalaryExt
 
 const paidOn = (e: SalaryExtraDTO, date: string): boolean =>
   e.frequency === "ONCE" ? e.from >= date : e.until === null || e.until >= date;
-
-export const dayBefore = (iso: string): string => {
-  const d = isoToDate(iso);
-  d.setDate(d.getDate() - 1);
-  return dateToISO(d);
-};
 
 /**
  * How an extra is taken out of the way: a recurring one that started before the date ends the day before it; one that
@@ -40,7 +33,7 @@ export const endBefore = (extra: SalaryExtraDTO, date: string): { kind: "end"; w
           percent: extra.percent,
           percentOf: extra.percentOf,
           from: extra.from,
-          until: dayBefore(date),
+          until: addDays(date, -1),
           version: extra.version,
         },
       }

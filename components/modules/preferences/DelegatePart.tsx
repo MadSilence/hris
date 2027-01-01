@@ -18,7 +18,7 @@ import type { DelegationsDTO } from "@/api/modules/delegations/dto";
 import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { useShortDates } from "@/lib/date";
 import { PreferenceRow, PreferencesPart, useSaveFailed, useSaveSetting, useSavedMark } from "./sheet";
-import { initialsOf } from "@/models/user/personName";
+import { displayName, initialsOf } from "@/models/user/personName";
 
 /**
  * Who decides for this person while they are on leave: one person for every leave, their line manager until they
@@ -40,7 +40,7 @@ export const DelegatePart: React.FC<{ settings: UserSettingsDTO }> = ({ settings
   const choose = async (user: PickedUser | null) => {
     const before = data;
     if (before && user) {
-      const name = [user.preferredName || user.firstName, user.lastName].filter(Boolean).join(" ") || null;
+      const name = displayName(user) || null;
       queryClient.setQueryData<DelegationsDTO>(DELEGATIONS_QK, { ...before, delegate: { id: user.id, name }, delegateLeft: null });
     }
     const result = await chooseDelegateAction(user?.id ?? null);

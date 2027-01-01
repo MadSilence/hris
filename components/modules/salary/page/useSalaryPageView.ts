@@ -1,5 +1,6 @@
 "use client";
 
+import { isCalendarDay } from "@/lib/date";
 import { readFilters } from "@/lib/filtersInAddress";
 import { useMemo } from "react";
 import { useUrlState } from "@/components/utils/useUrlState/useUrlState";
@@ -25,7 +26,7 @@ export const salaryViewFromParams = (params: URLSearchParams): SalaryPageView =>
   const currency = params.get("currency");
   return {
     tab: params.get("tab") === "salaries" ? "SALARIES" : "PAY_PERIOD",
-    period: period && /^\d{4}-\d{2}-\d{2}$/.test(period) ? period : null,
+    period: period && isCalendarDay(period) ? period : null,
     query: params.get("q") ?? "",
     filters: readFilters(params.get("filters")),
     currency: currency && /^[A-Z]{3}$/.test(currency) ? currency : null,

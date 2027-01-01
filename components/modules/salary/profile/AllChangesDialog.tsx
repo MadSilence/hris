@@ -3,13 +3,12 @@
 import { PersonName } from "@/components/ui/PersonName";
 import { useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Delete02Icon, MoreHorizontalIcon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
+import { MoreHorizontalIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/desact/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription } from "@/components/desact/dialog";
@@ -24,7 +23,8 @@ import type { SalaryChangeItemDTO, SalaryScheduledDTO } from "@/models/salary";
 import { useMoney } from "../hideAmounts";
 import { SalaryDialogHeader } from "../components/SalaryDialogHeader";
 import { YearPills } from "../components/YearPills";
-import { TrendArrow } from "../components/TrendArrow";
+import { ChangeChip } from "../components/ChangeChip";
+import { ScheduledMenuItems } from "../components/ScheduledMenuItems";
 import { useSalaryChanges } from "../hooks/useSalaryQueries";
 
 /**
@@ -137,9 +137,8 @@ function ChangeRow({
   menu: ReactNode;
 }) {
   const t = useTranslations("salary");
-  const { salary, percent } = useMoney();
+  const { salary } = useMoney();
   const why = item.reason ? t(`change.reason.${item.reason}`) : t("changes.start");
-  const showPercent = item.percent !== null && (item.kind === "RAISE" || item.kind === "CUT");
   return (
     <div
       className={cn(
@@ -150,16 +149,7 @@ function ChangeRow({
       <span className="text-body text-secondary">{formatDate(item.effectiveFrom)}</span>
       <span className="flex items-center gap-2">
         <span className="text-body font-semibold text-primary tabular-nums">{salary(item)}</span>
-        {showPercent && item.percent !== null ? (
-          <span className="inline-flex h-5.5 items-center gap-1 rounded-pill bg-card px-1.5 text-hint font-semibold text-accent-text ring-1 ring-accent-ring">
-            <TrendArrow up={item.percent >= 0} />
-            {percent(item.percent)}
-          </span>
-        ) : item.kind === "NEW_CURRENCY" ? (
-          <span className="inline-flex h-5.5 items-center rounded-pill bg-card px-1.5 text-hint font-semibold text-accent-text ring-1 ring-accent-ring">
-            {t("panel.newCurrency")}
-          </span>
-        ) : null}
+        <ChangeChip kind={item.kind} percent={item.percent} look="row" />
       </span>
       <span className="flex min-w-0 flex-col gap-1">
         <span className="flex items-center gap-2">
@@ -199,14 +189,7 @@ function ScheduledMenu({ onEdit, onCancel }: { onEdit: () => void; onCancel: () 
         <Icon icon={MoreHorizontalIcon} size="sm" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={4}>
-        <DropdownMenuItem onSelect={onEdit}>
-          <Icon icon={PencilEdit02Icon} size="sm" />
-          {t("panel.editScheduled")}
-        </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onSelect={onCancel}>
-          <Icon icon={Delete02Icon} size="sm" />
-          {t("panel.cancelScheduled")}
-        </DropdownMenuItem>
+        <ScheduledMenuItems onEdit={onEdit} onCancel={onCancel} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

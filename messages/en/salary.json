@@ -219,6 +219,7 @@
     "enterName": "Enter a name",
     "enterAmount": "Enter an amount above zero, with at most two decimals",
     "enterPercent": "Enter a percentage above zero, with at most two decimals",
+    "percentNeedsMonthly": "A percentage is worked out from a monthly salary, and there is none on this date. Use an amount instead.",
     "pickDate": "Pick a date"
   },
   "currency": {

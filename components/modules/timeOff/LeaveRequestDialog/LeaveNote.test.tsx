@@ -2,6 +2,8 @@ import { render, screen } from "@testing-library/react";
 import type { TimeOffNoteDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveNote } from "./LeaveNote";
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2026-12-02" }));
+
 const note: TimeOffNoteDTO = {
   state: "WAITING", fromDay: 3, askedOn: "2026-12-02", taskId: "t1", uploadedAt: null, documentId: null, documentName: null,
 };

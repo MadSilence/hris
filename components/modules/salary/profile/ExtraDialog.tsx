@@ -29,6 +29,9 @@ import { ActionError } from "@/lib/errors/ActionError";
 
 export const FREQUENCIES: ExtraFrequency[] = ["MONTH", "QUARTER", "YEAR", "ONCE"];
 
+/** What a percentage is a share of. */
+export const PERCENT_OF: ExtraPercentOf[] = ["YEARLY", "MONTHLY"];
+
 /** Payments in a year by how often: a once-only extra is shown as itself, not as a year. */
 export const PAYMENTS_A_YEAR: Record<ExtraFrequency, number> = { MONTH: 12, QUARTER: 4, YEAR: 1, ONCE: 1 };
 
@@ -60,8 +63,8 @@ type Props = {
 /**
  * Add a bonus or allowance, and its Edit: what, how often, an amount or a percentage, from, until, with the yearly sum
  * live under it. An amount is paid in the salary's currency — the field offers no other, and the server takes the
- * salary's in force on the extra's start (SAL00020 refuses any other). A percentage needs a monthly salary
- * (SAL00016), so it is offered only then.
+ * salary's in force on the extra's start (SAL00020 refuses any other). A percentage needs a monthly salary on the day
+ * the extra starts, or today for one that has begun (SAL00016), so it is offered only then.
  */
 export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, current, history, defaultCurrency }: Props) {
   const t = useTranslations("salary");
@@ -71,7 +74,6 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   const ids = { name: useId(), detail: useId(), amount: useId(), from: useId(), until: useId(), amountFrom: useId() };
   const create = useCreateSalaryExtra(userId);
   const update = useUpdateSalaryExtra(userId);
-  const percentAllowed = current?.basis === "MONTH";
 
   const initial = useMemo(
     () => ({
@@ -103,6 +105,9 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
 
   const set = <K extends keyof typeof form>(key: K, value: (typeof form)[K]) => setForm((f) => ({ ...f, [key]: value }));
   const currency = salaryOn({ current, history }, form.from || today)?.currency ?? defaultCurrency;
+  // What a percentage is worked out from: the salary on the extra's first day ahead, or today's.
+  const shareOf = salaryOn({ current, history }, form.from > today ? form.from : today);
+  const percentAllowed = shareOf?.basis === "MONTH";
   const amount = parseAmount(form.amount);
   const percent = parsePercent(form.percent);
   const once = form.frequency === "ONCE";
@@ -111,6 +116,10 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     && (form.usePercent
       ? percent !== extra.percent || form.percentOf !== extra.percentOf
       : amount !== extra.amount);
+  // An extra that keeps its pay is saved whatever the salary became since: only its words or its end change.
+  const samePercent = extra !== null && extra.percent !== null && percent === extra.percent && form.percentOf === extra.percentOf
+    && form.frequency === extra.frequency && form.from === extra.from;
+  const percentRefused = form.usePercent && !percentAllowed && !samePercent;
   const dirty = JSON.stringify(form) !== JSON.stringify(initial);
   const busy = create.isPending || update.isPending;
 
@@ -118,7 +127,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     name: tried && !form.name.trim() ? t("extra.enterName") : fieldErrors.name,
     detail: fieldErrors.detail,
     amount: form.usePercent ? undefined : tried && (amount === null || !currency) ? t("extra.enterAmount") : fieldErrors.amount ?? fieldErrors.currency,
-    percent: form.usePercent ? (tried && percent === null ? t("extra.enterPercent") : fieldErrors.percent) : undefined,
+    percent: form.usePercent ? (percentRefused ? t("extra.percentNeedsMonthly") : tried && percent === null ? t("extra.enterPercent") : fieldErrors.percent) : undefined,
     from: tried && !form.from ? t("extra.pickDate") : fieldErrors.from,
     until: fieldErrors.until,
     amountFrom: tried && newAmount && !form.amountFrom ? t("extra.pickDate") : fieldErrors.amountFrom,
@@ -129,11 +138,10 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
   const month = paidFrom ? new Intl.DateTimeFormat(language, { month: "long" }).format(isoToDate(paidFrom)) : "";
   const hint = (() => {
     if (form.usePercent) {
-      const salary = salaryOn({ current, history }, form.from > today ? form.from : today);
-      if (percent === null || salary?.basis !== "MONTH") return null;
-      const payment = percentPayment(percent, form.percentOf, salary.amount);
+      if (percent === null || shareOf?.basis !== "MONTH") return null;
+      const payment = percentPayment(percent, form.percentOf, shareOf.amount);
       const sum = once ? payment : payment * PAYMENTS_A_YEAR[form.frequency];
-      return t("extra.hintPercent", { amount: money({ amount: sum, currency: salary.currency }), name: firstName });
+      return t("extra.hintPercent", { amount: money({ amount: sum, currency: shareOf.currency }), name: firstName });
     }
     if (amount === null || !currency) return null;
     if (once) return t("extra.hintOnce", { amount: money({ amount, currency }, { cents: true }), name: firstName, month });
@@ -153,7 +161,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
     setServerError(null);
     setFieldErrors({});
     if (!form.name.trim() || !form.from || (newAmount && !form.amountFrom)) return;
-    if (form.usePercent ? percent === null : amount === null || !currency) return;
+    if (form.usePercent ? percent === null || percentRefused : amount === null || !currency) return;
     const body = {
       name: form.name.trim(),
       detail: form.detail.trim() || null,
@@ -254,7 +262,7 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
                   <ChoiceMenu<ExtraPercentOf>
                     label={t("extra.percentOf")}
                     align="end"
-                    options={(["YEARLY", "MONTHLY"] as ExtraPercentOf[]).map((o) => ({ value: o, label: t(`extra.base.${o}`) }))}
+                    options={PERCENT_OF.map((o) => ({ value: o, label: t(`extra.base.${o}`) }))}
                     value={form.percentOf}
                     onChange={(v) => set("percentOf", v)}
                     trigger={
@@ -276,11 +284,9 @@ export function ExtraDialog({ open, onOpenChange, userId, firstName, extra, curr
                 />
               )}
               <FieldError>{errors.amount ?? errors.percent}</FieldError>
-              {percentAllowed
-                ? form.usePercent
-                  ? switchLink(t("extra.useAmount"), false)
-                  : switchLink(t("extra.usePercent"), true)
-                : null}
+              {form.usePercent
+                ? switchLink(t("extra.useAmount"), false)
+                : percentAllowed ? switchLink(t("extra.usePercent"), true) : null}
             </div>
             <div className="flex min-w-0 flex-col gap-1.5">
               <RequiredLabel htmlFor={ids.from} required>{t("extra.from")}</RequiredLabel>

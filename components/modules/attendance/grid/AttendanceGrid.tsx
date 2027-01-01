@@ -9,6 +9,7 @@ import { Button } from "@/components/desact/button";
 import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { GroupBandLabel } from "@/components/ui/Grouping";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
+import { displayName } from "@/models/user/personName";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { formatMinutes, type AttendanceLogDay, type AttendanceReportRow } from "@/models/attendance";
@@ -101,8 +102,7 @@ const Row = memo<{
 }>(function Row({ row, today, column, totalW, variant, onOpen, onLogDay, onRemind, reminding, refreshing }) {
   const t = useTranslations("attendance");
   const dates = useShortDates();
-  const name = [row.person.preferredName || row.person.firstName, row.person.lastName].filter(Boolean).join(" ")
-    || row.person.email || "";
+  const name = displayName(row.person) || row.person.email || "";
   const weeks = weeksOf(row.days ?? [], today);
   const missingLabel = (week: WeekCells) =>
     week.hasMissing ? (

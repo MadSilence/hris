@@ -7,6 +7,8 @@ import { ArrowRight01Icon, Calendar03Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { TruncatedText } from "@/components/ui/DataTable";
+import { addDays } from "@/lib/date";
+import { profileTab } from "@/models/user/profileTab";
 import { cn } from "@/lib/cn";
 import { useSalaryDate } from "../lib/useSalaryDate";
 import type { PayPeriodDTO, SalaryHistoryPointDTO } from "@/models/salary";
@@ -90,7 +92,7 @@ export function CurrentPeriodCard({ period, userId }: { period: PayPeriodDTO; us
     <SalaryCard
       title={t("period.current")}
       aside={<span className="text-label font-normal text-tertiary">{periodLabel(period)}</span>}
-      link={period.tracksAttendance ? <CardLink href={`/organization/people/${userId}/attendance?day=${period.periodStart}`}>{t("period.attendance")}</CardLink> : null}
+      link={period.tracksAttendance ? <CardLink href={`${profileTab(userId, "attendance")}?day=${period.periodStart}`}>{t("period.attendance")}</CardLink> : null}
     >
       <div className="flex flex-col gap-3">
         <ScrollFade className="max-h-66 rounded-task-column bg-subtle px-4 py-1.5">
@@ -112,6 +114,14 @@ export function CurrentPeriodCard({ period, userId }: { period: PayPeriodDTO; us
     </SalaryCard>
   );
 }
+
+/** Where the last stretch in one currency and basis begins: the chart draws it, the line under it names what was before. */
+const runStart = (done: SalaryHistoryPointDTO[]): number => {
+  const last = done[done.length - 1];
+  let from = done.length - 1;
+  while (from > 0 && done[from - 1].currency === last.currency && done[from - 1].basis === last.basis) from--;
+  return from;
+};
 
 /** The chart's points: the salary in its current currency and basis — the axis is one currency's (never converted). */
 export const chartPoints = (history: SalaryHistoryPointDTO[]): StepPoint[] => {
@@ -135,8 +145,7 @@ export const chartPoints = (history: SalaryHistoryPointDTO[]): StepPoint[] => {
           scheduled: true,
         }));
   }
-  let from = done.length - 1;
-  while (from > 0 && done[from - 1].currency === last.currency && done[from - 1].basis === last.basis) from--;
+  const from = runStart(done);
   return [...done.slice(from), ...sameRun(last)].map((p, i) => ({
     date: p.effectiveFrom,
     amount: p.amount,
@@ -154,13 +163,10 @@ export const earlierCurrency = (history: SalaryHistoryPointDTO[]): { currency: s
   const done = history.filter((p) => !p.scheduled);
   const last = done[done.length - 1];
   if (!last) return null;
-  let from = done.length - 1;
-  while (from > 0 && done[from - 1].currency === last.currency && done[from - 1].basis === last.basis) from--;
+  const from = runStart(done);
   const before = from > 0 ? done[from - 1] : null;
   if (!before || before.currency === last.currency) return null;
-  const until = new Date(`${done[from].effectiveFrom}T00:00:00Z`);
-  until.setUTCDate(until.getUTCDate() - 1);
-  return { currency: before.currency, until: until.toISOString().slice(0, 10) };
+  return { currency: before.currency, until: addDays(done[from].effectiveFrom, -1) };
 };
 
 /**

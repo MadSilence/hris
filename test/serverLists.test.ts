@@ -17,6 +17,8 @@ import type { TimeOffCancellationCause } from "@/api/modules/timeOff/timeOffRequ
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffRequestStatus";
 import { SINGLE_VALUED } from "@/components/audience/assignment/provenance/ProvenanceMarker";
 import { LEDGER_REASONS } from "@/components/modules/timeOff/lib/ledgerReasons";
+import { SALARY_REASONS } from "@/components/modules/salary/profile/ChangeSalaryDialog";
+import { FREQUENCIES, PERCENT_OF } from "@/components/modules/salary/profile/ExtraDialog";
 import type { CelebrationKind } from "@/models/home";
 import { ATTRIBUTE_GROUP_KEYS, ATTRIBUTE_KEYS } from "@/models/attribute/systemKeys";
 import type { NotificationOutcome } from "@/models/notifications/Notification";
@@ -87,6 +89,9 @@ const LISTS: [enumFile: string, web: readonly string[]][] = [
   ["entities/LanguageLevel", LANGUAGE_LEVELS],
   ["entities/user/Pronouns", PRONOUNS],
   ["entities/user/UserAccountStatus", ACCOUNT_STATUSES],
+  ["entities/salary/SalaryChangeReason", SALARY_REASONS],
+  ["entities/salary/SalaryExtraFrequency", FREQUENCIES],
+  ["entities/salary/SalaryPercentOf", PERCENT_OF],
 ];
 
 /** The codes of a constant that lists strings: `NAME = Set.of("A", "B")`, or options as `("A", "Label")`. */

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon, Delete02Icon, PencilEdit02Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
@@ -17,7 +17,8 @@ import { cn } from "@/lib/cn";
 import type { SalaryExtraDTO, SalaryOverviewDTO, SalaryRowDTO, SalaryScheduledDTO } from "@/models/salary";
 import { HideAmountsToggle, useMoney } from "../hideAmounts";
 import { OnTopCard } from "./OnTopCard";
-import { TrendArrow } from "../components/TrendArrow";
+import { ChangeChip } from "../components/ChangeChip";
+import { ScheduledMenuItems } from "../components/ScheduledMenuItems";
 
 export type SalaryUnit = "MONTH" | "YEAR" | "HOUR";
 
@@ -60,7 +61,7 @@ export function SalaryPanel({
 }: Props) {
   const t = useTranslations("salary");
   const formatDate = useSalaryDate();
-  const { money, salary, percent } = useMoney();
+  const { money, salary } = useMoney();
   const units = unitsFor(overview, own);
   const [unit, setUnit] = useState<SalaryUnit>(units[0]);
   const picked = units.includes(unit) ? unit : units[0];
@@ -96,14 +97,7 @@ export function SalaryPanel({
           <div className="mt-5 flex flex-col gap-3">
             {lastChange ? (
               <p className="flex flex-wrap items-center gap-2 text-body text-primary">
-                {lastChange.percent !== null && (lastChange.kind === "RAISE" || lastChange.kind === "CUT") ? (
-                  <Chip>
-                    <TrendArrow up={lastChange.kind === "RAISE"} />
-                    {percent(lastChange.percent)}
-                  </Chip>
-                ) : lastChange.kind === "NEW_CURRENCY" ? (
-                  <Chip>{t("panel.newCurrency")}</Chip>
-                ) : null}
+                <ChangeChip kind={lastChange.kind} percent={lastChange.percent} look="panel" />
                 <span>{t("panel.lastChangeOn", { date: formatDate(lastChange.effectiveFrom) })}</span>
                 <span className="text-tertiary">{t("panel.lastChange")}</span>
               </p>
@@ -175,10 +169,6 @@ export function SalaryPanel({
   );
 }
 
-const Chip = ({ children }: { children: ReactNode }) => (
-  <span className="inline-flex h-5.5 items-center gap-1 rounded-pill bg-card px-1.75 text-hint font-semibold text-accent-text">{children}</span>
-);
-
 function UnitSwitch({ units, value, onChange }: { units: SalaryUnit[]; value: SalaryUnit; onChange: (u: SalaryUnit) => void }) {
   const t = useTranslations("salary");
   return (
@@ -226,14 +216,7 @@ function ScheduledPill({ label, canEdit, onEdit, onCancel }: { label: string; ca
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start" sideOffset={4}>
-        <DropdownMenuItem onSelect={onEdit}>
-          <Icon icon={PencilEdit02Icon} size="sm" />
-          {t("panel.editScheduled")}
-        </DropdownMenuItem>
-        <DropdownMenuItem variant="destructive" onSelect={onCancel}>
-          <Icon icon={Delete02Icon} size="sm" />
-          {t("panel.cancelScheduled")}
-        </DropdownMenuItem>
+        <ScheduledMenuItems onEdit={onEdit} onCancel={onCancel} />
       </DropdownMenuContent>
     </DropdownMenu>
   );

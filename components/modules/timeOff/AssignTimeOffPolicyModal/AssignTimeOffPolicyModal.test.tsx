@@ -21,10 +21,7 @@ jest.mock("@/components/modules/timeOff/data/useTimeOffAssignmentImpact", () => 
   useTimeOffAssignmentImpact: () => ({ data: mockImpact }),
   useAskTimeOffAssignmentImpact: () => mockAsk,
 }));
-jest.mock(
-  "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser",
-  () => ({ useInvalidateEmployeeTimeOffBalancesQuery: () => jest.fn() }),
-);
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2031-03-02" }));
 
 const policy = (id: string, over: Partial<ReturnType<typeof timeOffPolicyDto>> = {}) =>
   timeOffPolicyDto({ id, name: id, leaveTypeId: "vac", status: TimeOffPolicyStatus.Active, yearlyQuota: 20, ...over });
@@ -56,7 +53,7 @@ describe("AssignTimeOffPolicyModal", () => {
     pick("Annual leave");
     press("Assign policy");
     await waitFor(() => expect(onClose).toHaveBeenCalled());
-    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ policyId: "Annual leave", userId: "u1", effectiveTo: null, firstPeriodGrant: null }));
+    expect(mockCreate).toHaveBeenCalledWith(expect.objectContaining({ policyId: "Annual leave", userId: "u1", effectiveFrom: "2031-03-02", effectiveTo: null, firstPeriodGrant: null }));
   });
 
   it("fades the policy they have", () => {
