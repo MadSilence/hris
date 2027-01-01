@@ -1,7 +1,6 @@
 "use client";
 
 import { copyText } from "@/lib/clipboard";
-import { saveBlob } from "@/lib/saveBlob";
 import * as React from "react";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
@@ -14,6 +13,7 @@ import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
+import { useBackupCodesFile } from "./useBackupCodesFile";
 import { useEnrolmentQr } from "./useEnrolmentQr";
 
 /**
@@ -56,10 +56,9 @@ export const TotpEnrolment: React.FC<{
   busy?: boolean;
   error?: string | null;
   onConfirm: (code: string) => void | Promise<void>;
-  confirmLabel?: string;
-}> = ({ otpauthUri, secret, busy, error, onConfirm, confirmLabel: confirmLabelProp }) => {
+}> = ({ otpauthUri, secret, busy, error, onConfirm }) => {
   const t = useTranslations("auth");
-  const confirmLabel = confirmLabelProp ?? t("mfa.enrolment.turnOn");
+  const confirmLabel = t("mfa.enrolment.turnOn");
   const { qr, keyShown, showKey } = useEnrolmentQr(otpauthUri, 200);
   const [code, setCode] = React.useState("");
   const [tried, setTried] = React.useState(false);
@@ -117,8 +116,7 @@ export const TotpEnrolment: React.FC<{
 export const BackupCodesSheet: React.FC<{
   codes: string[];
   onDone: () => void;
-  doneLabel?: string;
-}> = ({ codes, onDone, doneLabel }) => {
+}> = ({ codes, onDone }) => {
   const t = useTranslations("auth");
   const tCommon = useTranslations("common");
   const [saved, setSaved] = React.useState(false);
@@ -126,10 +124,7 @@ export const BackupCodesSheet: React.FC<{
   const [copy, setCopy] = React.useState<"done" | "failed" | null>(null);
   const text = codes.join("\n");
 
-  const download = () => {
-    const blob = new Blob([`${t("mfa.backupCodes.fileHeading")}\n\n${text}\n`], { type: "text/plain" });
-    saveBlob(blob, "backup-codes.txt");
-  };
+  const saveFile = useBackupCodesFile();
 
   return (
     <div className="space-y-4">
@@ -152,7 +147,7 @@ export const BackupCodesSheet: React.FC<{
             <Icon icon={copy === "done" ? Tick02Icon : Copy01Icon} size="sm" />
             {copy === "done" ? tCommon("states.copied") : tCommon("actions.copy")}
           </Button>
-          <Button type="button" variant="secondary" className="gap-1.5" onClick={download}>
+          <Button type="button" variant="secondary" className="gap-1.5" onClick={() => saveFile(codes)}>
             <Icon icon={Download01Icon} size="sm" />
             {tCommon("actions.download")}
           </Button>
@@ -173,7 +168,7 @@ export const BackupCodesSheet: React.FC<{
           if (saved) onDone();
         }}
       >
-        {doneLabel ?? tCommon("actions.done")}
+        {tCommon("actions.done")}
       </Button>
     </div>
   );
