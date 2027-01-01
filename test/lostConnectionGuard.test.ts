@@ -8,23 +8,6 @@ import path from "path";
 
 const ROOT = path.resolve(__dirname, "..");
 
-/** Still bare. A file leaves this list when it is put right; none is added. */
-const STILL_BARE = new Set<string>([
-  "components/modules/assistant/chat/answers/ActionCard.tsx",
-  "components/modules/assistant/chat/FlowDraftCard.tsx",
-  "components/modules/assistant/chat/HubDraftCard.tsx",
-  "components/modules/demo/trial/AskWindow.tsx",
-  "components/modules/emailChange/components/ConfirmEmailContainer.tsx",
-  "components/modules/firstRun/components/TimeLanguageWindow.tsx",
-  "components/modules/firstRun/components/WelcomeContainer.tsx",
-  "components/modules/identity/components/RemovePasswordDialog.tsx",
-  "components/modules/identity/components/SignInMethodsSection.tsx",
-  "components/modules/identity/components/sso/GroupRoles.tsx",
-  "components/modules/mfa/components/TwoStepSection.tsx",
-  "components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog/PersonDelegateDialog.tsx",
-  "components/modules/passwordReset/components/ResetPasswordContainer.tsx",
-]);
-
 /** `await somethingAction(…);` and then the busy state let go, in the same block. An `on…Action` is a prop: whoever passes it answers. */
 const BARE = /await\s(?!answered\()[^;]*?\b(?!on[A-Z])\w+Action\([^;]*;\s*set(?:Busy|Saving|Sending|Pending|Loading|Running|Submitting|Working|Checking)\w*\((?:false|null)\);/g;
 
@@ -41,13 +24,9 @@ it("frees a button only after an answer that always comes", () => {
   const offenders = ["app", "components"].flatMap((folder) => sources(path.join(ROOT, folder))).flatMap((file) => {
     const name = path.relative(ROOT, file).split(path.sep).join("/");
     const text = fs.readFileSync(file, "utf8");
-    return STILL_BARE.has(name) ? [] : bareIn(text).map((match) => `${name}:${text.slice(0, match.index).split("\n").length}`);
+    return bareIn(text).map((match) => `${name}:${text.slice(0, match.index).split("\n").length}`);
   });
   expect(offenders).toEqual([]);
-});
-
-it("still finds a bare call in every file on the list", () => {
-  expect([...STILL_BARE].filter((name) => bareIn(fs.readFileSync(path.join(ROOT, name), "utf8")).length === 0)).toEqual([]);
 });
 
 it("tells a bare call from an answered one", () => {

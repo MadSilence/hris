@@ -20,6 +20,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { chooseDelegateForPersonAction } from "@/components/modules/delegations/actions";
 import { personDelegateQK, useOnLeaveNote, usePersonDelegate } from "@/components/modules/delegations/hooks";
 import { pickedDelegate } from "@/components/modules/delegations/pickedDelegate";
@@ -66,7 +67,7 @@ export const PersonDelegateDialog: React.FC<Props> = ({ open, userId, firstName,
     }
     setBusy(true);
     setError(null);
-    const result = await chooseDelegateForPersonAction(userId, picked?.id ?? null);
+    const result = await answered(chooseDelegateForPersonAction(userId, picked?.id ?? null));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       setError(result.errorMessage ?? null);

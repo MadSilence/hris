@@ -22,6 +22,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { cn } from "@/lib/cn";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { reportDraftHref } from "@/lib/reportDraftHandoff";
@@ -99,8 +100,8 @@ export const ActionCard: React.FC<{
     setBusy(true);
     const proposalId = block.proposalId;
     const result = dismiss
-      ? await dismissProposalAction(proposalId)
-      : await applyProposalAction(proposalId, block.edit?.kind === "comment" ? { comment } : {});
+      ? await answered(dismissProposalAction(proposalId))
+      : await answered(applyProposalAction(proposalId, block.edit?.kind === "comment" ? { comment } : {}));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS) {
       onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });

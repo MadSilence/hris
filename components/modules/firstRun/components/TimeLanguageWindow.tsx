@@ -16,6 +16,7 @@ import { updateUserSettingsAction } from "@/components/modules/userSettings/acti
 import { useClock } from "@/components/modules/firstRun/hooks";
 import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { setDisplayPreferences, useTimeFormatter } from "@/lib/date";
 import { offsetOf, timeZoneCity } from "@/lib/timeZones";
 import { LanguageSelect, TimeZoneSelect } from "./PersonalPreferencesForm";
@@ -72,10 +73,10 @@ export function TimeLanguageWindow({
     if (!zoneChanged && !languageChanged) return onClose();
     setBusy(true);
     setError(null);
-    const res = await updateUserSettingsAction({
+    const res = await answered(updateUserSettingsAction({
       ...(zoneChanged ? { timeZone: zone ?? undefined, clearTimeZone: zone === null } : {}),
       ...(languageChanged ? { language } : {}),
-    });
+    }));
     setBusy(false);
     if (res.status !== ActionStatus.SUCCESS) {
       setError(res.errorMessage ?? null);

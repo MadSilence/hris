@@ -22,6 +22,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { useDateFormatter } from "@/lib/date";
 import { showActionError } from "@/lib/errors/errorToast";
 import { describeUserAgent } from "@/components/modules/sessions/components/describeUserAgent";
@@ -58,7 +59,7 @@ export const TwoStepSection: React.FC = () => {
   const s = status.data!;
 
   const regenerate = async () => {
-    const res = await regenerateBackupCodesAction();
+    const res = await answered(regenerateBackupCodesAction());
     if (res.status === ActionStatus.SUCCESS && res.data) {
       setCodes(res.data.backupCodes);
       setDialog("codes");
@@ -70,14 +71,14 @@ export const TwoStepSection: React.FC = () => {
 
   const setUp = async () => {
     setStarting(true);
-    const res = await startMfaEnrolmentAction();
+    const res = await answered(startMfaEnrolmentAction());
     setStarting(false);
     if (res.status === ActionStatus.SUCCESS && res.data) setEnrolment(res.data);
     else showActionError(res);
   };
 
   const forget = async (id?: string) => {
-    const res = id ? await forgetTrustedDeviceAction(id) : await forgetAllTrustedDevicesAction();
+    const res = id ? await answered(forgetTrustedDeviceAction(id)) : await answered(forgetAllTrustedDevicesAction());
     if (res.status === ActionStatus.ERROR) showActionError(res);
     void invalidate();
   };
@@ -170,7 +171,7 @@ const SetUpDialog: React.FC<{ enrolment: Enrolment; onClose: () => void }> = ({ 
   const confirm = async (code: string) => {
     setBusy(true);
     setError(null);
-    const res = await confirmMfaEnrolmentAction(code, signOutOthers);
+    const res = await answered(confirmMfaEnrolmentAction(code, signOutOthers));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS && res.data) setCodes(res.data.backupCodes);
     else setError(res.errorMessage ?? null);
@@ -224,7 +225,7 @@ const DisableDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open,
     if (!value.trim()) return;
     setBusy(true);
     setError(null);
-    const res = await disableMfaAction(backup ? undefined : value.trim(), backup ? value.trim() : undefined);
+    const res = await answered(disableMfaAction(backup ? undefined : value.trim(), backup ? value.trim() : undefined));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) onClose();
     else setError(res.errorMessage ?? null);

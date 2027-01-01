@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { createAutomationAction } from "@/components/modules/automations/actions/automationActions";
 import { useAutomation, useInvalidateAutomations } from "@/components/modules/automations/hooks";
 import { STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
@@ -82,7 +83,7 @@ export const FlowDraftCard: React.FC<{
   const open = async () => {
     if (block.automationId) return go(block.automationId);
     setBusy(true);
-    const result = await createAutomationAction({ name: block.name, definition: block.definition });
+    const result = await answered(createAutomationAction({ name: block.name, definition: block.definition }));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       onChange({ ...block, state: "failed", failure: result.errorMessage ?? undefined });

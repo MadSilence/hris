@@ -12,6 +12,7 @@ import { Input } from "@/components/desact/input";
 import { NodRing } from "@/components/desact/nod";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { AuthBack } from "@/components/modules/auth/layout";
 import { completeWelcomeAction } from "@/components/modules/firstRun/actions";
 import { useClock, useWideScreen } from "@/components/modules/firstRun/hooks";
@@ -112,7 +113,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany }> = ({ compa
   const open = async (next: Step) => {
     if (next === "done" && !completed.current) {
       setBusy(true);
-      const res = await completeWelcomeAction();
+      const res = await answered(completeWelcomeAction());
       setBusy(false);
       if (res.status !== ActionStatus.SUCCESS) return showActionError(res);
       completed.current = true;

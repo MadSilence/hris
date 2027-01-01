@@ -18,6 +18,7 @@ import { Textarea } from "@/components/desact/textarea";
 import { FieldError } from "@/components/desact/field-error";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { isLive, type TrialCall, type TrialView } from "@/models/demo";
@@ -85,7 +86,7 @@ function CallView({ view, onNote, onBooked }: { view: TrialView; onNote: () => v
 
   useEffect(() => {
     let here = true;
-    trialCallLinkAction().then((result) => {
+    answered(trialCallLinkAction()).then((result) => {
       // Without a token the form is filled by hand: still a booking, so the window goes on.
       if (here) setToken(result.status === ActionStatus.SUCCESS ? (result.data ?? null) : null);
     });
@@ -207,7 +208,7 @@ function NoteView({
     }
     setSending(true);
     setError(null);
-    const result = await sendTrialNoteAction(text.trim());
+    const result = await answered(sendTrialNoteAction(text.trim()));
     setSending(false);
     if (result.status === ActionStatus.SUCCESS && result.data) {
       onSent(text.trim(), result.data);

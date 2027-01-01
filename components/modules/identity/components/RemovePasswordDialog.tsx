@@ -7,6 +7,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { removePasswordAction } from "../actions/personalSignInActions";
 
 
@@ -35,7 +36,7 @@ export function RemovePasswordDialog({ open, provider, onClose, onDone }: Props)
     if (busy) return;
     setBusy(true);
     setError(null);
-    const res = await removePasswordAction();
+    const res = await answered(removePasswordAction());
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       await onDone();

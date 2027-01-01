@@ -19,6 +19,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { Illustration } from "@/components/illustrations";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { mapIdpGroupAction } from "@/components/modules/identity/actions";
 import { useIdpGroups, useInvalidateIdentity } from "@/components/modules/identity/hooks";
 import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
@@ -46,7 +47,7 @@ export const GroupRoles: React.FC = () => {
   const save = async () => {
     if (!editing) return;
     setBusy(true);
-    const res = await mapIdpGroupAction(editing.id, [...picked], editing.version);
+    const res = await answered(mapIdpGroupAction(editing.id, [...picked], editing.version));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setEditing(null);
