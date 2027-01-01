@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 
 import { RegistrationContainer } from "./RegistrationContainer";
 import { useTrialService } from "@/components/modules/trial/hooks/useTrialService";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { partialMock } from "@/test/types";
 
 jest.mock("@/components/modules/trial/hooks/useTrialService");

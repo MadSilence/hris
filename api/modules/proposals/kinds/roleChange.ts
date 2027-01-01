@@ -9,7 +9,7 @@ import { isoToday } from "@/lib/date";
 import type { Role } from "@/models/role/Role";
 import { displayName } from "@/models/user/personName";
 import { phrase, type Words } from "@/models/proposals/proposalWords";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import type { ProposalChange, ProposalRefusal } from "../dto";
 import type { ProposalKind } from "./proposalKind";
 

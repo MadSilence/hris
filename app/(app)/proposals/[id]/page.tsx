@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { hrisApiProposalsService, kindOf, type ProposalDTO, type ProposalEdit } from "@/api/modules/proposals";
 import { ProposalPage } from "@/components/modules/assistant/proposals/ProposalPage";
 

@@ -1,7 +1,7 @@
 import { NextRequestHandler } from "@/api/utils/apiRequestWrapper";
 import { NextRequest, NextResponse } from "next/server";
 import { UnauthorizedError as JwtUnauthorizedError } from "@/api/modules/auth/services/jwtService";
-import { ApiError, BackendUnavailableError, BadRequestError } from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError, BadRequestError } from "@/lib/errors/exceptions";
 import { reportError } from "@/lib/monitoring/reportError";
 
 /**

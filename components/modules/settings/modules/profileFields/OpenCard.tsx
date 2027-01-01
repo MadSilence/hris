@@ -11,7 +11,7 @@ import { Switch } from "@/components/desact/switch";
 import type { SortableApi } from "@/components/utils/SortableRow";
 import { AttributeType } from "@/models/attribute";
 import { TYPE_ICONS, useFieldLook, type FieldLook } from "./fieldKinds";
-import { DragHandle } from "./SortableList";
+import { DragHandle } from "@/components/ui/SortableList";
 import { TypePicker } from "./TypePicker";
 
 /** A field opened in place: its name and kind on top, what can be set in the middle, Required and the actions below. */

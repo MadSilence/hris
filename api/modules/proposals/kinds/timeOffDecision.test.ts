@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { partialMock } from "@/test/types";
 import type { EmployeeTimeOffBalance, TimeOffDecisionContext, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";

@@ -6,7 +6,7 @@ import { Icon } from "@/components/desact/icon";
 import { Illustration } from "@/components/illustrations/Illustration";
 import type { Scene } from "@/components/illustrations/scenes";
 import { Button } from "@/components/desact/button";
-import { ApiError, ForbiddenError, NotEntitledError, NotFoundError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError, NotEntitledError, NotFoundError } from "@/lib/errors/exceptions";
 import { isFallbackErrorMessage, isUnexpectedCode, messageForError } from "@/lib/errors/errorMessages";
 import { useRetryWhatFailed } from "./useRetryWhatFailed";
 

@@ -38,7 +38,7 @@ jest.mock("@/components/modules/organization/modules/profile/actions/updateUserA
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: "user-1" }),
 }));
-jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
+jest.mock("@/components/hooks/useAttributeGroups", () => ({
   useAttributeGroups: () => ({ data: mockGroups, isLoading: false }),
 }));
 jest.mock("@/components/modules/firstRun/hooks", () => ({

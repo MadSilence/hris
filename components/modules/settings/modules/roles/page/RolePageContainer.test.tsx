@@ -24,7 +24,7 @@ jest.mock("@/components/auth/useAccess", () => ({
 jest.mock("@/components/hooks/useUnsavedChangesGuard", () => ({
   useUnsavedChangesGuard: () => ({ pendingHref: null, stay: jest.fn(), leave: jest.fn() }),
 }));
-jest.mock("../hooks/useRoles", () => ({ useRoles: () => ({ data: mockRoles, isError: false }) }));
+jest.mock("@/components/hooks/useRoles", () => ({ useRoles: () => ({ data: mockRoles, isError: false }) }));
 jest.mock("../hooks/useRolePermissions", () => ({
   useRolePermissions: (id: string) => ({ data: { permissions: mockGrants[id] ?? [], version: 4 }, save: mockSaveAccess, saving: false }),
 }));
@@ -35,7 +35,7 @@ const mockFieldAccess: { fields: unknown[]; version: number } = { fields: [], ve
 let mockEveryoneFields: unknown[] = [];
 jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => mockFields }));
 const mockFields = { data: [partialMock<FieldDTO>({ id: "sys:phone", key: "phone", label: "Mobile phone", isSystem: true })] };
-jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
+jest.mock("@/components/hooks/useAttributeGroups", () => ({
   useAttributeGroups: () => mockGroups,
 }));
 const mockGroups = {

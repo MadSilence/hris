@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 
 /**
  * One operation, transport-neutral: the MCP door and the assistant's panel read the same registry, and a handler

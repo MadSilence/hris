@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { usePlaceDraft } from "@/components/hooks/usePlaceDraft";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import {
   SavedElsewhere,

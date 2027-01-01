@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ATTRIBUTE_GROUPS_QUERY_KEY } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { ATTRIBUTE_GROUPS_QUERY_KEY } from "@/components/hooks/useAttributeGroups";
 import type { AttributeGroup } from "@/models/attribute/AttributeGroup";
 import type { City, PublicProfile, SkillSuggestion } from "@/models/publicProfile";
 

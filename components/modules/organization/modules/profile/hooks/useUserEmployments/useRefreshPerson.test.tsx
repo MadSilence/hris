@@ -2,9 +2,9 @@ import { renderHook, act } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { attendanceQueryKeys } from "@/components/modules/attendance/hooks";
-import { assignmentProvenanceQueryKeys } from "@/components/modules/automations/hooks/automationQueryKeys";
+import { assignmentProvenanceQueryKeys } from "@/lib/queryKeys/automations";
 import { holidayKeys } from "@/components/modules/publicHolidays/data/keys";
-import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
+import { personAbsenceSummaryQueryKey } from "@/lib/queryKeys/people";
 import { salaryQueryKeys } from "@/components/modules/salary/hooks";
 import { useRefreshPerson } from "./useUserEmployments";
 

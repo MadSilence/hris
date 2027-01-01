@@ -1,7 +1,7 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { createTranslator } from "next-intl";
 
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { type AppLocale, DEFAULT_LOCALE, LOCALES } from "@/i18n/locales";
 import { catalogueFor } from "@/i18n/catalogue";
 import { displayLocale, formatDisplayDate } from "@/lib/date";

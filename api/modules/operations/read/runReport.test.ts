@@ -1,4 +1,4 @@
-import { BadRequestError, ForbiddenError } from "@/components/clients/exceptions";
+import { BadRequestError, ForbiddenError } from "@/lib/errors/exceptions";
 import type { ReportColumn, ReportResult, ReportRow } from "@/api/modules/reports/dto";
 
 const run = jest.fn();

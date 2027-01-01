@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WhosOutWidget } from "./WhosOutWidget";
-import { homeQueryKeys } from "@/components/modules/home/hooks";
+import { homeQueryKeys } from "@/lib/queryKeys/home";
 import type { WhosOut, WhosOutAudience } from "@/models/home";
 
 jest.mock("@/components/providers/AppDataProvider/AppDataProvider", () => ({

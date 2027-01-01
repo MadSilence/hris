@@ -3,7 +3,7 @@
  * settings, runs) uses another only through what is declared here. Each part has its own message catalogue; shared
  * words are in `automations`.
  */
-import type { AttachedFile } from "@/components/modules/assistant";
+import type { AttachedFile } from "@/models/assistant";
 import type {
   Automation,
   AutomationCatalog,

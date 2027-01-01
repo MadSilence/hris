@@ -1,5 +1,5 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 
 type RouteContext = {
   params: Promise<{ token: string }>;

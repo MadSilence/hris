@@ -6,7 +6,8 @@ import { ReactNodeViewRenderer } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Highlight from "@tiptap/extension-highlight";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
-import { BlockId, newBlockId, withoutAlign } from "@/components/modules/hub/document";
+import { BlockId, withoutAlign } from "@/components/modules/hub/document";
+import { newBlockId } from "@/models/hub";
 import { BLANK, FIELD, FILL_IN, PAGE_BREAK, SIGNATURE, TO_WRITE } from "./templateText";
 import { BlankView, FieldChipView, FillInView, PageBreakView, SignatureView, ToWriteView } from "./nodeViews";
 

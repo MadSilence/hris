@@ -23,7 +23,7 @@ import PageTitle from "@/components/layout/PageTitle";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { FilterPopover } from "@/components/audience/FilterPopover";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { GroupControl, bandTitle, groupingLabel, type PeopleGrouping } from "@/components/ui/Grouping";

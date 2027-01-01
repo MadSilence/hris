@@ -10,8 +10,9 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/compon
 import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 import { useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { useShortDates } from "@/lib/date";
-import { type SectionFilters, useSectionExpiring } from "../../hooks/useDocumentsSection";
-import { DocumentName, FileTypeTile } from "../DocumentPieces";
+import { useSectionExpiring } from "../../hooks/useDocumentsSection";
+import type { SectionFilters } from "@/models/documents";
+import { DocumentName, FileTypeTile } from "@/components/ui/DocumentPieces";
 import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { ExpiryCell } from "../ExpiryPieces";
 import {

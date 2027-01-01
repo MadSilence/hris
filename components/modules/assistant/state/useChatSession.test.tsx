@@ -1,8 +1,9 @@
 import * as React from "react";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { AskInput, TurnEvent } from "../seam/noddoAssistant";
-import type { AttachedFile } from "../model/types";
-import { AssistantProvider, useAssistant } from "./AssistantProvider";
+import type { AttachedFile } from "@/models/assistant";
+import { AssistantProvider } from "./AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { useChatSession } from "./useChatSession";
 
 const asked: AskInput[] = [];

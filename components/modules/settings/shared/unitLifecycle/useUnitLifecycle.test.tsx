@@ -5,7 +5,8 @@ import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { holidayKeys } from "@/components/modules/publicHolidays/data";
 import type { CompanyUnitKind } from "@/models/placement";
-import { UNIT_LIST, useArchiveUnit, useDeleteUnit, useRestoreUnit, useUnitMutation } from ".";
+import { useArchiveUnit, useDeleteUnit, useRestoreUnit, useUnitMutation } from ".";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 
 const mockAnswer = jest.fn();
 jest.mock("./unitLifecycleActions", () => ({

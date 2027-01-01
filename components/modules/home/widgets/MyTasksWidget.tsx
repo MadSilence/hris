@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import { addDays, useShortDates, momentDay } from "@/lib/date";
 import { isOneTick, type Task } from "@/models/lifecycle";
 import { useTickTask } from "@/components/modules/tasks/hooks/useTickTask";
-import { useMyTasks } from "@/components/modules/lifecycle/hooks";
+import { useMyTasks } from "@/components/hooks/useMyTasks";
 import { useReaderToday } from "@/components/hooks/useReaderToday";
 import {
   BigNumber,

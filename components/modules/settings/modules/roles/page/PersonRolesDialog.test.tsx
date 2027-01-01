@@ -11,7 +11,7 @@ jest.mock("../hooks/Role/useAssignUserRolesAction/useAssignUserRolesAction", () 
 const mockRole = (part: Partial<Role>): Role => partialMock<Role>({
   systemOwner: false, isDefault: false, isAdmin: false, isManager: false, isTeamLead: false, archived: false, givable: true, ...part,
 });
-jest.mock("../hooks/useRoles", () => ({
+jest.mock("@/components/hooks/useRoles", () => ({
   useRoles: () => ({
     data: [
       mockRole({ id: "hr", name: "HR", description: "Looks after people" }),

@@ -8,7 +8,7 @@ const mockTrash: { id: string }[] = [];
 jest.mock("@/components/providers/AppDataProvider", () => ({
   useAppDataContext: () => ({ internalApiClient: { get: () => Promise.resolve([...mockTrash]) } }),
 }));
-jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () => undefined }));
+jest.mock("@/components/providers/AssistantContext", () => ({ useAskAboutSelection: () => undefined }));
 jest.mock(
   "@/components/modules/personalDocuments/actions/document/deletePersonalDocumentAction",
   () => ({

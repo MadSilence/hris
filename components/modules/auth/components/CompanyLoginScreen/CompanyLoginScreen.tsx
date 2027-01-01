@@ -1,4 +1,4 @@
-import type { AuthBrand } from "@/components/modules/auth/layout";
+import type { AuthBrand } from "@/models/company";
 import LoginContainer from "@/components/modules/auth/components/LoginContainer";
 import type { PublicSso } from "@/api/modules/sso/ssoService";
 import type { SharedProvider } from "@/models/identity";

@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { AiField, useAiFieldState } from "./AiField";
 import { recognitionLanguage } from "./useVoice";
-import type { AttachedFile } from "../model/types";
+import type { AttachedFile } from "@/models/assistant";
 import { useChatDay } from "../state/useChatDay";
 
 // jsdom's File cannot read its text.

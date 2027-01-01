@@ -33,9 +33,9 @@ jest.mock("@/components/clients/apiClient", () => ({
     get: (path: string) => Promise.resolve(path === "/job-roles/u" ? mockRole : path === "/job-family" ? [{ id: "f", name: "Sales", archived: false, jobs: [] }] : []),
   },
 }));
-jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({ useOffice: () => ({ data: [mockRecord] }) }));
+jest.mock("@/components/hooks/useOffice", () => ({ useOffice: () => ({ data: [mockRecord] }) }));
 jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity", () => ({ useLegalEntity: () => ({ data: [mockRecord] }) }));
-jest.mock("@/components/modules/settings/modules/teams/hooks/useTeams/useTeams", () => ({
+jest.mock("@/components/hooks/useTeams", () => ({
   useTeams: () => ({ data: [{ ...mockRecord, lead: null, memberCount: 0 }] }),
 }));
 jest.mock("@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree", () => ({

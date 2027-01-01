@@ -30,7 +30,7 @@ import {
   previewLiveRuleAction,
   returnToRuleAction,
 } from "@/components/modules/automations/actions/automationActions";
-import { assignmentProvenanceQueryKeys, automationQueryKeys } from "./automationQueryKeys";
+import { assignmentProvenanceQueryKeys, automationQueryKeys } from "@/lib/queryKeys/automations";
 
 export { unwrapAction } from "@/lib/errors/unwrapAction";
 

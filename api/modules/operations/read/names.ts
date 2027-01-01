@@ -1,6 +1,6 @@
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { displayName } from "@/models/user/personName";
 import { ifAllowed, NOT_VISIBLE } from "../operation";
 import { healthDataAllowed, WITHHELD } from "../healthScope";

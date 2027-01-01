@@ -2,8 +2,8 @@ import { accessOf, givesProblem, gridChanges, thingName, whoKey, withGives, type
 import type { RolePermissionDTO } from "@/api/modules/roles/dto/RolePermissionsDTO";
 import { hrisApiRolesService } from "@/api/modules/roles/services/hrisRolesService/hrisApiRolesService";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { permissionsOf } from "@/components/modules/settings/modules/roles/grid/draft";
-import { GRID_ROWS } from "@/components/modules/settings/modules/roles/grid/rows";
+import { permissionsOf } from "@/models/role/grid/draft";
+import { GRID_ROWS } from "@/models/role/grid/rows";
 import { catalogueFor } from "@/i18n/catalogue";
 import { freeCopyName } from "@/lib/copyName";
 import { canAccess } from "@/models/access";

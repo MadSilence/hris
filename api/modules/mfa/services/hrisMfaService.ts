@@ -1,57 +1,77 @@
-import { hrisApiMfaClient } from "@/api/modules/mfa/clients";
-import type { SecuritySettingsUpdate } from "@/api/modules/mfa/dto";
+import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
+import type {
+  BackupCodesDTO,
+  EnrolmentStartDTO,
+  MfaStatusDTO,
+  SecuritySettingsDTO,
+  SecuritySettingsUpdate,
+  TwoStepCoveragePageDTO,
+} from "@/api/modules/mfa/dto";
 
+/** `/auth/mfa`, `/users/{id}/mfa/reset` and `/company/security-settings`. */
 export class HrisMfaService {
-  public status() {
-    return hrisApiMfaClient.status();
+  public async status(): Promise<MfaStatusDTO> {
+    return hrisApiClient.get<MfaStatusDTO>("/auth/mfa");
   }
 
-  public startEnrolment() {
-    return hrisApiMfaClient.startEnrolment();
+  public async startEnrolment(): Promise<EnrolmentStartDTO> {
+    return hrisApiClient.post<EnrolmentStartDTO>("/auth/mfa/enrolment/start");
   }
 
-  public confirmEnrolment(code: string, signOutOthers: boolean) {
-    return hrisApiMfaClient.confirmEnrolment(code, signOutOthers);
+  public async confirmEnrolment(code: string, signOutOthers: boolean): Promise<BackupCodesDTO> {
+    return hrisApiClient.post<BackupCodesDTO>("/auth/mfa/enrolment/confirm", { code, signOutOthers });
   }
 
-  public startReplacement() {
-    return hrisApiMfaClient.startReplacement();
+  /** "Set up again": a new phone beside the working one. */
+  public async startReplacement(): Promise<EnrolmentStartDTO> {
+    return hrisApiClient.post<EnrolmentStartDTO>("/auth/mfa/replacement/start");
   }
 
-  public confirmReplacement(code: string) {
-    return hrisApiMfaClient.confirmReplacement(code);
+  public async confirmReplacement(code: string): Promise<BackupCodesDTO> {
+    return hrisApiClient.post<BackupCodesDTO>("/auth/mfa/replacement/confirm", { code, signOutOthers: false });
   }
 
-  public regenerateBackupCodes() {
-    return hrisApiMfaClient.regenerateBackupCodes();
+  public async regenerateBackupCodes(): Promise<BackupCodesDTO> {
+    return hrisApiClient.post<BackupCodesDTO>("/auth/mfa/backup-codes/regenerate");
   }
 
-  public disable(code?: string, backupCode?: string) {
-    return hrisApiMfaClient.disable(code, backupCode);
+  public async disable(code?: string, backupCode?: string): Promise<void> {
+    await hrisApiClient.post<void>("/auth/mfa/disable", { code, backupCode });
   }
 
-  public forgetDevice(id: string) {
-    return hrisApiMfaClient.forgetDevice(id);
+  public async forgetDevice(id: string): Promise<void> {
+    await hrisApiClient.delete<void>(`/auth/mfa/trusted-devices/${id}`);
   }
 
-  public forgetAllDevices() {
-    return hrisApiMfaClient.forgetAllDevices();
+  public async forgetAllDevices(): Promise<void> {
+    await hrisApiClient.post<void>("/auth/mfa/trusted-devices/delete-all");
   }
 
-  public resetUser(userId: string, verifiedOutOfBand: boolean) {
-    return hrisApiMfaClient.resetUser(userId, verifiedOutOfBand);
+  /** `verifiedOutOfBand` must be true. */
+  public async resetUser(userId: string, verifiedOutOfBand: boolean): Promise<void> {
+    await hrisApiClient.post<void>(`/users/${userId}/mfa/reset`, { verifiedOutOfBand });
   }
 
-  public securitySettings() {
-    return hrisApiMfaClient.securitySettings();
+  public async securitySettings(): Promise<SecuritySettingsDTO> {
+    return hrisApiClient.get<SecuritySettingsDTO>("/company/security-settings");
   }
 
-  public securityCoverage(params: { q?: string | null; cursor?: string | null; limit?: number }) {
-    return hrisApiMfaClient.securityCoverage(params);
+  /** Who the two-step requirement covers, and whether each has a factor; a roster page, by first name. */
+  public async securityCoverage(params: { q?: string | null; cursor?: string | null; limit?: number }): Promise<TwoStepCoveragePageDTO> {
+    const search = new URLSearchParams();
+    if (params.q) search.set("q", params.q);
+    if (params.cursor) search.set("cursor", params.cursor);
+    if (params.limit != null) search.set("limit", String(params.limit));
+    const query = search.toString();
+    const page = await hrisApiClient.get<TwoStepCoveragePageDTO>(
+      `/company/security-settings/coverage${query ? `?${query}` : ""}`,
+    );
+    return { ...page, items: page.items.map((item) => ({ ...item, avatarUrl: resolveBackendAssetUrl(item.avatarUrl) })) };
   }
 
-  public updateSecuritySettings(body: SecuritySettingsUpdate) {
-    return hrisApiMfaClient.updateSecuritySettings(body);
+  public async updateSecuritySettings(body: SecuritySettingsUpdate): Promise<SecuritySettingsDTO> {
+    return hrisApiClient.patch<SecuritySettingsDTO>("/company/security-settings", body);
   }
 }
 

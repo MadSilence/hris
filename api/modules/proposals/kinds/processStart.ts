@@ -1,4 +1,4 @@
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { errorCodes } from "@/lib/errors/codes";

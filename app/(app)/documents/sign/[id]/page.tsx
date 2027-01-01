@@ -4,7 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 import { isImpersonatingSession } from "@/api/modules/firstRun/services/hrisFirstRunService";
 import { SigningScreen } from "@/components/modules/signing/components/SigningScreen";
-import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
 import { isRefusal } from "@/lib/errors/isRefusal";

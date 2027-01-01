@@ -4,7 +4,7 @@ import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 
 

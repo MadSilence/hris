@@ -6,7 +6,7 @@ import type { TimeOffBusyTimeNamed } from "@/api/modules/timeOff/timeOffBusyTime
 import { useListState } from "@/components/ui/useListState";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { flatten } from "@/components/modules/settings/modules/departments/tree/departmentTree";
-import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
+import { useTeams } from "@/components/hooks/useTeams";
 import { Combobox } from "@/components/ui/Combobox";
 
 type Props = {

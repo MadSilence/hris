@@ -2,7 +2,7 @@ import type { CapturedReactQueryOptions } from "@/test/types";
 import { partialMock } from "@/test/types";
 import { act, renderHook } from "@testing-library/react";
 import { internalApiClient, sessionNavigation } from "@/components/clients/apiClient";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { clearPermissionsStorage } from "@/components/auth/permissionsStorage";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation/useStopImpersonation";

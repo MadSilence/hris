@@ -28,7 +28,7 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
 let mockToday = "2026-12-01";
 jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => mockToday }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: { pronouns: "SHE" } }) }));
-jest.mock("@/components/modules/assistant", () => ({ useAssistantPageFacts: jest.fn() }));
+jest.mock("@/components/providers/AssistantContext", () => ({ useAssistantPageFacts: jest.fn() }));
 jest.mock("@/components/modules/lifecycle/joiner", () => ({
   JoinerLinkPage: () => null, JoinerLoadFailed: () => null, JoinerLoading: () => null, usePreviewSource: () => ({}),
 }));

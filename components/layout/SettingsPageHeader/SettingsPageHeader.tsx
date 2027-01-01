@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import BackLink from "@/components/layout/BackLink";
 import SettingsTrail from "@/components/layout/SettingsTrail";
 import { cn } from "@/lib/cn";
-import { settingsGroups } from "@/components/modules/settings/config/settings.config";
+import { settingsGroups } from "@/config/settingsMenu";
 
 type SettingsPageHeaderProps = {
   title: string;

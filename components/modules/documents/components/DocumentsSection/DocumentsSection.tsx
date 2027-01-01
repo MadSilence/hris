@@ -19,7 +19,8 @@ import { documentService } from "@/components/modules/personalDocuments/services
 import { useIsDemo } from "@/components/modules/demo";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { EnvelopeDTO, SectionDocumentRow, SectionExpiringRow, SectionFacet, SectionSigningRow } from "@/api/modules/signing/dto";
-import { type SectionFilters, useSectionCounts, useSectionFacets } from "../../hooks/useDocumentsSection";
+import { useSectionCounts, useSectionFacets } from "../../hooks/useDocumentsSection";
+import type { SectionFilters } from "@/models/documents";
 import { useInvalidateSigning } from "@/components/modules/signing/hooks/useSigning";
 import { CancelSigningButton, SigningPanel } from "@/components/modules/signing/components/SigningPanel";
 import { RequestDocumentsDialog } from "../RequestDocumentsDialog";
@@ -33,9 +34,9 @@ import { RequestsView } from "./RequestsView";
 import { SigningView } from "./SigningView";
 import { TrashView } from "./TrashView";
 import { NotDeliveredNotice, SendToPeopleDialog, useDocumentSendings, useWhenSent } from "@/components/modules/documentSendings";
-import { ViewLabel } from "../DocumentPieces";
+import { ViewLabel } from "@/components/ui/DocumentPieces";
 import PageTitle from "@/components/layout/PageTitle";
-import { useAskAboutSelection } from "@/components/modules/assistant";
+import { useAskAboutSelection } from "@/components/providers/AssistantContext";
 import { useHint } from "@/components/modules/hints";
 
 type View = "all" | "expiring" | "signing" | "requests";

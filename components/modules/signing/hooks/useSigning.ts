@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { EnvelopeDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
-import { TASK_READS } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { TASK_READS } from "@/lib/queryKeys/tasks";
 import { timeOffDecisionsRoot } from "@/components/modules/timeOff/lib/requestQuery";
 
 /** The Documents section, the signings and Home's expiring list all sit under it. */

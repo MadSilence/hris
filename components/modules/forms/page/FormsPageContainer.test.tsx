@@ -23,7 +23,6 @@ jest.mock("../send", () => ({ SendFormDialog: ({ open }: { open: boolean }) => (
 let mockUsedBy: string | null = null;
 const mockForm = partialMock<FormSummary>({ id: "f1", name: "Welcome", category: null, archivedAt: null });
 jest.mock("../hooks", () => ({
-  formsQueryKeys: { one: (id: string) => ["FORMS", "ONE", id] },
   useForms: () => ({ data: [{ ...mockForm, usedBy: mockUsedBy }], isLoading: false, error: null }),
   useArchivedForms: () => ({ data: [], isLoading: false, error: null }),
   useInvalidateForms: () => jest.fn(),

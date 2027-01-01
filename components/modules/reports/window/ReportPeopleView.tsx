@@ -8,7 +8,7 @@ import type { ReportDefinition, ReportDrilldownDTO, ReportDrilldownRequest, Repo
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
-import { peopleTableHref } from "@/components/modules/organization/components/PeopleViews/utils/peopleTableHref";
+import { peopleTableHref } from "@/lib/navigation/peopleTableHref";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { useDateFormatter } from "@/lib/date";

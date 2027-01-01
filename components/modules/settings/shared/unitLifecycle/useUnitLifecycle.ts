@@ -6,7 +6,8 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { UnitRestoreImpact } from "@/models/archive";
 import type { CompanyUnitKind, PlacementKind, RestoreUnitInput } from "@/models/placement";
-import { UNIT_LIST, useRefreshUnits } from "./unitLists";
+import { useRefreshUnits } from "./unitLists";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 import { archiveUnitAction, deleteUnitAction, restoreUnitAction } from "./unitLifecycleActions";
 
 type Saving<TInput, TResult> = {

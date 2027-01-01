@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { Form } from "@/models/forms";
-import { formsQueryKeys } from "../hooks";
+import { formsQueryKeys } from "@/lib/queryKeys/forms";
 import { emptyQuestions, emptyQuestionsHref } from "./emptyQuestions";
 
 /**

@@ -7,7 +7,7 @@ import { EditorContent, type Editor } from "@tiptap/react";
 import { toast } from "sonner";
 import { Button } from "@/components/desact/button";
 import { useTemplateEdits } from "@/components/modules/assistant";
-import { newBlockId, serializeDoc } from "@/components/modules/hub/document";
+import { newBlockId, serializeDoc } from "@/models/hub";
 import { keepChange, showChanges, standing, type WaitingChange } from "./changes";
 import { TextFactsContext, useTextFacts } from "./TextContext";
 import { useTemplateText } from "./useTemplateText";

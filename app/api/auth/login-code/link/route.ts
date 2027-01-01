@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import { clearLoginNextCookie } from "@/api/modules/auth/services/sessionCookies";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { EMAIL_CODE_COOKIE, LOGIN_NEXT_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { companyOfRequest, requestOrigin } from "@/lib/companyAddress";

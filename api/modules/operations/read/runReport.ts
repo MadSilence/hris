@@ -1,6 +1,6 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { hrisApiReportsService } from "@/api/modules/reports/services";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
 import type {
   ReportAmount,

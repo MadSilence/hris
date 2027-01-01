@@ -4,7 +4,7 @@ import { UserProvider } from "@/components/providers/UserProvider";
 import { ProfileShell } from "@/components/modules/organization/modules/profile/components/ProfileShell/ProfileShell";
 import { getUserServer } from "@/server/users/users";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotFoundError, UnauthorizedError } from "@/lib/errors/exceptions";
 import { RenewSession } from "@/components/auth/RenewSession";
 import { isUuid } from "@/lib/isUuid";
 

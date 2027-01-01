@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 import type { DueList, RetentionSettings } from "@/models/leaverRetention";
 
 export const LEAVER_RETENTION_KEY = "LEAVER_RETENTION";

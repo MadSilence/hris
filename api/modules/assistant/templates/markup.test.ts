@@ -1,4 +1,4 @@
-import type { DocNode } from "@/components/modules/hub/document";
+import type { DocNode } from "@/models/hub";
 import { blockMarkup, plainText, readMarkup, wordsToWrite } from "./markup";
 
 const read = (source: string) => readMarkup(source, { fields: new Set(["fullName", "field:Cost center"]), prefix: "x" });

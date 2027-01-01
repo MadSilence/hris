@@ -4,7 +4,7 @@ import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { HomeMoments } from "@/models/home";
-import { HOME_MOMENTS_QK } from "./homeMomentsQueryKey";
+import { HOME_MOMENTS_QK } from "@/lib/queryKeys/home";
 import { toldFirstTimeOffAction, welcomedBackAction } from "../actions";
 
 /** An anniversary today, a first time off approved, what happened while the reader was off. Refused or down: nothing. */

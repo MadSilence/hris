@@ -35,10 +35,10 @@ jest.mock("@/components/modules/forms/hooks", () => ({
   useForm: () => ({ data: undefined }),
 }));
 jest.mock("@/components/modules/hub/hooks", () => ({ useHandbook: () => ({ data: undefined, isLoading: false }) }));
-jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({
+jest.mock("@/components/hooks/useAttributeGroups", () => ({
   useAttributeGroups: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [] }),
 }));
 jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({

@@ -13,7 +13,7 @@ jest.mock("next/navigation", () => ({
 }));
 
 let mockTasks: Partial<Task>[] = [];
-jest.mock("@/components/modules/lifecycle/hooks/useLifecycleQueries", () => ({ useMyTasks: () => ({ data: mockTasks }) }));
+jest.mock("@/components/hooks/useMyTasks", () => ({ useMyTasks: () => ({ data: mockTasks }) }));
 
 let viewerId = "someone-else";
 jest.mock("@/components/providers/CurrentUserProvider", () => ({

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { formatOf, streamBinary } from "@/api/utils/exportResponse";
-import { BadRequestError } from "@/components/clients/exceptions";
+import { BadRequestError } from "@/lib/errors/exceptions";
 import { setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
 import type { UpdateRolePermissionsRequest } from "@/api/modules/roles/dto/RolePermissionsDTO";
 import type { UpdateRoleFieldAccessRequest } from "@/api/modules/roles/dto/RoleFieldAccessDTO";

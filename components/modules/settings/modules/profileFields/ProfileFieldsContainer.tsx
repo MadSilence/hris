@@ -27,7 +27,7 @@ import {
 } from "./draft";
 import { useProfileFields, useSaveProfileFields } from "./hooks/useProfileFields";
 import { SectionBlock, useFieldMatch } from "./SectionBlock";
-import { useDragSensors, useDragWords } from "./SortableList";
+import { useDragSensors, useDragWords } from "@/components/ui/SortableList";
 import { useFieldLook } from "./fieldKinds";
 import { TemplatesDialog } from "./templates/TemplatesDialog";
 

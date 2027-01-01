@@ -15,7 +15,7 @@ import { cn } from "@/lib/cn";
 import type { SectionDocumentRow } from "@/api/modules/signing/dto";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useSectionDocuments } from "../hooks/useDocumentsSection";
-import { FileTypeTile } from "./DocumentPieces";
+import { FileTypeTile } from "@/components/ui/DocumentPieces";
 
 /** The typed part of a name emphasised. */
 function Highlighted({ text, query }: { text: string; query: string }) {

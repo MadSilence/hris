@@ -4,7 +4,7 @@ import { aTask } from "@/test/fixtures/lifecycleProcess";
 import { useTaskActions } from "./useTaskActions";
 
 const mockInvalidate = jest.fn().mockResolvedValue(undefined);
-jest.mock("./useTasksQueries", () => ({ useInvalidateTasks: () => mockInvalidate }));
+jest.mock("@/lib/queryKeys/tasks", () => ({ useInvalidateTasks: () => mockInvalidate }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 
 const held = jest.mocked(holdWithUndo);

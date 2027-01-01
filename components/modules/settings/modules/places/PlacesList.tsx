@@ -11,7 +11,7 @@ import { ListEmptyState } from "@/components/feedback/ListEmptyState";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
 import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { useLegalEntity } from "@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity";
-import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { useOffice } from "@/components/hooks/useOffice";
 import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";
 import { ExportDataModal, triggerExportDownload } from "@/components/ui/ExportDataModal";

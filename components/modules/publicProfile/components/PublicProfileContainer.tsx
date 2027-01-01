@@ -15,7 +15,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { CharCount } from "@/components/ui/CharCount";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
-import { EditPill } from "@/components/modules/organization/modules/profile/components/PersonalInfoContainer/components/EditPills";
+import { EditPill } from "@/components/ui/EditPills";
 import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";

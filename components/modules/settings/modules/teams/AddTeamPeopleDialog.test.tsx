@@ -8,7 +8,7 @@ const mockApply = jest.fn();
 jest.mock("@/components/audience/assignment/actions/assignmentActions", () => ({
   assignmentApplyAction: (...given: unknown[]) => mockApply(...given),
 }));
-jest.mock("@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople", () => ({
+jest.mock("@/components/hooks/useTeams", () => ({
   useTeamPeople: () => ({
     data: [
       { id: "1", firstName: "Anna", lastName: "Berg", email: "a@x", departmentName: "Finance", teamIds: [] },

@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const DAY = "2026-12-14";

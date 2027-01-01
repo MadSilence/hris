@@ -9,7 +9,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorPage } from "@/components/feedback/ErrorPage";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { cn } from "@/lib/cn";
 import { HubLoadError } from "./HubStates";
 

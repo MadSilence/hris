@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { BirthdayCakeIcon } from "@hugeicons/core-free-icons";
 
 import { Switch } from "@/components/desact/switch";
-import { homeQueryKeys } from "@/components/modules/home/hooks";
+import { homeQueryKeys } from "@/lib/queryKeys/home";
 import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import { PreferenceRow, PreferencesPart, useSaveSetting } from "./sheet";
 

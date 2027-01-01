@@ -13,7 +13,7 @@ import { errorFor } from "../parts/problems";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { stepsOf } from "@/models/signers";
 import { useDocumentTemplates, useSignerWho } from "@/components/modules/settings/modules/documentTemplates/hooks";
-import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/hooks/useDocumentCategories";
 import type { StepPartProps } from "./stepPartProps";
 import { canBeSigned } from "@/models/documentTemplates";
 

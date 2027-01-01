@@ -3,8 +3,8 @@
 import { useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks";
-import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";
+import { lifecycleQueryKeys } from "@/lib/queryKeys/lifecycle";
+import { getWaitingOnMeQueryKey } from "@/lib/queryKeys/notifications";
 import type { DetailsChoices, DetailsRequest, ProfileChange } from "@/models/profileChanges";
 
 const keys = {

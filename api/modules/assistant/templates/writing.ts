@@ -1,4 +1,4 @@
-import { serializeDoc } from "@/components/modules/hub/document/doc";
+import { serializeDoc } from "@/models/hub";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
 import { hrisApiDocumentTemplatesService } from "@/api/modules/documentTemplates/services";
 import { modelClient } from "../client";

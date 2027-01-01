@@ -20,7 +20,7 @@ const mockSettings = () => ({
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/settings/time/attendance" }));
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: (resource: string) => mockRights.includes(resource) }));
-jest.mock("@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings", () => ({
+jest.mock("@/components/modules/companySettings/hooks/useCompanySettings", () => ({
   useCompanySettings: () => ({ data: mockSettings() }),
   useUpdateCompanySettings: () => ({ mutateAsync: mockUpdate }),
 }));

@@ -4,8 +4,8 @@ import { accessChanges } from "./changes";
 import {
   addsTo, boxOf, countChanges, draftOf, effectiveIn, everyoneIn, floorIn, fullDraft, mutedIn, otherOf, permissionsOf,
   pickBox, sameDraft, setBox, setMuted, setOther, type AccessDraft,
-} from "./draft";
-import { GRID_ROWS, MUTE_KINDS, type RowId } from "./rows";
+} from "@/models/role/grid/draft";
+import { GRID_ROWS, MUTE_KINDS, type RowId } from "@/models/role/grid/rows";
 
 const row = (id: RowId) => GRID_ROWS.find((one) => one.id === id)!;
 const right = (resourceCode: string, action: string, ...scopes: string[]) =>

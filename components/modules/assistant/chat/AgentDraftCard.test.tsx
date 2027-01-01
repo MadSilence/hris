@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { AgentDraftCard } from "./AgentDraftCard";
 
 jest.mock("../store/agentStore", () => ({ useAgents: () => ({ store: null }) }));

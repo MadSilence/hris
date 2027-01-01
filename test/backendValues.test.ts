@@ -11,7 +11,7 @@ import { AUTOMATION_ICONS } from "@/components/modules/automations/shared/Automa
 import { KNOWN_PLACEHOLDERS } from "@/components/modules/automations/settings/tokens/TokenTextField";
 import { LIMITS } from "@/components/modules/forms/editor/editorModel";
 import { MESSAGE_MAX } from "@/components/modules/forms/send/sendDraft";
-import { isSafeHref } from "@/components/modules/hub/document/doc";
+import { isSafeHref } from "@/models/hub";
 import { hubExtensions } from "@/components/modules/hub/document/extensions";
 import { HUB_IMAGE_ACCEPT } from "@/components/modules/hub/document/PageBodyEditor";
 import { isSafeNoteHref } from "@/components/modules/notes/editor/noteDoc";

@@ -11,7 +11,7 @@ jest.mock("./turns", () => ({
   assistantTurns: { reserve: jest.fn().mockResolvedValue({}), settle: jest.fn().mockResolvedValue(undefined) },
 }));
 
-import { ServerError, ValidationError } from "@/components/clients/exceptions";
+import { ServerError, ValidationError } from "@/lib/errors/exceptions";
 import type { ReportDefinition } from "@/api/modules/reports/dto";
 import { ORG_UNIT_KINDS } from "@/api/modules/operations/read/listOrgUnits";
 import { draftReport } from "./reportDrafting";

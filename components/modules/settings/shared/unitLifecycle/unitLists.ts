@@ -1,15 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import { jobCatalogQueryKeys } from "@/components/modules/settings/modules/jobcatalog/jobCatalogQueryKeys";
-import type { CompanyUnitKind, PlacementKind } from "@/models/placement";
-
-/** The first part of every query key of a kind: its list, its tree and what hangs on them. */
-export const UNIT_LIST: Record<CompanyUnitKind, string> = {
-  departments: "departments",
-  teams: "teams",
-  offices: "offices",
-  "legal-entities": "legal-entities",
-};
+import { UNIT_LIST } from "@/lib/queryKeys/units";
+import type { PlacementKind } from "@/models/placement";
 
 const CATALOGUE = {
   lists: [jobCatalogQueryKeys.families, jobCatalogQueryKeys.ladder],

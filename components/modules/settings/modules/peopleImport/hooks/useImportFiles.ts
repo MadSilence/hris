@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import type { PeopleImportFileResultDTO, PeopleImportKind } from "@/api/modules/peopleImport/dto";
 import { errorCodes } from "@/lib/errors/codes";
 import { messageForCode, messageForError } from "@/lib/errors/errorMessages";

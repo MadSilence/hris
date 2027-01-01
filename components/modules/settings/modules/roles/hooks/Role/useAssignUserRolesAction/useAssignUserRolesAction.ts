@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { assignUserRolesAction } from "@/components/modules/settings/modules/roles/actions/Role/assignUserRolesAction/assignUserRolesAction";
 import { useRoleMutation } from "@/components/modules/settings/modules/roles/hooks/Role/useRoleMutation";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
 
 export type AssignUserRolesPayload = {

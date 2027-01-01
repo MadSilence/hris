@@ -10,7 +10,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { forgetSaving, keepSaving } from "@/lib/feedback/keepSaving";
 import { useShortDates } from "@/lib/date";
 import { savingKeys } from "@/lib/editorRead";
-import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { useInvalidateTasks } from "@/lib/queryKeys/tasks";
 import type { Answers, FileAnswer } from "@/models/forms";
 import { saveFormDraftAction, submitFormAction } from "../actions";
 import { useFillForm, useInvalidateForms } from "../hooks";

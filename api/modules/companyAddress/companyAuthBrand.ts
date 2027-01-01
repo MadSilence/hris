@@ -1,6 +1,6 @@
 import "server-only";
 
-import type { AuthBrand } from "@/components/modules/auth/layout";
+import type { AuthBrand } from "@/models/company";
 import { currentCompanySubdomain, publicAppearanceFor } from "./currentCompanyAddress";
 
 /**

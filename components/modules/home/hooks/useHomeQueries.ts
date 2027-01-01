@@ -1,18 +1,10 @@
 "use client";
 
-import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
+import { homeQueryKeys } from "@/lib/queryKeys/home";
 import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import type { AutomationsWeek, Celebrations, WhosOut, WhosOutAudience, WhosOutRange } from "@/models/home";
+import type { AutomationsWeek, WhosOut, WhosOutAudience, WhosOutRange } from "@/models/home";
 import type { UserPublicHoliday } from "@/models/publicHolidays/userHoliday";
-
-export const homeQueryKeys = {
-  root: ["HOME"] as const,
-  whosOut: (range: WhosOutRange, audience: WhosOutAudience) => [...WHOS_OUT_QUERY_KEY, range, audience] as const,
-  celebrations: (upcoming: boolean) => ["HOME", "CELEBRATIONS", upcoming] as const,
-  holidays: (userId: string) => ["HOME", "HOLIDAYS", userId] as const,
-  automationsWeek: ["HOME", "AUTOMATIONS_WEEK"] as const,
-};
 
 /** Home's Automations widget: the last seven days, today's failures and the next step. */
 export const useAutomationsWeek = (enabled = true) => {
@@ -33,16 +25,6 @@ export const useWhosOut = (range: WhosOutRange, audience: WhosOutAudience, enabl
     queryFn: () => internalApiClient.get<WhosOut>(`/home/whos-out?range=${range}&audience=${audience}`),
     enabled,
     staleTime: 60_000,
-  });
-};
-
-export const useCelebrations = (upcoming: boolean, enabled = true) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<Celebrations>({
-    queryKey: homeQueryKeys.celebrations(upcoming),
-    queryFn: () => internalApiClient.get<Celebrations>(`/home/celebrations?upcoming=${upcoming}`),
-    enabled,
-    staleTime: 5 * 60_000,
   });
 };
 

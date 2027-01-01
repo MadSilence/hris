@@ -7,7 +7,7 @@ import { CalendarsTab } from "./CalendarsTab";
 
 const add = jest.fn();
 let offices: Office[];
-jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({
+jest.mock("@/components/hooks/useOffice", () => ({
   useOffice: () => ({ data: offices, isPending: false }),
 }));
 jest.mock("@/components/modules/publicHolidays/data", () => ({

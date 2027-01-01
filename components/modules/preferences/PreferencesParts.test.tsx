@@ -7,7 +7,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { USER_SETTINGS_QK } from "@/components/modules/userSettings/hooks";
 import { updateUserSettingsAction } from "@/components/modules/userSettings/actions";
 import { setNotificationPreferenceAction } from "@/components/modules/notifications/actions/notificationActions";
-import { getNotificationPreferencesQueryKey } from "@/lib/notificationsQueryKeys";
+import { getNotificationPreferencesQueryKey } from "@/lib/queryKeys/notifications";
 import type { UserSettingsDTO } from "@/api/modules/userSettings/dto";
 import type { NotificationPreference } from "@/models/notifications";
 import { partialMock } from "@/test/types";

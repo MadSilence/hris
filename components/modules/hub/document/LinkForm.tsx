@@ -6,7 +6,7 @@ import type { Editor } from "@tiptap/react";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { FieldError } from "@/components/desact/field-error";
-import { isSafeHref } from "./doc";
+import { isSafeHref } from "@/models/hub";
 
 /** A link over the selected text: https or mailto only, or a hub path (the backend refuses anything else). */
 export const LinkForm: React.FC<{ editor: Editor; onDone: () => void }> = ({ editor, onDone }) => {

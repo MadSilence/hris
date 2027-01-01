@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { useBrokenWords } from "@/components/modules/automations/brokenWords";
+import { useBrokenWords } from "@/components/hooks/useBrokenWords";
 import type { PausedRule } from "@/models/archive";
 
 type Props = {

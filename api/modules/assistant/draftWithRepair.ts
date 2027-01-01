@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { MessageParam } from "@anthropic-ai/sdk/resources/messages";
-import { ApiError, BackendUnavailableError, ServerError, UnauthorizedError } from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError, ServerError, UnauthorizedError } from "@/lib/errors/exceptions";
 import { meteredCall, streamed } from "./modelCall";
 
 /** One drafting call's budget and model. today is the company's date: without it "next month" is the model's guess. */

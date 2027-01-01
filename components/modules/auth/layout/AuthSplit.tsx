@@ -2,25 +2,13 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 
 import { NoddoWordmark, PoweredByNoddo } from "@/components/brand";
-import type { CompanyBackground } from "@/models/company/CompanyAppearance";
+import type { AuthBrand } from "@/models/company";
 import { RingGrid } from "./RingGrid";
 
 /*
  * The base of every login screen: a brand pane and the step. Server-safe: the accent arrives on `<html>` with the
  * HTML, so nothing repaints after the first frame.
  */
-
-export type AuthBrand =
-  | { kind: "noddo" }
-  | {
-      kind: "company";
-      name: string;
-      logoUrl?: string | null;
-      /** The company's background from Appearance: its colour (the default) or Light. */
-      background?: CompanyBackground;
-      /** The logo's colours: on a Light pane the nodding rings take them when there are several. */
-      logoColors?: string[];
-    };
 
 type Props = {
   brand: AuthBrand;

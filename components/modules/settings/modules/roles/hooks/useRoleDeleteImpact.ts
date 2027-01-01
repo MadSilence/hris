@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { InternalApiClient } from "@/components/clients/apiClient";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { RoleDeleteImpactDTO } from "@/api/modules/roles/dto/RoleDeleteImpactDTO";
-import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
+import { rolesQueryKeys } from "@/lib/queryKeys/roles";
 
 const getImpact = async (apiClient: InternalApiClient, roleId: string): Promise<RoleDeleteImpactDTO> =>
   apiClient.get<RoleDeleteImpactDTO>(`/roles/${roleId}/delete-impact`);

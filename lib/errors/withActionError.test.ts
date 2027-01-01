@@ -8,7 +8,7 @@ import {
   ServerError,
   UnauthorizedError,
   ValidationError,
-} from "@/components/clients/exceptions";
+} from "@/lib/errors/exceptions";
 import { redirect } from "next/navigation";
 
 jest.mock("next/navigation", () => ({

@@ -12,8 +12,9 @@ import { useFittedTable, type TableColumn } from "@/components/ui/FittedColumns"
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
-import { type SectionFilters, useSectionRequests } from "../../hooks/useDocumentsSection";
-import { DocumentName } from "../DocumentPieces";
+import { useSectionRequests } from "../../hooks/useDocumentsSection";
+import type { SectionFilters } from "@/models/documents";
+import { DocumentName } from "@/components/ui/DocumentPieces";
 import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import {
   DATE_FIT,

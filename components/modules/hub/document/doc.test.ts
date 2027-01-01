@@ -1,12 +1,11 @@
-import { isEmptyDoc, isSafeHref, parseDoc, withBlockIds, type DocNode } from "./doc";
 import { groupWaiting } from "../reader/ToAgreeContainer";
 import { pickCelebrations } from "../reader/CelebrationStrip";
 import { isInAppPath } from "@/components/modules/lifecycle/tasks/TaskMaterials";
-import type { AgreementRow } from "@/models/hub";
+import { type AgreementRow, isEmptyDoc, isSafeHref, parseDoc, withBlockIds, type DocNode } from "@/models/hub";
 import type { Celebration } from "@/models/home";
 import { partialMock } from "@/test/types";
 
-jest.mock("@/components/modules/home/hooks", () => ({ useCelebrations: jest.fn() }));
+jest.mock("@/components/hooks/useCelebrations", () => ({ useCelebrations: jest.fn() }));
 
 describe("the hub's document", () => {
   it("gives every top-level block an id, and a fresh one to a repeated id", () => {

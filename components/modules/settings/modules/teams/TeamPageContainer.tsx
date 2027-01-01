@@ -10,7 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useUnitForm } from "@/components/modules/settings/modules/places";
-import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
+import { useTeams } from "@/components/hooks/useTeams";
 import { useUpdateTeam } from "@/components/modules/settings/modules/teams/hooks/useUpdateTeam/useUpdateTeam";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";
 import {

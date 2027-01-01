@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { notFound, useRouter, useSearchParams } from "next/navigation";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useAppFrame } from "@/components/layout/AppFrame";
 import type { AutomationEditorProps } from "@/components/modules/automations/contracts";

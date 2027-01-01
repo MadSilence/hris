@@ -15,7 +15,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import {
   useCompanySettings,
   useUpdateCompanySettings,
-} from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
+} from "@/components/modules/companySettings/hooks/useCompanySettings";
 import { useInvalidateAttendance } from "@/components/modules/attendance/hooks";
 
 /** The day of the month every pay period starts on — Salary's periods and Attendance's window both follow it. */

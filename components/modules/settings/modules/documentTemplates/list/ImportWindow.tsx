@@ -11,7 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { RequiredMark } from "@/components/ui/RequiredLabel";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { cn } from "@/lib/cn";

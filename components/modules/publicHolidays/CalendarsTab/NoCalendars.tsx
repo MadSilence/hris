@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { useCalendarChoices, useHolidayMutation } from "@/components/modules/publicHolidays/data";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { useOffice } from "@/components/hooks/useOffice";
 import { useDisplayLocale } from "@/lib/date";
 import { showError } from "@/lib/errors/errorToast";
 import { ListRow, ListRowSkeleton } from "./ListRow";

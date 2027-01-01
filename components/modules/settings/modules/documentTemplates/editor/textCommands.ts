@@ -1,7 +1,7 @@
 import type { Editor } from "@tiptap/core";
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { NodeSelection, TextSelection } from "@tiptap/pm/state";
-import { newBlockId } from "@/components/modules/hub/document";
+import { newBlockId } from "@/models/hub";
 import type { TemplateProblem } from "@/models/documentTemplates";
 import { FIELD, FILL_IN, PAGE_BREAK, SIGNATURE, TO_WRITE } from "./templateText";
 

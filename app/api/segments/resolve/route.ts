@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
 import { hrisSegmentsService } from "@/api/modules/segments/services/hrisSegmentsService/hrisSegmentsService";
-import { BadRequestError } from "@/components/clients/exceptions";
+import { BadRequestError } from "@/lib/errors/exceptions";
 import { Segment } from "@/models/segment/Segment";
 
 type ResolveBody = {

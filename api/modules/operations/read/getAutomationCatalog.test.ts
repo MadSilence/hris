@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { automationCatalogFixture } from "@/test/fixtures/automationCatalog";
 
 const catalog = jest.fn();

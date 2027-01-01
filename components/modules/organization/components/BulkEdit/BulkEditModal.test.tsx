@@ -21,7 +21,7 @@ jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {}
 jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: () => true }));
 jest.mock("@/components/modules/currencies/hooks", () => ({ useAllowedCurrencies: () => ({ data: [] }) }));
 jest.mock("@/components/audience/hooks/useAudienceFieldOptions", () => ({ useAudienceFieldOptions: () => ({ options: [], isLoading: false }) }));
-jest.mock("@/components/modules/settings/modules/roles/hooks/useRoles", () => ({ useRoles: () => ({ data: [], isLoading: false }) }));
+jest.mock("@/components/hooks/useRoles", () => ({ useRoles: () => ({ data: [], isLoading: false }) }));
 
 const city = partialMock<FieldDTO>({
   id: "attr:city", key: "attr:city", label: "City", type: AttributeType.TEXT, isSystem: false, level: "EDIT", viewScopes: ["COMPANY"],

@@ -1,4 +1,4 @@
-import { ConflictError } from "@/components/clients/exceptions";
+import { ConflictError } from "@/lib/errors/exceptions";
 import { summaryInEnglish } from "../english";
 
 const listTemplates = jest.fn();

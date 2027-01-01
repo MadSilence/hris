@@ -1,7 +1,7 @@
 import type { Celebration } from "@/models/home";
 import { joinedEarlier, restOfWeek, showsFacesToday } from "./ThisWeekWidget";
 
-jest.mock("@/components/modules/home/hooks", () => ({ useCelebrations: jest.fn() }));
+jest.mock("@/components/hooks/useCelebrations", () => ({ useCelebrations: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({ useCompanyData: jest.fn() }));
 
 describe("This week: today's people by name or as faces", () => {

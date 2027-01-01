@@ -21,7 +21,8 @@ import { canAccess } from "@/models/access";
 import type { Place } from "@/models/place";
 import { PlacePeople } from "./PlacePeople";
 import { PLACES, type PlaceKind } from "./places";
-import { UNIT_LIST, useArchiveUnit, useDeleteUnit, useRestoreUnit } from "@/components/modules/settings/shared/unitLifecycle";
+import { useArchiveUnit, useDeleteUnit, useRestoreUnit } from "@/components/modules/settings/shared/unitLifecycle";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 
 type Props = {
   kind: PlaceKind;

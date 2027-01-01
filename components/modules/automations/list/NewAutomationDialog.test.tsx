@@ -9,9 +9,9 @@ const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 
 const ask = jest.fn();
-jest.mock("@/components/modules/assistant", () => ({
-  ...jest.requireActual("@/components/modules/assistant"),
-  useAssistant: () => ({ ...jest.requireActual("@/components/modules/assistant").useAssistant(), ask }),
+jest.mock("@/components/providers/AssistantContext", () => ({
+  ...jest.requireActual("@/components/providers/AssistantContext"),
+  useAssistant: () => ({ ...jest.requireActual("@/components/providers/AssistantContext").useAssistant(), ask }),
 }));
 
 

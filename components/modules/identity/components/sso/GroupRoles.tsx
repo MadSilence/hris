@@ -22,7 +22,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { answered } from "@/lib/errors/answered";
 import { mapIdpGroupAction } from "@/components/modules/identity/actions";
 import { useIdpGroups, useInvalidateIdentity } from "@/components/modules/identity/hooks";
-import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
+import { useRoles } from "@/components/hooks/useRoles";
 
 /** The groups the provider pushed, and the roles their members hold. */
 export const GroupRoles: React.FC = () => {

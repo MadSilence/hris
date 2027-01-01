@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiRequestWrapper } from "@/api/utils/apiRequestWrapper";
 import { hrisApiHubService } from "@/api/modules/hub/services";
-import { BadRequestError } from "@/components/clients/exceptions";
+import { BadRequestError } from "@/lib/errors/exceptions";
 import type { AudienceResolveRequest } from "@/models/hub";
 
 /** The audience picker's count, avatars and "See who": a read, sent as a POST because an audience does not fit a query string. */

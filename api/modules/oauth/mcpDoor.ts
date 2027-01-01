@@ -1,7 +1,7 @@
 import { decodeJwt } from "jose";
 
 import { withBearer } from "@/api/clients/hrisApiClient/bearerScope";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { isOperationError, operationsFor, runOperation } from "@/api/modules/operations";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { CLIENT_CORS, MCP_PATH, readLimited } from "./outsideClientDoor";

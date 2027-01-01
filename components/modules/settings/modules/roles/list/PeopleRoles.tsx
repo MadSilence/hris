@@ -6,7 +6,7 @@ import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch";
+import { usePeopleSearchInfinite } from "@/components/hooks/usePeopleSearch";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonFace } from "@/components/ui/PersonLine";
 import { PersonName } from "@/components/ui/PersonName";

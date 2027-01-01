@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { ApiError, ForbiddenError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError } from "@/lib/errors/exceptions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";

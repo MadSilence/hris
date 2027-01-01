@@ -1,6 +1,5 @@
-import { EVERYONE_AUDIENCE, type HubAudience, type PostEdit, type PostWrite } from "@/models/hub";
+import { EVERYONE_AUDIENCE, type HubAudience, type PostEdit, type PostWrite, EMPTY_DOC, isEmptyDoc, parseDoc, serializeDoc } from "@/models/hub";
 import { isoToday, momentTyped, nextDay, typedMoment } from "@/lib/date";
-import { EMPTY_DOC, isEmptyDoc, parseDoc, serializeDoc } from "../../document/doc";
 
 /** What the post editor holds while the author writes. Posts have no type. */
 export type PostDraft = {

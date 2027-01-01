@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useAnswerProfileChanges } from "@/components/modules/profileChanges";
-import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { useInvalidateTasks } from "@/lib/queryKeys/tasks";
 import { useTickTask } from "@/components/modules/tasks/hooks/useTickTask";
 import { timeOffDecisionQueryKey } from "@/components/modules/timeOff/lib/requestQuery";
 import { useApproveLeave, type LeaveApproval } from "@/components/modules/timeOff/lib/useApproveLeave";

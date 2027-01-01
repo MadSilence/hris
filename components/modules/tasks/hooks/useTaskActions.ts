@@ -10,7 +10,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { moveTaskDueAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import type { Task } from "@/models/lifecycle";
 import { useTaskDates } from "../lib/taskDates";
-import { useInvalidateTasks } from "./useTasksQueries";
+import { useInvalidateTasks } from "@/lib/queryKeys/tasks";
 
 /** The tick, the line through the words and a moment to see them, before the row leaves its list. */
 const TICK_SEEN_MS = 950;

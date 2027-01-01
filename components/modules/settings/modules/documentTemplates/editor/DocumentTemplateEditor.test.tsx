@@ -5,7 +5,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { DocumentTemplate } from "@/models/documentTemplates";
 import { DocumentTemplateEditor } from "./DocumentTemplateEditor";
 
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { keepWriting, takeFailedDescription } from "../shared";
 
@@ -32,15 +32,17 @@ jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () =
   useOptionalCurrentUserId: () => "me",
 }));
 jest.mock("@/components/providers/CompanyDataProvider", () => ({ useCompanyData: () => ({ company: { name: "Acme", companyLogo: null } }) }));
-jest.mock("@/components/modules/assistant", () => ({
+jest.mock("@/components/providers/AssistantContext", () => ({
   useAssistant: () => ({ open: assistantOpen, store: { append, removeMessage } }),
   useAssistantPageFacts: () => undefined,
+}));
+jest.mock("@/components/modules/assistant", () => ({
   useAssistantShown: () => assistantShown,
   useTemplateEdits: (_id: string, onEdit: (edit: TemplateEditEvent) => void) => {
     offerEdit = onEdit;
   },
 }));
-jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({ useDocumentCategories: () => ({ data: [] }) }));
+jest.mock("@/components/hooks/useDocumentCategories", () => ({ useDocumentCategories: () => ({ data: [] }) }));
 jest.mock("@/components/modules/archive", () => ({
   useArchiveWithUndo: () => hold,
   useRestoreAsking: () => ({ start: jest.fn(), isPending: false, dialog: null }),

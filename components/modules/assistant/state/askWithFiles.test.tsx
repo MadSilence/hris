@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
-import { AssistantProvider, useAssistant } from "./AssistantProvider";
+import { AssistantProvider } from "./AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/automations" }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "u-files-test" }) }));

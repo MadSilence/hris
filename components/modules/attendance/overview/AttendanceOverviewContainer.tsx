@@ -9,7 +9,7 @@ import { Button } from "@/components/desact/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/desact/tabs";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterPopover } from "@/components/audience/FilterPopover";

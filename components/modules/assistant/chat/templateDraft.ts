@@ -1,5 +1,5 @@
 import type { TemplateAssigneeKind, TemplateItemWrite, TemplateWrite } from "@/models/lifecycle";
-import type { TemplateDraft } from "../model/types";
+import type { TemplateDraft } from "@/models/assistant";
 
 type DraftTask = TemplateDraft["tasks"][number];
 

@@ -42,9 +42,9 @@ import { isReadCompanyWide } from "@/models/user/fields";
 import type { FieldDTO, FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import type { ColumnItem } from "@/models/userTable";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
-import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
-import { usePeopleSearchCount } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
-import { peopleHeld } from "@/components/modules/organization/hooks/usePeopleSearch/peopleHeld";
+import { usePeopleSearchInfinite } from "@/components/hooks/usePeopleSearch/usePeopleSearchInfinite";
+import { usePeopleSearchCount } from "@/components/hooks/usePeopleSearch/usePeopleSearchCount";
+import { peopleHeld } from "@/components/hooks/usePeopleSearch/peopleHeld";
 import { bulkTargetFor, heldCountFor, offersAllMatching, shownSelection } from "./selection";
 import { useLastHeight } from "./useLastHeight";
 import { arrangeColumns, usePeopleColumnsPreference } from "./peopleColumnsPreference";
@@ -65,10 +65,10 @@ import {
 } from "@/components/modules/organization/components/PeopleViews/utils/tableUrlState";
 import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
 import { availableGroupings, type PeopleGrouping } from "@/components/ui/Grouping";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { showError } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
-import { useAskAboutSelection, useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
+import { useAskAboutSelection, useAssistant, useAssistantPageFacts } from "@/components/providers/AssistantContext";
 
 const PAGE_SIZE = 100;
 

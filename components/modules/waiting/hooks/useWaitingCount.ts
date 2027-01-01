@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
-import { getWaitingCountQueryKey } from "@/lib/notificationsQueryKeys";
+import { getWaitingCountQueryKey } from "@/lib/queryKeys/notifications";
 import { useAnswersHeld } from "@/components/modules/waiting/lib/answersHeld";
 
 const REFETCH_INTERVAL_MS = 45_000;

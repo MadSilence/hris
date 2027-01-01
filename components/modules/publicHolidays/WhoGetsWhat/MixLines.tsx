@@ -9,7 +9,7 @@ import { Briefcase01Icon, Building03Icon, Cancel01Icon, Location01Icon, UserGrou
 import { Button } from "@/components/desact/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/desact/dropdown-menu";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
-import { DragHandle, useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { DragHandle, useDragSensors, useDragWords } from "@/components/ui/SortableList";
 import { cn } from "@/lib/cn";
 import type { HolidayLineKind, HolidayWayRow } from "@/models/publicHolidays/holidayCalendars";
 import { PlacePicker } from "./PlacePicker";

@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { Task, TasksPage } from "@/models/lifecycle";
 import { partialMock } from "@/test/types";
 

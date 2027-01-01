@@ -27,7 +27,7 @@ import { cn } from "@/lib/cn";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { reportDraftHref } from "@/lib/reportDraftHandoff";
 import { applyProposalAction, dismissProposalAction } from "../../actions";
-import type { AnswerBlock, ChangeVerb } from "../../model/types";
+import type { AnswerBlock, ChangeVerb } from "@/models/assistant";
 import { DraftedLabel } from "../DraftCard";
 import { AnswerCard, Face } from "./AnswerCard";
 import { PeopleChanges } from "./PeopleChanges";

@@ -29,7 +29,7 @@ import {
 } from "@/components/modules/organization/orgChart/hooks/useOrgChartUnits";
 import { pathTo, type LayoutTree } from "@/components/modules/organization/orgChart/layout/orgLayout";
 import { CARD_H, UNIT_W } from "@/components/modules/organization/orgChart/utils/cardSize";
-import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
+import { unitPeopleHref } from "@/lib/navigation/peopleTableHref";
 import { compareNames } from "@/lib/compareNames";
 
 const COMPANY_ID = "company";

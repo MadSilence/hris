@@ -8,7 +8,7 @@ import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { showActionError } from "@/lib/errors/errorToast";
-import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";
+import { getWaitingOnMeQueryKey } from "@/lib/queryKeys/notifications";
 import { buildDeck, cardKey, skipCard } from "@/components/modules/waiting/lib/deck";
 import { useWaitingOnMe } from "@/components/hooks/useWaitingOnMe";
 

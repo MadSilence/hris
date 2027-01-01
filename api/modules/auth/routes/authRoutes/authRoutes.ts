@@ -1,5 +1,5 @@
 import { LoginRequest } from "@/api/modules/auth/dto";
-import { BadRequestError } from "@/components/clients/exceptions";
+import { BadRequestError } from "@/lib/errors/exceptions";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import type { SignInResult } from "@/api/modules/auth/services/sessionTokens";
 

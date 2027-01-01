@@ -1,5 +1,5 @@
 import { Editor } from "@tiptap/core";
-import { serializeDoc, type DocNode } from "@/components/modules/hub/document";
+import { serializeDoc, type DocNode } from "@/models/hub";
 import { templateExtensions } from "./extensions";
 import { firstPlace, insertInline, insertPageBreak, insertSignature, moveBlock, removeAt, setAttrs } from "./textCommands";
 

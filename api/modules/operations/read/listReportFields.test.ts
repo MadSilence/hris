@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { ReportDatasetDTO } from "@/api/modules/reports/dto";
 
 const datasets = jest.fn();

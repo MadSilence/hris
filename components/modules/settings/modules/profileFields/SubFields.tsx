@@ -16,7 +16,7 @@ import { TYPE_ICONS, useFieldLook, type FieldLook } from "./fieldKinds";
 import { FieldRow } from "./FieldRow";
 import { OpenCard } from "./OpenCard";
 import { OptionsEditor } from "./OptionsEditor";
-import { DragHandle, SortableList } from "./SortableList";
+import { DragHandle, SortableList } from "@/components/ui/SortableList";
 import { TypePicker } from "./TypePicker";
 
 /** Another kind for a field of the group that is not saved yet. */

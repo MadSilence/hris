@@ -5,8 +5,8 @@ import { partialMock } from "@/test/types";
 import { NewRoleDialog } from "./NewRoleDialog";
 
 const mockAsk = jest.fn();
-jest.mock("@/components/modules/assistant", () => ({
-  ...jest.requireActual<object>("@/components/modules/assistant"),
+jest.mock("@/components/providers/AssistantContext", () => ({
+  ...jest.requireActual<object>("@/components/providers/AssistantContext"),
   useAssistant: () => ({ ask: mockAsk }),
 }));
 const mockCreate = jest.fn();

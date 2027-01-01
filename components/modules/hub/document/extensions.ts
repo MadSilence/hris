@@ -5,8 +5,7 @@ import Link from "@tiptap/extension-link";
 import Highlight from "@tiptap/extension-highlight";
 import { Table, TableCell, TableHeader, TableRow } from "@tiptap/extension-table";
 import { Placeholder } from "@tiptap/extensions";
-import { hubFileUrl } from "@/models/hub";
-import { ID_BLOCKS, isSafeHref, newBlockId } from "./doc";
+import { hubFileUrl, ID_BLOCKS, isSafeHref, newBlockId } from "@/models/hub";
 
 /*
  * The hub's editor schema (TipTap, every package MIT). It is the backend's whitelist (`HubDocument`), node

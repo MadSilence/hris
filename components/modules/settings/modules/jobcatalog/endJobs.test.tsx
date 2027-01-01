@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ConflictError } from "@/components/clients/exceptions";
+import { ConflictError } from "@/lib/errors/exceptions";
 import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import { holidayKeys } from "@/components/modules/publicHolidays/data";
 import type { JobFamily, JobRole } from "@/models/job";

@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import type { WaitingOnMe } from "@/models/notifications";
-import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";
+import { getWaitingOnMeQueryKey } from "@/lib/queryKeys/notifications";
 
 /**
  * What waits on the signed-in person — the one list (`/me/actions`) Home's *Waiting on you* and a profile's bar

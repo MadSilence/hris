@@ -1,6 +1,6 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ApiError, BackendUnavailableError, UnauthorizedError } from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError, UnauthorizedError } from "@/lib/errors/exceptions";
 import { getLocale } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";

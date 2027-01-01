@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { BackendUnavailableError, ConflictError, ForbiddenError, NotEntitledError, NotFoundError, ServerError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ConflictError, ForbiddenError, NotEntitledError, NotFoundError, ServerError } from "@/lib/errors/exceptions";
 
 describe("ErrorState", () => {
   it("offers a retry for a failure that may pass", () => {

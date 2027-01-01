@@ -1,4 +1,4 @@
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
 import type { Door, Operation, OperationError } from "./operation";
 import {

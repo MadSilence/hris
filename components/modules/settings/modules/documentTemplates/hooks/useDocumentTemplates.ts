@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { isTemplateInUse, type DocumentTemplate, type TemplateField, type TemplateImpact, type TemplateImport, type TemplateReadiness, type TemplateVersion } from "@/models/documentTemplates";
 
 const ROOT = "DOCUMENT_TEMPLATES";

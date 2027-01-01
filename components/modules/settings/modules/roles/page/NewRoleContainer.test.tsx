@@ -20,7 +20,7 @@ jest.mock("@/components/providers/AppDataProvider", () => ({
   useAppDataContext: () => ({ internalApiClient: { get: async () => ({ permissions: [], version: 1 }), put: mockPut } }),
 }));
 const mockRoles = [partialMock<Role>({ id: "all", name: "All employees", isDefault: true })];
-jest.mock("../hooks/useRoles", () => ({ useRoles: () => ({ data: mockRoles, isError: false }), useInvalidateRolesQuery: () => jest.fn() }));
+jest.mock("@/components/hooks/useRoles", () => ({ useRoles: () => ({ data: mockRoles, isError: false }), useInvalidateRolesQuery: () => jest.fn() }));
 const mockEveryone = { data: { permissions: [], version: 1 } };
 jest.mock("../hooks/useRolePermissions", () => ({ useRolePermissions: () => mockEveryone }));
 jest.mock("../hooks/Role/useCreateRoleAction/useCreateRoleAction", () => ({ useCreateRoleAction: () => ({ mutateAsync: mockCreate }) }));

@@ -12,7 +12,7 @@ import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifec
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
 import { cn } from "@/lib/cn";
 import { listInSentence } from "@/lib/listInSentence";
-import type { AnswerBlock, TemplateDraft } from "../model/types";
+import type { AnswerBlock, TemplateDraft } from "@/models/assistant";
 import { DismissedDraft, DraftCard } from "./DraftCard";
 import { DraftMap } from "./DraftMap";
 import { stagesOf, templateWriteOf } from "./templateDraft";

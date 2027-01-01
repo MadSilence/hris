@@ -1,4 +1,4 @@
-import type { DocMark, DocNode } from "@/components/modules/hub/document";
+import type { DocMark, DocNode } from "@/models/hub";
 import { FILL_IN_KINDS, type SignerKind, type TemplateSigner } from "@/models/documentTemplates";
 
 /*

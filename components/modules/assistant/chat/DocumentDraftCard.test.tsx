@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DocumentDraftCard } from "./DocumentDraftCard";
 
 const push = jest.fn();

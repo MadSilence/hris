@@ -1,6 +1,6 @@
 /** @jest-environment node */
 import { HrisApiClient } from "./hrisApiClient";
-import { RequestTimeoutError } from "@/components/clients/exceptions";
+import { RequestTimeoutError } from "@/lib/errors/exceptions";
 
 jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }), headers: async () => new Map() }));
 jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { backendUrl: "http://api.test" } }));

@@ -1,4 +1,4 @@
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { errorCodes } from "@/lib/errors/codes";
 import { hrisApiDocumentTemplatesClient } from "@/api/modules/documentTemplates/clients";
 import type { DocumentTemplate, DraftedTemplate, TemplateCreate, TemplateDraft, TemplatePatch, TemplateSigner, TypedValues } from "@/models/documentTemplates";

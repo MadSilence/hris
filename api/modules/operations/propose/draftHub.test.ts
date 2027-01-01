@@ -7,7 +7,7 @@ jest.mock("@/api/modules/hub/services", () => ({
   hrisApiHubService: { managePosts: (...a: unknown[]) => managePosts(...a), pageTree: () => pageTree() },
 }));
 
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { runOperation } from "../registry";
 import { hubDraftOf } from "./draftHub";
 

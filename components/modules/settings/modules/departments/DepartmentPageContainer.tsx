@@ -46,7 +46,7 @@ import {
   useDepartmentColumns,
   wayTo,
 } from "./tree";
-import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 
 const valuesOf = (department: DepartmentTreeNode) => ({
   name: department.name,

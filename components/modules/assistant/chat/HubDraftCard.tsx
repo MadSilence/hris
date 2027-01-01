@@ -9,7 +9,7 @@ import { createHubPageFromDraftAction } from "@/components/modules/hub/actions";
 import { hubBodyOf } from "@/components/modules/hub/document/fromBlocks";
 import { useInvalidateHub } from "@/components/modules/hub/hooks";
 import { postDraftHref } from "@/components/modules/hub/manage/posts/postDraftHandoff";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DismissedDraft, DraftCard } from "./DraftCard";
 
 type HubBlock = Extract<AnswerBlock, { kind: "hubDraft" }>;

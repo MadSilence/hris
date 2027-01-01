@@ -14,7 +14,7 @@ import { NodRing } from "@/components/desact/nod";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch";
+import { usePeopleSearchInfinite } from "@/components/hooks/usePeopleSearch";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { PersonFace } from "@/components/ui/PersonLine";
 import { SettingsField } from "@/components/ui/SettingsSheet";
@@ -25,7 +25,7 @@ import { useDateFormatter, isoToday } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { Role } from "@/models/role/Role";
 import { displayName } from "@/models/user/personName";
-import { rolesQueryKeys } from "../utils/rolesQueryKeys";
+import { rolesQueryKeys } from "@/lib/queryKeys/roles";
 import { useHint } from "@/components/modules/hints";
 
 /** Mounted while open. Whoever has the role already is listed, so nobody looks for them in vain. */

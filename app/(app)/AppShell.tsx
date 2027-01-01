@@ -24,7 +24,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
 import { canAccess, isSystemOwner, ResourceCode, type AccessAction } from "@/models/access";
-import { canSeeSettingsItem, settingsGroups } from "@/components/modules/settings/config/settings.config";
+import { canSeeSettingsItem, settingsGroups } from "@/config/settingsMenu";
 import { Toaster } from "@/components/desact/sonner";
 import { showError } from "@/lib/errors/errorToast";
 import CurrentUserProvider, { useCurrentUser, } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
@@ -38,7 +38,7 @@ import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation";
 import CompanyDataProvider, { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useWaitingCount } from "@/components/modules/waiting/hooks/useWaitingCount";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";
@@ -52,7 +52,8 @@ import { cn } from "@/lib/cn";
 import { PhoneBar } from "@/components/layout/PhoneBar";
 import { NavigationTrail } from "@/components/layout/BackLink";
 import { displayName } from "@/models/user/personName";
-import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant, useAssistantShown } from "@/components/modules/assistant";
+import { AiEdgeTab, AiPanel, AssistantProvider, useAssistantShown } from "@/components/modules/assistant";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 const AI_PANEL_WIDTH = "var(--ai-panel-width)";
 

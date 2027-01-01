@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 import { bulkEditAction } from "@/components/modules/organization/components/BulkEdit/actions/bulkEditAction";
 import type { BulkEditRequest, BulkEditResult } from "@/models/bulkEdit";
 import {

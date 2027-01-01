@@ -17,7 +17,7 @@ let mockReader = "reader";
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockReader, impersonating: false }),
 }));
-jest.mock("@/components/modules/tasks", () => ({ PROCESS_VISUALS: { OFFBOARDING: {} }, useProcessSummary: (_id: string, asked: boolean) => { mockAsked = asked; return { data: [] }; } }));
+jest.mock("@/components/hooks/useProcessSummary", () => ({ useProcessSummary: (_id: string, asked: boolean) => { mockAsked = asked; return { data: [] }; } }));
 jest.mock("@/components/modules/lifecycle/start", () => ({ StartProcessModal: () => null }));
 jest.mock("@/components/modules/auth/impersonation/hooks/useStartImpersonation", () => ({ useStartImpersonation: () => ({ mutate: jest.fn() }) }));
 jest.mock("@/components/modules/auth/components/ChangePasswordModal", () => ({ ChangePasswordModal: () => null }));

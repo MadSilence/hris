@@ -1,4 +1,4 @@
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { toActionError } from "@/lib/errors/withActionError";
 import { reportMeasureKey, type ReportDefinition, type ReportTime } from "@/api/modules/reports/dto";
 import type { FilterDTO } from "@/models/user/fields";

@@ -25,8 +25,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { cn } from "@/lib/cn";
 import { formatTime } from "@/lib/date";
-import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel } from "../model/types";
-import type { DataBlock, Place } from "../model/blocks";
+import type { AnswerBlock, AnswerPerson, AttachedFile, ChatMessage, DraftChannel, DataBlock, Place } from "@/models/assistant";
 import { FileChip } from "../field/AiField";
 import { AgentDraftCard } from "./AgentDraftCard";
 import { AnswerActions } from "./AnswerActions";

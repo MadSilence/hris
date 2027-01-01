@@ -7,7 +7,7 @@ import { CompanyProfileSettingsComponent } from "@/components/modules/settings/m
 import {
   useCompanySettings,
   useUpdateCompanyGeneral,
-} from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
+} from "@/components/modules/companySettings/hooks/useCompanySettings";
 import { useHolidayCalendars } from "@/components/modules/publicHolidays/data";
 import { SettingsLoadError, SettingsPage, SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";
 import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";

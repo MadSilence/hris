@@ -1,6 +1,6 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiAttendanceService } from "@/api/modules/attendance/services";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import {
   addWorkScheduleAction,
   logAttendanceAction,

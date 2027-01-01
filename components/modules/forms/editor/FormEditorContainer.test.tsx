@@ -24,7 +24,6 @@ jest.mock("@/components/modules/forms/actions", () => ({
   updateFormAction: (args: unknown) => mockUpdate(args),
 }));
 jest.mock("@/components/modules/forms/hooks", () => ({
-  formsQueryKeys: { root: ["FORMS"], list: ["FORMS", "LIST"], one: (id: string) => ["FORMS", "ONE", id] },
   useForm: () => ({ data: mockForm, error: null, refetch: jest.fn() }),
   useProfileFields: () => ({ data: [] }),
 }));

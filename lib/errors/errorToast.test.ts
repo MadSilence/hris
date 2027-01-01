@@ -1,4 +1,4 @@
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { ActionError } from "@/lib/errors/ActionError";
 import { messagesFor } from "@/i18n/messages";
 

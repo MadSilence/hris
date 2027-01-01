@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { HomeContainer } from "./HomeContainer";
 import { useAccess, useCanAccess } from "@/components/auth/useAccess";
-import { BackendUnavailableError } from "@/components/clients/exceptions";
+import { BackendUnavailableError } from "@/lib/errors/exceptions";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import type { EffectiveAccess, ResourceAccess, ResourceCode } from "@/models/access";
@@ -28,9 +28,7 @@ jest.mock("../hooks/useHomeMoments", () => ({
   useHomeMoments: () => ({ data: { yearsToday: mockYears, firstTimeOff: false, welcomeBack: null } }),
   useMomentSeen: () => ({ welcomedBack: jest.fn(), toldFirstTimeOff: jest.fn() }),
 }));
-jest.mock("@/components/modules/home/hooks", () => ({
-  homeQueryKeys: { root: ["HOME"] },
-}));
+jest.mock("@/components/modules/home/hooks", () => ({}));
 // The person's own process block reads its own query; its tests are beside it.
 let mockProcessThrows = false;
 jest.mock("./MyProcessBlock", () => ({

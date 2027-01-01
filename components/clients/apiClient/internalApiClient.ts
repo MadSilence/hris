@@ -6,7 +6,7 @@ import {
   RequestTimeoutError,
   ServerError,
   UnauthorizedError,
-} from "@/components/clients/exceptions";
+} from "@/lib/errors/exceptions";
 
 /**
  * A 401 may only mean a rotated perm-hash (role edit, impersonation) with requests in flight on the old token, so ask

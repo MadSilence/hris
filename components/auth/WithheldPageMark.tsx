@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { useWithheldPage } from "@/components/modules/assistant";
+import { useWithheldPage } from "@/components/providers/AssistantContext";
 import { nextAfterRefusal } from "@/components/modules/auth/impersonation/returnToAccount";
 
 /**

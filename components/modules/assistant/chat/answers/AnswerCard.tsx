@@ -19,7 +19,7 @@ import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
-import type { DataBlock, PeopleRow, TableCell } from "../../model/blocks";
+import type { DataBlock, PeopleRow, TableCell } from "@/models/assistant";
 import { CARD_FRAME } from "../cardFrame";
 import { BarChart, DonutChart, LineChart } from "./AnswerCharts";
 import { PEOPLE_SHOWN, useAnswerWords, type AnswerWords } from "./useAnswerWords";

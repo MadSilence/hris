@@ -35,7 +35,7 @@ import {
 import { useArchiveWithUndo, useUnarchiveWithUndo } from "@/components/modules/archive";
 import { useArchivedView } from "@/components/utils/useViewInAddress";
 import { AiPromptField } from "@/components/modules/automations/shared";
-import { useAssistant } from "@/components/modules/assistant";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import type { AutomationSummary } from "@/models/automations";
 import { AutomationCard, type CardAction } from "./AutomationCard";
 import { AgentCard } from "./AgentCard";

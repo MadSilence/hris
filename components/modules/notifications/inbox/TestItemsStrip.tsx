@@ -6,7 +6,7 @@ import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
+import { useInvalidateNotifications } from "@/lib/queryKeys/notifications";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { TestRunItems } from "@/models/notifications";
 

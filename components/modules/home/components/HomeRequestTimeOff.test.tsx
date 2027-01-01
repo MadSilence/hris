@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { ServerError } from "@/components/clients/exceptions";
+import { ServerError } from "@/lib/errors/exceptions";
 import { HomeRequestTimeOffProvider, useRequestTimeOff } from "./HomeRequestTimeOff";
 
 type Read = { data?: unknown[]; isError: boolean; error: unknown; refetch: jest.Mock };

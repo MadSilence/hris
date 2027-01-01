@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { ReportDriversDTO } from "@/api/modules/reports/dto";
 
 const drivers = jest.fn();

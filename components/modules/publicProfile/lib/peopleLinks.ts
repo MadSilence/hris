@@ -1,5 +1,5 @@
 import type { FilterDTO } from "@/models/user/fields";
-import { peopleTableHref } from "@/components/modules/organization/components/PeopleViews/utils/peopleTableHref";
+import { peopleTableHref } from "@/lib/navigation/peopleTableHref";
 import { bareOptionId } from "@/models/attribute/attributeValue";
 
 /** The skills filter on People — "Skills: Figma" — the one place every way to a skill leads. */

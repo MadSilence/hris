@@ -1,4 +1,4 @@
-import { newBlockId, parseDoc, type DocNode } from "@/components/modules/hub/document";
+import { newBlockId, parseDoc, type DocNode } from "@/models/hub";
 import type { TemplateSigner } from "@/models/documentTemplates";
 
 /** The nodes of a template's text that are not text. */

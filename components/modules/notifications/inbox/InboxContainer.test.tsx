@@ -19,8 +19,8 @@ jest.mock("@/components/hooks/useSaveUserSettings", () => ({ useSaveUserSettings
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }), usePathname: () => "/inbox", useSearchParams: () => new URLSearchParams() }));
 jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({
   useNotificationPages: () => mockPages,
-  useInvalidateNotifications: () => jest.fn(),
 }));
+jest.mock("@/lib/queryKeys/notifications", () => ({ ...jest.requireActual<object>("@/lib/queryKeys/notifications"), useInvalidateNotifications: () => jest.fn() }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (held: unknown) => mockHold(held) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/notifications/hooks/useNotificationMutations", () => ({

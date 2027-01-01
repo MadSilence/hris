@@ -6,7 +6,7 @@ jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {}
 jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: () => true }));
 jest.mock("@/components/modules/settings/shared/unitLifecycle", () => ({ useRefreshUnits: () => jest.fn() }));
 jest.mock("@/components/modules/archive", () => ({ useUnarchiveWithUndo: () => ({ back: new Set(), busy: false, start: jest.fn() }) }));
-jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({ useOffice: () => ({ data: [] }) }));
+jest.mock("@/components/hooks/useOffice", () => ({ useOffice: () => ({ data: [] }) }));
 jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity", () => ({ useLegalEntity: () => ({ data: [] }) }));
 
 const show = (rows: Place[] | undefined) =>

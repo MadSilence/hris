@@ -6,7 +6,8 @@ import { Cancel01Icon, Upload04Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
-import { AiField, useAssistantShown, useControlledAiFieldState, type AttachedFile } from "@/components/modules/assistant";
+import { AiField, useAssistantShown, useControlledAiFieldState } from "@/components/modules/assistant";
+import type { AttachedFile } from "@/models/assistant";
 
 /** Add template: describe it to noddo AI, bring a document, or start from an empty page. */
 export const AddTemplateWindow: React.FC<{

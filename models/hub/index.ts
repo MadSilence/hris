@@ -4,6 +4,8 @@
  */
 import type { FilterDTO } from "@/models/user/fields";
 
+export * from "./doc";
+
 // ── the audience ────────────────────────────────────────────────────────────────────────────────────
 export type HubAudienceMode = "EVERYONE" | "FILTER" | "PEOPLE";
 

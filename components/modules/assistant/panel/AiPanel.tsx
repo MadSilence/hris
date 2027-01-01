@@ -7,14 +7,14 @@ import { AiMagicIcon, ArrowUpRight01Icon, BubbleChatAddIcon } from "@hugeicons/c
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { useAssistant } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { useChatSession } from "../state/useChatSession";
 import { AiField, useAiFieldState } from "../field/AiField";
 import { ChatThread } from "../chat/ChatThread";
 import { useContextLabel } from "../chat/contextWords";
 import { ChatTitle } from "../chat/ChatTitle";
 import { LimitNote } from "../chat/answers";
-import type { AttachedFile } from "../model/types";
+import type { AttachedFile } from "@/models/assistant";
 import { NewChatIntro } from "./NewChatIntro";
 import { YourChatsPopover } from "./YourChatsPopover";
 

@@ -31,7 +31,7 @@ import { NodRing } from "@/components/desact/nod";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
-import type { DataBlock, PageKey } from "../../model/blocks";
+import type { DataBlock, PageKey } from "@/models/assistant";
 import { limitLiftsAt, type LimitReached } from "../../seam/noddoAssistant";
 import { AnswerCard, Face } from "./AnswerCard";
 import { useAnswerWords } from "./useAnswerWords";

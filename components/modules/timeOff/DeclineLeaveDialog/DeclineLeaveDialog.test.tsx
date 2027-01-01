@@ -8,7 +8,7 @@ const mockReject = jest.fn();
 jest.mock("@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest", () => ({
   useRejectTimeOffRequest: () => ({ mutateAsync: mockReject, isPending: false }),
 }));
-jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));
+jest.mock("@/lib/queryKeys/notifications", () => ({ ...jest.requireActual<object>("@/lib/queryKeys/notifications"), useInvalidateNotifications: () => jest.fn() }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 
 const target = {

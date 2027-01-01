@@ -11,12 +11,12 @@ import { Dialog, DialogClose, DialogContent, DialogTitle } from "@/components/de
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";
 import { Skeleton } from "@/components/desact/skeleton";
-import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { cn } from "@/lib/cn";
 import { postHref } from "@/lib/navigation/postLink";
-import { hubFileUrl, type Post } from "@/models/hub";
-import { HubDocumentView, isEmptyDoc, parseDoc } from "../document";
+import { hubFileUrl, type Post, isEmptyDoc, parseDoc } from "@/models/hub";
+import { HubDocumentView } from "../document";
 import { useHubPost } from "../hooks";
 import { HubState, PersonAvatar, SaveButton, useHubDates, useLoadingPhase } from "../shared";
 

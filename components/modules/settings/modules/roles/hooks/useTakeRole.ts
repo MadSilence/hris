@@ -5,9 +5,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 import type { Role } from "@/models/role/Role";
-import { ROLES_QUERY_KEY } from "../utils/rolesQueryKeys";
+import { ROLES_QUERY_KEY } from "@/lib/queryKeys/roles";
 
 /** Takes a role from somebody with Undo. `taken`: whom the list leaves out until the server has done it. */
 export const useTakeRole = (role: Role) => {

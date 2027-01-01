@@ -34,7 +34,7 @@ import { isLate } from "../lib/buckets";
 import { useTaskDates } from "../lib/taskDates";
 import { MoveDueMenu } from "./MoveDueMenu";
 import { PersonMenu } from "./PersonMenu";
-import { PROCESS_VISUALS } from "./processVisuals";
+import { PROCESS_VISUALS } from "@/lib/processVisuals";
 import { SOURCE_ICON, firstNameOf, useSourceLabel } from "./TaskPieces";
 import { SendReminderButton, TaskResult, useResultPill } from "./TaskResult";
 import { TaskDescription } from "./TaskDescription";

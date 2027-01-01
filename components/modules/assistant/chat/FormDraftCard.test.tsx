@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { takeFormDraft } from "@/components/modules/forms/shared";
 import { FormDraftCard } from "./FormDraftCard";
 

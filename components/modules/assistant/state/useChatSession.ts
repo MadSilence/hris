@@ -2,11 +2,12 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import type { AttachedFile, ChatContext, ChatOrigin } from "../model/types";
+import type { AttachedFile, ChatContext, ChatOrigin } from "@/models/assistant";
 import { askNoddo, limitLiftsAt, previewEnabled, type LimitReached, type LiveWords, type PreviewWords } from "../seam/noddoAssistant";
 import { offerTemplateEdit } from "./templateEdits";
 import { filesOf, keepFiles } from "./questionFiles";
-import { useAssistant, useChatState } from "./AssistantProvider";
+import { useChatState } from "./AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 /** The preview's sample answers, from the catalogue; null outside development. */
 const usePreviewWords = (): PreviewWords | null => {

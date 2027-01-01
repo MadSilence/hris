@@ -12,7 +12,7 @@ jest.mock("./turns", () => ({
   assistantTurns: { reserve: async () => ({}), settle: async () => undefined },
 }));
 
-import { ServerError, UnauthorizedError, ValidationError } from "@/components/clients/exceptions";
+import { ServerError, UnauthorizedError, ValidationError } from "@/lib/errors/exceptions";
 import { draftDefinition } from "./drafting";
 
 const answer = (definition: Record<string, unknown>) => ({

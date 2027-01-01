@@ -14,7 +14,7 @@ import type { FieldDTO } from "@/models/user/fields";
 import { BoxMenu } from "../grid/BoxMenu";
 import { GridBox } from "../grid/GridBox";
 import { GridCell, GridGroup, GridHead, GridLine, GridSheet } from "../grid/GridParts";
-import { COLUMN_ICON } from "../grid/rows";
+import { COLUMN_ICON } from "@/models/role/grid/rows";
 import { useFrozen } from "../grid/useFrozen";
 import { useGridWords } from "../grid/useGridWords";
 import { FIELD_LEVEL, type RoleGrid } from "../page/useRoleGrid";

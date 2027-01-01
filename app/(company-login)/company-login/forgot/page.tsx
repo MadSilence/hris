@@ -1,4 +1,4 @@
-import { ForgotPasswordContainer } from "@/components/modules/passwordReset";
+import { ForgotPasswordContainer } from "@/components/modules/auth/passwordReset";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 
 /** `/login/forgot` on a company's address. */

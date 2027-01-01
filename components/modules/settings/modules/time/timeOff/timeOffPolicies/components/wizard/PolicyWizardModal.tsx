@@ -8,7 +8,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogClose, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { FormError } from "@/components/feedback/FormError";
-import { useCompanySettings } from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
+import { useCompanySettings } from "@/components/modules/companySettings/hooks/useCompanySettings";
 import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOffPolicies";
 import { nextPolicyColor, toPolicyColor, type TagColor } from "@/lib/theme/tags";
 import { CheckStep } from "./CheckStep";

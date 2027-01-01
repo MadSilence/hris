@@ -12,7 +12,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";

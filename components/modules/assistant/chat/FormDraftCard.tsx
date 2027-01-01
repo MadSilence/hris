@@ -20,7 +20,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { FormIconTile, saveFormDraft } from "@/components/modules/forms/shared";
 import type { FormWrite, QuestionType } from "@/models/forms";
 import { isRequired } from "@/models/forms/questions";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DismissedDraft, DraftCard } from "./DraftCard";
 
 type FormBlock = Extract<AnswerBlock, { kind: "formDraft" }>;

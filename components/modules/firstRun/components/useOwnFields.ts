@@ -7,7 +7,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { valueToSave } from "@/components/modules/attributeField/profile";
 import { WELCOME_QK, useWelcome } from "@/components/modules/firstRun/hooks";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
-import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { useAttributeGroups } from "@/components/hooks/useAttributeGroups";
 import { answered } from "@/lib/errors/answered";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { attributeIdOf, attributeKey } from "@/models/attribute";

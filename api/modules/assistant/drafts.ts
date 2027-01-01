@@ -1,4 +1,4 @@
-import type { DraftEvent, DraftKind, Drafts } from "@/components/modules/assistant/model/draftKinds";
+import type { DraftEvent, DraftKind, Drafts } from "@/models/assistant";
 import { flowDraftOf } from "@/api/modules/operations/propose/draftAutomation";
 import { documentDraftOf } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { formDraftOf } from "@/api/modules/operations/propose/draftForm";

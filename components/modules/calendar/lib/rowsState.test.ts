@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { rowsState } from "@/components/modules/calendar/lib/rowsState";
 
 const fine = { isError: false, error: null, data: [] };

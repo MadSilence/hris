@@ -4,7 +4,7 @@ import * as React from "react";
 import { useEditor, type Editor } from "@tiptap/react";
 import type { AnyExtension } from "@tiptap/core";
 import { hubExtensions, type HubDocKind } from "./extensions";
-import { parseDoc, serializeDoc, withBlockIds, type DocNode } from "./doc";
+import { parseDoc, serializeDoc, withBlockIds, type DocNode } from "@/models/hub";
 
 /**
  * One TipTap editor over a stored body. The body is read once — the editor owns the text from then on — and every

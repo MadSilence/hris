@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { PublicHolidayDayPart, PublicHolidayType } from "@/api/modules/publicHolidays/holidays/dto";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";

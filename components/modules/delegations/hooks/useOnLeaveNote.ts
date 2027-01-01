@@ -1,6 +1,6 @@
 "use client";
 
-import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
+import { WHOS_OUT_QUERY_KEY } from "@/lib/queryKeys/home";
 import { useCallback, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useQuery } from "@tanstack/react-query";

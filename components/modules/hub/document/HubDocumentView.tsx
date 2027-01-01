@@ -4,9 +4,8 @@ import * as React from "react";
 import Link from "next/link";
 import { File01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { hubFileUrl } from "@/models/hub";
+import { hubFileUrl, isSafeHref, parseDoc, type DocMark, type DocNode } from "@/models/hub";
 import { cn } from "@/lib/cn";
-import { isSafeHref, parseDoc, type DocMark, type DocNode } from "./doc";
 
 /*
  * A body drawn from its JSON, node by node, through the same schema the backend validated. **Nothing is

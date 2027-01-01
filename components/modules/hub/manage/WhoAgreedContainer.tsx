@@ -21,7 +21,7 @@ import { parseMoment, isoToday } from "@/lib/date";
 import { useInvalidateHub, useWhoAgreed } from "../hooks";
 import { HubBreadcrumbs, HubLoadError, HubPage, HubSegmented, HubTitle, LoadingBlock, PersonAvatar, ProgressBar, SkeletonRows, TruncatedTitle, useHubDates } from "../shared";
 import { useRemind } from "./remind";
-import { useAskAboutSelection } from "@/components/modules/assistant";
+import { useAskAboutSelection } from "@/components/providers/AssistantContext";
 import { toast } from "sonner";
 import { AskAgainDialog } from "./AskAgainDialog";
 

@@ -14,7 +14,7 @@ import { useAutomationWords } from "./seams";
 import { AiPromptField, STEP_TYPE_ICONS, triggerLineIcon } from "@/components/modules/automations/shared";
 import type { AutomationTemplate } from "@/models/automations";
 import { automationsHref } from "./listModel";
-import { useAssistant } from "@/components/modules/assistant";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 /** The categories of the code's templates, in the dialog's order; a template's `category` is one of these names. */
 export const TEMPLATE_CATEGORIES = ["Onboarding", "People", "Celebrations", "Compliance", "Time off", "Offboarding"] as const;

@@ -1,5 +1,5 @@
 import { act, configure, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";

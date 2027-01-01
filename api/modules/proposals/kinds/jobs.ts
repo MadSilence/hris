@@ -4,7 +4,7 @@ import { jobFamilyService } from "@/api/modules/jobfamily/services/jobFamilyServ
 import { jobLevelsService } from "@/api/modules/jobLevels/services";
 import { jobRolesService } from "@/api/modules/jobRoles/jobRolesService";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { canAccess, type ResourceCode } from "@/models/access";
 import { positionName, type Job, type JobFamily, type JobLevel } from "@/models/job";
 import { phrase, type Words } from "@/models/proposals/proposalWords";

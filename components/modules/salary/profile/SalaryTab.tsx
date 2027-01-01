@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useUser } from "@/components/hooks/useUser/useUser";

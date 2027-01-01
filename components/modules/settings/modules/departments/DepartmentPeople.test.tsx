@@ -1,6 +1,6 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { DepartmentPeople } from "./DepartmentPeople";
 
 const anna = { id: "1", firstName: "Anna", lastName: "Berg", email: "a@x", status: "ACTIVE", jobName: null };

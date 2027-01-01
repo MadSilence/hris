@@ -8,7 +8,7 @@ import type {
   ToolResultBlockParam,
   ToolUseBlock,
 } from "@anthropic-ai/sdk/resources/messages";
-import { ApiError, UnauthorizedError } from "@/components/clients/exceptions";
+import { ApiError, UnauthorizedError } from "@/lib/errors/exceptions";
 import { isOperationError, operationsFor, runOperation } from "@/api/modules/operations";
 import { withHealthData } from "@/api/modules/operations/healthScope";
 import { modelClient } from "./client";
@@ -18,8 +18,7 @@ import type { ProposalEdit } from "@/api/modules/proposals/dto";
 import { flowDraftOf } from "@/api/modules/operations/propose/draftAutomation";
 import { documentDraftOf, templateEditOf } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { hubDraftOf } from "@/api/modules/operations/propose/draftHub";
-import type { ChatEvent, ProposalEvent, StopReason } from "@/components/modules/assistant/model/events";
-import type { DataBlock } from "@/components/modules/assistant/model/blocks";
+import type { ChatEvent, ProposalEvent, StopReason, DataBlock } from "@/models/assistant";
 import { draftsIn } from "./drafts";
 import { meteredCall, refusedByProvider } from "./modelCall";
 import { withTurn } from "./turnScope";

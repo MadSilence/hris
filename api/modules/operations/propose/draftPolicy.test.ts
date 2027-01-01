@@ -8,7 +8,7 @@ jest.mock("@/api/modules/timeOff/leaveTypes/services", () => ({ hrisLeaveTypesSe
 
 import type { LeaveLawPolicyDTO } from "@/api/modules/timeOff/leaveLaw/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { runOperation } from "../registry";
 import { policyDraftOf, type PolicyDraftCard } from "./draftPolicy";
 

@@ -29,7 +29,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 
 import { useEditTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useEditTimeOffRequest";
-import { useCheckFirstTimeOff } from "@/components/modules/home/hooks/useCheckFirstTimeOff";
+import { useCheckFirstTimeOff } from "@/components/hooks/useCheckFirstTimeOff";
 import { RequestSent } from "./RequestSent";
 import { useCreateTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCreateTimeOffRequest";
 import { useTimeOffRequestDuration } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestDuration";

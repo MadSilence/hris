@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { DocumentDTO, DocumentTrashRowDTO } from "@/api/modules/documents/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { partialMock } from "@/test/types";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { restoreDocumentAction } from "../../actions/document/trashActions";
@@ -25,7 +25,7 @@ jest.mock("@/components/providers/AppDataProvider", () => ({
   useAppDataContext: () => ({ internalApiClient: { get: () => Promise.resolve({ rows: mockRows, total: 2, retentionDays: 30 }) } }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ ...jest.requireActual<object>("@/lib/errors/errorToast"), showSuccess: jest.fn() }));
-jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () => undefined }));
+jest.mock("@/components/providers/AssistantContext", () => ({ useAskAboutSelection: () => undefined }));
 jest.mock("@/components/ui/PersonAvatar", () => ({ PersonAvatar: () => null }));
 jest.mock("@/components/ui/PersonName", () => ({ PersonName: ({ name }: { name: string }) => <span>{name}</span> }));
 jest.mock("@/components/auth/AccessDenied", () => ({ AccessDenied: ({ compact }: { compact: boolean }) => <p>{compact ? "no part" : "no page"}</p> }));

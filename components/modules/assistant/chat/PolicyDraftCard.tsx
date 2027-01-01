@@ -9,7 +9,7 @@ import { Badge } from "@/components/desact/badge";
 import { policyDraftHref } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicies/components/policyDraftHandoff";
 import { useDisplayLanguage } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";
-import type { AnswerBlock } from "../model/types";
+import type { AnswerBlock } from "@/models/assistant";
 import { DismissedDraft, DraftCard } from "./DraftCard";
 
 type PolicyBlock = Extract<AnswerBlock, { kind: "policyDraft" }>;

@@ -1,7 +1,8 @@
 import * as React from "react";
 import { render, screen } from "@testing-library/react";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { AssistantProvider, useAssistant } from "./AssistantProvider";
+import { AssistantProvider } from "./AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), back: jest.fn() }),

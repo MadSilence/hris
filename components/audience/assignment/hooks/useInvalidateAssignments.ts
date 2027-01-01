@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { assignmentProvenanceQueryKeys } from "@/components/modules/automations/hooks";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { assignmentProvenanceQueryKeys } from "@/lib/queryKeys/automations";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 import { assignedUsersRootKey } from "./useAssignedUsers";
 
 /**

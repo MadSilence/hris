@@ -47,7 +47,7 @@ jest.mock("@/components/modules/publicHolidays/data", () => ({
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),
 }));
-jest.mock("@/components/modules/home/hooks/useCheckFirstTimeOff", () => ({ useCheckFirstTimeOff: () => mockCheckFirst }));
+jest.mock("@/components/hooks/useCheckFirstTimeOff", () => ({ useCheckFirstTimeOff: () => mockCheckFirst }));
 jest.mock("@/components/modules/timeOff/AlsoOff", () => ({ AlsoOff: () => null }));
 let mockBusyDays: TimeOffBusyDayDTO[] = [];
 jest.mock("@/components/modules/timeOff/data/useTimeOffBusyTimes", () => ({

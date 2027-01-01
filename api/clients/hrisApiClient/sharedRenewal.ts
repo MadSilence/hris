@@ -1,5 +1,5 @@
 import type { SessionTokens } from "@/api/modules/auth/services/sessionTokens";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 
 /** The backend's word for a refresh token somebody else traded a moment ago: the session lives, the caller tries again. */
 export const REFRESH_RACE = "REFRESH_RACE";

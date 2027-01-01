@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { backPage, failedPage, providerService } from "@/api/modules/provider";
 import { endSignIn } from "@/api/modules/auth/services/endSignIn";
 import { clearProviderRoundTripCookies, setSignupProviderCookie } from "@/api/modules/auth/services/sessionCookies";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { APP_HOME, companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";

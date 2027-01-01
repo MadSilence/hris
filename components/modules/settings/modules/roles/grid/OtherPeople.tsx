@@ -20,9 +20,9 @@ import { SearchBox } from "@/components/ui/SearchBox";
 import type { Segment } from "@/models/segment/Segment";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
-import { dependsOnHolder, OWN_PLACE, type OtherPeople } from "./draft";
+import { dependsOnHolder, OWN_PLACE, type OtherPeople } from "@/models/role/grid/draft";
 import { GridBox } from "./GridBox";
-import type { GridRow } from "./rows";
+import type { GridRow } from "@/models/role/grid/rows";
 import { useGridWords } from "./useGridWords";
 
 const useOwnPlaces = () => {

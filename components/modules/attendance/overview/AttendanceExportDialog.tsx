@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";

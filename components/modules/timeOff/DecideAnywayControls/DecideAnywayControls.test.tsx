@@ -17,7 +17,8 @@ jest.mock("@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest",
   useRejectTimeOffRequest: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
 
-jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({
+jest.mock("@/lib/queryKeys/notifications", () => ({
+  ...jest.requireActual<object>("@/lib/queryKeys/notifications"),
   useInvalidateNotifications: () => jest.fn(),
 }));
 

@@ -9,8 +9,8 @@ import { Switch } from "@/components/desact/switch";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useHolidayCalendars, useHolidayWay, useOfficeHolidayCalendar } from "@/components/modules/publicHolidays/data";
-import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
-import { useOffice } from "@/components/modules/settings/modules/office/hooks/useOffice";
+import { HeadquartersMark } from "@/components/ui/HeadquartersMark";
+import { useOffice } from "@/components/hooks/useOffice";
 import { useUpdateOfficeAction } from "@/components/modules/settings/modules/office/hooks/useUpdateOfficeAction";
 import {
   AddressFields,

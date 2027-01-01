@@ -17,7 +17,7 @@ jest.mock("@/components/modules/identity/hooks", () => ({
   useScimTokens: () => ({ data: tokens, isLoading: false, error: null }),
   useInvalidateIdentity: () => jest.fn(),
 }));
-jest.mock("@/components/modules/settings/modules/roles/hooks/useRoles", () => ({ useRoles: () => ({ data: [] }) }));
+jest.mock("@/components/hooks/useRoles", () => ({ useRoles: () => ({ data: [] }) }));
 jest.mock("@/components/providers/AppDataProvider", () => ({ useAppDataContext: () => ({ internalApiClient: { post: (url: string, body: unknown) => post(url, body) } }) }));
 const recognise = jest.fn();
 const save = jest.fn();

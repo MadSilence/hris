@@ -4,7 +4,7 @@ import { PayPeriodStartDay } from "./PayPeriodStartDay";
 let mockSettings: object = {};
 jest.mock("@/components/auth/useAccess", () => ({ useCanAccess: () => true }));
 jest.mock("@/components/modules/attendance/hooks", () => ({ useInvalidateAttendance: () => jest.fn() }));
-jest.mock("@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings", () => ({
+jest.mock("@/components/modules/companySettings/hooks/useCompanySettings", () => ({
   useCompanySettings: () => ({ data: mockSettings, isLoading: false, error: null }),
   useUpdateCompanySettings: () => ({ isPending: false, mutateAsync: jest.fn() }),
 }));

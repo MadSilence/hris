@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { DocumentCategoryDTO } from "@/api/modules/documents/dto";
 import { Button } from "@/components/desact/button";
-import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/hooks/useDocumentCategories";
 import { SettingsList, SettingsLoadError, SettingsPage, SettingsRow } from "@/components/ui/SettingsSheet";
 import { CategoryName, CategoryRules, useCategoryColumns } from "./CategoryCells";
 import { CategoryStarters } from "./CategoryStarters";

@@ -3,7 +3,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { AudiencePreview, FormAudience } from "@/models/forms";
 import { previewFormAudienceAction } from "../actions";
-import { formsQueryKeys } from "../hooks";
+import { formsQueryKeys } from "@/lib/queryKeys/forms";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 
 /**

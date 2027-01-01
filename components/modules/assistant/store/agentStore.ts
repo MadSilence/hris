@@ -1,9 +1,9 @@
 "use client";
 
 import * as React from "react";
-import type { AgentChannel, AgentDraft } from "../model/types";
+import type { AgentChannel, AgentDraft } from "@/models/assistant";
 import { newId } from "@/lib/newId";
-import { useAssistant } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 /**
  * Agents turned on in the chat, kept in this browser until agents run on the server. Nothing here runs: an agent

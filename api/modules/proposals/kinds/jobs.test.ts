@@ -23,7 +23,7 @@ jest.mock("@/api/modules/users/services/hrisUsersService", () => ({
   hrisApiUsersService: { getUser: (...a: unknown[]) => getUser(...a), getOwnAccess: () => getOwnAccess() },
 }));
 
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { summaryInEnglish } from "../english";
 import { jobsKind } from "./jobs";
 

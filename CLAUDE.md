@@ -41,11 +41,16 @@ Architecture:
   - layout/ → layout components (Sidebar, SettingsPageHeader, etc.)
   - auth/ → PermissionGate, PermissionsContext, AccessDenied
   - providers/ → global providers (auth, permissions, etc.)
-  - hooks/ → global hooks (useCurrentUser, useUser)
+  - hooks/ → hooks and small reads several modules use (useUser, useRoles, useTeams, useDocumentCategories…)
   - clients/ → InternalApiClient (typed HTTP wrapper)
-- lib/ → shared utilities (`cn`, `date`, `formatBytes`)
-- models/ → domain TypeScript types
+- lib/ → shared utilities (`cn`, `date`, `formatBytes`); `lib/errors/` holds the refusal classes (`exceptions.ts`),
+  `lib/queryKeys/` the query keys and invalidations several modules need
+- models/ → domain TypeScript types, and the pure models the server-side code reads too
 - api/ → server-side HRIS API client
+
+Imports go down: `components/modules/` → `components/{ui,hooks,providers,…}`, `api/` → `lib/`, `models/`. What two modules
+share moves below them rather than being imported across. `test/moduleCycles/` lists the exceptions — modules that import each
+other, the size of the largest ring, shared code that imports a screen's module — and its lists only get shorter.
 
 ---
 
@@ -57,7 +62,7 @@ All new feature code should use TanStack Query:
 
 - `useQuery` for reads
 - `useMutation` for mutations
-- Centralize query keys per module (e.g. `publicHolidaysQueryKeys.ts`)
+- Centralize query keys per module (e.g. `publicHolidaysQueryKeys.ts`); a key another module invalidates goes to `lib/queryKeys/`
 - Expose cache invalidation as a standalone hook (e.g. `useInvalidateHolidays`)
 - Do not fetch data directly inside components if a hook exists
 
@@ -85,7 +90,7 @@ is transport-specific**. Business logic, DTO↔model mapping, and multi-call com
   client read ─▶ InternalApiClient ─▶ route.ts ─▶ controller ─┤
                                     ══════════ SEAM ══════════
                                     hrisApi<Domain>Service   ← business logic / mapping / envelope
-                                            hrisApi<Domain>Client   ← domain URLs + DTOs
+                                            hrisApi<Domain>Client   ← domain URLs + DTOs, only where it does more
                                             hrisApiClient (base)    ← transport, Bearer, authn, error-shape
                                                     Java (hris-api)
 ```
@@ -93,7 +98,8 @@ is transport-specific**. Business logic, DTO↔model mapping, and multi-call com
 **Always present (shared trunk, below the seam):**
 - `hrisApiClient` (base) — one per app. Transport to Java, cookie→Bearer, auth-token check, error
   normalization. Cross-cutting authn/error handling lives HERE, so every path inherits it for free.
-- `hrisApi<Domain>Client` — one per domain. Knows backend URLs + DTOs only. No business logic.
+- `hrisApi<Domain>Client` — only where a domain's requests need shaping of their own. Knows backend URLs + DTOs, no business
+  logic. A client that would only pass calls on is not written: the service calls `hrisApiClient` itself.
 - `hrisApi<Domain>Service` — one per domain. The convergence point of all transports.
 
 **Transport-specific (above the seam):**

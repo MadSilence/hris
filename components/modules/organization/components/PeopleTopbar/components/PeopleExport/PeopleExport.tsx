@@ -11,7 +11,7 @@ import {
 } from "@/components/desact/dialog";
 import { Switch } from "@/components/desact/switch";
 import { FormError } from "@/components/feedback/FormError";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import {
   ExportDataForm,

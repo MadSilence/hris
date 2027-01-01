@@ -5,7 +5,7 @@ import * as React from "react";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { ResourceCode } from "@/models/access";
 
 type Props = {
