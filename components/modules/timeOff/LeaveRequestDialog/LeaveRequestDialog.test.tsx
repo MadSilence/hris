@@ -50,7 +50,7 @@ jest.mock("@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest",
 jest.mock("@/components/modules/timeOff/requests/hooks/useDecideCancellation", () => ({
   useDecideCancellation: () => ({ mutateAsync: mockDecideCancellation, isPending: false }),
 }));
-jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));
+jest.mock("@/lib/queryKeys/notifications", () => ({ ...jest.requireActual<object>("@/lib/queryKeys/notifications"), useInvalidateNotifications: () => jest.fn() }));
 jest.mock("@/components/modules/timeOff/LeaveMonthGrid", () => ({ LeaveDays: () => null }));
 jest.mock("@/components/modules/timeOff/DeclineLeaveDialog", () => ({
   DeclineLeaveDialog: ({ target }: { target: { firstName?: string; startPart?: string | null; endPart?: string | null } | null }) =>

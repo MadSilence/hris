@@ -9,7 +9,7 @@ import { Switch } from "@/components/desact/switch";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { useCompanyOvertime, useUpdateCompanyOvertime } from "@/components/modules/salary/hooks";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { usePlaceDraft } from "@/components/hooks/usePlaceDraft";
 import { useLeaveTypeOptions } from "@/components/modules/timeOff/data/useLeaveTypeOptions";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { DecimalInput } from "@/components/ui/DecimalInput";

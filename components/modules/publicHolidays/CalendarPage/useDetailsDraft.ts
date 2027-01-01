@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { useHolidayMutation } from "@/components/modules/publicHolidays/data";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { usePlaceDraft } from "@/components/hooks/usePlaceDraft";
 import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
 import { ActionError } from "@/lib/errors/ActionError";

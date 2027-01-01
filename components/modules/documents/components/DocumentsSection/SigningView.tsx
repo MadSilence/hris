@@ -16,8 +16,9 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { mergeByDue, SendingTableRow, useDocumentSendings } from "@/components/modules/documentSendings";
 import { cn } from "@/lib/cn";
 import { daysUntil, useShortDates } from "@/lib/date";
-import { type SectionFilters, useSectionSignings } from "../../hooks/useDocumentsSection";
-import { DocumentName, FileTypeTile } from "../DocumentPieces";
+import { useSectionSignings } from "../../hooks/useDocumentsSection";
+import type { SectionFilters } from "@/models/documents";
+import { DocumentName, FileTypeTile } from "@/components/ui/DocumentPieces";
 import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import {
   DATE_FIT,

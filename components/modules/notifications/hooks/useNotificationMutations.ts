@@ -5,7 +5,7 @@ import {
   clearNotificationsAction,
   moveNotificationsBackAction,
 } from "@/components/modules/notifications/actions/notificationActions";
-import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
+import { useInvalidateNotifications } from "@/lib/queryKeys/notifications";
 import type { InboxDay } from "@/models/notifications";
 
 /** Clear, clear a day, move back: each resolves once the lists are read again, so nothing it hid flashes back. */

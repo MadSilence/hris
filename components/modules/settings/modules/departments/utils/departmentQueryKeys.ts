@@ -1,4 +1,4 @@
-import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 
 export const departmentQueryKeys = {
   tree: (includeArchived: boolean) =>

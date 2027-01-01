@@ -7,7 +7,7 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { permissionsOf, type AccessDraft } from "@/models/role/grid/draft";
 import { useCreateRoleAction } from "../hooks/Role/useCreateRoleAction/useCreateRoleAction";
 import { useDuplicateRoleAction } from "../hooks/Role/useDuplicateRoleAction/useDuplicateRoleAction";
-import { useInvalidateRolesQuery } from "../hooks/useRoles";
+import { useInvalidateRolesQuery } from "@/components/hooks/useRoles";
 
 /**
  * Makes a drafted role and gives it its access. A copy is made by the server's own copy, which brings what the role

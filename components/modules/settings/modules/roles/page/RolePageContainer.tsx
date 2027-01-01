@@ -27,7 +27,7 @@ import { LedTeams } from "../grid/useGridWords";
 import { GridSkeleton } from "../grid/GridSkeleton";
 import { ReviewDialog } from "../grid/ReviewDialog";
 import { useRenameRoleAction } from "../hooks/Role/useRenameRoleAction/useRenameRoleAction";
-import { useRoles } from "../hooks/useRoles";
+import { useRoles } from "@/components/hooks/useRoles";
 import { AddRolePeopleDialog } from "./AddRolePeopleDialog";
 import { RoleActionDialog, type RoleDialog } from "./RoleActionDialog";
 import { RolePeople } from "./RolePeople";

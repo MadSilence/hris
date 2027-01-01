@@ -9,7 +9,7 @@ import { Input } from "@/components/desact/input";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { CalendarField } from "@/components/modules/publicHolidays/CalendarField";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { usePlaceDraft } from "@/components/hooks/usePlaceDraft";
 import {
   SavedElsewhere,
   SettingsField,

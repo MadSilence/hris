@@ -24,7 +24,7 @@ import { RowAction, RowActionDestructive, RowActionsMenu } from "@/components/ui
 import { useAutomationWords } from "./seams";
 import { AutomationIcon, AutomationStatusBadge, stoppedByItself, triggerLineIcon } from "@/components/modules/automations/shared";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import { useBrokenWords } from "../brokenWords";
+import { useBrokenWords } from "@/components/hooks/useBrokenWords";
 import type { AutomationSummary } from "@/models/automations";
 import { formatShortDate, useDateStyle, useDisplayLanguage } from "@/lib/date";
 import { cn } from "@/lib/cn";

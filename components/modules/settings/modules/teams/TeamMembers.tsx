@@ -7,7 +7,7 @@ import { UserGroupIcon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { useAssignedUsers } from "@/components/audience/assignment/hooks/useAssignedUsers";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
+import { unitPeopleHref } from "@/lib/navigation/peopleTableHref";
 import { isUnread, MorePeople, PeopleUnread, useUnitPeople } from "@/components/modules/settings/shared/AssignedPeople";
 import { SettingsTable, SettingsTableSection } from "@/components/ui/SettingsSheet";
 

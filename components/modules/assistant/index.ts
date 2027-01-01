@@ -1,4 +1,4 @@
-export { AssistantProvider, useAskAboutSelection, useAssistant, useAssistantPageFacts, useChatState, useWithheldPage } from "./state/AssistantProvider";
+export { AssistantProvider, useChatState } from "./state/AssistantProvider";
 export { useChatSession } from "./state/useChatSession";
 export { useTemplateEdits } from "./state/templateEdits";
 export { useChatEcho, type EchoLine } from "./state/useChatEcho";
@@ -13,7 +13,6 @@ export { ChatThread } from "./chat/ChatThread";
 export { EarlierLines } from "./chat/EarlierLines";
 export { AgentDraftCard, KindMark } from "./chat/AgentDraftCard";
 export { useContextLabel, useIdeas, usePageName } from "./chat/contextWords";
-export { byNewest, titleFrom } from "./store/chatStore";
 export { originOf, isChatScreen } from "./state/pageContext";
 export { ChatScreen } from "./chatScreen/ChatScreen";
 export { useAgents, type LocalAgent, type AgentFeedLine } from "./store/agentStore";

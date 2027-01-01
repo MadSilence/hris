@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Skeleton } from "@/components/desact/skeleton";
 import SettingsTrail from "@/components/layout/SettingsTrail";
-import { useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
+import { useAssistant, useAssistantPageFacts } from "@/components/providers/AssistantContext";
 import { withBlockIds } from "@/models/hub";
 import type { DocumentTemplate } from "@/models/documentTemplates";
 import { TEMPLATES_HREF } from "../shared";

@@ -11,8 +11,8 @@ import { GroupBandLabel, GROUPING_FIELD_ID, bandTitle, type PeopleGrouping } fro
 import type { FilterDTO, ReferenceValueSource, UsersSearchRequest } from "@/models/user/fields";
 import { REFERENCE_OPTIONS_QK } from "@/components/hooks/useReferenceOptions";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
-import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { usePeopleSearchInfinite } from "@/components/hooks/usePeopleSearch/usePeopleSearchInfinite";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 import {
   PEOPLE_SCROLL_SELECTOR,
   PeopleRow,

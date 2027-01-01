@@ -5,7 +5,7 @@ import { type AgreementRow, isEmptyDoc, isSafeHref, parseDoc, withBlockIds, type
 import type { Celebration } from "@/models/home";
 import { partialMock } from "@/test/types";
 
-jest.mock("@/components/modules/home/hooks", () => ({ useCelebrations: jest.fn() }));
+jest.mock("@/components/hooks/useCelebrations", () => ({ useCelebrations: jest.fn() }));
 
 describe("the hub's document", () => {
   it("gives every top-level block an id, and a fresh one to a repeated id", () => {

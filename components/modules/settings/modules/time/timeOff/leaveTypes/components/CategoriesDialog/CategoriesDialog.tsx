@@ -13,7 +13,7 @@ import { Button } from "@/components/desact/button";
 import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
-import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { useDragWords } from "@/components/ui/SortableList";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { isEditingInline } from "@/components/ui/InlineRename";
 import { showError } from "@/lib/errors/errorToast";

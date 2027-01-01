@@ -13,7 +13,7 @@ import { useNotificationPages } from "@/components/modules/notifications/hooks/u
 import { showError } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { Notification } from "@/models/notifications";
-import { INBOX_HREF } from "./hrefs";
+import { INBOX_HREF } from "@/lib/navigation/inboxHrefs";
 import { UpdateDays, UpdateDaysSkeleton } from "./UpdateDays";
 
 /** Everything cleared or answered. What only told something can go back; an answered question has nothing left to do. */

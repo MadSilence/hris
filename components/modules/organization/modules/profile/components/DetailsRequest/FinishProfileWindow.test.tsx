@@ -10,7 +10,7 @@ import { FinishProfileWindow } from "./FinishProfileWindow";
 let mockUser: User | undefined;
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: mockUser, error: null }) }));
 jest.mock("@/components/hooks/useUserFields", () => ({ useUserFields: () => mockFields }));
-jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups", () => ({ useAttributeGroups: () => mockGroups }));
+jest.mock("@/components/hooks/useAttributeGroups", () => ({ useAttributeGroups: () => mockGroups }));
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction");
 jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmployments", () => ({ useRefreshPerson: () => jest.fn() }));
 jest.mock("@/components/modules/profileChanges/hooks", () => ({

@@ -10,7 +10,7 @@ import { ExportDataModal, triggerExportDownload } from "@/components/ui/ExportDa
 import { SettingsList, SettingsLoadError, SettingsPage, SettingsTabs } from "@/components/ui/SettingsSheet";
 import type { Role } from "@/models/role/Role";
 import { NewRoleDialog } from "../dialogs/NewRoleDialog";
-import { useRoles } from "../hooks/useRoles";
+import { useRoles } from "@/components/hooks/useRoles";
 import { roleHref, ROLES_HREF } from "../page/RolePageContainer";
 import { useRoleRights } from "../page/useRoleRights";
 import { CompareRoles } from "./CompareRoles";

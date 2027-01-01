@@ -32,7 +32,7 @@ import {
 } from "@/components/desact/dropdown-menu";
 import { cn } from "@/lib/cn";
 import type { Chat, ChatFolder, ChatOrigin } from "@/models/assistant";
-import { byNewest } from "../store/chatStore";
+import { byNewest } from "@/lib/chatStore";
 import { useChatState } from "../state/AssistantProvider";
 import { TabIcon } from "../chat/TabIcon";
 import { usePageName } from "../chat/contextWords";

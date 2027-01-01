@@ -21,7 +21,7 @@ jest.mock("@/components/modules/publicHolidays/data", () =>
 jest.mock("@/components/modules/timeOff/data/useTimeOffPolicies", () =>
   jest.requireActual("@/test/automationSettingsMocks").timeOffPolicies);
 
-jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [{ id: "cat-contracts", name: "Contracts" }] }),
 }));
 jest.mock("@/components/modules/settings/modules/documentTemplates/hooks/useDocumentTemplates", () => ({

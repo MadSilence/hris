@@ -1,7 +1,7 @@
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useQuery } from "@tanstack/react-query";
 import { InternalApiClient } from "@/components/clients/apiClient";
-import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 import { LegalEntity } from "@/models/legalEntity";
 
 const getLegalEntities = async (

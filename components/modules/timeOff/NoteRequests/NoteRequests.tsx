@@ -1,7 +1,7 @@
 "use client";
 
 import type { FC } from "react";
-import { useMyTasks } from "@/components/modules/lifecycle/hooks/useLifecycleQueries";
+import { useMyTasks } from "@/components/hooks/useMyTasks";
 import { RequestBoxes, isDocumentRequest } from "@/components/modules/documents/components/RequestBox";
 
 /** The doctor's notes the reader is asked for, on top of their own Time off tab. */

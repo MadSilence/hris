@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useShortDates, daysBetween, isoToday } from "@/lib/date";
 import { useNumberFormat } from "@/lib/figureFormat";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { labelOfChange } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
+import { labelOfChange } from "@/models/user/scheduledChangeText";
 import type { ScheduledChange } from "@/models/user/ScheduledChange";
 import type { ChangeRow, DataBlock, FigureStyle, Place, RowValue, TableCell } from "@/models/assistant";
 

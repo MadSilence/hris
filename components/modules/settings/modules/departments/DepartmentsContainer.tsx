@@ -21,7 +21,7 @@ import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
-import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { useDragWords } from "@/components/ui/SortableList";
 import { useMoveDepartment } from "@/components/modules/settings/modules/departments/hooks/useMoveDepartment/useMoveDepartment";
 import { ARCHIVED_END_WIDTH, ArchivedRow, useArchivedColumns } from "@/components/modules/settings/shared/ArchivedItems";
 import { ArchivedToggle } from "@/components/ui/ArchivedToggle";

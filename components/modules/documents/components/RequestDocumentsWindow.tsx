@@ -28,7 +28,7 @@ import { useInvalidateSigning } from "@/components/modules/signing/hooks/useSign
 import { useNoteFields } from "../hooks/useNoteFields";
 import { isFlagged, useFileNote } from "./askingForFile";
 import { ExpiryCell } from "./ExpiryPieces";
-import { FileTypeTile } from "./DocumentPieces";
+import { FileTypeTile } from "@/components/ui/DocumentPieces";
 
 /** People only: whoever is in the field is asked, and uploads it themselves. */
 const WHO_CATALOG = { recipientKinds: [], roles: [] };

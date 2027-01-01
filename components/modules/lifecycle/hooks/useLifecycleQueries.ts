@@ -12,12 +12,11 @@ import type {
   ProcessLinkPage,
   ProcessSummary,
   ProcessType,
-  Task,
   Template,
   TemplateSummary,
 } from "@/models/lifecycle";
-import { TASK_READS } from "@/components/modules/tasks/hooks/useTasksQueries";
-import { lifecycleQueryKeys } from "./lifecycleQueryKeys";
+import { TASK_READS } from "@/lib/queryKeys/tasks";
+import { lifecycleQueryKeys } from "@/lib/queryKeys/lifecycle";
 
 export const useLifecycleTemplates = (type?: ProcessType | null, enabled = true) => {
   const { internalApiClient } = useAppDataContext();
@@ -107,14 +106,6 @@ export const useMyProcess = () => {
   return useQuery<MyProcess | null>({
     queryKey: lifecycleQueryKeys.myProcess,
     queryFn: async () => (await internalApiClient.get<MyProcess | undefined>("/lifecycle/my-process")) ?? null,
-  });
-};
-
-export const useMyTasks = (includeDone: boolean) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<Task[]>({
-    queryKey: lifecycleQueryKeys.myTasks(includeDone),
-    queryFn: () => internalApiClient.get<Task[]>(`/tasks/mine${includeDone ? "?includeDone=true" : ""}`),
   });
 };
 

@@ -17,7 +17,7 @@ jest.mock("@/components/modules/automations/actions/automationActions", () => ({
 const mockHold = jest.fn();
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: (held: unknown) => mockHold(held) }));
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
-jest.mock("@/components/modules/notifications/hooks/useNotifications", () => ({ useInvalidateNotifications: () => jest.fn() }));
+jest.mock("@/lib/queryKeys/notifications", () => ({ ...jest.requireActual<object>("@/lib/queryKeys/notifications"), useInvalidateNotifications: () => jest.fn() }));
 jest.mock("@/components/ui/SearchableSelect", () => jest.requireActual("@/test/searchableSelectMock"));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn(), showError: jest.fn() }));
 jest.mock("./seams", () => ({

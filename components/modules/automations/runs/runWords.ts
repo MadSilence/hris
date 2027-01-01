@@ -5,7 +5,7 @@ import { dayIn, knownZone, nextDay, parseMoment, useShortDates, useTimeFormatter
 import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
 import type { AutomationRun, AutomationRunStatus } from "@/models/automations";
 import type { Messages } from "@/i18n/messages";
-import { useBrokenWords } from "../brokenWords";
+import { useBrokenWords } from "@/components/hooks/useBrokenWords";
 import { inSentence } from "@/lib/inSentence";
 
 type ReasonCode = keyof Messages["automations"]["reason"];

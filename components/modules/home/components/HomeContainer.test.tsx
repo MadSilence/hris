@@ -28,9 +28,7 @@ jest.mock("../hooks/useHomeMoments", () => ({
   useHomeMoments: () => ({ data: { yearsToday: mockYears, firstTimeOff: false, welcomeBack: null } }),
   useMomentSeen: () => ({ welcomedBack: jest.fn(), toldFirstTimeOff: jest.fn() }),
 }));
-jest.mock("@/components/modules/home/hooks", () => ({
-  homeQueryKeys: { root: ["HOME"] },
-}));
+jest.mock("@/components/modules/home/hooks", () => ({}));
 // The person's own process block reads its own query; its tests are beside it.
 let mockProcessThrows = false;
 jest.mock("./MyProcessBlock", () => ({

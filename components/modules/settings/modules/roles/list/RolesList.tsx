@@ -13,7 +13,7 @@ import { cn } from "@/lib/cn";
 import type { Role } from "@/models/role/Role";
 import { RoleKindBadge } from "./RoleKindBadge";
 import { useRoleFaces } from "../hooks/useRoleFaces";
-import { useInvalidateRolesQuery } from "../hooks/useRoles";
+import { useInvalidateRolesQuery } from "@/components/hooks/useRoles";
 import { roleHref } from "../page/RolePageContainer";
 import { useRoleRights } from "../page/useRoleRights";
 import { rolesInOrder } from "../utils/roleOrder";

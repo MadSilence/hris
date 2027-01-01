@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { cn } from "@/lib/cn";
 import type { Chat, ChatOrigin } from "@/models/assistant";
-import { byNewest } from "../store/chatStore";
+import { byNewest } from "@/lib/chatStore";
 import { useChatState } from "../state/AssistantProvider";
 import { useChatDay } from "../state/useChatDay";
 import { TabIcon } from "../chat/TabIcon";

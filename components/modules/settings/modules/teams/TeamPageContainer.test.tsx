@@ -8,7 +8,7 @@ const mockSave = jest.fn();
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }) }));
 jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: () => true }));
 jest.mock("@/components/hooks/useUnsavedChangesGuard", () => ({ useUnsavedChangesGuard: () => ({ pendingHref: null }) }));
-jest.mock("@/components/modules/settings/modules/teams/hooks/useTeams/useTeams", () => ({ useTeams: () => ({ data: mockTeams }) }));
+jest.mock("@/components/hooks/useTeams", () => ({ useTeams: () => ({ data: mockTeams }) }));
 jest.mock("@/components/modules/settings/modules/teams/hooks/useUpdateTeam/useUpdateTeam", () => ({
   useUpdateTeam: () => ({ mutateAsync: mockSave }),
 }));

@@ -20,8 +20,8 @@ import { minutesOfDay, parseDuration } from "@/components/modules/attendance/lib
 import {
   useCompanySettings,
   useUpdateCompanySettings,
-} from "@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+} from "@/components/modules/companySettings/hooks/useCompanySettings";
+import { usePlaceDraft } from "@/components/hooks/usePlaceDraft";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import {
   SavedElsewhere,

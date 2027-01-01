@@ -14,7 +14,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import type { Role } from "@/models/role/Role";
 import { displayName, type NameParts } from "@/models/user/personName";
 import { useAssignUserRolesAction } from "../hooks/Role/useAssignUserRolesAction/useAssignUserRolesAction";
-import { useRoles } from "../hooks/useRoles";
+import { useRoles } from "@/components/hooks/useRoles";
 import { rolesInOrder } from "../utils/roleOrder";
 import { useRoleAbout } from "../utils/useRoleAbout";
 import { useRoleRights } from "./useRoleRights";

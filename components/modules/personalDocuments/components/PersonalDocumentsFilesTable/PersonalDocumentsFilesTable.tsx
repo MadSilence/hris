@@ -34,7 +34,7 @@ import type { DocumentDTO, DocumentVisibility } from "@/api/modules/documents/dt
 import type { EnvelopeDTO } from "@/api/modules/signing/dto";
 import { SigningPill } from "@/components/modules/signing/components/SigningPanel";
 import { ExpiryCell } from "@/components/modules/documents/components/ExpiryPieces";
-import { DocumentName, FileTypeTile, SortHeader, VisibilityCell } from "@/components/modules/documents/components/DocumentPieces";
+import { DocumentName, FileTypeTile, SortHeader, VisibilityCell } from "@/components/ui/DocumentPieces";
 import { isRowClick } from "@/components/ui/rowOpens";
 import type {
   DocumentSort,

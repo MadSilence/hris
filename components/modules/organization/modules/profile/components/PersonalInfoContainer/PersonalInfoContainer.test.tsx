@@ -8,7 +8,7 @@ import type { User } from "@/models/user/User";
 import type { FieldDTO } from "@/models/user/fields";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
-import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { useAttributeGroups } from "@/components/hooks/useAttributeGroups";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import { partialMock } from "@/test/types";
 import type { DetailsChoice, DetailsRequest, ProfileChange } from "@/models/profileChanges";
@@ -20,7 +20,7 @@ import type { PersonHolidayCalendar } from "@/models/publicHolidays/holidayCalen
 import type { PersonOvertime } from "@/models/salary";
 import { cancelPlannedOvertimeAction, updatePersonOvertimeAction } from "@/components/modules/salary/actions/salaryActions";
 
-jest.mock("@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups");
+jest.mock("@/components/hooks/useAttributeGroups");
 jest.mock("@/components/hooks/useUserFields");
 jest.mock("@/components/modules/organization/modules/profile/actions/updateUserAction");
 const mockSetDirty = jest.fn();

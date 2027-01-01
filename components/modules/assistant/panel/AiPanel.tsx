@@ -7,7 +7,7 @@ import { AiMagicIcon, ArrowUpRight01Icon, BubbleChatAddIcon } from "@hugeicons/c
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { useAssistant } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { useChatSession } from "../state/useChatSession";
 import { AiField, useAiFieldState } from "../field/AiField";
 import { ChatThread } from "../chat/ChatThread";

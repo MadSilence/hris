@@ -11,7 +11,7 @@ jest.mock("next/navigation", () => ({ useRouter: () => ({ push: jest.fn() }) }))
 let office: Office;
 const sending = { mutate: jest.fn(), mutateAsync: jest.fn(), isPending: false, reset: jest.fn() };
 let update: typeof sending;
-jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({
+jest.mock("@/components/hooks/useOffice", () => ({
   useOffice: () => ({ data: [office], isError: false }),
 }));
 jest.mock("@/components/modules/settings/modules/office/hooks/useUpdateOfficeAction", () => ({ useUpdateOfficeAction: () => update }));

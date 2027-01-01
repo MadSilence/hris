@@ -10,7 +10,7 @@ import { ApiError } from "@/lib/errors/exceptions";
 jest.mock("@/components/modules/auth/hooks/useLoginAction");
 jest.mock("@/components/modules/auth/hooks/useAuthService");
 const forgotPasswordAction = jest.fn();
-jest.mock("@/components/modules/passwordReset/actions/passwordResetActions", () => ({
+jest.mock("@/components/modules/auth/passwordReset/actions/passwordResetActions", () => ({
   forgotPasswordAction: (...args: unknown[]) => forgotPasswordAction(...args),
   resetPasswordAction: jest.fn(),
 }));

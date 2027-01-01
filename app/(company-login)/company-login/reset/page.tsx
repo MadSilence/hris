@@ -7,7 +7,7 @@ import type { PasswordResetPeekResponse } from "@/api/modules/auth/dto";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
 import { isRefusal } from "@/lib/errors/isRefusal";
-import { ResetPasswordContainer } from "@/components/modules/passwordReset";
+import { ResetPasswordContainer } from "@/components/modules/auth/passwordReset";
 import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import { buttonVariants } from "@/components/desact/button";
 

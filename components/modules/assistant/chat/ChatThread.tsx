@@ -6,7 +6,7 @@ import { ArrowDown02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { cn } from "@/lib/cn";
 import type { AnswerBlock, Chat } from "@/models/assistant";
-import { useAssistant } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { MeBubble, MoveLine, NoddoMessage, WorkingView } from "./MessageViews";
 import { usePageName } from "./contextWords";
 import type { WorkingStepView } from "./answers";

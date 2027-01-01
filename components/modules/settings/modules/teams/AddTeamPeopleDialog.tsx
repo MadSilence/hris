@@ -16,7 +16,7 @@ import { NodRing } from "@/components/desact/nod";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople";
+import { useTeamPeople } from "@/components/hooks/useTeams";
 import { PersonFace } from "@/components/ui/PersonLine";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";

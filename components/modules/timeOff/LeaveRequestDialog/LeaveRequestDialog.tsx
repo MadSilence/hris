@@ -44,7 +44,7 @@ import { acceptedOf, isAgainstPolicy, shortOf } from "@/components/modules/timeO
 import { AgainstPolicyBlock } from "@/components/modules/timeOff/AgainstPolicy";
 import { useCancelTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest";
 import { useDecideCancellation } from "@/components/modules/timeOff/requests/hooks/useDecideCancellation";
-import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
+import { useInvalidateNotifications } from "@/lib/queryKeys/notifications";
 import { DecideAnywayControls } from "@/components/modules/timeOff/DecideAnywayControls";
 import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 import { balanceUnit, lengthOf, requestUnitOf } from "@/components/modules/timeOff/lib/leaveWords";

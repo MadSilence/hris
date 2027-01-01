@@ -18,7 +18,7 @@ jest.mock("@/components/audience/hooks/useSegmentResolve", () => ({
     isLoading: false, isError: false, hasNextPage: false, isFetchingNextPage: false, fetchNextPage: jest.fn(), refetch: jest.fn(),
   }),
 }));
-jest.mock("@/components/modules/settings/modules/teams/hooks/useTeams/useTeams", () => ({
+jest.mock("@/components/hooks/useTeams", () => ({
   useTeams: () => ({
     data: [{ id: "t1", name: "Support team", status: "ACTIVE" }, { id: "t2", name: "Design", status: "ACTIVE" }, { id: "t3", name: "Old team", status: "ARCHIVED" }],
     isLoading: false, isError: false, refetch: jest.fn(),

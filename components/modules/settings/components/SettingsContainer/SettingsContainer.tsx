@@ -11,7 +11,7 @@ import { NotFoundPage } from "@/components/feedback/NotFoundPage";
 import { Illustration } from "@/components/illustrations";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { canSeeSettingsItem, settingsGroups } from "@/config/settingsMenu";
-import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { useAttributeGroups } from "@/components/hooks/useAttributeGroups";
 import { findSettings, matchAt, type SettingsFind } from "@/components/modules/settings/utils/findSettings";
 import { canAccess } from "@/models/access";
 import { cn } from "@/lib/cn";

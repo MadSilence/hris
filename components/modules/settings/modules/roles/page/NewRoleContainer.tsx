@@ -20,7 +20,7 @@ import { GridSkeleton } from "../grid/GridSkeleton";
 import { ReviewDialog } from "../grid/ReviewDialog";
 import { useGridWords } from "../grid/useGridWords";
 import { useRolePermissions } from "../hooks/useRolePermissions";
-import { useRoles } from "../hooks/useRoles";
+import { useRoles } from "@/components/hooks/useRoles";
 import { takeRoleDraft } from "./roleDraftHandoff";
 import { roleHref, ROLES_HREF } from "./RolePageContainer";
 import { useSaveRoleDraft } from "./useSaveRoleDraft";

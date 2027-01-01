@@ -12,8 +12,7 @@ import type {
   SectionSigningRow,
   SectionSort,
 } from "@/api/modules/signing/dto";
-
-export type SectionFilters = { q: string; personIds: string[]; categoryIds: string[] };
+import type { SectionFilters } from "@/models/documents";
 
 /** No filter at all — Home's Expiring widget reads the whole list. */
 export const NO_SECTION_FILTERS: SectionFilters = { q: "", personIds: [], categoryIds: [] };

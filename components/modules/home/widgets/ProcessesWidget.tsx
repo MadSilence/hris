@@ -11,7 +11,7 @@ import { useLifecycleProcesses } from "@/components/modules/lifecycle/hooks";
 import { useReaderToday } from "@/components/hooks/useReaderToday";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Calendar03Icon, Login03Icon } from "@hugeicons/core-free-icons";
-import { PROCESS_VISUALS } from "@/components/modules/tasks/components/processVisuals";
+import { PROCESS_VISUALS } from "@/lib/processVisuals";
 import {
   CounterPill,
   SmallFooter,

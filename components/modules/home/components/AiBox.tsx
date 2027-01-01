@@ -10,7 +10,8 @@ import { useGlobalSearch } from "@/components/modules/search/hooks";
 import { cn } from "@/lib/cn";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
-import { AttachButton, FileChip, MicButton, VoiceControls, useAssistant, useAssistantShown, useVoice } from "@/components/modules/assistant";
+import { AttachButton, FileChip, MicButton, VoiceControls, useAssistantShown, useVoice } from "@/components/modules/assistant";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import type { AttachedFile } from "@/models/assistant";
 
 /** Six lines of 26 px, then the text scrolls inside. */

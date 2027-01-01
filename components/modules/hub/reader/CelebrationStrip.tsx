@@ -8,7 +8,7 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ForbiddenError } from "@/lib/errors/exceptions";
-import { useCelebrations } from "@/components/modules/home/hooks";
+import { useCelebrations } from "@/components/hooks/useCelebrations";
 import { isoToday } from "@/lib/date";
 import type { Celebration } from "@/models/home";
 import type { HubCelebrations } from "@/models/hub";

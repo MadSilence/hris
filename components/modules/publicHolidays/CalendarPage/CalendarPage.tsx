@@ -11,7 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
-import { INBOX_HREF } from "@/components/modules/notifications/inbox/hrefs";
+import { INBOX_HREF } from "@/lib/navigation/inboxHrefs";
 import { CopyCalendarDialog } from "@/components/modules/publicHolidays/CopyCalendarDialog";
 import { useHolidayCalendar } from "@/components/modules/publicHolidays/data";
 import { RemoveCalendarDialog } from "@/components/modules/publicHolidays/RemoveCalendarDialog";

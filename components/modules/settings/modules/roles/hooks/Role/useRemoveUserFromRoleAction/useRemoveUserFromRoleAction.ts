@@ -2,7 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { removeUserFromRoleAction } from "@/components/modules/settings/modules/roles/actions/Role/removeUserFromRoleAction/removeUserFromRoleAction";
 import { useRoleMutation } from "@/components/modules/settings/modules/roles/hooks/Role/useRoleMutation";
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
-import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
+import { PEOPLE_SEARCH_QK } from "@/lib/queryKeys/people";
 
 export const useRemoveUserFromRoleAction = () => {
   const queryClient = useQueryClient();

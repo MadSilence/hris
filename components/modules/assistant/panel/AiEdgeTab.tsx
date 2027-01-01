@@ -6,7 +6,7 @@ import { AiMagicIcon, ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { useAssistant } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { hintMark } from "@/components/modules/hints";
 
 /** "⌘J" on Apple machines, "Ctrl J" elsewhere — read after mount, so the server's render agrees. */

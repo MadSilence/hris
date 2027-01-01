@@ -1,4 +1,5 @@
-import { chartTeamHref, chartViewHref, parseChartView, unitPeopleHref } from "./chartView";
+import { chartTeamHref, chartViewHref, parseChartView } from "./chartView";
+import { unitPeopleHref } from "@/lib/navigation/peopleTableHref";
 import {
   decodeTableState,
   encodeTableState,

@@ -21,7 +21,7 @@ jest.mock("@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/h
 jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
   useLeaveTypes: () => ({ data: mockTypes, isError: false }),
 }));
-jest.mock("@/components/modules/settings/modules/teams/hooks/useTeams/useTeams", () => ({
+jest.mock("@/components/hooks/useTeams", () => ({
   useTeams: () => ({ data: [{ id: "t1", name: "Design", status: "ACTIVE" }], isLoading: false, isError: false }),
 }));
 

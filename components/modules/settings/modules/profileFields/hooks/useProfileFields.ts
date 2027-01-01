@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { automationQueryKeys } from "@/components/modules/automations/hooks";
-import { formsQueryKeys } from "@/components/modules/forms/hooks/useFormsQueries";
+import { automationQueryKeys } from "@/lib/queryKeys/automations";
+import { formsQueryKeys } from "@/lib/queryKeys/forms";
 import { USER_FIELDS_QK } from "@/components/hooks/useUserFields";
-import { ATTRIBUTE_GROUPS_QUERY_KEY } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { ATTRIBUTE_GROUPS_QUERY_KEY } from "@/components/hooks/useAttributeGroups";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { ProfileFields, ProfileFieldsRequest } from "@/models/attribute/profileFields";

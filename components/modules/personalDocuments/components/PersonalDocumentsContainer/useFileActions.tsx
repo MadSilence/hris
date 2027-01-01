@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import type { DocumentDTO, DocumentFolderDTO, DocumentVisibility } from "@/api/modules/documents/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useAskAboutSelection } from "@/components/modules/assistant";
+import { useAskAboutSelection } from "@/components/providers/AssistantContext";
 import { batchDocumentsAction } from "@/components/modules/personalDocuments/actions/document/batchDocumentsAction";
 import { changeDocumentVisibilityAction } from "@/components/modules/personalDocuments/actions/document/changeDocumentVisibilityAction";
 import { restoreDocumentAction } from "@/components/modules/personalDocuments/actions/document/trashActions";

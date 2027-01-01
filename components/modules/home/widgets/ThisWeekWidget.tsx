@@ -10,7 +10,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { cn } from "@/lib/cn";
 import { useShortDates, useWeekStartDay, addDays, startOfWeekISO, weekStartsOnOf } from "@/lib/date";
 import type { Celebration } from "@/models/home";
-import { useCelebrations } from "@/components/modules/home/hooks";
+import { useCelebrations } from "@/components/hooks/useCelebrations";
 import {
   WidgetCard,
   WidgetEmpty,

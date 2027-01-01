@@ -8,7 +8,7 @@ import { useTimeOffPolicies } from "@/components/modules/timeOff/data/useTimeOff
 import { RequestTimeOffModal } from "@/components/modules/timeOff/RequestTimeOffModal";
 import { AddPersonModal } from "@/components/modules/organization/components/AddPerson";
 import { AddTaskDialog } from "@/components/modules/tasks/components/AddTaskDialog";
-import { useInvalidateTasks } from "@/components/modules/tasks/hooks/useTasksQueries";
+import { useInvalidateTasks } from "@/lib/queryKeys/tasks";
 import { SendFormDialog } from "@/components/modules/forms/send";
 import { StartProcessModal } from "@/components/modules/lifecycle/start/StartProcessModal";
 import { displayName, givenName } from "@/models/user/personName";

@@ -7,7 +7,7 @@ import { Icon } from "@/components/desact/icon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
-import { byNewest } from "../store/chatStore";
+import { byNewest } from "@/lib/chatStore";
 import { useChatState } from "../state/AssistantProvider";
 import { useChatDay } from "../state/useChatDay";
 import { TabIcon } from "../chat/TabIcon";

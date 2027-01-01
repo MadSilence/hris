@@ -19,9 +19,10 @@ import { RowActionsMenu } from "@/components/ui/RowActionsMenu";
 import { SelectionBar } from "@/components/ui/SelectionBar";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
-import { type SectionFilters, useSectionDocuments } from "../../hooks/useDocumentsSection";
+import { useSectionDocuments } from "../../hooks/useDocumentsSection";
+import type { SectionFilters } from "@/models/documents";
 import { isFlagged, isSendable, RequestNewItem, SendForSignatureItem } from "../askingForFile";
-import { DocumentName, FileTypeTile, SortHeader, VisibilityCell } from "../DocumentPieces";
+import { DocumentName, FileTypeTile, SortHeader, VisibilityCell } from "@/components/ui/DocumentPieces";
 import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { ExpiryCell } from "../ExpiryPieces";
 import {

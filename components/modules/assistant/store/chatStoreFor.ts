@@ -3,7 +3,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { ServerChat, ServerChatState } from "@/api/modules/assistant/chats";
 import { deleteChatAction, deleteChatFolderAction, saveChatAction, saveChatFolderAction } from "../actions";
 import type { Chat, ChatMessage, ChatOrigin } from "@/models/assistant";
-import { createChatStore, LEGACY_KEY_PREFIX, type ChatRemote, type ChatStore } from "./chatStore";
+import { createChatStore, LEGACY_KEY_PREFIX, type ChatRemote, type ChatStore } from "@/lib/chatStore";
 
 const fromServer = (chat: ServerChat): Chat => ({
   id: chat.id,

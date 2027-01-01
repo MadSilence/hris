@@ -9,7 +9,7 @@ import { Label } from "@/components/desact/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
 import { Switch } from "@/components/desact/switch";
-import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/hooks/useDocumentCategories";
 import type { TemplateSigner } from "@/models/documentTemplates";
 import { stepsOf } from "@/models/signers";
 import { useSignerWho } from "../hooks";

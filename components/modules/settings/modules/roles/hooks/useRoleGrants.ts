@@ -1,6 +1,6 @@
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
-import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
+import { rolesQueryKeys } from "@/lib/queryKeys/roles";
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
 import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";

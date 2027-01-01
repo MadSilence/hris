@@ -5,7 +5,7 @@ import { RequestBoxes } from "./RequestBox";
 
 const mockUpload = jest.fn();
 jest.mock("../actions", () => ({ uploadForRequestAction: (form: FormData) => mockUpload(form) }));
-jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [{ id: "passports", name: "Passports", requiresExpiry: true }] }),
 }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));

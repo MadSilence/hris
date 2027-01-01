@@ -18,8 +18,8 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/compon
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
-import { useAskAboutSelection } from "@/components/modules/assistant";
-import { DocumentName, FileTypeTile } from "@/components/modules/documents/components/DocumentPieces";
+import { useAskAboutSelection } from "@/components/providers/AssistantContext";
+import { DocumentName, FileTypeTile } from "@/components/ui/DocumentPieces";
 import { PersonCell } from "@/components/modules/documents/components/DocumentsSection/sectionPieces";
 import { batchDocumentsAction } from "@/components/modules/personalDocuments/actions/document/batchDocumentsAction";
 import { purgeDocumentAction, restoreDocumentAction } from "@/components/modules/personalDocuments/actions/document/trashActions";

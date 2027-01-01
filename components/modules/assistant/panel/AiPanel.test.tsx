@@ -1,6 +1,7 @@
 import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { AssistantProvider, useAssistant } from "../state/AssistantProvider";
+import { AssistantProvider } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { AiPanel } from "./AiPanel";
 
 const push = jest.fn();

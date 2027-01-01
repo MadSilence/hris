@@ -1,24 +1,9 @@
 "use client";
 
-import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
-import { NOTIFICATIONS_QUERY_KEY } from "@/lib/notificationsQueryKeys";
-import type { CompletedTasksPage, PersonProcessSummary, PersonTasks, TaskResult, TasksPage, TasksView } from "@/models/lifecycle";
-
-/** The Tasks tab, the Tasks page and the header's process slot. */
-export const tasksQueryKeys = {
-  root: ["TASKS"] as const,
-  person: (userId: string, assignee: string | null) => ["TASKS", "PERSON", userId, assignee ?? "ALL"] as const,
-  personCompleted: (userId: string, assignee: string | null) => ["TASKS", "PERSON_COMPLETED", userId, assignee ?? "ALL"] as const,
-  page: (view: TasksView, person: string | null, assignee: string | null) =>
-    ["TASKS", "PAGE", view, person ?? "ALL", assignee ?? "ALL"] as const,
-  pageCompleted: (view: TasksView, person: string | null, assignee: string | null) =>
-    ["TASKS", "PAGE_COMPLETED", view, person ?? "ALL", assignee ?? "ALL"] as const,
-  result: (taskId: string) => ["TASKS", "RESULT", taskId] as const,
-  processSummaryRoot: ["PROCESS_SUMMARY"] as const,
-  processSummary: (userId: string) => ["PROCESS_SUMMARY", userId] as const,
-};
+import type { CompletedTasksPage, PersonTasks, TaskResult, TasksPage, TasksView } from "@/models/lifecycle";
+import { tasksQueryKeys } from "@/lib/queryKeys/tasks";
 
 /** One page of a Completed list: the server's own default is 50. */
 export const COMPLETED_PAGE_SIZE = 50;
@@ -66,15 +51,6 @@ export const useTaskResult = (taskId: string, enabled: boolean) => {
   });
 };
 
-export const useProcessSummary = (userId: string, enabled = true) => {
-  const { internalApiClient } = useAppDataContext();
-  return useQuery<PersonProcessSummary[]>({
-    queryKey: tasksQueryKeys.processSummary(userId),
-    queryFn: () => internalApiClient.get<PersonProcessSummary[]>(`/users/${userId}/process-summary`),
-    enabled,
-  });
-};
-
 export const useTasksPage = (view: TasksView, person: string | null, assignee: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<TasksPage>({
@@ -96,20 +72,4 @@ export const useTasksPageCompleted = (view: TasksView, person: string | null, as
     getNextPageParam: nextPage,
     enabled,
   });
-};
-
-/** Whatever shows a task: these lists, the header's slot, Home's My tasks, the process pages, and the inbox with its count. */
-export const TASK_READS = [
-  tasksQueryKeys.root,
-  tasksQueryKeys.processSummaryRoot,
-  lifecycleQueryKeys.myTasksRoot,
-  lifecycleQueryKeys.processRoot,
-  lifecycleQueryKeys.processesRoot,
-  [NOTIFICATIONS_QUERY_KEY],
-];
-
-/** After a task's tick, move or creation. */
-export const useInvalidateTasks = () => {
-  const queryClient = useQueryClient();
-  return () => Promise.all(TASK_READS.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
 };

@@ -9,7 +9,7 @@ import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, Dialog
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
 import { useCreateTeam } from "@/components/modules/settings/modules/teams/hooks/useCreateTeam/useCreateTeam";
-import { useTeamPeople } from "@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople";
+import { useTeamPeople } from "@/components/hooks/useTeams";
 import { PersonFace } from "@/components/ui/PersonLine";
 import { SettingsField } from "@/components/ui/SettingsSheet";
 import { UserPickerField, type PickedUser } from "@/components/ui/UserPickerField/UserPickerField";

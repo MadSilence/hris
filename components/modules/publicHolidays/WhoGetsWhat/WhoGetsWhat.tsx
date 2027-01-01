@@ -9,7 +9,7 @@ import { useSavedElsewhere } from "@/components/hooks/useSavedElsewhere";
 import { AskForAddressDialog } from "@/components/modules/publicHolidays/AskForAddressDialog";
 import { CalendarField, useCalendarReader } from "@/components/modules/publicHolidays/CalendarField";
 import { useHolidayMutation, useHolidayWay, useHolidayWayPreview } from "@/components/modules/publicHolidays/data";
-import { HeadquartersMark } from "@/components/modules/settings/modules/office/components/HeadquartersMark";
+import { HeadquartersMark } from "@/components/ui/HeadquartersMark";
 import {
   SavedElsewhere,
   SettingsLoadError,

@@ -3,7 +3,7 @@ import { act, renderHook } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useMoveDepartment } from "./useMoveDepartment";
-import { UNIT_LIST } from "@/components/modules/settings/shared/unitLifecycle";
+import { UNIT_LIST } from "@/lib/queryKeys/units";
 
 const mockAnswer = jest.fn();
 jest.mock("@/components/modules/settings/modules/departments/actions/moveDepartmentAction", () => ({ moveDepartmentAction: () => mockAnswer() }));

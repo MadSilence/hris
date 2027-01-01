@@ -24,7 +24,7 @@ import { useAnswersHeld } from "@/components/modules/waiting/lib/answersHeld";
 import { showError } from "@/lib/errors/errorToast";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import type { InboxDay, Notification } from "@/models/notifications";
-import { INBOX_HISTORY_HREF, INBOX_SETTINGS_HREF } from "./hrefs";
+import { INBOX_HISTORY_HREF, INBOX_SETTINGS_HREF } from "@/lib/navigation/inboxHrefs";
 import { TestItemsStrip } from "./TestItemsStrip";
 import { UpdateDays, UpdateDaysSkeleton } from "./UpdateDays";
 import { WaitingPanel, WaitingPanelSkeleton } from "./WaitingPanel";

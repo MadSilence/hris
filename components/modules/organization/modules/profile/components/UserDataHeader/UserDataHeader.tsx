@@ -24,7 +24,7 @@ import { ManageAccountDialog } from "@/components/modules/organization/modules/p
 import {
   usePersonAbsenceSummary,
 } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
-import { useProcessSummary } from "@/components/modules/tasks";
+import { useProcessSummary } from "@/components/hooks/useProcessSummary";
 import { accountPillOf, headerActionsOf, isEmploymentEnded, menuStatusOf, nameStatusOf } from "./headerStatus";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { PersonDelegateDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/modals/PersonDelegateDialog";

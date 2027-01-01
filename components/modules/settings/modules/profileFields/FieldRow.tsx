@@ -10,7 +10,7 @@ import type { SortableApi } from "@/components/utils/SortableRow";
 import { cn } from "@/lib/cn";
 import { TAG_CLASSES } from "@/lib/theme/tags";
 import { pillsThatFit, type FieldLook, type Pill } from "./fieldKinds";
-import { DragHandle } from "./SortableList";
+import { DragHandle } from "@/components/ui/SortableList";
 
 /** What is left of the row for the pills once the name and the mark at the end have their places. */
 const PILLS_WIDTH = 420;

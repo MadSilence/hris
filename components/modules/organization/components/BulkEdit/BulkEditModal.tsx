@@ -21,7 +21,7 @@ import { isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import { CatalogSelect } from "@/components/modules/attributeField/profile";
 import { explain } from "@/lib/feedback/explainToast";
 import { USER_STATUSES, formatUserStatus } from "@/models/user/status";
-import { useRoles } from "@/components/modules/settings/modules/roles/hooks/useRoles";
+import { useRoles } from "@/components/hooks/useRoles";
 import type { FieldDTO } from "@/models/user/fields";
 import { canAccess, type ResourceCode } from "@/models/access";
 import type { BulkEditRequest, BulkEditResult, BulkOperation } from "@/models/bulkEdit";

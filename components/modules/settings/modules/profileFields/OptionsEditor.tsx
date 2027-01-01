@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 import { TAG_CLASSES, TAG_COLOR_LABELS, type TagColor } from "@/lib/theme/tags";
 import { AddLink } from "./AddLink";
 import { newOption, type DraftOption } from "./draft";
-import { DragHandle, SortableList } from "./SortableList";
+import { DragHandle, SortableList } from "@/components/ui/SortableList";
 
 const SWATCHES: (TagColor | null)[] = [null, "berry", "plum", "indigo", "ocean", "teal", "cocoa", "bronze", "gray", "olive"];
 

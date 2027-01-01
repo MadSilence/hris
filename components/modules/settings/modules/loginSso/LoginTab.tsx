@@ -16,7 +16,7 @@ import { ProviderLogo, useProviderNames } from "@/components/modules/identity/co
 import { useInvalidateIdentity } from "@/components/modules/identity/hooks";
 import { updateSecuritySettingsAction } from "@/components/modules/mfa/actions";
 import { SECURITY_COVERAGE_QK, SECURITY_SETTINGS_QK } from "@/components/modules/mfa/hooks";
-import { usePlaceDraft } from "@/components/modules/settings/modules/places";
+import { usePlaceDraft } from "@/components/hooks/usePlaceDraft";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SavedElsewhere, SettingsField, SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/ui/SettingsSheet";

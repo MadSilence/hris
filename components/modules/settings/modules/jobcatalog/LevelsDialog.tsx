@@ -19,7 +19,7 @@ import {
 import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { FormError } from "@/components/feedback/FormError";
-import { useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { useDragSensors, useDragWords } from "@/components/ui/SortableList";
 import { SortableRow } from "@/components/utils/SortableRow";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";

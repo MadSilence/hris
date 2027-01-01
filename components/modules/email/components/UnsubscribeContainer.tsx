@@ -11,7 +11,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { AuthHeading, AuthSplit } from "@/components/modules/auth/layout";
 import type { AuthBrand } from "@/models/company";
 import { undoUnsubscribeEmailAction, unsubscribeEmailAction } from "@/components/modules/email/actions";
-import { INBOX_SETTINGS_HREF } from "@/components/modules/notifications/inbox/hrefs";
+import { INBOX_SETTINGS_HREF } from "@/lib/navigation/inboxHrefs";
 import { isUnexpectedCode } from "@/lib/errors/errorMessages";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { UnsubscribeResult } from "@/models/email";

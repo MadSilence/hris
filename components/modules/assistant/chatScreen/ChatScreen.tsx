@@ -36,7 +36,7 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
 import { listInSentence } from "@/lib/listInSentence";
 import type { ForYouCard } from "@/api/modules/assistant/forYou";
-import { useAssistant } from "../state/AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { useChatSession } from "../state/useChatSession";
 import { AiField, useAiFieldState, type AiFieldState } from "../field/AiField";
 import { LimitNote } from "../chat/answers";

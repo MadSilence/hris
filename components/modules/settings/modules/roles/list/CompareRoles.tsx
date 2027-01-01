@@ -12,7 +12,7 @@ import { Icon } from "@/components/desact/icon";
 import { NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useUnsavedChangesGuard } from "@/components/hooks/useUnsavedChangesGuard";
-import { useDragSensors, useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { useDragSensors, useDragWords } from "@/components/ui/SortableList";
 import { SortableRow } from "@/components/utils/SortableRow";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";

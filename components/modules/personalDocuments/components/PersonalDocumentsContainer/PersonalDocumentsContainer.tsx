@@ -6,12 +6,12 @@ import * as React from "react";
 import { ZIP_FILES, zipDownload } from "@/components/modules/documents/zipDownload";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { ViewLabel } from "@/components/modules/documents/components/DocumentPieces";
+import { ViewLabel } from "@/components/ui/DocumentPieces";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import { latestByDocument, useEnvelopesForPerson } from "@/components/modules/signing/hooks/useSigning";
 import { RequestBoxes, isDocumentRequest } from "@/components/modules/documents/components/RequestBox";
-import { useMyTasks } from "@/components/modules/lifecycle/hooks/useLifecycleQueries";
+import { useMyTasks } from "@/components/hooks/useMyTasks";
 import type { DocumentDTO, DocumentFolderDTO } from "@/api/modules/documents/dto";
 import { PersonalDocumentsBreadcrumbs } from "../PersonalDocumentsBreadcrumbs/PersonalDocumentsBreadcrumbs";
 import { PersonalDocumentsToolbar } from "../PersonalDocumentsToolbar/PersonalDocumentsToolbar";
@@ -33,7 +33,7 @@ import {
 } from "@/components/modules/personalDocuments/components/modals/MoveDocumentModal";
 import {
   useDocumentCategories,
-} from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
+} from "@/components/hooks/useDocumentCategories";
 import {
   PersonalDocumentsTrash,
   useDocumentTrash,

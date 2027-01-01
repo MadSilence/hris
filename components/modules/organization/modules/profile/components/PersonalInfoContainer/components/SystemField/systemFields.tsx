@@ -9,7 +9,7 @@ import { PreferredNameField } from "@/components/ui/PreferredNameField";
 import { PronounsField } from "@/components/ui/PronounsField";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import type { UpdateUserActionInput } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
-import type { FieldValue } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
+import type { FieldValue } from "@/models/user/scheduledChangeText";
 import UserChip from "@/components/ui/UserChip/UserChip";
 import { type PickedUser, UserPickerField } from "@/components/ui/UserPickerField/UserPickerField";
 import type { DateFormatter } from "@/lib/date";

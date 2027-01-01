@@ -10,7 +10,7 @@ import { cn } from "@/lib/cn";
 import type { PersonProcessSummary } from "@/models/lifecycle";
 import { pronounSelect } from "@/models/user/pronouns";
 import { useTaskDates } from "../lib/taskDates";
-import { FINISHED_PROCESS_VISUAL, PROCESS_VISUALS } from "./processVisuals";
+import { FINISHED_PROCESS_VISUAL, PROCESS_VISUALS } from "@/lib/processVisuals";
 
 /** Where HR previews the joiner's link page, read-only, as the joiner sees it. */
 export const linkPagePreviewHref = (processId: string) => `/processes/${processId}?linkPreview=1`;

@@ -3,7 +3,7 @@ import { useTranslations } from "next-intl";
 import { ArrowRight02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { useDateFormatter } from "@/lib/date";
-import type { PendingStep } from "./scheduledChangeText";
+import type { PendingStep } from "@/models/user/scheduledChangeText";
 
 /**
  * A field that is going to change: `current → new from <date>`, the second half muted — a value that

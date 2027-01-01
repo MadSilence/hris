@@ -25,7 +25,7 @@ import {
   rescheduleScheduledChangeAction,
 } from "@/components/modules/organization/modules/profile/actions/scheduledChangeActions";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
-import { labelOfChange, rescheduleDateLabelOf } from "./scheduledChangeText";
+import { labelOfChange, rescheduleDateLabelOf } from "@/models/user/scheduledChangeText";
 
 type Props = {
   userId: string;

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { UserGroupIcon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
-import { unitPeopleHref } from "@/components/modules/organization/orgChart/utils/chartView";
+import { unitPeopleHref } from "@/lib/navigation/peopleTableHref";
 import { SearchedPeople } from "@/components/modules/settings/shared/AssignedPeople";
 
 /** Who is in a department and in everything inside it, and which of those each person is in. */

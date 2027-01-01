@@ -4,7 +4,7 @@ import { useState, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { CalendarMark } from "@/components/modules/publicHolidays/CalendarMark";
 import { useCalendarChoices } from "@/components/modules/publicHolidays/data";
-import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";
+import { useTeams } from "@/components/hooks/useTeams";
 import { Combobox, type ComboboxOption } from "@/components/ui/Combobox";
 import { useListState } from "@/components/ui/useListState";
 import type { CalendarChoice, HolidayLineKind, HolidayWayRow } from "@/models/publicHolidays/holidayCalendars";

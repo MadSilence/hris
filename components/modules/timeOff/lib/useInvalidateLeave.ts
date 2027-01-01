@@ -4,15 +4,15 @@ import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { timeOffDecisionsRoot } from "@/components/modules/timeOff/lib/requestQuery";
 import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
-import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";
+import { getWaitingOnMeQueryKey } from "@/lib/queryKeys/notifications";
 import {
   COMPANY_CALENDAR_ABSENCES_QUERY_KEY,
   COMPANY_CALENDAR_GROUPS_QUERY_KEY,
   COMPANY_CALENDAR_PEOPLE_QUERY_KEY,
   COMPANY_CALENDAR_VIEW_COUNT_QUERY_KEY,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
-import { WHOS_OUT_QUERY_KEY } from "@/components/modules/home/hooks/whosOutQueryKey";
-import { PERSON_ABSENCE_SUMMARY_QUERY_KEY } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
+import { WHOS_OUT_QUERY_KEY } from "@/lib/queryKeys/home";
+import { PERSON_ABSENCE_SUMMARY_QUERY_KEY } from "@/lib/queryKeys/people";
 
 /**
  * Everything that shows leave, read again after a request is filed, changed, answered or cancelled. An answer held with

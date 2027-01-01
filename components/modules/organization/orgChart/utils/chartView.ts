@@ -1,5 +1,3 @@
-import { peopleTableHref } from "@/components/modules/organization/components/PeopleViews/utils/peopleTableHref";
-
 export type ChartBy = "people" | "departments";
 
 /** The address keeps the chart's view, so a link and Back open the same one. People is the view with no parameter. */
@@ -33,13 +31,3 @@ export const chartTeamHref = (pathname: string, params: { toString(): string }, 
   const query = next.toString();
   return query ? `${pathname}?${query}` : pathname;
 };
-
-/**
- * "See all" on a unit's card: People on that unit — a department with everything inside it — and on Active: the card
- * counts headcount, so the list says the same number. Both are ordinary filters the reader can take off.
- */
-export const unitPeopleHref = (field: "sys:department" | "sys:team", id: string): string =>
-  peopleTableHref([
-    { field, op: field === "sys:department" ? "in_subtree" : "in", values: [id] },
-    { field: "sys:status", op: "eq", value: "ACTIVE" },
-  ]);

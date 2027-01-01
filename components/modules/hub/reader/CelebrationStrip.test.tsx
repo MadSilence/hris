@@ -4,7 +4,7 @@ import { CelebrationStrip } from "./CelebrationStrip";
 
 const today = dateToISO(new Date());
 let items: unknown[] = [];
-jest.mock("@/components/modules/home/hooks", () => ({
+jest.mock("@/components/hooks/useCelebrations", () => ({
   useCelebrations: () => ({ isLoading: false, isError: false, data: { items } }),
 }));
 

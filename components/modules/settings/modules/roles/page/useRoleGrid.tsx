@@ -2,7 +2,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ACTION_ORDER, buildFieldAccessBody, buildFieldAccessPayload, draftFromRows, isLegalName, keptFromRows, type FieldAccessDraft } from "@/components/modules/settings/modules/roles/utils/fieldAccessDraft";
 import { useUserFields } from "@/components/hooks/useUserFields";
-import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { useAttributeGroups } from "@/components/hooks/useAttributeGroups";
 import { useRoleFieldAccess } from "@/components/modules/settings/modules/roles/hooks/useRoleFieldAccess";
 import { useRolePermissions } from "@/components/modules/settings/modules/roles/hooks/useRolePermissions";
 import type { RolePermissionDTO } from "@/api/modules/roles/dto/RolePermissionsDTO";

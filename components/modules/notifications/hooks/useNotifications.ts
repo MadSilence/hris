@@ -1,9 +1,6 @@
-import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery } from "@tanstack/react-query";
 import { notificationsService } from "@/components/modules/notifications/services/notificationsService";
-import {
-  NOTIFICATIONS_QUERY_KEY,
-  getNotificationPagesQueryKey,
-} from "@/lib/notificationsQueryKeys";
+import { getNotificationPagesQueryKey } from "@/lib/queryKeys/notifications";
 import type { InboxList } from "@/models/notifications";
 
 /** The updates or History, a page at a time: the next page starts after the last line of the one before. */
@@ -15,8 +12,3 @@ export const useNotificationPages = (list: InboxList) =>
     getNextPageParam: (last) => last.nextCursor,
     refetchOnWindowFocus: true,
   });
-
-export const useInvalidateNotifications = () => {
-  const queryClient = useQueryClient();
-  return () => queryClient.invalidateQueries({ queryKey: [NOTIFICATIONS_QUERY_KEY] });
-};

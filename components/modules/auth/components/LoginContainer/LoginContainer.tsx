@@ -17,7 +17,7 @@ import { PasswordField } from "@/components/modules/auth/components/PasswordFiel
 import { useLoginAction } from "@/components/modules/auth/hooks/useLoginAction";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { ApiError } from "@/lib/errors/exceptions";
-import { ForgotPasswordSent, sendPasswordResetLink } from "@/components/modules/passwordReset";
+import { ForgotPasswordSent, sendPasswordResetLink } from "@/components/modules/auth/passwordReset";
 import { isEmail } from "@/lib/email";
 import { APP_HOME, secondStepPath } from "@/lib/companyAddress";
 import type { PublicSso } from "@/api/modules/sso/ssoService";

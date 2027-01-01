@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { CheckmarkCircle02Icon, PencilEdit02Icon, ViewIcon } from "@hugeicons/core-free-icons";
-import { AiField, useAssistant, useControlledAiFieldState } from "@/components/modules/assistant";
+import { AiField, useControlledAiFieldState } from "@/components/modules/assistant";
+import { useAssistant } from "@/components/providers/AssistantContext";
 import { StartCard, StartCards, StartWindow } from "@/components/ui/StartWindow";
 import { freeCopyName } from "@/lib/copyName";
 import { showError, showSuccess } from "@/lib/errors/errorToast";

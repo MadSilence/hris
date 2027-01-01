@@ -23,7 +23,7 @@ const usual = [
 
 let categories = usual;
 jest.mock(
-  "@/components/modules/personalDocuments/hooks/useDocumentCategories",
+  "@/components/hooks/useDocumentCategories",
   () => ({ useDocumentCategories: () => ({ data: categories, refetch: jest.fn(), isLoading: false }) }),
 );
 

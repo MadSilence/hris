@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type { RoleStart } from "@/models/role/RoleStart";
 import { cancelRoleStartAction, moveRoleStartAction } from "../actions/Role/roleStartActions";
-import { rolesQueryKeys } from "../utils/rolesQueryKeys";
+import { rolesQueryKeys } from "@/lib/queryKeys/roles";
 import { useRoleMutation } from "./Role/useRoleMutation";
 
 /** Who gets the role on a later day. */

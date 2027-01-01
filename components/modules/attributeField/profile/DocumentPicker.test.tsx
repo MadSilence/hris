@@ -15,7 +15,7 @@ jest.mock("@/components/modules/personalDocuments/hooks/document/useDocumentsCon
 jest.mock("@/components/modules/personalDocuments/hooks/document/usePersonalDocuments/usePersonalDocuments", () => ({
   folderNamesOf: (content?: { folders: { id: string; name: string }[] }) => new Map((content?.folders ?? []).map((f) => [f.id, f.name])),
 }));
-jest.mock("@/components/modules/personalDocuments/hooks/useDocumentCategories", () => ({
+jest.mock("@/components/hooks/useDocumentCategories", () => ({
   useDocumentCategories: () => ({ data: [] }),
 }));
 jest.mock("@/components/modules/personalDocuments/hooks/document/useUploadEach", () => ({

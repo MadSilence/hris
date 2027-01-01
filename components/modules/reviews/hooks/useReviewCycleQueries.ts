@@ -1,6 +1,6 @@
 "use client";
 
-import { lifecycleQueryKeys } from "@/components/modules/lifecycle/hooks/lifecycleQueryKeys";
+import { lifecycleQueryKeys } from "@/lib/queryKeys/lifecycle";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import type {

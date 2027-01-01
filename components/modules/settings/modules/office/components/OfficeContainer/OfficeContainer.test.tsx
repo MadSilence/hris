@@ -15,7 +15,7 @@ const offices = [
   office({ id: "old", name: "Riga office", archived: true, country: "LV", archivedAt: "2025-11-03T10:00:00", archivedByName: "Lena Novak" }),
 ];
 let answer: { data?: Office[]; error: unknown } = { data: offices, error: null };
-jest.mock("@/components/modules/settings/modules/office/hooks/useOffice", () => ({
+jest.mock("@/components/hooks/useOffice", () => ({
   useOffice: () => ({ ...answer, refetch: jest.fn() }),
 }));
 jest.mock("@/components/modules/settings/modules/legalEntity/hooks/useLegalEntity", () => ({

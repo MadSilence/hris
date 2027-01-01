@@ -14,7 +14,7 @@ import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmCancelModal } from "@/components/ui/ConfirmCancelModal";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUserFields } from "@/components/hooks/useUserFields";
-import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { useAttributeGroups } from "@/components/hooks/useAttributeGroups";
 import { useActiveSectionScroll } from "@/components/modules/organization/modules/profile/hooks/useActiveSectionScroll";
 import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
@@ -38,7 +38,7 @@ import { RecordRow, SectionCard, SectionGroupLine } from "./components/SectionCa
 import { SectionContents } from "./components/SectionContents";
 import { cn } from "@/lib/cn";
 import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
-import { EditPill } from "./components/EditPills";
+import { EditPill } from "@/components/ui/EditPills";
 import { ChangedFieldNote } from "./components/ChangedFieldNote";
 import { ProbationStatusSelect } from "./components/ProbationStatus";
 import { DerivedValue, derivedRowsOf, isDerivedEmpty, useDerivedLabel } from "./components/DerivedValue";

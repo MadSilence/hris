@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import type { ChatMessage } from "@/models/assistant";
-import { useAssistant, useChatState } from "./AssistantProvider";
+import { useChatState } from "./AssistantProvider";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 /** One line of the chat an editor was opened from, as the editor replays it above "Opened from Chat". */
 export type EchoLine = { id: string; role: "me" | "noddo"; text: string };

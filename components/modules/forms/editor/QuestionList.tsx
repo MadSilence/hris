@@ -13,7 +13,7 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import type { FormQuestion } from "@/models/forms";
-import { useDragWords } from "@/components/modules/settings/modules/profileFields/SortableList";
+import { useDragWords } from "@/components/ui/SortableList";
 import { FoldedQuestionCard, type DragHandle } from "./QuestionCard";
 
 // The cards stay where they are while one is dragged; a line shows where it lands instead.

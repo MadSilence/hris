@@ -14,7 +14,7 @@ import { UploadDocumentModal } from "@/components/modules/personalDocuments/comp
 import { useDocumentsContent } from "@/components/modules/personalDocuments/hooks/document/useDocumentsContent";
 import { folderNamesOf } from "@/components/modules/personalDocuments/hooks/document/usePersonalDocuments/usePersonalDocuments";
 import { useUploadEach } from "@/components/modules/personalDocuments/hooks/document/useUploadEach";
-import { useDocumentCategories } from "@/components/modules/personalDocuments/hooks/useDocumentCategories";
+import { useDocumentCategories } from "@/components/hooks/useDocumentCategories";
 import { useOptionalCurrentUserId } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";

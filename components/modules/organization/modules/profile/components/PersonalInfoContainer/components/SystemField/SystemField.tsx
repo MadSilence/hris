@@ -10,7 +10,8 @@ import type { ScheduledChange } from "@/models/user/ScheduledChange";
 import type { AssignmentProvenance } from "@/models/automations";
 import { useDateFormatter } from "@/lib/date";
 import { ProvenanceMarker } from "@/components/audience/assignment/provenance/ProvenanceMarker";
-import { PendingValue, pendingSteps } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
+import { PendingValue } from "@/components/modules/organization/modules/profile/components/ScheduledChanges";
+import { pendingSteps } from "@/models/user/scheduledChangeText";
 import { SYSTEM_FIELDS, type SystemDraft } from "./systemFields";
 
 /**

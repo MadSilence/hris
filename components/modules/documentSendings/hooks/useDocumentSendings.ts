@@ -11,7 +11,7 @@ import type {
   SendingPeopleShow,
 } from "@/api/modules/documentSendings/dto";
 import { internalApiClient } from "@/components/clients/apiClient";
-import type { SectionFilters } from "@/components/modules/documents/hooks/useDocumentsSection";
+import type { SectionFilters } from "@/models/documents";
 import { SIGNING_QUERY_KEY } from "@/components/modules/signing/hooks/useSigning";
 
 const PAGE = 50;

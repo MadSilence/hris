@@ -6,8 +6,8 @@ import { useHoldViewDelete, useReorderViews } from "@/components/ui/SavedViews";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
 import type { FilterDTO, UsersSearchRequest } from "@/models/user/fields";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
-import { peopleCountQuery } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount";
-import { peopleHeld } from "@/components/modules/organization/hooks/usePeopleSearch/peopleHeld";
+import { peopleCountQuery } from "@/components/hooks/usePeopleSearch/usePeopleSearchCount";
+import { peopleHeld } from "@/components/hooks/usePeopleSearch/peopleHeld";
 import {
   createViewAction,
   renameViewAction,

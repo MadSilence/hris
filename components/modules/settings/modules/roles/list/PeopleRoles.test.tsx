@@ -5,7 +5,7 @@ import { PeopleRoles } from "./PeopleRoles";
 
 jest.mock("../page/PersonRolesDialog", () => ({ PersonRolesDialog: () => null }));
 let mockPeople: unknown[] = [];
-jest.mock("@/components/modules/organization/hooks/usePeopleSearch", () => ({
+jest.mock("@/components/hooks/usePeopleSearch", () => ({
   usePeopleSearchInfinite: () => ({ data: {}, error: null, isLoading: false, hasNextPage: false, items: mockPeople }),
 }));
 

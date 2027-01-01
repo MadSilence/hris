@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
+import { rolesQueryKeys } from "@/lib/queryKeys/roles";
 import type { UsersSearchResponseDTO } from "@/models/user/fields";
 
 const FACES = 3;

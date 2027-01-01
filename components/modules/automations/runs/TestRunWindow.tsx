@@ -23,7 +23,7 @@ import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { showError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useInvalidateNotifications } from "@/components/modules/notifications/hooks/useNotifications";
+import { useInvalidateNotifications } from "@/lib/queryKeys/notifications";
 import { explain } from "@/lib/feedback/explainToast";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";

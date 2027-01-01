@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Login03Icon, Logout03Icon, Mail01Icon } from "@hugeicons/core-free-icons";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Icon } from "@/components/desact/icon";
-import { PROCESS_VISUALS } from "@/components/modules/tasks";
+import { PROCESS_VISUALS } from "@/lib/processVisuals";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
 import { useDateFormatter, useShortDates } from "@/lib/date";

@@ -24,9 +24,9 @@ jest.mock("../../hooks/useDocumentRights", () => ({
 }));
 jest.mock("@/components/hooks/useHiddenColumns", () => ({ useHiddenColumns: () => ({ hidden: [], setHidden: jest.fn() }) }));
 jest.mock("@/components/modules/demo", () => ({ useIsDemo: () => false }));
-jest.mock("@/components/modules/assistant", () => ({ useAskAboutSelection: () => undefined }));
+jest.mock("@/components/providers/AssistantContext", () => ({ useAskAboutSelection: () => undefined }));
 const mockMyTasks = jest.fn();
-jest.mock("@/components/modules/lifecycle/hooks/useLifecycleQueries", () => ({ useMyTasks: () => mockMyTasks() }));
+jest.mock("@/components/hooks/useMyTasks", () => ({ useMyTasks: () => mockMyTasks() }));
 
 const mockDone = () => Promise.resolve({ status: "SUCCESS" });
 jest.mock("../../actions/document/batchDocumentsAction", () => ({ batchDocumentsAction: () => mockDone() }));

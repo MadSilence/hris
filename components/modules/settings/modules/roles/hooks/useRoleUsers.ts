@@ -1,7 +1,7 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { UsersSearchItemDTO, UsersSearchResponseDTO } from "@/models/user/fields";
-import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
+import { rolesQueryKeys } from "@/lib/queryKeys/roles";
 
 // Backend caps limit at 100 (default 50).
 const PAGE_SIZE = 100;

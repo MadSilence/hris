@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import type { ChatContext, ChatOrigin } from "@/models/assistant";
-import { byNewest } from "../store/chatStore";
+import { byNewest } from "@/lib/chatStore";
 import { useChatState } from "../state/AssistantProvider";
 import { useIdeas, usePageName } from "../chat/contextWords";
 import { TabIcon } from "../chat/TabIcon";

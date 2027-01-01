@@ -47,11 +47,11 @@ jest.mock("@/components/hooks/useUserFields", () => ({
 }));
 jest.mock("@/components/modules/organization/hooks/useDraftCount", () => ({ useDraftCount: () => ({ data: { count: 0 } }) }));
 jest.mock("@/components/modules/publicProfile/hooks", () => ({ useSkillsFieldId: () => "attr:skills" }));
-jest.mock("@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite", () => ({
+jest.mock("@/components/hooks/usePeopleSearch/usePeopleSearchInfinite", () => ({
   usePeopleSearchInfinite: (params: unknown, enabled: boolean) => (mockSearch(params, enabled), { items: [], isLoading: false, error: null, refetch: jest.fn(), fetchNextPage: jest.fn() }),
 }));
 const mockSearch = jest.fn();
-jest.mock("@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchCount", () => ({
+jest.mock("@/components/hooks/usePeopleSearch/usePeopleSearchCount", () => ({
   usePeopleSearchCount: () => ({ data: undefined }),
 }));
 

@@ -52,7 +52,8 @@ import { cn } from "@/lib/cn";
 import { PhoneBar } from "@/components/layout/PhoneBar";
 import { NavigationTrail } from "@/components/layout/BackLink";
 import { displayName } from "@/models/user/personName";
-import { AiEdgeTab, AiPanel, AssistantProvider, useAssistant, useAssistantShown } from "@/components/modules/assistant";
+import { AiEdgeTab, AiPanel, AssistantProvider, useAssistantShown } from "@/components/modules/assistant";
+import { useAssistant } from "@/components/providers/AssistantContext";
 
 const AI_PANEL_WIDTH = "var(--ai-panel-width)";
 

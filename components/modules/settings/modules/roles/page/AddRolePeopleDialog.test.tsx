@@ -6,7 +6,7 @@ const mockApply = jest.fn();
 jest.mock("@/components/audience/assignment/hooks/useAssignment", () => ({
   useApplyAssignment: () => ({ mutateAsync: mockApply, isPending: false, error: null }),
 }));
-jest.mock("@/components/modules/organization/hooks/usePeopleSearch", () => {
+jest.mock("@/components/hooks/usePeopleSearch", () => {
   const items = [
     { id: "1", firstName: "Anna", lastName: "Berg", email: "a@x", status: "ACTIVE", roles: [] },
     { id: "2", firstName: "Bob", lastName: "Lind", email: "b@x", status: "ACTIVE", roles: [{ id: "r" }] },

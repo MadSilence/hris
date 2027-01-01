@@ -6,7 +6,7 @@ const mockMay = jest.fn();
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: {} }) }));
 jest.mock("@/models/access", () => ({ ...jest.requireActual("@/models/access"), canAccess: (asked: unknown) => mockMay(asked) }));
 const mockPeople = jest.fn();
-jest.mock("@/components/modules/settings/modules/teams/hooks/useTeamPeople/useTeamPeople", () => ({
+jest.mock("@/components/hooks/useTeams", () => ({
   useTeamPeople: (enabled: boolean) => mockPeople(enabled),
 }));
 jest.mock("@/components/ui/UserPickerField/UserPickerField", () => ({ UserPickerField: () => null }));

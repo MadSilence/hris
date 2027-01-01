@@ -9,9 +9,9 @@ import type { PositionHistory } from "@/models/user/PositionHistory";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { attendanceQueryKeys } from "@/components/modules/attendance/hooks";
 import { salaryQueryKeys } from "@/components/modules/salary/hooks";
-import { assignmentProvenanceQueryKeys } from "@/components/modules/automations/hooks/automationQueryKeys";
+import { assignmentProvenanceQueryKeys } from "@/lib/queryKeys/automations";
 import { holidayKeys } from "@/components/modules/publicHolidays/data/keys";
-import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
+import { personAbsenceSummaryQueryKey } from "@/lib/queryKeys/people";
 import { userScheduledChangesQueryKey } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 
 export const USER_EMPLOYMENTS_QUERY_KEY = "USER_EMPLOYMENTS";
