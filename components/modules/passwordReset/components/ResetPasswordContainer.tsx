@@ -10,6 +10,7 @@ import { InlineAlert } from "@/components/desact/alert";
 import { FieldError } from "@/components/desact/field-error";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { AuthHeading, AuthSplit, CodeInput, type AuthBrand } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { newPasswordError } from "@/components/modules/auth/password/passwordRules";
@@ -50,7 +51,7 @@ export function ResetPasswordContainer({ brand, token, email, codeRequired, conn
 
     setBusy(true);
     setRefusal(null);
-    const res = await resetPasswordAction({ token, password, code: codeRequired ? code : undefined });
+    const res = await answered(resetPasswordAction({ token, password, code: codeRequired ? code : undefined }));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setDone(true);

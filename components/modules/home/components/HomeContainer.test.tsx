@@ -59,7 +59,7 @@ jest.mock("@/components/modules/home/widgets/WaitingOnYouWidget", () => ({ Waiti
 jest.mock("@/components/modules/home/widgets/TimeOffWidget", () => ({ TimeOffWidget: mockStub("Time off") }));
 jest.mock("@/components/modules/home/widgets/NextTimeOffWidget", () => ({ NextTimeOffWidget: mockStub("Next time off") }));
 jest.mock("@/components/modules/home/widgets/MyTasksWidget", () => ({ MyTasksWidget: mockStub("My tasks") }));
-jest.mock("@/components/modules/home/widgets/WhosOutWidget", () => ({ WhosOutWidget: mockStub("Who's out") }));
+jest.mock("@/components/modules/home/widgets/WhosOutWidget", () => ({ WhosOutWidget: mockStub("Who’s out") }));
 jest.mock("@/components/modules/home/widgets/ThisWeekWidget", () => ({ ThisWeekWidget: mockStub("This week") }));
 jest.mock("@/components/modules/home/widgets/ProcessesWidget", () => ({ ProcessesWidget: mockStub("Processes") }));
 jest.mock("@/components/modules/home/widgets/AutomationsWidget", () => ({ AutomationsWidget: mockStub("Automations") }));
@@ -180,7 +180,7 @@ describe("HomeContainer", () => {
 
     const bodies = screen.getAllByText(/ body /).map((el) => el.textContent);
     // Waiting on you cannot be removed: an arrangement saved while it could be keeps it, where it stood.
-    expect(bodies).toEqual(["Who's out body S", "My tasks body M", "Waiting on you body L"]);
+    expect(bodies).toEqual(["Who’s out body S", "My tasks body M", "Waiting on you body L"]);
   });
 
   it("never empties: with every other widget removed, Waiting on you stays", () => {

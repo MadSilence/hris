@@ -27,6 +27,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useDisplayLocale, useShortDates, useTimeFormatter, parseMoment } from "@/lib/date";
 import { cn } from "@/lib/cn";
+import { listInSentence } from "@/lib/listInSentence";
 import type { EnvelopeDTO, EnvelopeSignerDTO, SigningHistoryEvent } from "@/api/modules/signing/dto";
 import { cancelSigningAction } from "../actions";
 import { useSigningHistory } from "../hooks/useSigning";
@@ -417,7 +418,7 @@ export function CancelSigningDialog({
   const [error, setError] = React.useState<string | null>(null);
   const signed = envelope.signers.filter((s) => s.status === "SIGNED").map((s) => firstWordOf(s.name));
   const body = signed.length
-    ? t("cancel.bodySigned", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(signed), count: signed.length })
+    ? t("cancel.bodySigned", { names: listInSentence(signed, "conjunction", locale), count: signed.length })
     : t("cancel.body");
 
   const confirm = async () => {

@@ -674,7 +674,7 @@
       "leaveRequest": "{hasPolicy, select, yes {{policy}} other {Time off}} request{own, select, yes {} other { for {name}}}",
       "timeOffRequest": "Request {hasPolicy, select, yes {{policy}} other {time off}} for {name}",
       "timeOffDecision": "{decision, select, APPROVE {Approve} other {Decline}} {hasType, select, yes {{type}} other {time off}} for {hasName, select, yes {{name}} other {a colleague}}",
-      "profileUpdate": "Update {name}'s profile",
+      "profileUpdate": "Update {name}’s profile",
       "assignment": "Assign {count, plural, =1 {{name}} other {# people}} to {hasTarget, select, yes {{target}} other {{noun, select, team {the team} department {the department} office {the office} legal_entity {the legal entity} job {the job} holiday_calendar {the holiday calendar} other {the time-off policy}}}}",
       "attendanceEntry": "Log {duration} of work on {date}",
       "report": "Save the report “{name}”",

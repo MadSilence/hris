@@ -11,6 +11,7 @@ import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Dialog, DialogCancel, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { useDisplayLocale } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import type { AutomationCheck, BackfillChoice } from "@/models/automations";
 import { messagesNow, needsVolumeTick } from "../state/editorLogic";
 
@@ -57,7 +58,7 @@ export const TurnOnDialog: React.FC<{
     }
   }, [open]);
 
-  const list = (items: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(items);
+  const list = (items: string[]) => listInSentence(items, "conjunction", locale);
   const waiting = check.waitingCases > 0;
   const tick = needsVolumeTick(check, backfill);
   const canTurnOn = !turning && (!tick || understood);

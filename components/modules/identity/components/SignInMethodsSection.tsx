@@ -9,6 +9,7 @@ import { InlineAlert } from "@/components/desact/alert";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { Key01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { ChangePasswordModal } from "@/components/modules/auth/components/ChangePasswordModal";
@@ -74,7 +75,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
     const provider = leaving;
     setBusy(provider);
     setLeaveError(null);
-    const res = await disconnectAccountAction(provider);
+    const res = await answered(disconnectAccountAction(provider));
     setBusy(null);
     if (res.status !== ActionStatus.SUCCESS) return setLeaveError(res.errorMessage ?? null);
     setLeaving(null);
@@ -203,7 +204,7 @@ export function SetPasswordDialog({ open, onClose, onDone }: { open: boolean; on
     if (wrong) return setFieldError(wrong);
     setBusy(true);
     setError(null);
-    const res = await setFirstPasswordAction(password);
+    const res = await answered(setFirstPasswordAction(password));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       await onDone();

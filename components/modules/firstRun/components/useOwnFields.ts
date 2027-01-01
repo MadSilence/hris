@@ -8,6 +8,7 @@ import { valueToSave } from "@/components/modules/attributeField/profile";
 import { WELCOME_QK, useWelcome } from "@/components/modules/firstRun/hooks";
 import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import { answered } from "@/lib/errors/answered";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import { attributeIdOf, attributeKey } from "@/models/attribute";
 import type { Attribute } from "@/models/attribute/Attribute";
@@ -96,7 +97,7 @@ export const useOwnFields = ({ pick }: { pick?: (list: OwnList) => OwnList } = {
     const hasAttributes = Object.keys(changed).length > 0;
     if (!userId || (!hasAttributes && Object.keys(own).length === 0)) return { outcome: "unchanged" };
     setRefused({});
-    const result = await updateUserAction({ userId, ...own, ...(hasAttributes ? { attributes: changed } : {}) });
+    const result = await answered(updateUserAction({ userId, ...own, ...(hasAttributes ? { attributes: changed } : {}) }));
     if (result.status === ActionStatus.SUCCESS) return { outcome: "saved" };
     return refuse(result.fieldErrors) ? { outcome: "refused" } : { outcome: "failed", result };
   };

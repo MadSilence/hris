@@ -45,7 +45,6 @@
   },
   "run": {
     "header": "Run · started {when} · version {version, number}",
-    "steps": "Steps",
     "startedByEvent": "Started by an event",
     "since": "since {date}",
     "afterThat": "after that",
@@ -179,10 +178,5 @@
       "SEND_FORM": "{count, plural, one {{names} gets the form} other {{names} get the form}}"
     },
     "sendDocumentToMe": "Send the document to me"
-  },
-  "person": {
-    "emptyTitle": "No runs yet",
-    "emptyDescription": "When a flow runs for this person, it shows here.",
-    "unnamed": "Untitled flow"
   }
 }

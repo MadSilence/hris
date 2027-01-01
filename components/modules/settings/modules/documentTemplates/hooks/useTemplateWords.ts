@@ -5,6 +5,7 @@ import { stepsOf } from "@/models/signers";
 import { useTranslations } from "next-intl";
 import type { DocumentTemplate, TemplateSigner } from "@/models/documentTemplates";
 import { useDisplayLocale } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 
 /** The system fields, in the order and the groups a person looks for them. */
 export const FIELD_GROUPS = [
@@ -72,7 +73,7 @@ export const useWhoSigns = () => {
   const locale = useDisplayLocale();
   return React.useCallback(
     (template: DocumentTemplate): { text: string; quiet: boolean } => {
-      const join = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+      const join = (names: string[]) => listInSentence(names, "conjunction", locale);
       const source = template.published ?? template;
       if (source.signers.length === 0) return { text: t("nobody"), quiet: true };
       if (source.requiresQes) return { text: t("onPaper"), quiet: true };

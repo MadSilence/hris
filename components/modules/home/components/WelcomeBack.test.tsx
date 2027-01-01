@@ -54,7 +54,7 @@ describe("Welcome back", () => {
   it("names each person once and counts the rest", () => {
     show({ requests: ["A One", "A One", "B Two", "C Three", "D Four"] });
     expect(screen.getByText("Five requests wait for you")).toBeInTheDocument();
-    expect(screen.getByText("From A One, B Two, and 2 others")).toBeInTheDocument();
+    expect(screen.getByText("From A One, B Two and 2 others")).toBeInTheDocument();
   });
 
   it("does not open when nothing happened or it cannot be read", () => {

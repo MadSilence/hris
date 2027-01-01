@@ -298,7 +298,7 @@
     "errorDescription": "Nothing is lost. Try again in a moment."
   },
   "settings": {
-    "description": "How the company's pay periods run.",
+    "description": "How the company’s pay periods run.",
     "payPeriodStart": "Pay period starts on day",
     "payPeriodStartHint": "A pay period runs from this day of the month to the day before it in the next month.",
     "payPeriodStartFrom": "Day {day} takes effect on {date}",

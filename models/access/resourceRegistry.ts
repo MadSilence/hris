@@ -4,8 +4,7 @@ import { ResourceCode } from "./ResourceCode";
 import type { Messages } from "@/i18n/messages";
 
 /**
- * The words of a resource live in the `access` catalogue: `resources.<messageKey>.label` and
- * `.description`, and a group's title is `resourceGroups.<id>` — the registry holds no English.
+ * The name of a resource lives in the `access` catalogue, `resources.<messageKey>.label`: the registry holds no English.
  */
 export type ResourceMessageKey = keyof Messages["access"]["resources"];
 

@@ -1,7 +1,6 @@
 {
   "start": {
     "title": "New report",
-    "templates": "Start from a template",
     "orTemplates": "Or start from a template",
     "describe": "Describe what you want to see",
     "example": "How many people left Sales this year, and why",
@@ -10,8 +9,7 @@
     "drafting": "Drafting…",
     "all": "All",
     "fromScratch": "Start from scratch",
-    "templatesError": "We couldn’t load the templates",
-    "close": "Close"
+    "templatesError": "We couldn’t load the templates"
   },
   "header": {
     "untitled": "Untitled report",

@@ -51,6 +51,14 @@ describe("HubDraftCard", () => {
     expect(push).toHaveBeenCalledWith("/hub/manage/pages/p1/edit");
   });
 
+  it("frees the button and says why when the request never arrives", async () => {
+    create.mockRejectedValue(new TypeError("Failed to fetch"));
+    const onChange = show(page);
+    await open();
+    expect(screen.getByRole("button", { name: "Open in editor" })).toBeEnabled();
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ failure: expect.stringMatching(/\S/) }));
+  });
+
   it("stays on the card when the page is refused", async () => {
     create.mockResolvedValue({ status: ActionStatus.ERROR, errorMessage: "You may not edit the handbook." });
     const onChange = show(page);

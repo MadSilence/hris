@@ -142,14 +142,11 @@
       "label": "Time zone",
       "followCompany": "Same as the company",
       "followCompanyWithOffset": "Same as the company (UTC{offset})",
-      "thisDevice": "this device",
-      "hint": "When something happened is shown in this zone. Dates in the calendar sense — a start date, a day of leave — are the same day for everybody and do not move."
+      "thisDevice": "this device"
     },
     "language": {
       "find": "Find a language",
-      "label": "Language",
-      "followCompany": "Same as the company ({language})",
-      "hint": "The language you see noddo in — screens and emails."
+      "label": "Language"
     }
   },
   "welcome": {

@@ -22,6 +22,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { cn } from "@/lib/cn";
 import { isoToday, useDisplayLocale } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";
@@ -619,7 +620,7 @@ export function StartProcessModal({ open, type: initialType = "ONBOARDING", user
                 <InlineAlert tone="pending" icon={Alert02Icon} title={t("startWindow.formNotReady", { count: unfinishedForms.length })}>
                   {t("startWindow.formNotReadyBody", {
                     count: unfinishedForms.length,
-                    titles: new Intl.ListFormat(locale, { type: "conjunction" }).format(unfinishedForms.map((task) => `“${task.title}”`)),
+                    titles: listInSentence(unfinishedForms.map((task) => `“${task.title}”`), "conjunction", locale),
                   })}
                 </InlineAlert>
               )}

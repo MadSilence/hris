@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { TimeOffPolicyApproverType } from "@/api/modules/timeOff/timeOffPolicyApprovalSettings/dto";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { useDisplayLocale } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import { displayName } from "@/models/user/personName";
 import type { User } from "@/models/user/User";
 import type { ApproverDraft, HowDraft } from "./approvalDraft";
@@ -25,7 +26,7 @@ export const useApprovalWords = (people: Record<string, User | undefined>) => {
   const t = useTranslations("timeOff.approval");
   const locale = useDisplayLocale();
   const list = (names: string[], type: "conjunction" | "disjunction" = "conjunction") =>
-    new Intl.ListFormat(locale, { type }).format(names);
+    listInSentence(names, type, locale);
   const personName = (id: string) => {
     const person = people[id];
     return person ? displayName(person) || t("unnamed") : "…";

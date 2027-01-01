@@ -6,7 +6,7 @@
     },
     "manager": {
       "label": "Manager review",
-      "description": "Each person's manager reviews them. This review carries the rating."
+      "description": "Each person’s manager reviews them. This review carries the rating."
     },
     "peer": {
       "label": "Peer review",
@@ -40,7 +40,7 @@
   },
   "approvalMode": {
     "none": "No approval",
-    "skipLevel": "The manager's manager",
+    "skipLevel": "The manager’s manager",
     "person": "A named person"
   },
   "sharing": {
@@ -184,7 +184,7 @@
     "results": {
       "findApproval": "Find an approval",
       "title": "Results",
-      "hint": "The person reviewed reads their self review and their manager's. They never see peer reviews.",
+      "hint": "The person reviewed reads their self review and their manager’s. They never see peer reviews.",
       "managerShares": "<b>The manager shares</b> — each manager shares a review once theirs is in, when they are ready.",
       "releasedOnDate": "<b>Released on a date</b> — every review whose manager review is in is shared on one day.",
       "releaseDate": "Release date",
@@ -192,7 +192,7 @@
       "approver": "Approver",
       "selectPerson": "Select a person",
       "approvalHint": "A submitted manager review waits for approval before it can be shared or released. The approver may send it back with a comment.",
-      "approvalHintSkipLevel": "A submitted manager review waits for approval before it can be shared or released. The approver may send it back with a comment. A manager with no manager of their own has their reviews approved by the cycle's owner."
+      "approvalHintSkipLevel": "A submitted manager review waits for approval before it can be shared or released. The approver may send it back with a comment. A manager with no manager of their own has their reviews approved by the cycle’s owner."
     },
     "launched": "Cycle launched",
     "deleteDialog": {
@@ -392,7 +392,7 @@
       },
       "me": {
         "label": "My reviews",
-        "description": "The reviews you are asked to write, the ones shared with you, and your people's."
+        "description": "The reviews you are asked to write, the ones shared with you, and your people’s."
       },
       "forms": {
         "label": "Forms",
@@ -411,7 +411,7 @@
       "approvedBy": "approved by {name} {date}"
     },
     "yourReview": "Your review",
-    "shareOnBehalf": "Share on the manager's behalf",
+    "shareOnBehalf": "Share on the manager’s behalf",
     "shareWith": "Share with {name}",
     "acknowledge": "Acknowledge",
     "sendBack": "Send back",
@@ -429,7 +429,7 @@
     "approveDialog": {
       "title": "Approve review",
       "done": "Review approved",
-      "released": "{hasManager, select, yes {{manager}'s} other {The manager's}} review of {subject} is released with the others on the date.",
+      "released": "{hasManager, select, yes {{manager}’s} other {The manager’s}} review of {subject} is released with the others on the date.",
       "share": "{hasManager, select, yes {{manager}} other {The manager}} can then share the review with {subject}."
     },
     "sendBackDialog": {
@@ -442,7 +442,7 @@
       "title": "Share review",
       "confirm": "Share",
       "done": "Review shared",
-      "onBehalf": "{subject} will read {hasManager, select, yes {{manager}'s} other {the manager's}} review, their self review and the rating, and is told as if the manager had shared it. The journal records that you shared it on the manager's behalf. A shared review cannot be unshared.",
+      "onBehalf": "{subject} will read {hasManager, select, yes {{manager}’s} other {the manager’s}} review, their self review and the rating, and is told as if the manager had shared it. The journal records that you shared it on the manager’s behalf. A shared review cannot be unshared.",
       "own": "{subject} will read your review, their self review and the rating. Peer reviews stay with you. A shared review cannot be unshared; you can still update yours."
     },
     "acknowledgeDialog": {
@@ -476,7 +476,7 @@
   "addForm": {
     "notAdded": "The library form was not added. Open the library to see why.",
     "nameRequired": "Enter a name.",
-    "description": "Start blank or from one of the library's forms. Either way the editor opens next, and everything in it can be changed.",
+    "description": "Start blank or from one of the library’s forms. Either way the editor opens next, and everything in it can be changed.",
     "startFrom": "Start from",
     "blank": {
       "title": "Blank form",
@@ -517,8 +517,8 @@
       "guidance": "Guidance for the reviewer",
       "removeText": "Remove text",
       "removeGuidance": "Remove guidance",
-      "ratingHint": "Answered on the review cycle's rating scale, with room for a comment.",
-      "overallHint": "The manager form's overall rating becomes the person's rating for the cycle.",
+      "ratingHint": "Answered on the review cycle’s rating scale, with room for a comment.",
+      "overallHint": "The manager form’s overall rating becomes the person’s rating for the cycle.",
       "addText": "Add text",
       "addGuidance": "Add guidance",
       "moveUp": "Move up",
@@ -606,7 +606,7 @@
     },
     "sendReminder": "Send a reminder",
     "closeBody": "Reviews not yet submitted ({count}) are withdrawn and their tasks canceled. What was written stays, and shared reviews stay readable. A closed cycle cannot be reopened.",
-    "shareBody": "{subject} will read the manager review{hasManager, select, yes { by {manager}} other {}}, their self review and the rating, and is told as if the manager had shared it. The journal records that you shared it on the manager's behalf. A shared review cannot be unshared.",
+    "shareBody": "{subject} will read the manager review{hasManager, select, yes { by {manager}} other {}}, their self review and the rating, and is told as if the manager had shared it. The journal records that you shared it on the manager’s behalf. A shared review cannot be unshared.",
     "removeFromCycle": "Remove from cycle",
     "removeBody": "{name} is no longer reviewed in this cycle. Reviews about them that are not in yet are withdrawn; what was written stays.",
     "person": {
@@ -636,7 +636,7 @@
       "runBy": "Run by",
       "anybody": "Anybody",
       "sharingOn": "{mode} — {date}",
-      "approvedBy": "Manager reviews are approved by {mode, select, PERSON {{hasName, select, yes {{name}} other {a named person}}} SKIP_LEVEL {the manager's manager} other {no approval}} before they are shared.",
+      "approvedBy": "Manager reviews are approved by {mode, select, PERSON {{hasName, select, yes {{name}} other {a named person}}} SKIP_LEVEL {the manager’s manager} other {no approval}} before they are shared.",
       "noForm": "No form",
       "questions": "{count, plural, one {# question} other {# questions}}",
       "opens": "opens {date}",
@@ -671,7 +671,7 @@
     "findPotential": "Find a potential",
     "sessionActions": "Session actions",
     "closeSession": "Close session",
-    "intro": "{cycle} · {count, plural, one {# person} other {# people}}{hasClosed, select, yes { · closed {closed}} other {}}. A changed rating becomes the person's final rating; the manager review stays as written. Calibrating does not share or approve anything.",
+    "intro": "{cycle} · {count, plural, one {# person} other {# people}}{hasClosed, select, yes { · closed {closed}} other {}}. A changed rating becomes the person’s final rating; the manager review stays as written. Calibrating does not share or approve anything.",
     "hidden": "{count, plural, one {# person in this session is} other {# people in this session are}} outside the results you can read, and not shown.",
     "tabs": {
       "table": "Table",
@@ -700,14 +700,14 @@
     "adjust": {
       "findRating": "Find a rating",
       "done": "Rating calibrated",
-      "description": "{name}'s final rating. Their manager gave {hasRating, select, yes {{rating}} other {no rating}}; what the manager wrote stays as it is. The change and its reason are recorded.",
+      "description": "{name}’s final rating. Their manager gave {hasRating, select, yes {{rating}} other {no rating}}; what the manager wrote stays as it is. The change and its reason are recorded.",
       "selectRating": "Select a rating",
       "reasonPlaceholder": "Why the rating changes",
       "reasonHint": "Read by the manager, the approver and whoever runs the cycle. Never shown to {name}.",
       "sameRating": "Pick a rating other than the current one."
     },
     "sessions": {
-      "intro": "Line up final ratings across managers, each change with a reason, and set each person's potential for the 9-box. Only people whose review is not shared yet can change.",
+      "intro": "Line up final ratings across managers, each change with a reason, and set each person’s potential for the 9-box. Only people whose review is not shared yet can change.",
       "add": "Add session",
       "empty": "No calibration sessions yet.",
       "facts": "{count, plural, one {# person} other {# people}} · {calibrated} calibrated · {date}",

@@ -1,7 +1,6 @@
 "use client";
 
 import { copyText } from "@/lib/clipboard";
-import { saveBlob } from "@/lib/saveBlob";
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -17,7 +16,7 @@ import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { ApiError } from "@/components/clients/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { useEnrolmentQr } from "@/components/modules/mfa/pieces";
+import { useBackupCodesFile, useEnrolmentQr } from "@/components/modules/mfa/pieces";
 import { confirmMfaReplacementAction, startMfaReplacementAction } from "@/components/modules/mfa/actions";
 
 /*
@@ -70,6 +69,7 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
   const auth = useAuthService();
   const [enrolment, setEnrolment] = React.useState<Enrolment | null>(null);
   const { qr, keyShown, showKey } = useEnrolmentQr(enrolment?.otpauthUri, 168);
+  const saveFile = useBackupCodesFile();
   const [code, setCode] = React.useState("");
   const [fieldError, setFieldError] = React.useState<string | null>(null);
   const [failed, setFailed] = React.useState(false);
@@ -128,7 +128,6 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
 
   if (codes) {
     const text = codes.join("\n");
-    const download = () => saveBlob(new Blob([`${text}\n`], { type: "text/plain" }), "backup-codes.txt");
     return (
       <AuthSplit brand={brand}>
         <AuthHeading title={t("setUp.codesTitle")} lead={t("setUp.codesLead")} />
@@ -137,7 +136,7 @@ export function SetUpTwoStepContainer({ brand, returnTo, replace = false }: { br
         </ul>
         <div>
           <div className="flex gap-2">
-            <Button type="button" variant="secondary" className="gap-1.5" onClick={download}>
+            <Button type="button" variant="secondary" className="gap-1.5" onClick={() => saveFile(codes)}>
               <Icon icon={Download01Icon} size="sm" />
               {t("setUp.download")}
             </Button>

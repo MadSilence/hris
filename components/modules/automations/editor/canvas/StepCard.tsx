@@ -34,8 +34,6 @@ export type StepCardProps = {
   notConnected?: boolean;
   /** A run is open: this step's state in it. */
   runState?: RunCardState | null;
-  /** What noddo AI changed here. */
-  changedByAi?: string | null;
   dragging?: boolean;
   ariaLabel: string;
   onClick?: () => void;
@@ -70,7 +68,6 @@ export const StepCard: React.FC<StepCardProps> = ({
   titleMuted = false,
   notConnected = false,
   runState,
-  changedByAi,
   dragging = false,
   ariaLabel,
   onClick,
@@ -134,7 +131,6 @@ export const StepCard: React.FC<StepCardProps> = ({
       )}
       {!needsDetails && failed && <p className="mt-2 text-hint text-status-declined-text">{t("canvas.failedInRun")}</p>}
       {!needsDetails && runState === "notStarted" && <p className="mt-2 text-hint text-tertiary">{t("canvas.notStartedYet")}</p>}
-      {changedByAi && <p className="mt-2 text-hint text-accent-text">{t("canvas.changedByAi", { what: changedByAi })}</p>}
     </div>
   );
 };

@@ -39,6 +39,16 @@ describe("ResetPasswordContainer", () => {
     expect(mockedReset).not.toHaveBeenCalled();
   });
 
+  it("frees the button and says why when the request never arrives", async () => {
+    mockedReset.mockRejectedValue(new TypeError("Failed to fetch"));
+    render(<ResetPasswordContainer brand={brand} token="t1" email={null} codeRequired={false} connectedProviders={[]} />);
+
+    await setPassword("tram lilac river");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/\S/);
+    expect(screen.getByRole("button", { name: "Set password" })).toBeEnabled();
+  });
+
   it("sets the password with no composition rule, and says the old sessions ended", async () => {
     render(<ResetPasswordContainer brand={brand} token="t1" email={null} codeRequired={false} connectedProviders={[]} />);
 

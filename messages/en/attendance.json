@@ -31,13 +31,8 @@
     "line": "One row for each logged time. Pay isn’t in this file — it’s in Salary."
   },
   "person": {
-    "openProfile": "Open profile",
-    "totals": "Period totals",
     "from": "From",
-    "to": "To",
-    "hours": "Hours",
-    "note": "Note",
-    "empty": "Nothing was expected and nothing was logged in this period."
+    "to": "To"
   },
   "log": {
     "notice": {

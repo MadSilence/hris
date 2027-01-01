@@ -4,6 +4,7 @@ import { useState, type FC } from "react";
 import { useTranslations } from "next-intl";
 import { usePeopleWithoutProbationEnd } from "@/components/modules/settings/modules/time/timeOff/timeOffPolicyAssignments/hooks/usePeopleWithoutProbationEnd";
 import { useDisplayLocale } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 
 /** Whose wait counts from their first day, for want of an end of probation; nothing while there is nobody. */
 export const ProbationPeople: FC<{ policyId: string }> = ({ policyId }) => {
@@ -17,7 +18,7 @@ export const ProbationPeople: FC<{ policyId: string }> = ({ policyId }) => {
     <>
       {t("noProbationEnd", { count: data.length })}{" "}
       {shown ? (
-        <span className="text-secondary">{new Intl.ListFormat(locale, { type: "conjunction" }).format(names)}</span>
+        <span className="text-secondary">{listInSentence(names, "conjunction", locale)}</span>
       ) : (
         <button type="button" className="font-medium text-accent-text outline-none hover:underline focus-visible:shadow-focus" onClick={() => setShown(true)}>
           {t("seeWho")}

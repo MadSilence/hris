@@ -66,6 +66,7 @@ import { useTemplateText } from "./useTemplateText";
 import { VersionsBlock } from "./VersionsBlock";
 import { WritingTemplate } from "./WritingTemplate";
 import { inSentence } from "@/lib/inSentence";
+import { listInSentence } from "@/lib/listInSentence";
 
 const FRAME = "flex h-full min-h-0 flex-col px-(--page-padding-narrow) pt-6 xl:px-(--page-padding)";
 const WELL = "mt-6 flex min-h-0 flex-1 gap-6 overflow-hidden rounded-t-record bg-canvas px-6";
@@ -101,7 +102,7 @@ export const DocumentTemplateEditor: React.FC<{ id: string }> = ({ id }) => {
     let text = t("writing.failed");
     if (done) {
       const words = toWriteIn(parseDoc(done.draftBody));
-      const what = new Intl.ListFormat(locale, { type: "conjunction" }).format(words.map((w) => inSentence(w, locale)));
+      const what = listInSentence(words.map((w) => inSentence(w, locale)), "conjunction", locale);
       text = t("writing.done", { count: words.length, what });
     }
     if (asked?.chatId && store) {

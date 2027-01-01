@@ -11,6 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { WaveRings } from "@/components/desact/nod";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useShortDates } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import type { WelcomeBack as WelcomeBackData } from "@/models/home";
 import { givenName, initialsOf } from "@/models/user/personName";
 import { useHomeMoments, useMomentSeen } from "../hooks/useHomeMoments";
@@ -42,7 +43,7 @@ const Rows: React.FC<{ back: WelcomeBackData }> = ({ back }) => {
     const unique = [...new Set(people)];
     const named = unique.length > NAMED + 1 ? unique.slice(0, NAMED) : unique;
     const more = unique.length - named.length;
-    return new Intl.ListFormat(locale, { type: "conjunction" }).format(more > 0 ? [...named, t("moments.back.others", { count: more })] : named);
+    return listInSentence(more > 0 ? [...named, t("moments.back.others", { count: more })] : named, "conjunction", locale);
   };
   const [first] = back.joined;
   const oneDay = back.joined.every((p) => p.startedOn === first.startedOn);

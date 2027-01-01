@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { confirmEmailChangeAction } from "@/components/modules/emailChange/actions/emailChangeActions";
 
 type Props = {
@@ -30,7 +31,7 @@ export function ConfirmEmailContainer({ token, firstName, newEmail }: Props) {
     if (busy) return;
     setBusy(true);
     setError(null);
-    const res = await confirmEmailChangeAction(token);
+    const res = await answered(confirmEmailChangeAction(token));
     setBusy(false);
     if (res.status === ActionStatus.SUCCESS) {
       setDone(true);

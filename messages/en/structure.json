@@ -214,7 +214,7 @@
       "notFound": "Office not found",
       "openAll": "Open offices",
       "contact": "Contact",
-      "exportDescription": "Export this office's details and its assigned users.",
+      "exportDescription": "Export this office’s details and its assigned users.",
       "exportIncluded": "Two sheets — General Information (name, email, phone, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, job)."
     },
     "list": {
@@ -257,7 +257,7 @@
     "registrationNumber": "Registration number",
     "taxId": "Tax ID",
     "details": {
-      "exportDescription": "Export this legal entity's details and its assigned users.",
+      "exportDescription": "Export this legal entity’s details and its assigned users.",
       "exportIncluded": "Two sheets — General Information (name, registration number, tax ID, registration date, address, assigned people, created by, created at) and Assigned Users (first name, last name, email, job).",
       "notFound": "Legal entity not found",
       "openAll": "Open legal entities"

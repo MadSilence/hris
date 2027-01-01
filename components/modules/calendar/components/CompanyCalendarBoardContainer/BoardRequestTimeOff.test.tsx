@@ -67,7 +67,7 @@ describe("BoardRequestTimeOff — refused", () => {
       }),
     );
     render(<BoardRequestTimeOff request={request} onClose={jest.fn()} />);
-    expect(screen.getByText("You cannot see Jack White's time off, so you cannot request it for them.")).toBeInTheDocument();
+    expect(screen.getByText("You cannot see Jack White’s time off, so you cannot request it for them.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /try again|retry/i })).toBeNull();
   });
 });

@@ -62,7 +62,7 @@ const changes = [
 describe("propose_profile_update", () => {
   it("shows each field from its current value to the new one, by name", async () => {
     const preview = await shownPreview({ personId: "ann", changes });
-    expect(preview.title).toBe("Update Ann Lee's profile");
+    expect(preview.title).toBe("Update Ann Lee’s profile");
     expect(preview.changes).toEqual([
       { name: "Hire date", from: "2024-01-01", to: "2024-02-01" },
       { name: "Manager", from: "", to: "Bob Ray" },

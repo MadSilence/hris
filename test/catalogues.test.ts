@@ -67,6 +67,10 @@ describe("the message catalogues", () => {
     expect([...english].filter(([, message]) => message.trim() === "").map(([key]) => key)).toEqual([]);
   });
 
+  it("English writes its apostrophes one way, the curly one", () => {
+    expect([...english].filter(([, message]) => message.includes("'")).map(([key]) => key)).toEqual([]);
+  });
+
   it("every message parses as ICU", () => {
     const broken: string[] = [];
     for (const [locale, messages] of Object.entries({ en: english, ...catalogues })) {

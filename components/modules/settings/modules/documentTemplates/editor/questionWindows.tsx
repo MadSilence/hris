@@ -10,6 +10,7 @@ import { FormError } from "@/components/feedback/FormError";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import type { TemplateImpact } from "@/models/documentTemplates";
 import { useTemplateImpact } from "../hooks";
+import { listInSentence } from "@/lib/listInSentence";
 
 /** Everything that sends the template and would be paused with it. */
 export const flowsOf = (impact: TemplateImpact | undefined): number =>
@@ -69,9 +70,7 @@ export const LeaveWindow: React.FC<{ kind: "archive" | "delete"; id: string; nam
   const impact = useTemplateImpact(id, true);
   const flows = flowsOf(impact.data);
   const named = [...(impact.data?.automations ?? []), ...(impact.data?.processTemplates ?? []).map((one) => one.name)].slice(0, FLOWS_NAMED);
-  const names = new Intl.ListFormat(useLocale(), { type: "conjunction" }).format(
-    flows > named.length ? [...named, t("archive.moreFlows", { count: flows - named.length })] : named,
-  );
+  const names = listInSentence(flows > named.length ? [...named, t("archive.moreFlows", { count: flows - named.length })] : named, "conjunction", useLocale());
   return (
     <ConfirmActionModal
       isOpen

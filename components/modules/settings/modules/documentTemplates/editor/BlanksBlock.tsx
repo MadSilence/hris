@@ -11,6 +11,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { useAssistantShown } from "@/components/modules/assistant";
 import { useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
+import { listInSentence } from "@/lib/listInSentence";
 import type { LeftOut, TemplateField } from "@/models/documentTemplates";
 import { matchBlanksAction } from "../actions";
 import { FIELD_GROUPS, isOwnField, useFieldLabel } from "../hooks";
@@ -25,7 +26,7 @@ export const useLeftOutWords = () => {
   const locale = useDisplayLocale();
   return (leftOut: LeftOut[]): string | null => {
     if (leftOut.length === 0) return null;
-    const what = new Intl.ListFormat(locale, { type: "conjunction" }).format(leftOut.map(({ kind, count }) => t(`leftOut.${kind}`, { count })));
+    const what = listInSentence(leftOut.map(({ kind, count }) => t(`leftOut.${kind}`, { count })), "conjunction", locale);
     return leftOut.some((one) => one.kind === "HEADER") ? t("blanks.leftOutHeader", { what }) : t("blanks.leftOut", { what });
   };
 };

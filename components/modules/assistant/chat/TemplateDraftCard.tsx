@@ -11,6 +11,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { saveTemplateAction } from "@/components/modules/lifecycle/actions/lifecycleActions";
 import { useInvalidateLifecycle } from "@/components/modules/lifecycle/hooks";
 import { cn } from "@/lib/cn";
+import { listInSentence } from "@/lib/listInSentence";
 import type { AnswerBlock, TemplateDraft } from "../model/types";
 import { DismissedDraft, DraftCard } from "./DraftCard";
 import { DraftMap } from "./DraftMap";
@@ -43,7 +44,7 @@ const usePeople = (draft: TemplateDraft): string => {
     ...(does("BUDDY") ? [t("who.buddy")] : []),
   ];
   if (people.length === 0 && does("NEW_PERSON")) people.push(t(`who.person.${draft.type}`));
-  return new Intl.ListFormat(locale, { type: "conjunction" }).format(people);
+  return listInSentence(people, "conjunction", locale);
 };
 
 /**

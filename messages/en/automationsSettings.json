@@ -1,6 +1,5 @@
 {
   "triggerList": {
-    "title": "What starts it",
     "search": "Search events",
     "noResults": "No events match"
   },
@@ -111,9 +110,7 @@
       "2": "Second",
       "3": "Third"
     },
-    "quarterHint": "Runs on {dates}.",
     "quarterLastHint": "Runs on the last day of {months}.",
-    "month": "Month",
     "yearHint": "No year: it repeats every year. 29 February runs on 28 February in other years.",
     "at": "At",
     "timeZone": "Time zone",
@@ -284,7 +281,6 @@
     "time": "Time to answer"
   },
   "sign": {
-    "documents": "Template",
     "template": "Template",
     "templateHint": "The document is made for the person when the step runs, and filed in their Documents.",
     "pick": "Pick a template",

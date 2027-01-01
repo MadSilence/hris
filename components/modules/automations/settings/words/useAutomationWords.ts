@@ -14,6 +14,7 @@ import { REFERENCE_RESOURCE } from "@/components/audience/fieldCatalog";
 import { getCatalogOptions, isManagedCatalogType } from "@/models/attribute/managedCatalogs";
 import { isReferenceField, type FieldDTO, type FilterDTO, type ReferenceValueSource } from "@/models/user/fields";
 import { useDisplayLanguage, useDisplayLocale, useShortDates, useDateFormatter } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import { useAutomationCatalog } from "../../hooks";
 import { useFormsById } from "@/components/modules/forms/hooks";
 import type { AutomationCatalog } from "@/models/automations";
@@ -167,8 +168,6 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     if (v === "false") return t("conditions.no");
     return v;
   };
-  const listFormat = new Intl.ListFormat(locale, { type: "conjunction" });
-  const orFormat = new Intl.ListFormat(locale, { type: "disjunction" });
   const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: "long" });
 
   const names: NameBook = {
@@ -186,7 +185,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     fieldLabel: (field) => dtos.find((f) => f.id === field)?.label ?? unknownField(field, dtos, t),
     filterValue: (filter: FilterDTO) => {
       const dto = dtos.find((f) => f.id === filter.field);
-      if (filter.values?.length) return orFormat.format(filter.values.map((v) => valueLabel(dto, v)));
+      if (filter.values?.length) return listInSentence(filter.values.map((v) => valueLabel(dto, v)), "disjunction", locale);
       if (filter.op === "between") return t("conditions.range", { from: valueLabel(dto, filter.value ?? ""), to: valueLabel(dto, filter.valueTo ?? "") });
       return valueLabel(dto, filter.value ?? "");
     },
@@ -201,7 +200,7 @@ export const useAutomationWords = (definition?: Pick<AutomationDefinition, "step
     tA,
     names,
     date: (iso) => short.date(iso),
-    list: (items) => listFormat.format(items),
+    list: (items) => listInSentence(items, "conjunction", locale),
     // ISO weekdays: 2024-01-01 was a Monday.
     weekday: (day) => weekdayFormat.format(new Date(2024, 0, day)),
     dayOfMonth: (month, day) => short.long(new Date(2024, month - 1, day), { hideYear: true }),

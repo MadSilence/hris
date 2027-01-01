@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
+import { answered } from "@/lib/errors/answered";
 import { createHubPageFromDraftAction } from "@/components/modules/hub/actions";
 import { hubBodyOf } from "@/components/modules/hub/document/fromBlocks";
 import { useInvalidateHub } from "@/components/modules/hub/hooks";
@@ -43,7 +44,7 @@ export const HubDraftCard: React.FC<{
     if (draft.kind === "POST") return go(postDraftHref({ title: draft.title, blocks: draft.blocks }));
     if (block.pageId) return go(editorOf(block.pageId));
     setBusy(true);
-    const result = await createHubPageFromDraftAction({ sectionId: draft.sectionId, title: draft.title, body: hubBodyOf(draft.blocks) });
+    const result = await answered(createHubPageFromDraftAction({ sectionId: draft.sectionId, title: draft.title, body: hubBodyOf(draft.blocks) }));
     setBusy(false);
     if (result.status !== ActionStatus.SUCCESS || !result.data) {
       onChange({ ...block, failure: result.errorMessage ?? undefined });

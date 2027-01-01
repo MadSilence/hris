@@ -8,6 +8,7 @@ import { languageOf } from "@/i18n/locales";
 import { useDisplayLocale } from "@/lib/date";
 import { errorCodes } from "@/lib/errors/codes";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
+import { listInSentence } from "@/lib/listInSentence";
 
 /** The fields a refusal is about: the joined names come first, then each one. */
 export const fieldKeysOf = (skip: SendingSkip): string[] =>
@@ -30,7 +31,7 @@ export const useLeftOutReason = () => {
       }
       const fields = fieldKeysOf(skip).map(labelOf);
       if (fields.length === 1) return t("empty", { field: fields[0] });
-      if (fields.length > 1) return t("severalEmpty", { fields: new Intl.ListFormat(locale, { type: "conjunction" }).format(fields) });
+      if (fields.length > 1) return t("severalEmpty", { fields: listInSentence(fields, "conjunction", locale) });
       const words = skip.params.map(labelOf);
       return hasMessageForCode(skip.code) ? messageForCode(skip.code, undefined, words, languageOf(language)) : t("failed");
     },

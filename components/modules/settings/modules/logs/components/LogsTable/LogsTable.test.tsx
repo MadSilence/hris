@@ -7,6 +7,7 @@ import { exportFacts, failureSentence, LogsTable, MENTION_LABELS, useSourceLabel
 const faces: Array<{ name: string; avatarUrl?: string | null }> = [];
 jest.mock("@/components/ui/PersonAvatar", () => ({
   PersonAvatar: (props: { name: string; avatarUrl?: string | null }) => {
+    // One face drawn again is still one face.
     if (!faces.some((face) => face.name === props.name)) faces.push(props);
     return null;
   },
@@ -38,7 +39,7 @@ describe("a line of the log", () => {
     show({ actionLabel: "Assigned to several people", targetPeople: names.map((name) => ({ id: name, name, avatarUrl: null })) });
     expect(screen.getByText("4 people")).toBeInTheDocument();
     open();
-    expect(screen.getByText("Ann Lee, Bo Kept, Cy Moss, and Di Fox")).toBeInTheDocument();
+    expect(screen.getByText("Ann Lee, Bo Kept, Cy Moss and Di Fox")).toBeInTheDocument();
   });
 
   it("keeps the thing beside the person: the line has room for the person alone", () => {
@@ -131,9 +132,9 @@ describe("an opened line", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Details" }));
 
-    expect(screen.getByText("Home city, Email").closest("div")).toHaveTextContent("Home city, EmailRemoved with the person's data");
-    expect(screen.getAllByText("Removed with the person's data")).toHaveLength(2);
-    expect(screen.getByText(/"note": "Removed with the person's data"/)).toBeInTheDocument();
+    expect(screen.getByText("Home city, Email").closest("div")).toHaveTextContent("Home city, EmailRemoved with the person’s data");
+    expect(screen.getAllByText("Removed with the person’s data")).toHaveLength(2);
+    expect(screen.getByText(/"note": "Removed with the person’s data"/)).toBeInTheDocument();
     expect(screen.queryByText(/@erased|valuesErased/)).not.toBeInTheDocument();
   });
 });

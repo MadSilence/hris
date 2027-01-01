@@ -27,6 +27,7 @@ import { useInvalidateNotifications } from "@/components/modules/notifications/h
 import { explain } from "@/lib/feedback/explainToast";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
+import { listInSentence } from "@/lib/listInSentence";
 import { unwrapAction } from "@/components/modules/automations/hooks";
 import {
   automationTestCasesAction,
@@ -506,7 +507,7 @@ const ResultLine: React.FC<{
 const useWhatHappens = () => {
   const t = useTranslations("automationsRuns");
   const locale = useDisplayLocale();
-  const list = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+  const list = (names: string[]) => listInSentence(names, "conjunction", locale);
   return (step: TestRunStep): string | null => {
     const names = step.recipients.map((r) => r.name).filter((n): n is string => Boolean(n));
     // Said of the step, not of the signers — they are its second line.
@@ -537,7 +538,7 @@ const useOutcomeHint = (definition: AutomationDefinition) => {
   const t = useTranslations("automationsRuns");
   const dates = useShortDates();
   const locale = useDisplayLocale();
-  const list = (names: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(names);
+  const list = (names: string[]) => listInSentence(names, "conjunction", locale);
   const placeholderLabel = usePlaceholderLabel();
 
   return (given: TestRunStep): string[] => {

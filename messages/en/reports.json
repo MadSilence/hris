@@ -1,8 +1,7 @@
 {
   "page": {
     "title": "Reports",
-    "newReport": "New report",
-    "goHome": "Go to Home"
+    "newReport": "New report"
   },
   "tabs": {
     "overview": "Overview",
@@ -173,7 +172,7 @@
         "overdue": "Every onboarding and offboarding task is on time.",
         "leavers": "Nobody left in this period.",
         "away": "Nobody was away in this period.",
-        "nothing": "Nobody's profile has what this report counts yet."
+        "nothing": "Nobody’s profile has what this report counts yet."
       },
       "open": {
         "ATTENDANCE": "Open Attendance",

@@ -28,7 +28,6 @@
     "dateFormat": "Date format",
     "timeFormat": "Time format",
     "weekStart": "Week starts on",
-    "searchCity": "Search for a city",
     "h24": "24-hour",
     "h12": "12-hour",
     "days": {

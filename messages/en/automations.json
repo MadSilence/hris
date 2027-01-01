@@ -18,15 +18,6 @@
     "FAILED": "Failed",
     "CANCELLED": "Canceled"
   },
-  "stepStatus": {
-    "SCHEDULED": "Not started yet",
-    "DONE": "Done",
-    "SKIPPED": "Skipped",
-    "FAILED": "Failed",
-    "CANCELLED": "Canceled",
-    "STOPPED": "Not started",
-    "WAITING": "Waiting"
-  },
   "stepType": {
     "CREATE_TASK": "Create a task",
     "REQUEST_APPROVAL": "Ask for approval",

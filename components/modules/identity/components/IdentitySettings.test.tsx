@@ -205,7 +205,7 @@ describe("IdentitySettings — testing the connection", () => {
     fireEvent.click(screen.getByRole("button", { name: "Test connection" }));
 
     await waitFor(() => expect(success).toHaveBeenCalledWith(
-      "The identity provider answered: https://acme.okta.com The client secret was not checked: this provider doesn't let it be tried without a login."));
+      "The identity provider answered: https://acme.okta.com The client secret was not checked: this provider doesn’t let it be tried without a login."));
   });
 });
 
