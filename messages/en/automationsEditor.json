@@ -278,16 +278,12 @@
   "ai": {
     "title": "noddo AI",
     "intro": "Describe a change, noddo drafts it.",
-    "you": "You",
     "notConnected": "noddo AI isn’t connected yet. Start from a template or from scratch — your text is kept.",
     "draftedLabel": "Drafted by AI — review before turning on",
     "changed": "{count, plural, one {Changed # step} other {Changed # steps}}",
-    "undo": "Undo",
     "error": "We couldn’t make this change. Your flow is safe and nothing changed.",
-    "tryAgain": "Try again",
     "composerLabel": "Ask noddo AI for a change",
     "composerPlaceholder": "Ask for a change",
-    "openedFromChat": "Opened from Chat",
     "send": "Send"
   },
   "volumeDialog": {

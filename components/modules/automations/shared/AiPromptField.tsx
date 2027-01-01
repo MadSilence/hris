@@ -38,6 +38,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
       )}
       <AiField
         state={state}
+        takesFiles
         id={id}
         size={variant === "window" ? "compact" : "big"}
         label={t("ai.label")}
@@ -45,7 +46,7 @@ export const AiPromptField: React.FC<AiPromptFieldProps & { className?: string; 
         hint={variant === "window" ? undefined : variant === "dialog" ? t("ai.hintDialog") : t("ai.hintPage")}
         draft={{ label: t("ai.submit"), busyLabel: t("ai.busy"), hint: variant === "dialog" ? draftHint : undefined }}
         busy={busy}
-        onSend={(text) => onSubmit(text.trim())}
+        onSend={(text, files) => onSubmit(text.trim(), files)}
         invalid={Boolean(error)}
         describedBy={error ? `${id}-error` : undefined}
         autoFocus={autoFocus}

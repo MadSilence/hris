@@ -61,7 +61,7 @@ describe("AiPromptField", () => {
     fireEvent.change(screen.getByLabelText("Describe what should happen"), { target: { value: "  Tell HR  " } });
     fireEvent.click(screen.getByRole("button", { name: "Draft with AI" }));
 
-    expect(onSubmit).toHaveBeenCalledWith("Tell HR");
+    expect(onSubmit).toHaveBeenCalledWith("Tell HR", []);
   });
 
   it("sends on ⌘/Ctrl + Enter", () => {
@@ -72,7 +72,7 @@ describe("AiPromptField", () => {
     fireEvent.change(field, { target: { value: "Tell HR" } });
     fireEvent.keyDown(field, { key: "Enter", ctrlKey: true });
 
-    expect(onSubmit).toHaveBeenCalledWith("Tell HR");
+    expect(onSubmit).toHaveBeenCalledWith("Tell HR", []);
   });
 
   it("is read only and says Drafting… while it sends, and shows an error under it", () => {

@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { TooltipProvider } from "@/components/desact/tooltip";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -10,7 +11,7 @@ import { unwrapAction } from "@/lib/errors/unwrapAction";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { AutomationEditor, type AutomationEditorInitial } from "./AutomationEditor";
-import { noddoAiDraft } from "./ai/noddoAiDraft";
+import { draftInEditorAction } from "./ai/noddoAiActions";
 
 const push = jest.fn();
 jest.mock("next/navigation", () => ({
@@ -23,7 +24,7 @@ jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () =
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: jest.fn() } }));
 jest.mock("@/lib/feedback/undoToast", () => ({ showUndoToast: jest.fn() }));
-jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn(), dismiss: jest.fn() } }));
 jest.mock("@/components/modules/automations/actions/automationActions", () => ({
   createAutomationAction: jest.fn(),
   saveAutomationDraftAction: jest.fn(),
@@ -95,7 +96,7 @@ jest.mock("./seams", () => ({
 }));
 
 // The canvas as a list of cards, each with the "Add …" line it would draw.
-jest.mock("./ai/noddoAiDraft", () => ({ noddoAiDraft: jest.fn() }));
+jest.mock("./ai/noddoAiActions", () => ({ draftInEditorAction: jest.fn() }));
 jest.mock("./canvas/AutomationCanvas", () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { allSteps } = require("@/components/modules/automations/model/tree") as typeof import("@/components/modules/automations/model/tree");
@@ -461,14 +462,94 @@ describe("AutomationEditor — Split by a condition", () => {
   });
 });
 
+const drafted = (steps: StepSpec[], message: string, outcome: "draft" | "cantDo" = "draft") => ({
+  kind: "drafted" as const,
+  conversationId: "c1",
+  draft: { outcome, name: "Flow", message, definition: { ...definition, steps }, check: null },
+});
+
 describe("AutomationEditor — noddo AI", () => {
-  it("empties the box once a change is asked for, so the next one starts blank", async () => {
-    jest.mocked(noddoAiDraft).mockResolvedValue({ kind: "cantDo", message: "Not here", definition, changedSteps: 0 });
-    renderEditor({ tool: "ai" });
+  const ask = async (text: string) => {
     const box = screen.getByRole("textbox", { name: "Ask noddo AI for a change" });
-    fireEvent.change(box, { target: { value: "add a step that tells the manager" } });
-    fireEvent.keyDown(box, { key: "Enter" });
+    fireEvent.change(box, { target: { value: text } });
+    await act(async () => {
+      fireEvent.keyDown(box, { key: "Enter" });
+    });
+    return box;
+  };
+
+  it("empties the box once a change is asked for, so the next one starts blank", async () => {
+    jest.mocked(draftInEditorAction).mockResolvedValue(drafted(definition.steps, "Not here", "cantDo"));
+    renderEditor({ tool: "ai" });
+    const box = await ask("add a step that tells the manager");
     expect(await screen.findByText("Not here")).toBeInTheDocument();
     expect(box).toHaveValue("");
+    // Nothing changed, so there is nothing to take back.
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Copy" })).toBeInTheDocument();
+  });
+
+  it("undoes an answer only while nothing was changed after it, so an older one never takes a later one along", async () => {
+    const base = [newStep("s1", "NOTIFY"), newStep("s2", "NOTIFY")];
+    const one = [...base, newStep("s3", "NOTIFY")];
+    const two = [...one, newStep("s4", "NOTIFY")];
+    jest.mocked(draftInEditorAction).mockResolvedValueOnce(drafted(one, "First")).mockResolvedValueOnce(drafted(two, "Second"));
+    renderEditor({ tool: "ai", draft: { name: automation.name, description: "", icon: null, definition: { ...definition, steps: base } } });
+    await ask("tell somebody");
+    expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(1);
+    await ask("tell somebody else");
+    expect(screen.getByRole("button", { name: "card s4" })).toBeInTheDocument();
+    // Only the second answer can be undone, and then the first.
+    expect(screen.getAllByRole("button", { name: "Undo" })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.queryByRole("button", { name: "card s4" })).toBeNull();
+    expect(screen.getByRole("button", { name: "card s3" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Undo" }));
+    expect(screen.queryByRole("button", { name: "card s3" })).toBeNull();
+  });
+
+  it("shows it is working until the answer comes", async () => {
+    let answer: (reply: ReturnType<typeof drafted>) => void = () => undefined;
+    jest.mocked(draftInEditorAction).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    renderEditor({ tool: "ai" });
+    await ask("tell somebody");
+    expect(screen.getByRole("button", { name: "Send" })).toHaveAttribute("aria-busy", "true");
+    await act(async () => answer(drafted(definition.steps, "Done")));
+    expect(screen.getByRole("button", { name: "Send" })).not.toHaveAttribute("aria-busy");
+  });
+
+  it("offers no file, since its drafting reads none", () => {
+    renderEditor({ tool: "ai" });
+    expect(screen.queryByRole("button", { name: "Attach a file" })).toBeNull();
+  });
+});
+
+describe("AutomationEditor — Undo of a removed step", () => {
+  const remove = async (id: string) => {
+    fireEvent.click(screen.getByRole("button", { name: `card ${id}` }));
+    fireEvent.keyDown(screen.getByRole("button", { name: "Step actions" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove step" }));
+  };
+  const steps = [newStep("s1", "NOTIFY"), newStep("s2", "NOTIFY"), newStep("s3", "NOTIFY")];
+  const draft = { name: automation.name, description: "", icon: null, definition: { ...definition, steps } };
+
+  it("puts the step back", async () => {
+    jest.mocked(showUndoToast).mockReset().mockReturnValue("t1");
+    renderEditor({ draft });
+    await remove("s2");
+    act(() => void jest.mocked(showUndoToast).mock.calls[0][0].onUndo());
+    expect(screen.getByRole("button", { name: "card s2" })).toBeInTheDocument();
+  });
+
+  it("is withdrawn by the next change, which it would have cost", async () => {
+    jest.mocked(showUndoToast).mockReset().mockReturnValueOnce("t1").mockReturnValueOnce("t2");
+    renderEditor({ draft });
+    await remove("s2");
+    expect(toast.dismiss).not.toHaveBeenCalledWith("t1");
+    await remove("s3");
+    expect(toast.dismiss).toHaveBeenCalledWith("t1");
+    act(() => void jest.mocked(showUndoToast).mock.calls[0][0].onUndo());
+    expect(screen.queryByRole("button", { name: "card s3" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "card s2" })).toBeNull();
   });
 });

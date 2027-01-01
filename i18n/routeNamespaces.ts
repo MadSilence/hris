@@ -21,7 +21,7 @@ export const AREA_NAMESPACES: Readonly<Record<string, readonly string[]>> = {
   "(app)/preferences": ["firstRun","preferences"],
   "(app)/processes": ["formsFill","joiner"],
   "(app)/proposals": [],
-  "(app)/reports": ["automationsEditor"],
+  "(app)/reports": [],
   "(app)/reviews": ["reviews"],
   "(app)/salary": ["salary"],
   "(app)/settings": ["attendance","companyExport","peopleImport","reviews","salary","structure"],

@@ -2,66 +2,13 @@
 
 import * as React from "react";
 import { useTranslations } from "next-intl";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { Illustration, type Scene } from "@/components/illustrations";
-import { cn } from "@/lib/cn";
+import { ToolWindow as Frame } from "@/components/ui/ToolWindow";
 
-/**
- * The frame of this part's windows. On the left (Run history, Versions) it is the editor's tool window, joined to the
- * tool block; on the right (the run window) a panel with a title and ×. The editor places it; the window fills the
- * height it is given and scrolls its body.
- */
-export const ToolWindow: React.FC<{
-  title: React.ReactNode;
-  /** A grey line over the title — the run window's "Run · started …". */
-  eyebrow?: React.ReactNode;
-  /** Icons before ×: the test run's expand. */
-  actions?: React.ReactNode;
-  width: 320 | 340 | 400;
-  /** `left`: a tool window joined to the tool block. */
-  placement?: "left" | "right";
-  onClose: () => void;
-  children: React.ReactNode;
-  className?: string;
-  "aria-label"?: string;
-}> = ({ title, eyebrow, actions, width, placement = "right", onClose, children, className, "aria-label": ariaLabel }) => {
+/** The windows of the runs part: Run history and Versions on the left, the run on the right. */
+export const ToolWindow: React.FC<Omit<React.ComponentProps<typeof Frame>, "closeLabel">> = ({ placement = "right", ...props }) => {
   const t = useTranslations("automationsRuns");
-  const left = placement === "left";
-  return (
-    <section
-      aria-label={ariaLabel}
-      className={cn(
-        "flex min-h-0 flex-col overflow-hidden bg-card",
-        left ? "h-full rounded-card rounded-tl-none border border-divider shadow-dialog" : "max-h-full rounded-card shadow-popover",
-        width === 320 ? "w-[320px]" : width === 340 ? "w-[340px]" : "w-[400px]",
-        className,
-      )}
-    >
-      {left ? (
-        <header className="flex h-[53px] shrink-0 items-center gap-2 border-b border-divider pr-2 pl-4">
-          <h2 className="min-w-0 flex-1 truncate text-card-title text-primary">{title}</h2>
-          {actions}
-          <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("window.close")}>
-            <Icon icon={Cancel01Icon} />
-          </Button>
-        </header>
-      ) : (
-        <header className="flex items-start gap-2 px-4 pt-3 pb-2">
-          <div className="flex min-w-0 flex-1 flex-col gap-0.5 pt-1.5">
-            {eyebrow && <p className="text-hint text-tertiary">{eyebrow}</p>}
-            <h2 className="truncate text-card-title text-primary">{title}</h2>
-          </div>
-          {actions}
-          <Button type="button" variant="ghost" size="icon-sm" onClick={onClose} aria-label={t("window.close")}>
-            <Icon icon={Cancel01Icon} size="sm" />
-          </Button>
-        </header>
-      )}
-      {children}
-    </section>
-  );
+  return <Frame placement={placement} closeLabel={t("window.close")} {...props} />;
 };
 
 /** A window with nothing to show yet: the picture, a title and one line, centred in the window under its header. */

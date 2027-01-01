@@ -130,6 +130,7 @@ const ChatStart: React.FC<{
       {limit && <LimitNote limit={limit} className="mt-7 w-full max-w-[720px]" />}
       <AiField
         state={field}
+        takesFiles
         size="big"
         autoFocus
         placeholder={t("startPlaceholder")}
@@ -324,6 +325,7 @@ export const ChatScreen: React.FC = () => {
               {limit && <LimitNote limit={limit} className="mx-auto mb-2 w-full max-w-[760px]" />}
               <AiField
                 state={field}
+                takesFiles
                 busy={busy}
                 onStop={stop}
                 onSend={(text, files) => send(text, files, null)}

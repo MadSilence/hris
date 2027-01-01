@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { AutomationTemplate } from "@/models/automations";
 import { NewAutomationDialog, TemplatesTab } from "./NewAutomationDialog";
 
+// jsdom's File cannot read its text.
+const textFile = Object.assign(new File(["Day one"], "checklist.txt", { type: "text/plain" }), { text: async () => "Day one" });
+
 const push = jest.fn();
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push, replace: jest.fn() }) }));
 
@@ -64,7 +67,7 @@ describe("New automation", () => {
     expect(screen.queryByRole("link", { name: /Birthday/ })).not.toBeInTheDocument();
   });
 
-  it("starts from scratch, or hands the prompt to noddo in the panel", () => {
+  it("starts from scratch, or hands the prompt to noddo in the panel", async () => {
     const onOpenChange = jest.fn();
     render(<NewAutomationDialog open onOpenChange={onOpenChange} />);
 
@@ -72,9 +75,11 @@ describe("New automation", () => {
     expect(push).toHaveBeenLastCalledWith("/automations/new");
 
     fireEvent.change(screen.getByLabelText("Describe what should happen"), { target: { value: "Tell HR & the manager" } });
+    fireEvent.change(document.querySelector("input[type=file]")!, { target: { files: [textFile] } });
+    await screen.findByRole("button", { name: /checklist\.txt/ });
     fireEvent.click(screen.getByRole("button", { name: "Draft with AI" }));
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
-    expect(ask).toHaveBeenCalledWith("Tell HR & the manager");
+    expect(ask).toHaveBeenCalledWith("Tell HR & the manager", [expect.objectContaining({ name: "checklist.txt" })]);
   });
 
   it("keeps the AI field and Start from scratch when the templates do not load", () => {

@@ -61,6 +61,7 @@ export const AddTemplateWindow: React.FC<{
               </label>
               <AiField
                 state={state}
+                takesFiles
                 id={id}
                 size="big"
                 label={t("describe")}

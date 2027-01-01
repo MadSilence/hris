@@ -22,7 +22,7 @@ type AssistantValue = {
   setOpen: (open: boolean) => void;
   toggle: () => void;
   /** Opens the panel; with text, a new chat that asks it at once. */
-  ask: (text?: string) => void;
+  ask: (text?: string, files?: AttachedFile[]) => void;
   /** Opens the Chat screen on a new chat that asks this at once — Home's box. */
   askInChat: (text: string, files?: AttachedFile[]) => void;
   activeChatId: string | null;
@@ -86,10 +86,10 @@ export const AssistantProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   }, []);
 
   const ask = React.useCallback(
-    (text?: string) => {
-      if (text && text.trim()) {
+    (text?: string, files: AttachedFile[] = []) => {
+      if (text?.trim() || files.length > 0) {
         setActiveChatId(null);
-        pendingRef.current = { text, for: "panel" };
+        pendingRef.current = { text: text ?? "", files, for: "panel" };
         setPending(pendingRef.current);
       }
       setOpen(true);

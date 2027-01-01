@@ -2,10 +2,10 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { partialMock } from "@/test/types";
 import { ReportEditor } from "./ReportEditor";
 import { useEditorDatasets } from "./useEditorDatasets";
-import { reportAiDraft } from "./ai/reportAiDraft";
+import { draftReportInEditorAction } from "./ai/reportAiActions";
 
 jest.mock("./useEditorDatasets", () => ({ useEditorDatasets: jest.fn() }));
-jest.mock("./ai/reportAiDraft", () => ({ reportAiDraft: jest.fn() }));
+jest.mock("./ai/reportAiActions", () => ({ draftReportInEditorAction: jest.fn() }));
 jest.mock("@/components/providers/CompanyDataProvider/companyDataContext", () => ({
   useOptionalCompanyData: () => ({ company: { name: "Acme" } }),
 }));
@@ -95,9 +95,10 @@ describe("ReportEditor", () => {
   it("noddo AI puts its draft on the report, unsaved, and Undo takes it back", async () => {
     jest.useRealTimers();
     datasets();
-    jest.mocked(reportAiDraft).mockResolvedValue({
-      reply: {
-        kind: "draft",
+    jest.mocked(draftReportInEditorAction).mockResolvedValue({
+      kind: "drafted",
+      draft: {
+        outcome: "draft",
         name: "People by office",
         message: "Here’s a draft: people by office.",
         definition: { dataset: "PEOPLE", shape: "AGGREGATE", measures: [{ id: "headcount" }], groupBy: [{ field: "sys:office" }], time: { mode: "LIVE" } },
@@ -112,7 +113,7 @@ describe("ReportEditor", () => {
       fireEvent.click(screen.getByRole("button", { name: "Headcount by office, end of last year" }));
     });
 
-    expect(reportAiDraft).toHaveBeenCalledWith("Headcount by office, end of last year", null, null);
+    expect(draftReportInEditorAction).toHaveBeenCalledWith("Headcount by office, end of last year", null, null);
     expect(screen.getByText("Here’s a draft: people by office.")).toBeInTheDocument();
     expect(screen.getByText("Drafted by AI — review before saving")).toBeInTheDocument();
     // Drafted, not saved: Save is the author's.
