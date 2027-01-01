@@ -33,13 +33,13 @@ describe("toActionError", () => {
 
   it("turns a domain refusal into the dictionary text plus its code", async () => {
     const result = await toActionError(
-      new ConflictError("Built-in category", { code: "D00026", status: 409 }),
+      new ConflictError("Category exists", { code: "D00024", status: 409 }),
     );
 
     expect(result).toEqual({
       status: ActionStatus.ERROR,
-      errorMessage: "Built-in categories cannot be deleted.",
-      code: "D00026",
+      errorMessage: "A category with this name already exists.",
+      code: "D00024",
       fieldErrors: undefined,
       requestId: undefined,
     });

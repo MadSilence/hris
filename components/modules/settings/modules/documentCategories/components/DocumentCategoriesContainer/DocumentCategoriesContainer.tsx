@@ -26,7 +26,7 @@ export const DocumentCategoriesContainer: React.FC = () => {
 
   if (error && !data) return <SettingsLoadError error={error} onRetry={() => void refetch()} />;
 
-  const all = (data ?? []).filter((category) => category.isActive);
+  const all = data ?? [];
   const wanted = query.trim().toLocaleLowerCase();
   const shown = all.filter((category) => category.name.toLocaleLowerCase().includes(wanted));
 

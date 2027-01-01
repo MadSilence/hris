@@ -446,6 +446,7 @@ export const MENTION_LABELS = {
   managerUserId: "mentions.managerUserId",
   approverUserId: "mentions.approverUserId",
   fromApproverUserId: "mentions.fromApproverUserId",
+  fromOwnerUserId: "mentions.fromOwnerUserId",
   mentorUserId: "mentions.mentorUserId",
   mentorUserIdFrom: "mentions.mentorUserIdFrom",
   leaverUserId: "mentions.leaverUserId",
