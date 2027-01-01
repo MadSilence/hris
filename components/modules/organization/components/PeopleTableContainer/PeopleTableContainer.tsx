@@ -65,7 +65,7 @@ import {
 } from "@/components/modules/organization/components/PeopleViews/utils/tableUrlState";
 import { ShareFilterChips, ShareViewButton, ShareViewPill, ViewsRow, type ViewPill } from "@/components/ui/SavedViews";
 import { availableGroupings, type PeopleGrouping } from "@/components/ui/Grouping";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { showError } from "@/lib/errors/errorToast";
 import { explain } from "@/lib/feedback/explainToast";
 import { useAskAboutSelection, useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";

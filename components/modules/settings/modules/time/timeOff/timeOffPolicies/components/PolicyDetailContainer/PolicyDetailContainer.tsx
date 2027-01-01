@@ -8,7 +8,7 @@ import { TimeOffPolicyStatus, type TimeOffPolicySettingsDTO } from "@/api/module
 import { TimeOffPolicyAssignmentStatus } from "@/api/modules/timeOff/timeOffPolicyAssignments/dto/TimeOffPolicyAssignmentStatus";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { Badge } from "@/components/desact/badge";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";

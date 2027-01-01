@@ -11,7 +11,7 @@ jest.mock("@/api/modules/activityLog/services", () => ({
 jest.mock("@/api/modules/timeOff/timeOffPolicies/services", () => ({ hrisTimeOffPoliciesService: { list: () => policies() } }));
 jest.mock("@/api/modules/timeOff/leaveTypes/services", () => ({ hrisLeaveTypesService: { list: () => types() } }));
 
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { ActivityLogEntry } from "@/models/activityLog";
 import { withHealthData, WITHHELD } from "../healthScope";
 import { runOperation } from "../registry";

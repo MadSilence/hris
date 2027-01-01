@@ -1,4 +1,4 @@
-import { BackendUnavailableError, NotFoundError, ServerError, ValidationError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, NotFoundError, ServerError, ValidationError } from "@/lib/errors/exceptions";
 import { isRefusal } from "./isRefusal";
 
 describe("isRefusal", () => {

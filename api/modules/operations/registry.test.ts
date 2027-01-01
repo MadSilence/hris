@@ -1,4 +1,4 @@
-import { ForbiddenError, UnauthorizedError } from "@/components/clients/exceptions";
+import { ForbiddenError, UnauthorizedError } from "@/lib/errors/exceptions";
 
 const getUser = jest.fn();
 jest.mock("@/api/modules/users/services/hrisUsersService", () => ({

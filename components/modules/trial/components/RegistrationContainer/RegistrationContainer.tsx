@@ -11,7 +11,7 @@ import { Icon } from "@/components/desact/icon";
 import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { AuthAlert, AuthBack, AuthFirstExperience, AuthHeading, AuthOr, ProviderButton } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { EmailCodeStep } from "@/components/modules/auth/components/EmailCodeStep";

@@ -3,7 +3,7 @@
  */
 import { GET } from "./route";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { NotFoundError, ServerError } from "@/components/clients/exceptions";
+import { NotFoundError, ServerError } from "@/lib/errors/exceptions";
 
 jest.mock("@/api/clients/hrisApiClient/hrisApiClient", () => ({
   hrisApiClient: { fetch: jest.fn() },

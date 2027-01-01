@@ -9,7 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { EmptyState } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import { useUser } from "@/components/hooks/useUser/useUser";

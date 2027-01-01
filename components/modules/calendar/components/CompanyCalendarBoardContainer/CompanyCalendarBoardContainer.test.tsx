@@ -9,7 +9,7 @@ import {
   useCompanyCalendarPeople,
 } from "@/components/modules/calendar/hooks/useCompanyCalendar";
 import { useCalendarViewMutations, useCalendarViews } from "@/components/modules/calendar/hooks/useCalendarViews";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import type { CalendarView } from "@/models/calendarView";

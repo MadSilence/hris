@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { DocumentDTO, DocumentTrashRowDTO } from "@/api/modules/documents/dto";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { partialMock } from "@/test/types";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { restoreDocumentAction } from "../../actions/document/trashActions";

@@ -1,7 +1,7 @@
 import { errorCodes } from "@/lib/errors/codes";
 import type { NextRequest } from "next/server";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
-import { ValidationError } from "@/components/clients/exceptions";
+import { ValidationError } from "@/lib/errors/exceptions";
 import { UPLOAD_CEILING_MB, megabytes } from "@/config/uploadCeiling";
 
 /** Under this a broken body is a dropped connection; above it, the proxy's ceiling. */

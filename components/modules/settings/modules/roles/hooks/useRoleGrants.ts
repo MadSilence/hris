@@ -2,7 +2,7 @@ import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useMutation, useQuery, useQueryClient, type QueryKey } from "@tanstack/react-query";
 import { rolesQueryKeys } from "@/components/modules/settings/modules/roles/utils/rolesQueryKeys";
 import { useInvalidateAccessQuery } from "@/components/auth/useAccess";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
 
 /** One of a role's two grids: loaded, and saved as a full replace. */

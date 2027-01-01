@@ -5,7 +5,7 @@ import type { SharedProvider } from "@/models/identity";
 import LoginContainer from "./LoginContainer";
 import { useLoginAction } from "@/components/modules/auth/hooks/useLoginAction";
 import { partialMock } from "@/test/types";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 
 jest.mock("@/components/modules/auth/hooks/useLoginAction");
 jest.mock("@/components/modules/auth/hooks/useAuthService");

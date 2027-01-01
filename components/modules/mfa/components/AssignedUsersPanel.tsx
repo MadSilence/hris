@@ -17,7 +17,7 @@ import { Icon } from "@/components/desact/icon";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { AccessAction, ResourceCode } from "@/models/access";
 import type { AssignedUser } from "@/models/assignedUser";
 import UserChip from "@/components/ui/UserChip/UserChip";

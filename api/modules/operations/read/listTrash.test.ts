@@ -6,7 +6,7 @@ const removed = jest.fn();
 jest.mock("@/api/modules/signing/services", () => ({ hrisApiSigningService: { sectionTrash: (q: unknown) => sectionTrash(q) } }));
 jest.mock("@/api/modules/hub/services", () => ({ hrisApiHubService: { removed: () => removed() } }));
 
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { isOperationError, runOperation } from "../registry";
 
 const page = { id: "p1", type: "PAGE", title: "Working from home", removedAt: "2026-12-20T10:00:00Z", removedByName: "Thao Hoang", daysLeft: 19 };

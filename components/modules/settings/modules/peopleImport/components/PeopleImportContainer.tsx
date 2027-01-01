@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { SettingsSheetSkeleton } from "@/components/ui/SettingsSheet";

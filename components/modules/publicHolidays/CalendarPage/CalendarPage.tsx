@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Copy01Icon } from "@hugeicons/core-free-icons";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";

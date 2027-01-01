@@ -9,7 +9,7 @@ import { ArrowTurnBackwardIcon, Delete02Icon, Download01Icon } from "@hugeicons/
 
 import type { DocumentDTO, DocumentTrashDTO, DocumentTrashRowDTO } from "@/api/modules/documents/dto";
 import { AccessDenied } from "@/components/auth/AccessDenied";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Icon } from "@/components/desact/icon";

@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { Archive02Icon, Download01Icon, Settings01Icon } from "@hugeicons/core-free-icons";
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { useCanAccess } from "@/components/auth/useAccess";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";

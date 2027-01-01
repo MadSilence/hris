@@ -1,7 +1,7 @@
 import { hrisApiReviewsService } from "@/api/modules/reviews/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import { displayName } from "@/models/user/personName";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { cut, type Operation } from "../operation";
 
 /** A person's review packets, newest cycle first, as their profile's Reviews tab lists them. */

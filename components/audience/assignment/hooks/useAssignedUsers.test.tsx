@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useAssignedUsers } from "./useAssignedUsers";
 

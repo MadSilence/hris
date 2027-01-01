@@ -7,7 +7,7 @@ import {
 } from "@/lib/errors/errorMessages";
 import { setBrowserCatalogue } from "@/i18n/catalogue";
 import { messagesFor } from "@/i18n/messages";
-import { BackendUnavailableError, ConflictError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ConflictError } from "@/lib/errors/exceptions";
 
 describe("messageForCode", () => {
   it("prefers the dictionary over whatever the server wrote", () => {

@@ -2,7 +2,7 @@ import * as React from "react";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { SalaryOverviewDTO } from "@/models/salary";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { resetAmountsHidden } from "../hideAmounts";
 import { SalaryTab } from "./SalaryTab";
 import { onDay } from "@/test/onDay";

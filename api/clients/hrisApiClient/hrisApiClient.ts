@@ -1,4 +1,4 @@
-import { BackendUnavailableError, errorForStatus, RequestTimeoutError, ServerError, UnauthorizedError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, errorForStatus, RequestTimeoutError, ServerError, UnauthorizedError } from "@/lib/errors/exceptions";
 import { scopedBearer } from "./bearerScope";
 import { PROPOSAL_HEADER, scopedProposal } from "./proposalScope";
 import { cookies, headers as nextHeaders } from "next/headers";

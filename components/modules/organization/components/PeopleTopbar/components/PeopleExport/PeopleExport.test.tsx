@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import userEvent from "@testing-library/user-event";
 import { buildPeopleExportRequest, PeopleExport, PeopleExportProps } from "./PeopleExport";
-import { ForbiddenError, ServerError } from "@/components/clients/exceptions";
+import { ForbiddenError, ServerError } from "@/lib/errors/exceptions";
 
 // Permission gating is UX only and has its own tests; here it would hide the control.
 jest.mock("@/components/auth/PermissionGate", () => ({

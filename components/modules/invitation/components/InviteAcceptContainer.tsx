@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl";
 import { Button, buttonVariants } from "@/components/desact/button";
 import { InlineAlert } from "@/components/desact/alert";
 import { FormError } from "@/components/feedback/FormError";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { AuthOr, AuthSplit, ProviderButton, type AuthBrand } from "@/components/modules/auth/layout";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { newPasswordError } from "@/components/modules/auth/password/passwordRules";

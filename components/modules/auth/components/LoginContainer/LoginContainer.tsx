@@ -15,7 +15,7 @@ import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
 import { PasswordField } from "@/components/modules/auth/components/PasswordField";
 import { useLoginAction } from "@/components/modules/auth/hooks/useLoginAction";
 import { messageForError } from "@/lib/errors/errorMessages";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { ForgotPasswordSent, sendPasswordResetLink } from "@/components/modules/passwordReset";
 import { isEmail } from "@/lib/email";
 import { APP_HOME, secondStepPath } from "@/lib/companyAddress";

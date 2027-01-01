@@ -4,7 +4,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider/AppDataProvider";
 import { InternalApiClient } from "@/components/clients/apiClient";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { AccessAction, AccessCheck, AccessScope, canAccess, EffectiveAccess, ResourceCode, } from "@/models/access";
 import { accessQueryKeys } from "./accessQueryKeys";
 import { clearPermissionsStorage, PERMISSIONS_STORAGE_KEY } from "./permissionsStorage";

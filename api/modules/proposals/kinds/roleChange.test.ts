@@ -21,7 +21,7 @@ jest.mock("@/api/modules/assignments/services/hrisAssignmentsService", () => ({
   hrisApiAssignmentsService: { preview: (...a: unknown[]) => previewAssign(...a), apply: (...a: unknown[]) => applyAssign(...a) },
 }));
 
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { roleChangeKind } from "./roleChange";
 import { summaryInEnglish } from "../english";
 

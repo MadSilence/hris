@@ -3,7 +3,7 @@
  */
 import { hrisApiLifecycleService } from "@/api/modules/lifecycle/services";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
-import { BackendUnavailableError, NotFoundError, ValidationError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, NotFoundError, ValidationError } from "@/lib/errors/exceptions";
 import { POST as handbookImage } from "../public/preboarding/pages/[pageId]/files/[fileId]/route";
 import { POST as joinerFile } from "../public/preboarding/files/[fileId]/route";
 import { POST as copy } from "./copy/route";

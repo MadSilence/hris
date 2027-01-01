@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 import { REFRESH_RACE } from "@/api/clients/hrisApiClient/sharedRenewal";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { clearSessionCookies, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";

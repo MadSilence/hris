@@ -1,5 +1,5 @@
 import { errorCodes } from "@/lib/errors/codes";
-import { ConflictError } from "@/components/clients/exceptions";
+import { ConflictError } from "@/lib/errors/exceptions";
 import type { ModelUsage, StoredMessage, TurnContext, TurnOutcome, TurnStart } from "../turns";
 
 /**

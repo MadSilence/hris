@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import type { SendingAudiencePreview } from "@/api/modules/documentSendings/dto";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { NodRing } from "@/components/desact/nod";

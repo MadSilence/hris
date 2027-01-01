@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReportDefinition, ReportDrilldownRequest, ReportResult } from "@/api/modules/reports/dto";
 import { useAccess } from "@/components/auth";
-import { ApiError, ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { canAccess } from "@/models/access";
 import { isoToday } from "@/lib/date";
 import { showError, showSuccess } from "@/lib/errors/errorToast";

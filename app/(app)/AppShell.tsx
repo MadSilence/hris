@@ -38,7 +38,7 @@ import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { useStopImpersonation } from "@/components/modules/auth/impersonation/hooks/useStopImpersonation";
 import CompanyDataProvider, { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
 import { useWaitingCount } from "@/components/modules/waiting/hooks/useWaitingCount";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import UserSettingsProvider from "@/components/providers/UserSettingsProvider";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { QuickSearchDialog, useQuickSearchShortcut, type SearchPage } from "@/components/modules/search";

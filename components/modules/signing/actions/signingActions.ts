@@ -3,7 +3,7 @@
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiSigningService } from "@/api/modules/signing/services";
 import type { DrawingLink, FillIn, FillInProblem, FillInValues, SignatureSubmission, SigningParty } from "@/api/modules/signing/dto";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { errorCodes } from "@/lib/errors/codes";
 import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
 

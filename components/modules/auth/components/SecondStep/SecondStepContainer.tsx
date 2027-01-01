@@ -12,7 +12,7 @@ import { Label } from "@/components/desact/label";
 import { FieldError } from "@/components/desact/field-error";
 import { AuthBack, AuthHeading, AuthSplit, CodeInput, type AuthBrand } from "@/components/modules/auth/layout";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { SetUpTwoStepContainer } from "./SetUpTwoStepContainer";
 

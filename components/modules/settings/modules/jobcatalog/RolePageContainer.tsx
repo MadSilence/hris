@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Briefcase01Icon } from "@hugeicons/core-free-icons";
 import { useAccess } from "@/components/auth/useAccess";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { Input } from "@/components/desact/input";
 import { useUnitForm } from "@/components/modules/settings/modules/places";
 import { ArchivedPill } from "@/components/modules/settings/shared/ArchivedItems";

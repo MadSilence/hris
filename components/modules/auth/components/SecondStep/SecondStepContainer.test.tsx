@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { SecondStepContainer } from "./SecondStepContainer";
 import { useAuthService } from "@/components/modules/auth/hooks/useAuthService";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { confirmMfaReplacementAction, startMfaReplacementAction } from "@/components/modules/mfa/actions";
 import { partialMock } from "@/test/types";

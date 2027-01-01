@@ -1,7 +1,7 @@
 import { NextRequestHandler } from "@/api/utils/apiRequestWrapper";
 import { NextRequest } from "next/server";
 import { AuthErrorMessage, jwtService, UnauthorizedError } from "@/api/modules/auth/services/jwtService";
-import { BackendUnavailableError } from "@/components/clients/exceptions";
+import { BackendUnavailableError } from "@/lib/errors/exceptions";
 
 export const withAuthMiddleware =
   <T>(handler: NextRequestHandler<T>) =>

@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { ReportDefinition, ReportResult } from "@/api/modules/reports/dto";
 import { Button } from "@/components/desact/button";
-import { ForbiddenError, NotFoundError } from "@/components/clients/exceptions";
+import { ForbiddenError, NotFoundError } from "@/lib/errors/exceptions";
 import { cn } from "@/lib/cn";
 import { isoToday } from "@/lib/date";
 import type { HomeWidgetSize } from "@/models/home";

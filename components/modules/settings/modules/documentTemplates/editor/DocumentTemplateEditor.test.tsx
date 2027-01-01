@@ -5,7 +5,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import type { DocumentTemplate } from "@/models/documentTemplates";
 import { DocumentTemplateEditor } from "./DocumentTemplateEditor";
 
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import { keepWriting, takeFailedDescription } from "../shared";
 

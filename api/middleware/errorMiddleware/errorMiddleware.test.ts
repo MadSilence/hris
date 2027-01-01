@@ -1,6 +1,6 @@
 import type { NextRequest } from "next/server";
 import { withErrorMiddleware } from "./errorMiddleware";
-import { BackendUnavailableError, BadRequestError, ConflictError, errorForStatus, ServerError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, BadRequestError, ConflictError, errorForStatus, ServerError } from "@/lib/errors/exceptions";
 import { reportError } from "@/lib/monitoring/reportError";
 
 // `next/server` needs the Fetch API's globals, which jsdom lacks; the middleware only calls `NextResponse.json`.

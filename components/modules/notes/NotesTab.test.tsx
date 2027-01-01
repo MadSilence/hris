@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { NotesTab } from "./NotesTab";
 import { useNotes } from "./hooks/useNotesQueries";
 import type { NoteDraft } from "./editor/NoteComposer";

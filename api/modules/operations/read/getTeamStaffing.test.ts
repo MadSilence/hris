@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto/LeaveTypeCategory";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 
 const people = jest.fn();
 const absences = jest.fn();

@@ -3,7 +3,7 @@
  */
 import { NextRequest } from "next/server";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { LOGIN_NEXT_COOKIE } from "@/config/security/sessionCookieNames";
 import { GET } from "./route";
 

@@ -14,7 +14,7 @@ import { useAppFrame } from "@/components/layout/AppFrame";
 import SettingsTrail from "@/components/layout/SettingsTrail";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { useArchiveWithUndo, useRestoreAsking } from "@/components/modules/archive";
-import { NotFoundError } from "@/components/clients/exceptions";
+import { NotFoundError } from "@/lib/errors/exceptions";
 import { useAssistant, useAssistantPageFacts } from "@/components/modules/assistant";
 import { newBlockId, parseDoc } from "@/components/modules/hub/document";
 import type { PickedUser } from "@/components/ui/UserPickerField/UserPickerField";

@@ -4,7 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/desact/button";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 

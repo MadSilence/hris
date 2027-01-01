@@ -3,7 +3,7 @@
  */
 import { partialMock } from "@/test/types";
 import type { ProposalDTO } from "../dto";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 
 const get = jest.fn();
 const claim = jest.fn();

@@ -1,4 +1,4 @@
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 
 export type Read = { isError: boolean; error: unknown; data?: unknown };
 

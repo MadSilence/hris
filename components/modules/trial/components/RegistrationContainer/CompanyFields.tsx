@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { COMPANY_NAME_MAX_LENGTH, companyAddressFrom } from "@/lib/companyAddress";
 import { errorCodes } from "@/lib/errors/codes";
 import { messageForError } from "@/lib/errors/errorMessages";

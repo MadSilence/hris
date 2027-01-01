@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import type { AttendanceEntry, AttendanceLog, AttendanceLogDay } from "@/models/attendance";
 import { partialMock } from "@/test/types";
 import { PersonAttendanceTab } from "./PersonAttendanceTab";

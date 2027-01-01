@@ -2,7 +2,7 @@ import {
   InternalApiClient,
   sessionNavigation,
 } from "@/components/clients/apiClient/internalApiClient";
-import { BackendUnavailableError, ForbiddenError, NotFoundError, RequestTimeoutError, UnauthorizedError } from "@/components/clients/exceptions";
+import { BackendUnavailableError, ForbiddenError, NotFoundError, RequestTimeoutError, UnauthorizedError } from "@/lib/errors/exceptions";
 
 // jsdom refuses to touch window.location, so the redirect is observed on the wrapper the client calls.
 let assign: jest.SpyInstance;

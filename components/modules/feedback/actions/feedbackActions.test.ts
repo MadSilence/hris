@@ -2,7 +2,7 @@ import { sendFeedbackAction } from "@/components/modules/feedback/actions/feedba
 import { hrisApiFeedbackService } from "@/api/modules/feedback/services";
 import { hrisApiFeedbackClient } from "@/api/modules/feedback/clients";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import { ApiError, ValidationError } from "@/components/clients/exceptions";
+import { ApiError, ValidationError } from "@/lib/errors/exceptions";
 
 jest.mock("@/api/modules/feedback/clients", () => ({
   hrisApiFeedbackClient: { send: jest.fn() },

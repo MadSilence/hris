@@ -1,5 +1,5 @@
 import { scopedBearer } from "@/api/clients/hrisApiClient/bearerScope";
-import { UnauthorizedError } from "@/components/clients/exceptions";
+import { UnauthorizedError } from "@/lib/errors/exceptions";
 
 const seen: (string | undefined)[] = [];
 const verified: (string | undefined)[] = [];

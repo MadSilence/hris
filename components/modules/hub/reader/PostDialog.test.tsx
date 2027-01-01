@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { ApiError, ForbiddenError } from "@/components/clients/exceptions";
+import { ApiError, ForbiddenError } from "@/lib/errors/exceptions";
 import type { Post } from "@/models/hub";
 import { PostDialog, PostDialogRoute } from "./PostDialog";
 

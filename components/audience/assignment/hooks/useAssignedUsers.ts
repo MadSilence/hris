@@ -2,7 +2,7 @@ import { errorCodes } from "@/lib/errors/codes";
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { assignedUsersAction } from "@/components/audience/assignment/actions/assignmentActions";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { unwrapAction } from "@/lib/errors/unwrapAction";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { AssignedUser, AssignedUsersPage } from "@/models/assignedUser";

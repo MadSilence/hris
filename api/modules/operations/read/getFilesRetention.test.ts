@@ -4,7 +4,7 @@
 const settings = jest.fn();
 jest.mock("@/api/modules/leaverRetention/services", () => ({ hrisLeaverRetentionService: { settings: () => settings() } }));
 
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { isOperationError, runOperation } from "../registry";
 
 it("says the company's own number of years and where it is set", async () => {

@@ -5,7 +5,7 @@ import { DeadPhotoCode, type DeadCode } from "@/components/modules/firstRun/comp
 import { hrisFirstRunService } from "@/api/modules/firstRun/services";
 import { companyAuthBrand } from "@/api/modules/companyAddress";
 import { LinkLoadFailed } from "@/components/feedback/LinkLoadFailed";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { errorCodes } from "@/lib/errors/codes";
 import { isRefusal } from "@/lib/errors/isRefusal";
 

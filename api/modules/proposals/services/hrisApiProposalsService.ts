@@ -1,6 +1,6 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { withProposal } from "@/api/clients/hrisApiClient/proposalScope";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { hrisApiProposalsClient } from "../clients";
 import type { ApplyInput, ProposalDTO, ProposalPreview } from "../dto";
 import { kindOf } from "../kinds";

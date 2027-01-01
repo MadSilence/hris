@@ -7,7 +7,7 @@ import type {
   SendingValues,
 } from "@/api/modules/documentSendings/dto";
 import { hrisApiDocumentSendingsService } from "@/api/modules/documentSendings/services";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { runAction, toActionError, type ActionResult } from "@/lib/errors/withActionError";
 

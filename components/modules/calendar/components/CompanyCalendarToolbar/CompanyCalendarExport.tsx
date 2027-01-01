@@ -14,7 +14,7 @@ import {
 } from "@/components/desact/dialog";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { FormError } from "@/components/feedback/FormError";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { messageForError } from "@/lib/errors/errorMessages";
 import {
   ExportDataForm,

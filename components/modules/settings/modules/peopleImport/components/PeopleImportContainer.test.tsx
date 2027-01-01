@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { PeopleImportDTO, PeopleImportRowDTO } from "@/api/modules/peopleImport/dto";
-import { ServerError } from "@/components/clients/exceptions";
+import { ServerError } from "@/lib/errors/exceptions";
 import { PeopleImportContainer } from "./PeopleImportContainer";
 
 const get = jest.fn();

@@ -1,4 +1,4 @@
-import { ApiError, BackendUnavailableError } from "@/components/clients/exceptions";
+import { ApiError, BackendUnavailableError } from "@/lib/errors/exceptions";
 
 /**
  * Whether the backend answered and said no — a link used, expired or withdrawn. Anything else (out of reach, broken,

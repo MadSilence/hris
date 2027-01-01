@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { useCreateDocumentsFolder } from "../../hooks/documentsFolder/useCreateDocumentsFolder";
 import type { usePersonalDocuments } from "../../hooks/document/usePersonalDocuments";
 import { FolderWindows } from "./FolderWindows";

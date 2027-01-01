@@ -7,7 +7,7 @@ import { BirthdayCakeIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
-import { ForbiddenError } from "@/components/clients/exceptions";
+import { ForbiddenError } from "@/lib/errors/exceptions";
 import { useCelebrations } from "@/components/modules/home/hooks";
 import { isoToday } from "@/lib/date";
 import type { Celebration } from "@/models/home";

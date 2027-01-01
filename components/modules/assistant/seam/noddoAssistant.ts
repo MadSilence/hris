@@ -1,6 +1,6 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { internalApiClient } from "@/components/clients/apiClient";
-import { ApiError } from "@/components/clients/exceptions";
+import { ApiError } from "@/lib/errors/exceptions";
 import { messageForCode } from "@/lib/errors/errorMessages";
 import type { TemplateEditEvent } from "@/api/modules/operations/propose/draftDocumentTemplate";
 import type { AnswerBlock, AttachedFile, ChangeVerb, ChatContext, ChatMessage } from "../model/types";
