@@ -52,7 +52,7 @@ describe("wordsLanguage", () => {
     expect(wordsLanguage("uk")).toBe("en");
     expect(wordsLanguage("en")).toBe("en");
     const t = createTranslator({ locale: wordsLanguage("uk"), messages: messagesFor("uk"), namespace: "common" });
-    expect([1, 2, 21].map((count) => t("time.days", { count }))).toEqual(["1 day", "2 days", "21 days"]);
+    expect([1, 2, 21].map((count) => t("time.hours", { count }))).toEqual(["1 hour", "2 hours", "21 hours"]);
   });
 });
 
@@ -91,6 +91,6 @@ describe("pseudoMessage", () => {
 
   it("produces messages the formatter still accepts", () => {
     const t = createTranslator({ locale: "en-XA", messages: messagesFor("en-XA"), namespace: "common" });
-    expect(t("time.days", { count: 3 })).toContain("3 ðàýš");
+    expect(t("time.hours", { count: 3 })).toContain(`3 ${pseudoMessage("hours").split(" ")[0].slice(1)}`);
   });
 });

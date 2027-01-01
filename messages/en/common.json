@@ -14,7 +14,6 @@
     "add": "Add",
     "remove": "Remove",
     "removeNamed": "Remove {label}",
-    "create": "Create",
     "done": "Done",
     "apply": "Apply",
     "search": "Search",
@@ -33,19 +32,13 @@
     "upload": "Upload",
     "download": "Download",
     "export": "Export",
-    "import": "Import",
-    "view": "View",
     "open": "Open",
     "select": "Select",
     "preview": "Preview",
-    "publish": "Publish",
-    "send": "Send",
     "duplicate": "Duplicate",
     "rename": "Rename",
     "manage": "Manage",
     "showMore": "Show more",
-    "showLess": "Show less",
-    "learnMore": "Learn more",
     "undo": "Undo",
     "moreActions": "More actions",
     "goBack": "Go back",
@@ -55,13 +48,7 @@
     "name": "Name",
     "description": "Description",
     "status": "Status",
-    "actions": "Actions",
-    "type": "Type",
     "email": "Email",
-    "date": "Date",
-    "startDate": "Start date",
-    "endDate": "End date",
-    "notes": "Notes",
     "required": "Required",
     "optional": "Optional",
     "personName": "Name"
@@ -87,7 +74,6 @@
   },
   "states": {
     "loading": "Loading…",
-    "empty": "Nothing here yet",
     "noResults": "No results",
     "copied": "Copied",
     "copyFailed": "Couldn’t copy. Select the text and copy it by hand.",
@@ -103,7 +89,6 @@
     "yesterday": "Yesterday"
   },
   "time": {
-    "days": "{count, plural, one {# day} other {# days}}",
     "hours": "{count, plural, one {# hour} other {# hours}}",
     "minutes": "{count, plural, one {# minute} other {# minutes}}"
   },
@@ -148,7 +133,7 @@
     "notValid": "This value isn’t valid"
   },
   "errorState": {
-    "notFound": "We can't find this",
+    "notFound": "We can’t find this",
     "didNotLoad": "We couldn’t load this",
     "line": "Nothing is lost. Try again in a moment.",
     "errorId": "Error ID {reference}"
@@ -175,7 +160,7 @@
   },
   "sidebar": {
     "title": "Navigation",
-    "description": "The app's pages",
+    "description": "The app’s pages",
     "collapse": "Collapse navigation",
     "expand": "Expand navigation",
     "toggle": "Toggle navigation"
@@ -492,7 +477,6 @@
   },
   "deletedToast": "{name} deleted",
   "archivedToast": "{name} archived",
-  "deletedToast": "{name} deleted",
   "userPicker": {
     "find": "Find a person",
     "unnamed": "Unknown",

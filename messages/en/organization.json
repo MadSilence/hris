@@ -15,7 +15,7 @@
     },
     "fields": {
       "selectPlaceholder": "Pick one",
-      "noneVisible": "You don't have access to any of this person's custom fields.",
+      "noneVisible": "You don’t have access to any of this person’s custom fields.",
       "pickCountry": "Pick a country",
       "pickCurrency": "Pick a currency",
       "pickPerson": "Pick a person",
@@ -49,21 +49,9 @@
       "whole": "Must be a whole number",
       "decimals": "Use at most {count, plural, one {# decimal} other {# decimals}}"
     },
-    "system": {
-      "firstName": "First name",
-      "lastName": "Last name",
-      "hireDate": "Start date",
-      "probationEnd": "Probation end",
-      "contractEnd": "Contract end",
-      "gender": "Gender",
-      "dateOfBirth": "Date of birth",
-      "preferredName": "Preferred name",
-      "pronouns": "Pronouns"
-    },
     "header": {
       "unnamed": "Unnamed",
       "teams": "{count, plural, one {Team} other {Teams}}",
-      "department": "Department",
       "changePhoto": "Change photo",
       "locked": "Locked",
       "manager": "Manager",
@@ -90,7 +78,6 @@
       "nextLeave": "{policy} · {dates}",
       "away": "Away",
       "since": "Since {date}",
-      "team": "Team",
       "setInactive": "Set to inactive",
       "setActive": "Set to active",
       "rehire": "Re-hire",
@@ -167,7 +154,7 @@
       "when": "Send",
       "now": "Now",
       "onDate": "On a date",
-      "timezoneNote": "It goes out on that day, in your company's timezone.",
+      "timezoneNote": "It goes out on that day, in your company’s timezone.",
       "sending": "Sending…",
       "schedule": "Schedule"
     },
@@ -192,8 +179,8 @@
     },
     "waiting": {
       "timeOff": "{name} asked for {range} off · {hasPolicy, select, yes {{policy}, } other {}}{amount} {count, plural, one {day} other {days}}",
-      "review": "{name}'s {cycle} · due {due}",
-      "reviewNoDue": "{name}'s {cycle}",
+      "review": "{name}’s {cycle} · due {due}",
+      "reviewNoDue": "{name}’s {cycle}",
       "notNow": "Not now",
       "approve": "Approve",
       "giveInput": "Give input",
@@ -733,12 +720,7 @@
       "confirm": "Delete folder"
     },
     "moveDocument": {
-      "title": "{count, plural, one {Move document} other {Move documents}}",
-      "description": "Move <b>{name}</b> to another folder.",
-      "thisDocument": "this document",
       "destination": "Destination folder",
-      "destinationRequired": "Please select destination folder.",
-      "submit": "Move",
       "nDocuments": "{count, plural, one {# document} other {# documents}}",
       "titleFiles": "{count, plural, one {Move # file} other {Move # files}}",
       "titleOne": "Move {name}",
@@ -749,8 +731,6 @@
       "readOnly": "Read-only preview.",
       "downloadInstead": "Download instead",
       "noPreview": "This type of file can’t be shown here.",
-      "renamed": "Renamed",
-      "validUntil": "Valid until {date}",
       "inFolder": "In the {folder} folder",
       "expires": "Expires {date}",
       "expired": "Expired on {date}"
@@ -766,14 +746,8 @@
     },
     "upload": {
       "title": "Upload documents",
-      "description": "Upload a document and place it into a folder.",
       "files": "Files",
       "chooseAtLeastOne": "Please choose at least one file.",
-      "dropTitle": "Drop files to upload",
-      "dropHint": "Release to add them",
-      "dragTitle": "Drag files here to upload",
-      "dragHint": "or click to browse",
-      "chooseFiles": "Choose files",
       "removeFile": "Remove {name}",
       "folder": "Folder",
       "category": "Category",
@@ -909,7 +883,7 @@
       "description": "Add your first teammate — it takes a minute."
     },
     "notice": {
-      "fieldsHidden": "Some fields in this view aren't available to you and were hidden"
+      "fieldsHidden": "Some fields in this view aren’t available to you and were hidden"
     },
     "selection": {
       "selectAllMatching": "Select all {count}",

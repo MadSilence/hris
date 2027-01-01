@@ -85,19 +85,12 @@
   },
   "boardRequest": {
     "loadFailed": "We couldn’t load time off for {name}",
-    "noAccess": "You cannot see {name}'s time off, so you cannot request it for them.",
+    "noAccess": "You cannot see {name}’s time off, so you cannot request it for them.",
     "noPolicy": "{name} has no time-off policy assigned, so there is nothing to request against."
   },
   "userCalendar": {
     "day": "{weekday}, {date}",
-    "dayWithEvents": "{day}: {events}",
-    "legend": {
-      "counts": "{holidays, plural, one {# holiday} other {# holidays}} · {entries, plural, one {# time-off entry} other {# time-off entries}}"
-    }
-  },
-  "units": {
-    "hoursShort": "h",
-    "daysShort": "d"
+    "dayWithEvents": "{day}: {events}"
   },
   "adjustment": {
     "failed": "Failed to adjust the balance."
@@ -114,7 +107,7 @@
     "pickPolicy": "Pick a policy",
     "from": "{own, select, yes {You get them from} other {{name} gets them from}}",
     "noHireDate": "This policy renews on the hire anniversary and this person has no start date, so the balance would never renew. Set a start date first — the assignment will be refused until then.",
-    "noApprover": "This policy's approval chain has nobody to sign for this person — it asks for a manager, and none is set. The assignment will work; their requests will be refused until somebody can approve them.",
+    "noApprover": "This policy’s approval chain has nobody to sign for this person — it asks for a manager, and none is set. The assignment will work; their requests will be refused until somebody can approve them.",
     "failed": "We couldn’t assign {policy}. Try again",
     "done": "{count, plural, one {Policy assigned} other {# policies assigned}}",
     "submit": "{count, plural, =0 {Assign policies} one {Assign policy} other {Assign # policies}}",

@@ -88,7 +88,6 @@
     "failedInRun": "Failed in this run",
     "notStartedYet": "Not started yet",
     "notConnected": "Not connected yet",
-    "changedByAi": "Changed by AI · {what}",
     "cardLabel": "Step {number}: {kind}, {title}",
     "whenLabel": "When: {title}",
     "moved": "{title} is now step {number}.",
@@ -141,7 +140,6 @@
   },
   "settings": {
     "step": "Step {number}",
-    "stepWithType": "Step {number} · {type}",
     "trigger": "What starts it",
     "close": "Close step settings",
     "menu": "Step actions",
@@ -278,11 +276,9 @@
     "back": "Back to Agents & flows"
   },
   "ai": {
-    "title": "noddo AI",
     "intro": "Describe a change, noddo drafts it.",
     "notConnected": "noddo AI isn’t connected yet. Start from a template or from scratch — your text is kept.",
     "draftedLabel": "Drafted by AI — review before turning on",
-    "changed": "{count, plural, one {Changed # step} other {Changed # steps}}",
     "error": "We couldn’t make this change. Your flow is safe and nothing changed.",
     "composerLabel": "Ask noddo AI for a change",
     "composerPlaceholder": "Ask for a change",

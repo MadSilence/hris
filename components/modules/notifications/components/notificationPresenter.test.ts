@@ -51,7 +51,7 @@ describe("presentNotification", () => {
       expect(view.href).toBe("/organization/people/u1/time-off");
     });
 
-    it("carries the decliner's comment on a line of its own, and opens the request", () => {
+    it("carries the decliner’s comment on a line of its own, and opens the request", () => {
       const view = presentNotification(
         notification({
           type: "TIMEOFF_REQUEST_REJECTED",
@@ -83,7 +83,7 @@ describe("presentNotification", () => {
     });
   });
 
-  describe("a review's subject, in their own pronouns", () => {
+  describe("a review’s subject, in their own pronouns", () => {
     it("says her, his, or their when not said", () => {
       const line = (subjectPronouns?: string) =>
         presentNotification(notification({
@@ -125,12 +125,12 @@ describe("presentNotification", () => {
   });
 
   describe("LIFECYCLE_TASKS_ASSIGNED", () => {
-    it("counts the recipient's tasks and links to the task list", () => {
+    it("counts the recipient’s tasks and links to the task list", () => {
       const view = presentNotification(
         notification({ type: "LIFECYCLE_TASKS_ASSIGNED", params: { targetName: "Bo", processType: "ONBOARDING", taskCount: 3 } }),
       );
 
-      expect(view.message).toBe("Bo's onboarding started, and 3 tasks are yours.");
+      expect(view.message).toBe("Bo’s onboarding started, and 3 tasks are yours.");
       expect(view.href).toBe("/tasks");
     });
   });
@@ -143,12 +143,12 @@ describe("presentNotification", () => {
 
       expect(view.title).toBe("Account locked");
       expect(view.message).toBe(
-        "Ada Lovelace's account was locked after too many failed login attempts. Send them a password reset to unlock it.",
+        "Ada Lovelace’s account was locked after too many failed login attempts. Send them a password reset to unlock it.",
       );
       expect(view.href).toBe("/organization/people/u42/personal");
     });
 
-    it("follows the person's pronouns", () => {
+    it("follows the person’s pronouns", () => {
       const view = presentNotification(
         notification({ type: "ACCOUNT_LOCKED", params: { userId: "u42", name: "Ada Lovelace", pronouns: "SHE" } }),
       );
@@ -160,7 +160,7 @@ describe("presentNotification", () => {
       const view = presentNotification(notification({ type: "ACCOUNT_LOCKED", params: {} }));
 
       expect(view.href).toBeNull();
-      expect(view.message).toMatch(/^Somebody's account was locked/);
+      expect(view.message).toMatch(/^Somebody’s account was locked/);
     });
   });
 });
@@ -180,7 +180,7 @@ it("leads from requests over a changed limit to those requests alone", () => {
 });
 
 describe("an approval request leads to the request itself", () => {
-  it("opens the request in full over Home, where the decision's context sits beside Approve and Decline", () => {
+  it("opens the request in full over Home, where the decision’s context sits beside Approve and Decline", () => {
     const p = presentNotification(notification({
       type: "TIMEOFF_APPROVAL_REQUESTED",
       targetType: "TIME_OFF_REQUEST",
@@ -190,14 +190,14 @@ describe("an approval request leads to the request itself", () => {
     expect(p.href).toBe("/dashboard?leaveRequest=req-1");
   });
 
-  it("falls back to the person's time off when the notification carries no request", () => {
+  it("falls back to the person’s time off when the notification carries no request", () => {
     const p = presentNotification(notification({ type: "TIMEOFF_APPROVAL_REQUESTED", params: { requesterId: "u-1" } }));
     expect(p.href).toBe("/organization/people/u-1/time-off");
   });
 });
 
 describe("approvals for somebody else", () => {
-  it("a delegate's copy of an approval request says whom it is for", () => {
+  it("a delegate’s copy of an approval request says whom it is for", () => {
     const view = presentNotification(
       notification({
         type: "TIMEOFF_APPROVAL_REQUESTED",
@@ -207,7 +207,7 @@ describe("approvals for somebody else", () => {
     expect(view.message).toMatch(/· for Anna Approver$/);
   });
 
-  it("a delegate's copy of a cancellation request says whom it is for", () => {
+  it("a delegate’s copy of a cancellation request says whom it is for", () => {
     const view = presentNotification(
       notification({
         type: "TIMEOFF_CANCELLATION_REQUESTED",
@@ -217,7 +217,7 @@ describe("approvals for somebody else", () => {
     expect(view.message).toMatch(/asks to cancel approved time off · .+ · for Anna Approver\./);
   });
 
-  it("the approver's own copy says nothing of the kind", () => {
+  it("the approver’s own copy says nothing of the kind", () => {
     const view = presentNotification(
       notification({ type: "TIMEOFF_APPROVAL_REQUESTED", params: { requesterName: "Bob Builder", amount: "2" } }),
     );
@@ -249,7 +249,7 @@ describe("approvals for somebody else", () => {
   });
 
   describe("automations", () => {
-    it("shows a rule's own message under the rule's name, linked to the person", () => {
+    it("shows a rule’s own message under the rule’s name, linked to the person", () => {
       const view = presentNotification(
         notification({ type: "AUTOMATION_MESSAGE", params: { ruleName: "Welcome", text: "Anna starts on Monday.", personId: "p1" } }),
       );
@@ -275,7 +275,7 @@ describe("approvals for somebody else", () => {
       );
 
       expect(view.title).toBe("Flow failed");
-      expect(view.message).toBe("Welcome couldn't finish for Anna.");
+      expect(view.message).toBe("Welcome couldn’t finish for Anna.");
       expect(view.href).toBe("/automations/r1?run=run-7");
     });
 
@@ -289,10 +289,10 @@ describe("approvals for somebody else", () => {
 
     it.each([
       ["OWNER_LEFT", "Berlin calendar is paused: its owner left the company."],
-      ["OWNER_BLOCKED", "Berlin calendar is paused: its owner's account is blocked."],
-      ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can't manage agents and flows any more."],
-      ["TARGET_GONE", "Berlin calendar is paused: it points to something that's gone."],
-      ["SOMETHING_NEW", "Berlin calendar is paused: it can't run."],
+      ["OWNER_BLOCKED", "Berlin calendar is paused: its owner’s account is blocked."],
+      ["OWNER_LACKS_RIGHT", "Berlin calendar is paused: its owner can’t manage agents and flows any more."],
+      ["TARGET_GONE", "Berlin calendar is paused: it points to something that’s gone."],
+      ["SOMETHING_NEW", "Berlin calendar is paused: it can’t run."],
     ])("says why an automation is paused (%s)", (reason, sentence) => {
       const view = presentNotification(
         notification({ type: "AUTOMATION_RULE_PAUSED", params: { automationRuleId: "r1", ruleName: "Berlin calendar", reason, detail: "calendar 42 archived" } }),
@@ -309,7 +309,7 @@ describe("approvals for somebody else", () => {
       );
 
       expect(view.title).toBe("Flow stopped waiting");
-      expect(view.message).toBe("Laptop return stopped waiting for Anna: the task wasn't done in 5 days.");
+      expect(view.message).toBe("Laptop return stopped waiting for Anna: the task wasn’t done in 5 days.");
       expect(view.href).toBe("/automations/r1");
     });
 
@@ -318,7 +318,7 @@ describe("approvals for somebody else", () => {
         notification({ type: "AUTOMATION_WAIT_TIMED_OUT", params: { automationRuleId: "r1", ruleName: "Laptop return", personName: "Anna", until: "FIELD_FILLED" } }),
       );
 
-      expect(view.message).toBe("Laptop return stopped waiting for Anna: the field wasn't filled in on time.");
+      expect(view.message).toBe("Laptop return stopped waiting for Anna: the field wasn’t filled in on time.");
     });
 
     it("reminds the approver of an approval still waiting", () => {
@@ -333,7 +333,7 @@ describe("approvals for somebody else", () => {
   });
 
   describe("an answer held with Undo that could not be applied", () => {
-    it("names what was not applied, gives the refusal's own words, and opens the request", () => {
+    it("names what was not applied, gives the refusal’s own words, and opens the request", () => {
       const view = presentNotification(
         notification({
           type: "HELD_ACTION_FAILED",
@@ -343,7 +343,7 @@ describe("approvals for somebody else", () => {
         }),
       );
 
-      expect(view.title).toBe("Your approval of Anna Berg's leave wasn't applied");
+      expect(view.title).toBe("Your approval of Anna Berg’s leave wasn’t applied");
       expect(view.message).toBe("Somebody else changed this while you were working on it. Open it again to see their changes.");
       expect(view.href).toBe(requestOnHome("r1"));
     });
@@ -357,30 +357,30 @@ describe("approvals for somebody else", () => {
     });
 
     it.each([
-      ["TASK_COMPLETE", "Send the laptop wasn't marked done", "/tasks"],
-      ["AUTOMATION_APPROVAL_APPROVE", "Your approval of Send the laptop wasn't applied", "/tasks"],
-      ["HUB_PAGE_UNPUBLISH", "Send the laptop wasn't unpublished", "/hub/manage/pages"],
-      ["HUB_REMIND", "The reminder about Send the laptop wasn't sent", "/hub/manage/pages/x1/agreed"],
-      ["USER_MANAGER_CHANGE", "Send the laptop's new manager wasn't set", "/organization/chart?person=x1"],
-      ["ATTENDANCE_REMIND", "The reminder to Send the laptop to log hours wasn't sent", "/attendance"],
-      ["TIME_OFF_POLICY_ARCHIVE", "Send the laptop wasn't archived", "/settings/time/leave-type"],
-      ["PEOPLE_VIEW_DELETE", "The People view Send the laptop wasn't deleted", "/organization/people"],
-      ["CALENDAR_VIEW_DELETE", "The calendar view Send the laptop wasn't deleted", "/calendar"],
-      ["ATTENDANCE_VIEW_DELETE", "The attendance view Send the laptop wasn't deleted", "/attendance"],
+      ["TASK_COMPLETE", "Send the laptop wasn’t marked done", "/tasks"],
+      ["AUTOMATION_APPROVAL_APPROVE", "Your approval of Send the laptop wasn’t applied", "/tasks"],
+      ["HUB_PAGE_UNPUBLISH", "Send the laptop wasn’t unpublished", "/hub/manage/pages"],
+      ["HUB_REMIND", "The reminder about Send the laptop wasn’t sent", "/hub/manage/pages/x1/agreed"],
+      ["USER_MANAGER_CHANGE", "Send the laptop’s new manager wasn’t set", "/organization/chart?person=x1"],
+      ["ATTENDANCE_REMIND", "The reminder to Send the laptop to log hours wasn’t sent", "/attendance"],
+      ["TIME_OFF_POLICY_ARCHIVE", "Send the laptop wasn’t archived", "/settings/time/leave-type"],
+      ["PEOPLE_VIEW_DELETE", "The People view Send the laptop wasn’t deleted", "/organization/people"],
+      ["CALENDAR_VIEW_DELETE", "The calendar view Send the laptop wasn’t deleted", "/calendar"],
+      ["ATTENDANCE_VIEW_DELETE", "The attendance view Send the laptop wasn’t deleted", "/attendance"],
     ])("%s", (kind, title, href) => {
       const view = presentNotification(
         notification({ type: "HELD_ACTION_FAILED", params: { kind, targetId: "x1", targetName: "Send the laptop", failureCode: "nope" } }),
       );
 
       expect(view.title).toBe(title);
-      // A code the catalogue does not know: no developer's sentence, no generic "try again".
+      // A code the catalogue does not know: no developer’s sentence, no generic "try again".
       expect(view.message).toBe("It could not be applied.");
       expect(view.href).toBe(href);
     });
 
-    it("reads as the reader's answer when it does not know what or whom", () => {
+    it("reads as the reader’s answer when it does not know what or whom", () => {
       const view = presentNotification(notification({ type: "HELD_ACTION_FAILED", params: { kind: "SOMETHING_NEW" } }));
-      expect(view.title).toBe("Your answer wasn't applied");
+      expect(view.title).toBe("Your answer wasn’t applied");
       expect(view.href).toBeNull();
     });
   });
@@ -422,8 +422,8 @@ describe("approvals for somebody else", () => {
   });
 });
 
-describe("a date inside a notification's sentence", () => {
-  // The short style with its weekday, the company's order — never the numeric table format ("30.11.2026").
+describe("a date inside a notification’s sentence", () => {
+  // The short style with its weekday, the company’s order — never the numeric table format ("30.11.2026").
   beforeEach(() => {
     jest.useFakeTimers().setSystemTime(new Date("2026-11-19T09:00:00"));
   });
@@ -452,7 +452,7 @@ describe("a date inside a notification's sentence", () => {
     expect(view.message).toBe("Anna Smith joined your team on Wed, 25 Nov.");
   });
 
-  it("writes a span of leave with each end's weekday", () => {
+  it("writes a span of leave with each end’s weekday", () => {
     const view = presentNotification(
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: { policyName: "Annual Leave", startDate: "2026-11-25", endDate: "2026-11-27" } }),
     );
@@ -460,7 +460,7 @@ describe("a date inside a notification's sentence", () => {
   });
 });
 
-describe("a leave's dates with its halves", () => {
+describe("a leave’s dates with its halves", () => {
   it("names the half the event carries — and writes the range as before when it carries none", () => {
     const firstHalf = presentNotification(
       notification({

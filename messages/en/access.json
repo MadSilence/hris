@@ -1,192 +1,139 @@
 {
-  "resourceGroups": {
-    "settings": "Settings",
-    "people": "People",
-    "organization": "Organization",
-    "jobs": "Jobs",
-    "roles": "Roles",
-    "notifications": "Notifications"
-  },
   "resources": {
     "settingsGeneral": {
-      "label": "General settings",
-      "description": "Company profile, appearance and general configuration."
+      "label": "General settings"
     },
     "settingsImpersonation": {
-      "label": "Impersonation",
-      "description": "Impersonate other users for support purposes."
+      "label": "Impersonation"
     },
     "settingsIdentity": {
-      "label": "Login and SSO",
-      "description": "Set how people log in: two-step login, how long a login lasts, single sign-on and provisioning."
+      "label": "Login and SSO"
     },
     "settingsAuditLog": {
-      "label": "Logs",
-      "description": "Read the company's journal: who did what, who logged in, who was refused. View only — the page writes nothing."
+      "label": "Logs"
     },
     "settingsBilling": {
-      "label": "Billing",
-      "description": "The company's plan: take it live from the demo or the trial, and later pay for it. Manage only."
+      "label": "Billing"
     },
     "settingsAutomations": {
-      "label": "Agents & flows",
-      "description": "Read flows and their run log (View); create, publish and turn them on or off (Manage). A flow can only do what its author may do by hand."
+      "label": "Agents & flows"
     },
     "settingsIntegrations": {
-      "label": "Integrations",
-      "description": "The company's switches for the assistant, outside AI clients and webhooks; webhook endpoints and their log; connections to other services. Manage only."
+      "label": "Integrations"
     },
     "assistantMcp": {
-      "label": "Outside AI clients",
-      "description": "Connect an AI client such as Claude or ChatGPT to one's own account. It reads what the person can see and proposes changes they apply themselves; it never writes."
+      "label": "Outside AI clients"
     },
     "assistantChat": {
-      "label": "Assistant",
-      "description": "Ask noddo in the app. It reads only what the person can see and proposes changes they apply themselves. Works once the company's assistant switch is on."
+      "label": "Assistant"
     },
     "peopleProfile": {
-      "label": "Profiles",
-      "description": "Employee profiles and personal information. Block covers blocking, unblocking and sending a password reset."
+      "label": "Profiles"
     },
     "peopleAttributes": {
-      "label": "Attributes",
-      "description": "Custom attribute groups and attributes configuration."
+      "label": "Attributes"
     },
     "peopleDocuments": {
-      "label": "Documents",
-      "description": "Employee documents and folders."
+      "label": "Documents"
     },
     "peopleDocumentCategories": {
-      "label": "Document categories",
-      "description": "Document category configuration."
+      "label": "Document categories"
     },
     "peopleDocumentTemplates": {
-      "label": "Document templates",
-      "description": "Templates for generated documents and who signs them."
+      "label": "Document templates"
     },
     "peopleTimeOff": {
-      "label": "Time off",
-      "description": "Time off requests and balances."
+      "label": "Time off"
     },
     "peopleTimeOffPolicies": {
-      "label": "Time off policies",
-      "description": "Time off policy configuration."
+      "label": "Time off policies"
     },
     "peopleCalendar": {
-      "label": "Company calendar",
-      "description": "The company calendar board: who is away, and public holidays. Balances and reasons stay with Time off."
+      "label": "Company calendar"
     },
     "peopleLifecycleTemplates": {
-      "label": "Onboarding & offboarding templates",
-      "description": "The task lists onboarding and offboarding are started from."
+      "label": "Onboarding & offboarding templates"
     },
     "peopleLifecycleProcesses": {
-      "label": "Onboarding & offboarding",
-      "description": "Running processes: start, follow, close and delete them."
+      "label": "Onboarding & offboarding"
     },
     "reviewsForm": {
-      "label": "Review forms",
-      "description": "The questionnaires review cycles ask reviewers to fill in. Edit writes them; Manage archives and deletes."
+      "label": "Review forms"
     },
     "reviewsCycle": {
-      "label": "Review cycles",
-      "description": "Running review cycles. View sees them and who has written what, never what was written; Manage creates, launches and runs them."
+      "label": "Review cycles"
     },
     "reviewsResult": {
-      "label": "Review results",
-      "description": "Reading what reviewers wrote about a person, and their rating. The scope decides whose."
+      "label": "Review results"
     },
     "formsForm": {
-      "label": "Forms",
-      "description": "Surveys and questionnaires sent to people. View sees the forms and what was sent; Edit builds, sends, reminds and closes them; Manage deletes a form."
+      "label": "Forms"
     },
     "peopleForms": {
-      "label": "Forms on a profile",
-      "description": "A person’s Forms tab: the forms they were sent and what they answered. The scope decides whose. Everyone reads their own; anonymous answers never show."
+      "label": "Forms on a profile"
     },
     "peopleAttendance": {
-      "label": "Attendance",
-      "description": "Timesheets. View reads them; Edit records your own days; Manage opens the overview and exports it."
+      "label": "Attendance"
     },
     "peopleAttendanceForOthers": {
-      "label": "Log time for others",
-      "description": "Logging, correcting and removing somebody else's time — a forgotten day, say. The entry shows who logged it. The scope decides whose."
+      "label": "Log time for others"
     },
     "peopleNotes": {
-      "label": "Notes",
-      "description": "Notes about a person on their profile. View reads every note about the people in scope; Edit writes, pins and makes tasks. Only a note's author changes or deletes it."
+      "label": "Notes"
     },
     "peopleSalary": {
-      "label": "Salary",
-      "description": "A person's pay: their salary and its history, the changes ahead with their reasons and notes, bonuses and allowances, pay periods. View reads them for the people in scope; Edit changes them. Everybody sees their own salary without it, and nobody changes their own."
+      "label": "Salary"
     },
     "reportsReport": {
-      "label": "Reports",
-      "description": "The reports tool. View opens reports shared with you; Edit creates, shares and exports them; Manage publishes snapshots outside the company. What a report shows still follows access to people and their data."
+      "label": "Reports"
     },
     "hubNews": {
-      "label": "Company news",
-      "description": "Edit: writes and publishes posts, pins and deletes their own. Manage: anyone’s posts and the feed’s settings."
+      "label": "Company news"
     },
     "hubHandbook": {
-      "label": "Handbook",
-      "description": "Edit: writes pages and sections, deletes their own. Manage: anyone’s pages and the handbook’s settings."
+      "label": "Handbook"
     },
     "orgDepartment": {
-      "label": "Departments",
-      "description": "Department structure and membership."
+      "label": "Departments"
     },
     "orgTeam": {
-      "label": "Teams",
-      "description": "Team structure and membership."
+      "label": "Teams"
     },
     "orgOffice": {
-      "label": "Offices",
-      "description": "Office locations."
+      "label": "Offices"
     },
     "orgLegalEntity": {
-      "label": "Legal entities",
-      "description": "Registered legal entities."
+      "label": "Legal entities"
     },
     "orgPublicHolidayCalendar": {
-      "label": "Public holiday calendars",
-      "description": "Public holiday calendars."
+      "label": "Public holiday calendars"
     },
     "jobsFamily": {
-      "label": "Job families",
-      "description": "Job family catalog."
+      "label": "Job families"
     },
     "jobsLevel": {
-      "label": "Job levels",
-      "description": "Job level catalog."
+      "label": "Job levels"
     },
     "jobsTitle": {
-      "label": "Job titles",
-      "description": "Job title catalog."
+      "label": "Job titles"
     },
     "rolesRole": {
-      "label": "Roles",
-      "description": "Roles and their permissions."
+      "label": "Roles"
     },
     "notificationApprovals": {
-      "label": "Approvals",
-      "description": "May mute approval notifications for themselves. Off by default: a muted approver stalls other people's requests."
+      "label": "Approvals"
     },
     "notificationOrgChanges": {
-      "label": "Org changes",
-      "description": "May mute notifications about departments, teams and reporting changes."
+      "label": "Org changes"
     },
     "notificationPolicies": {
-      "label": "Policies",
-      "description": "May mute notifications about policy changes."
+      "label": "Policies"
     },
     "notificationDocuments": {
-      "label": "Documents",
-      "description": "May mute notifications about documents added to their own file."
+      "label": "Documents"
     },
     "notificationCompanyNews": {
-      "label": "Company news",
-      "description": "May mute the company hub’s news: posts sent to them and who missed a page’s deadline."
+      "label": "Company news"
     }
   },
   "audience": {
@@ -279,7 +226,6 @@
       "unseenField": "A field you can’t see",
       "goneField": "A deleted field, or one you can’t see",
       "unseenKept": "It stays as it is. You can only remove it.",
-      "searchFields": "Search fields",
       "noFields": "No fields you can filter on",
       "selectValues": "Select values",
       "noOptions": "No options",

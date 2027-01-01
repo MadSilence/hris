@@ -36,7 +36,7 @@ describe("ErrorState", () => {
     render(<ErrorState error={new NotFoundError("no process", { status: 404, code: "E00404" })}
       title="We couldn’t load this process" message="Nothing is lost. Try again in a moment." onRetry={jest.fn()} />);
 
-    expect(screen.getByText("We can't find this")).toBeInTheDocument();
+    expect(screen.getByText("We can’t find this")).toBeInTheDocument();
     expect(screen.queryByText("We couldn’t load this process")).not.toBeInTheDocument();
     expect(screen.queryByText("Nothing is lost. Try again in a moment.")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Try again/ })).not.toBeInTheDocument();
@@ -48,8 +48,8 @@ describe("ErrorState", () => {
     render(<ErrorState error={new NotEntitledError("no SALARY", { status: 402, code: "BIL00001" })}
       title="We couldn’t load salaries" message="Nothing is lost. Try again in a moment." onRetry={jest.fn()} />);
 
-    expect(screen.queryByText("Not in your company's plan")).not.toBeInTheDocument();
-    expect(screen.getByText("Your company's plan does not include this. The account owner can change the plan.")).toBeInTheDocument();
+    expect(screen.queryByText("Not in your company’s plan")).not.toBeInTheDocument();
+    expect(screen.getByText("Your company’s plan does not include this. The account owner can change the plan.")).toBeInTheDocument();
     expect(screen.queryByText("Nothing is lost. Try again in a moment.")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Try again/ })).not.toBeInTheDocument();
   });

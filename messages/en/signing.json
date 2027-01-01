@@ -34,12 +34,10 @@
   },
   "code": {
     "title": "Check your email",
-    "body": "We sent a 6-digit code to {email}. It works for 10 minutes.",
     "bodyNoEmail": "We sent a 6-digit code to your email. It works for 10 minutes.",
     "label": "Code",
     "digit": "Digit {n}",
     "resend": "Send a new code",
-    "sent": "A new code is on its way.",
     "sentTo": "We sent a 6-digit code to <b>{email}</b>. It works for 10 minutes.",
     "wrong": "That code doesn’t match. Check your email or get a new code."
   },
@@ -82,8 +80,6 @@
     "placeholder": "What’s wrong with it?",
     "needComment": "Say why you decline.",
     "submit": "Decline",
-    "cancel": "Cancel",
-    "done": "You declined. {name} has been told.",
     "declinedTitle": "You declined to sign",
     "yourComment": "Your comment",
     "quoted": "“{comment}”"
@@ -97,8 +93,7 @@
     "deadLink": "This link doesn’t work",
     "deadLinkBody": "It may be out of date or already used. Open the newest email from {company}, or ask them for a new link.",
     "onlyThePerson": "Only {name} can sign this",
-    "onlyThePersonBody": "You are logged in as them. You can read the document, not sign or decline it.",
-    "impersonating": "A signature is the person’s own act. Log in as yourself to sign."
+    "onlyThePersonBody": "You are logged in as them. You can read the document, not sign or decline it."
   },
   "copy": {
     "title": "Everyone has signed",
@@ -159,9 +154,6 @@
     "title": "Signing",
     "sentBy": "Sent by {name} on {date}",
     "toSign": "To sign",
-    "waiting": "Waiting",
-    "signedAt": "Signed {date}",
-    "declined": "Declined",
     "due": "Due {date}",
     "daysLeft": "{count, plural, one {# day left} other {# days left}}",
     "overdue": "Overdue",
@@ -173,10 +165,6 @@
     "history": "Signing history",
     "endSigned": "Signed by everyone",
     "openSigned": "Open the signed copy",
-    "endDeclined": "{name} declined",
-    "endExpired": "Expired",
-    "endExpiredBody": "Closed {date} · The due date passed",
-    "endCancelled": "Canceled by {name}",
     "pill": "Signing · {done} of {total}",
     "pillExpired": "Expired",
     "pillDeclined": "Declined",
@@ -210,13 +198,6 @@
   "history": {
     "title": "Signing history",
     "empty": "Nothing yet.",
-    "SENT": "Sent by {who}",
-    "SENT_AGAIN": "Sent again by {who}",
-    "SIGNED": "Signed by {who}",
-    "DECLINED": "Declined by {who}",
-    "CANCELLED": "Canceled by {who}",
-    "EXPIRED": "Expired — the due date passed",
-    "COMPLETED": "Signed by everyone",
     "guest": "guest",
     "back": "Back to signing",
     "line": {
@@ -232,8 +213,7 @@
   },
   "menu": {
     "send": "Send for signature",
-    "open": "Signing",
-    "final": "A signed document can’t be changed."
+    "open": "Signing"
   },
   "section": {
     "title": "Documents",
@@ -320,12 +300,8 @@
     "noDue": "No due date",
     "note": "Note",
     "noteDefault": "Please upload the new one.",
-    "hint": "{name} gets a task and a notification. The task closes by itself when the file is uploaded.",
     "send": "Send request",
     "cancel": "Cancel",
-    "sent": "Request sent.",
-    "undo": "Undo",
-    "withdrawn": "Request withdrawn.",
     "needWhat": "Pick a document or say what you need.",
     "needWho": "Pick who should upload it.",
     "box": {
@@ -335,8 +311,6 @@
       "upload": "Upload"
     },
     "upload": {
-      "title": "Upload {what}",
-      "file": "File",
       "validUntil": "Valid until",
       "submit": "Upload",
       "needFile": "Choose a file.",
@@ -357,7 +331,6 @@
     "removeDate": "Remove date",
     "save": "Save",
     "cancel": "Cancel",
-    "reminderHint": "{name} and whoever manages their documents get a reminder before it expires.",
     "saved": "Expiry date saved",
     "title": "Expiry date",
     "reminderHintDays": "{name} and whoever manages their documents get a reminder {days, plural, one {# day} other {# days}} before."

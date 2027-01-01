@@ -38,9 +38,7 @@
       "solutions": "Solutions",
       "pricing": "Pricing",
       "about": "About",
-      "home": "noddo home",
-      "signIn": "Log in",
-      "startTrial": "Start free trial"
+      "home": "noddo home"
     },
     "footer": {
       "rights": "© {year} noddo. All rights reserved.",

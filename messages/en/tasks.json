@@ -93,7 +93,6 @@
   "window": {
     "saveAndMarkDone": "Save and mark done",
     "markDone": "Mark done",
-    "doesThis": "<b>{name}</b> does this",
     "opensAfter": "Opens after <link>{task}</link> is done.",
     "failed": "We couldn’t mark it done. Nothing is lost — try again.",
     "sign": "Open to sign",

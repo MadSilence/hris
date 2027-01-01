@@ -60,9 +60,6 @@
     "APerson": "A person",
     "aDocument": "a document",
     "ATask": "A task",
-    "aTask": "a task",
-    "aLeavePolicy": "a leave policy",
-    "ALeavePolicy": "A leave policy",
     "automation": "Flow",
     "anAutomation": "A flow",
     "automationMessage": "A flow sent you a message.",
@@ -90,7 +87,7 @@
     },
     "requestCancelled": {
       "title": "Time off canceled",
-      "message": "{requester}'s time off {dates} is canceled."
+      "message": "{requester}’s time off {dates} is canceled."
     },
     "requestApproved": {
       "title": "Time off approved",
@@ -203,22 +200,22 @@
     },
     "taskDue": {
       "title": "A task is due",
-      "message": "{ofProcess, select, yes {\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}}} other {\"{task}\"}} is due today."
+      "message": "{ofProcess, select, yes {\"{task}\" in {target}’s {kind, select, offboarding {offboarding} other {onboarding}}} other {\"{task}\"}} is due today."
     },
     "taskOverdue": {
       "title": "A task is overdue",
-      "message": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} was due {hasDue, select, yes {{due}} other {three days ago}}.{hasAssignee, select, yes { {assignee} has not done it yet.} other {}}"
+      "message": "\"{task}\" in {target}’s {kind, select, offboarding {offboarding} other {onboarding}} was due {hasDue, select, yes {{due}} other {three days ago}}.{hasAssignee, select, yes { {assignee} has not done it yet.} other {}}"
     },
     "tasksAssigned": {
       "oneTitle": "A task for you",
       "title": "{count, plural, one {A task for you} other {Tasks for you}}",
-      "assigned": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is yours now.{hasDue, select, yes { It is due {due}.} other {}}",
-      "opened": "\"{task}\" in {target}'s {kind, select, offboarding {offboarding} other {onboarding}} is ready: what it waited for is done.{hasDue, select, yes { It is due {due}.} other {}}",
-      "started": "{target}'s {kind, select, offboarding {offboarding} other {onboarding}} started, and {count, plural, one {1 task is} other {# tasks are}} yours.{hasDue, select, yes { {count, plural, one {It is due {due}.} other {The first is due {due}.}}} other {}}"
+      "assigned": "\"{task}\" in {target}’s {kind, select, offboarding {offboarding} other {onboarding}} is yours now.{hasDue, select, yes { It is due {due}.} other {}}",
+      "opened": "\"{task}\" in {target}’s {kind, select, offboarding {offboarding} other {onboarding}} is ready: what it waited for is done.{hasDue, select, yes { It is due {due}.} other {}}",
+      "started": "{target}’s {kind, select, offboarding {offboarding} other {onboarding}} started, and {count, plural, one {1 task is} other {# tasks are}} yours.{hasDue, select, yes { {count, plural, one {It is due {due}.} other {The first is due {due}.}}} other {}}"
     },
     "stepFailed": {
       "title": "A {kind, select, offboarding {offboarding} other {onboarding}} step failed",
-      "message": "{target}'s {kind, select, offboarding {offboarding} other {onboarding}} stopped: a scheduled step could not be done, and what came after it was not started."
+      "message": "{target}’s {kind, select, offboarding {offboarding} other {onboarding}} stopped: a scheduled step could not be done, and what came after it was not started."
     },
     "automationTask": {
       "title": "A task for you",
@@ -226,22 +223,22 @@
     },
     "automationRunFailed": {
       "title": "Flow failed",
-      "message": "{rule} couldn't finish for {person}."
+      "message": "{rule} couldn’t finish for {person}."
     },
     "automationPaused": {
       "title": "Flow paused",
-      "message": "{rule} is paused: {reason, select, OWNER_LEFT {its owner left the company} OWNER_BLOCKED {its owner's account is blocked} OWNER_LACKS_RIGHT {its owner can't manage agents and flows any more} TARGET_GONE {it points to something that's gone} other {it can't run}}."
+      "message": "{rule} is paused: {reason, select, OWNER_LEFT {its owner left the company} OWNER_BLOCKED {its owner’s account is blocked} OWNER_LACKS_RIGHT {its owner can’t manage agents and flows any more} TARGET_GONE {it points to something that’s gone} other {it can’t run}}."
     },
     "automationWaitTimedOut": {
       "title": "Flow stopped waiting",
-      "message": "{rule} stopped waiting for {person}: {what, select, TASK_DONE {the task wasn't done} FIELD_FILLED {the field wasn't filled in} other {what it waited for didn't happen}}{hasDays, select, yes { in {days, plural, one {# day} other {# days}}} other { on time}}."
+      "message": "{rule} stopped waiting for {person}: {what, select, TASK_DONE {the task wasn’t done} FIELD_FILLED {the field wasn’t filled in} other {what it waited for didn’t happen}}{hasDays, select, yes { in {days, plural, one {# day} other {# days}}} other { on time}}."
     },
     "automationApprovalReminder": {
       "title": "An approval is waiting for you",
       "message": "{task}{hasPerson, select, yes { for {person}} other {}} still waits for your answer."
     },
     "heldActionFailed": {
-      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}'s leave wasn't applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}'s cancellation wasn't applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn't applied} TASK_COMPLETE {{target} wasn't marked done} TASK_CANCEL {{target} wasn't canceled} HUB_PAGE_UNPUBLISH {{target} wasn't unpublished} HUB_PAGE_PUBLISH {{target} wasn't published} HUB_REMIND {The reminder about {target} wasn't sent} USER_MANAGER_CHANGE {{target}'s new manager wasn't set} ATTENDANCE_ENTRY_DELETE {The time on {target}'s day wasn't deleted} ATTENDANCE_DAYS_REPLACE {{target}'s hours weren't replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn't sent} FORM_SEND {{target} wasn't sent} FORM_REMIND {The reminder about {target} wasn't sent} TIME_OFF_POLICY_ARCHIVE {{target} wasn't archived} FORM_ARCHIVE {{target} wasn't archived} PROCESS_TEMPLATE_ARCHIVE {{target} wasn't archived} REVIEW_FORM_ARCHIVE {{target} wasn't archived} AUTOMATION_ARCHIVE {{target} wasn't archived} DOCUMENT_TEMPLATE_ARCHIVE {{target} wasn't archived} PEOPLE_VIEW_DELETE {The People view {target} wasn't deleted} CALENDAR_VIEW_DELETE {The calendar view {target} wasn't deleted} ATTENDANCE_VIEW_DELETE {The attendance view {target} wasn't deleted} HOLIDAY_CALENDAR_REMOVE {The holiday calendar {target} wasn't removed} HOLIDAY_CALENDAR_PICK {{target}'s holiday calendar wasn't changed} HUB_POST_PUBLISH {{target} wasn't published} HUB_POST_UNPUBLISH {{target} wasn't unpublished} DOCUMENT_REQUEST {The document request to {target} wasn't sent} PROFILE_DETAILS_REQUEST {The request for details to {target} wasn't sent} PROFILE_CHANGE_APPROVE {Your approval of {target}'s profile change wasn't applied} REPORT_UNSHARE {{target} is still shared} AUTOMATION_TURN_ON {{target} wasn't turned on} AUTOMATION_TURN_OFF {{target} wasn't turned off} SIGNING_REMIND {The reminder to sign {target} wasn't sent} TIME_OFF_APPROVE_ANYWAY {Your approval of {target}'s leave wasn't applied} TIME_OFF_REQUEST_CANCEL {Your time off request wasn't canceled} OFFICE_UNARCHIVE {{target} wasn't unarchived} LEGAL_ENTITY_UNARCHIVE {{target} wasn't unarchived} DEPARTMENT_UNARCHIVE {{target} wasn't unarchived} TEAM_UNARCHIVE {{target} wasn't unarchived} JOB_ROLE_UNARCHIVE {{target} wasn't unarchived} JOB_FAMILY_UNARCHIVE {{target} wasn't unarchived} ROLE_UNARCHIVE {{target} wasn't unarchived} FORM_UNARCHIVE {{target} wasn't unarchived} PROCESS_TEMPLATE_UNARCHIVE {{target} wasn't unarchived} AUTOMATION_UNARCHIVE {{target} wasn't unarchived} DOCUMENT_TEMPLATE_UNARCHIVE {{target} wasn't unarchived} REVIEW_FORM_UNARCHIVE {{target} wasn't unarchived} TASK_DELETE {{target} wasn't deleted} TEST_ITEMS_DELETE {Your test items weren't deleted} ROLE_TAKE {The role wasn't taken from {target}} other {Your answer wasn't applied}}",
+      "title": "{kind, select, TIME_OFF_APPROVE {Your approval of {target}’s leave wasn’t applied} TIME_OFF_CANCELLATION_CONFIRM {Your approval of {target}’s cancellation wasn’t applied} AUTOMATION_APPROVAL_APPROVE {Your approval of {target} wasn’t applied} TASK_COMPLETE {{target} wasn’t marked done} TASK_CANCEL {{target} wasn’t canceled} HUB_PAGE_UNPUBLISH {{target} wasn’t unpublished} HUB_PAGE_PUBLISH {{target} wasn’t published} HUB_REMIND {The reminder about {target} wasn’t sent} USER_MANAGER_CHANGE {{target}’s new manager wasn’t set} ATTENDANCE_ENTRY_DELETE {The time on {target}’s day wasn’t deleted} ATTENDANCE_DAYS_REPLACE {{target}’s hours weren’t replaced} ATTENDANCE_REMIND {The reminder to {target} to log hours wasn’t sent} FORM_SEND {{target} wasn’t sent} FORM_REMIND {The reminder about {target} wasn’t sent} TIME_OFF_POLICY_ARCHIVE {{target} wasn’t archived} FORM_ARCHIVE {{target} wasn’t archived} PROCESS_TEMPLATE_ARCHIVE {{target} wasn’t archived} REVIEW_FORM_ARCHIVE {{target} wasn’t archived} AUTOMATION_ARCHIVE {{target} wasn’t archived} DOCUMENT_TEMPLATE_ARCHIVE {{target} wasn’t archived} PEOPLE_VIEW_DELETE {The People view {target} wasn’t deleted} CALENDAR_VIEW_DELETE {The calendar view {target} wasn’t deleted} ATTENDANCE_VIEW_DELETE {The attendance view {target} wasn’t deleted} HOLIDAY_CALENDAR_REMOVE {The holiday calendar {target} wasn’t removed} HOLIDAY_CALENDAR_PICK {{target}’s holiday calendar wasn’t changed} HUB_POST_PUBLISH {{target} wasn’t published} HUB_POST_UNPUBLISH {{target} wasn’t unpublished} DOCUMENT_REQUEST {The document request to {target} wasn’t sent} PROFILE_DETAILS_REQUEST {The request for details to {target} wasn’t sent} PROFILE_CHANGE_APPROVE {Your approval of {target}’s profile change wasn’t applied} REPORT_UNSHARE {{target} is still shared} AUTOMATION_TURN_ON {{target} wasn’t turned on} AUTOMATION_TURN_OFF {{target} wasn’t turned off} SIGNING_REMIND {The reminder to sign {target} wasn’t sent} TIME_OFF_APPROVE_ANYWAY {Your approval of {target}’s leave wasn’t applied} TIME_OFF_REQUEST_CANCEL {Your time off request wasn’t canceled} OFFICE_UNARCHIVE {{target} wasn’t unarchived} LEGAL_ENTITY_UNARCHIVE {{target} wasn’t unarchived} DEPARTMENT_UNARCHIVE {{target} wasn’t unarchived} TEAM_UNARCHIVE {{target} wasn’t unarchived} JOB_ROLE_UNARCHIVE {{target} wasn’t unarchived} JOB_FAMILY_UNARCHIVE {{target} wasn’t unarchived} ROLE_UNARCHIVE {{target} wasn’t unarchived} FORM_UNARCHIVE {{target} wasn’t unarchived} PROCESS_TEMPLATE_UNARCHIVE {{target} wasn’t unarchived} AUTOMATION_UNARCHIVE {{target} wasn’t unarchived} DOCUMENT_TEMPLATE_UNARCHIVE {{target} wasn’t unarchived} REVIEW_FORM_UNARCHIVE {{target} wasn’t unarchived} TASK_DELETE {{target} wasn’t deleted} TEST_ITEMS_DELETE {Your test items weren’t deleted} ROLE_TAKE {The role wasn’t taken from {target}} other {Your answer wasn’t applied}}",
       "noReason": "It could not be applied."
     },
     "datedRoleFailed": {
@@ -254,12 +251,12 @@
     },
     "accountLocked": {
       "title": "Account locked",
-      "message": "{name}'s account was locked after too many failed login attempts. Send {pronoun, select, she {her} he {him} other {them}} a password reset to unlock it."
+      "message": "{name}’s account was locked after too many failed login attempts. Send {pronoun, select, she {her} he {him} other {them}} a password reset to unlock it."
     },
     "securityChanged": {
       "title": "Login security changed",
       "scimBlockRefused": "The identity provider tried to block {whom}. A System owner is never blocked that way.",
-      "mfaReset": "{who} reset {whom}'s two-step login.",
+      "mfaReset": "{who} reset {whom}’s two-step login.",
       "mfaPolicyChanged": "{who} changed how people log in.",
       "identityConnectionUpdated": "{who} changed single sign-on.",
       "scimTokenIssued": "{who} issued a provisioning token.",
@@ -416,7 +413,7 @@
     },
     "outsideClientConnected": {
       "title": "An app was connected to your account",
-      "message": "{client} can now read noddo as you and propose changes. If this wasn't you, end it in your sessions."
+      "message": "{client} can now read noddo as you and propose changes. If this wasn’t you, end it in your sessions."
     },
     "integrationFailing": {
       "title": "An integration stopped working",
@@ -424,8 +421,8 @@
       "connectionBroken": "The connection to {name} stopped working. Connect it again."
     },
     "assistantBudgetLow": {
-      "title": "The assistant's budget is running low",
-      "message": "{trial, select, true {The assistant has used {percent}% of what your trial includes.} other {The assistant has used {percent}% of this month's budget. When it is used up, it pauses until the 1st.}}"
+      "title": "The assistant’s budget is running low",
+      "message": "{trial, select, true {The assistant has used {percent}% of what your trial includes.} other {The assistant has used {percent}% of this month’s budget. When it is used up, it pauses until the 1st.}}"
     },
     "trialExtended": {
       "title": "Trial extended",
@@ -521,8 +518,7 @@
     "dueInside": "{verb, select, sign {sign by {date}} agree {agree by {date}} write {write by {date}} by {by {date}} other {due {date}}}",
     "undelivered": "{count, plural, one {<b>1 person</b>} other {<b># people</b>}} didn’t get {document}",
     "sentTo": "Sent to {reached} of {total}",
-    "seeWho": "See who",
-    "dismiss": "Clear"
+    "seeWho": "See who"
   },
   "updates": {
     "approvedTimeOff": "<b>{name}</b> approved your time off",

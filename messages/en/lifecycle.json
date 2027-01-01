@@ -47,12 +47,6 @@
     "dayOne": "Day 1",
     "lastDay": "Last day"
   },
-  "phase": {
-    "BEFORE_START": "Before start",
-    "WEEK_1": "Week 1",
-    "MONTH_1": "Month 1",
-    "LATER": "Later"
-  },
   "shared": {
     "untitledTask": "Untitled task",
     "nobody": "nobody",
@@ -60,9 +54,6 @@
     "filled": "Filled",
     "file": "File",
     "selectPlaceholder": "Select…",
-    "doneBy": "Done by",
-    "kind": "Kind",
-    "title": "Title",
     "addTask": "Add task",
     "taskTitle": "Task title",
     "taskCount": "{count, plural, one {# task} other {# tasks}}",
@@ -77,17 +68,8 @@
     "processesTitle": "Lifecycle"
   },
   "processDetail": {
-    "title": "{type} for <link>{name}</link>",
-    "starts": "Starts {date}",
-    "lastDay": "Last day {date}",
-    "actions": "Process actions",
-    "tasks": "Tasks",
     "impactFailed": "We could not work out what this removes. The history of what happened is kept either way.",
-    "impactLoading": "Working out what this removes…",
-    "change": "Change"
-  },
-  "processTask": {
-    "due": "Due"
+    "impactLoading": "Working out what this removes…"
   },
   "taskList": {
     "fileIn": "A file in {category}",
@@ -119,28 +101,10 @@
   },
   "start": {
     "title": "{type, select, ONBOARDING {Start onboarding} other {Start offboarding}}",
-    "descriptionChoose": "For {name}. You review every task before anything is created.",
-    "descriptionReview": "Check who does what and when. Anything marked needs a decision before the process can start.",
     "template": "Template",
     "chooseTemplate": "Choose a template.",
     "noTemplates": "There are no {type, select, ONBOARDING {onboarding} other {offboarding}} templates yet. Add one in Settings → Onboarding & offboarding.",
-    "managerHint": "Follows the process through. Anybody who works here can be one.",
-    "hireDate": "Start date",
-    "hireDateHint": "Every task is dated from it. It is saved on the profile.",
-    "emailHint": "The joiner's link is sent here. It is saved on the profile.",
-    "summary": "<b>{template}</b> · {leaving, select, yes {last day} other {starts}} {date} · {leaving, select, yes {offboarding} other {onboarding}} manager {name}",
-    "taskMeta": "{kind} · {due} · done by {name}",
-    "taskMetaDate": "{kind} · {due} ({date}) · done by {name}",
-    "waitsFor": "Waits for {names} — its assignee is told when that is done.",
-    "renameTask": "Rename task",
-    "keepTask": "Keep task",
-    "accessProblem": "{problem}. Grant it, or choose somebody who can.",
-    "assigneeProblem": "{problem}. Choose somebody else or remove the task.",
-    "checking": "Checking…",
-    "reviewTasks": "Review tasks",
-    "starting": "Starting…",
-    "start": "Start",
-    "resolveAssignees": "Choose who does each task marked above, or remove it"
+    "hireDateHint": "Every task is dated from it. It is saved on the profile."
   },
   "templates": {
     "addTemplate": "Add template",
@@ -178,13 +142,12 @@
     "category": "Category of the file",
     "categoryPlaceholder": "Select a category…",
     "noCategories": "No document categories yet — add them in Settings → People → Documents.",
-    "fileHint": "Ticked with the file attached — a signed form, a receipt. It goes into the person's Documents.",
+    "fileHint": "Ticked with the file attached — a signed form, a receipt. It goes into the person’s Documents.",
     "acknowledgeHint": "The person reads what is attached and presses I Have Read It; the moment is recorded. Only they can do it.",
     "document": "Document",
     "pickDocument": "Pick a document",
     "loadingTemplates": "Loading…",
     "noDocumentMatch": "No document by that name",
-    "signers": "Signs: {list}",
     "noTemplatesTitle": "No document templates yet",
     "noTemplatesBody": "Make one in Settings, then pick it here.",
     "form": "Form",
@@ -195,10 +158,6 @@
     "formArchived": "Archived. New processes start without this task until you pick another form."
   },
   "sidePanel": {
-    "label": "Task details",
-    "description": "Task description",
-    "when": "When",
-    "days": "Days",
     "assigneeProblem": "{problem}. Choose somebody else."
   },
   "editor": {
@@ -211,8 +170,7 @@
     "notSaved": "Not saved"
   },
   "preview": {
-    "title": "Preview · {name}",
-    "description": "The person's Tasks, as they will see them in the app. Dates count from an example {type, select, OFFBOARDING {last working day} other {start day}}, {date}. Fields and questions can be tried; nothing is sent."
+    "title": "Preview · {name}"
   },
   "phases": {
     "BEFORE_START": "Before start",
