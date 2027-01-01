@@ -9,6 +9,9 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { aProcess, aTask } from "@/test/fixtures/lifecycleProcess";
 import type { Process } from "@/models/lifecycle";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 const replace = jest.fn();
 jest.mock("next/navigation", () => ({

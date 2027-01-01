@@ -5,6 +5,9 @@ import type { SalaryOverviewDTO } from "@/models/salary";
 import { ForbiddenError } from "@/components/clients/exceptions";
 import { resetAmountsHidden } from "../hideAmounts";
 import { SalaryTab } from "./SalaryTab";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 jest.mock("next/link", () => ({
   __esModule: true,

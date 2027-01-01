@@ -4,6 +4,9 @@ import type { TimeOffDecisionContext } from "@/models/timeOff";
 import type { TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { partialMock } from "@/test/types";
 import { LeaveRequestDialog } from "./LeaveRequestDialog";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 let mockContext: TimeOffDecisionContext;
 const mockHold = jest.fn();

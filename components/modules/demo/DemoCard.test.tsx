@@ -2,6 +2,9 @@ import { render, screen } from "@testing-library/react";
 import type { CompanyState, TrialView } from "@/models/demo";
 import { SidebarProvider } from "@/components/desact/sidebar";
 import { DemoCard } from "./DemoCard";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 let state: CompanyState | undefined;
 let owner = true;

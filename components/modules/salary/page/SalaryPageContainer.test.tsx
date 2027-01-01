@@ -3,6 +3,9 @@ import type { SalariesRowDTO } from "@/models/salary";
 import { partialMock } from "@/test/types";
 import { resetAmountsHidden, setAmountsHidden } from "../hideAmounts/HideAmounts";
 import { SalaryPageContainer } from "./SalaryPageContainer";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 const person = partialMock<SalariesRowDTO["person"]>({ id: "kate", fullName: "Kate Wilson", firstName: "Kate", lastName: "Wilson" });
 const row = (basis: "MONTH" | "HOUR", amount: number, next: SalariesRowDTO["next"], id: string): SalariesRowDTO => ({

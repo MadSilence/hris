@@ -2,6 +2,9 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { ChangeSalaryDialog } from "./ChangeSalaryDialog";
 import type { SalaryRowDTO } from "@/models/salary";
 import { partialMock } from "@/test/types";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 const mockCreate = jest.fn();
 jest.mock("../hooks/useSalaryQueries", () => ({

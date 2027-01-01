@@ -1,5 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import { SalaryGrid } from "./SalaryTable";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 const columns = [{ key: "name", label: "Person", fit: 200 }];
 

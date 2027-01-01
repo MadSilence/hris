@@ -8,6 +8,9 @@ import { TimeOffRequestUnit } from "@/api/modules/timeOff/timeOffPolicyRequestRu
 import { useTimeOffRequestDuration } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestDuration";
 import type { TimeOffBusyDayDTO } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
 import { RequestTimeOffModal } from "./RequestTimeOffModal";
+import { onDay } from "@/test/onDay";
+
+onDay("2026-12-07");
 
 let mockMe = "u1";
 const mockCheckFirst = jest.fn().mockResolvedValue(false);
