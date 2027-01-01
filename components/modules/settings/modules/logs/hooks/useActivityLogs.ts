@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
-import type { ActivityLogFilters, ActivityLogPage } from "@/models/activityLog";
+import { activityLogParams, type ActivityLogFilters, type ActivityLogPage } from "@/models/activityLog";
 import { logsQueryKeys } from "@/components/modules/settings/modules/logs/utils/logsQueryKeys";
 
 /** The backend caps this at 200; 50 is what one screen plus a little scroll needs. */
@@ -17,10 +17,8 @@ export const useActivityLogs = (filters: ActivityLogFilters) => {
     queryKey: logsQueryKeys.list(filters),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) => {
-      const params = new URLSearchParams({ limit: String(PAGE_SIZE) });
-      Object.entries(filters).forEach(([key, value]) => {
-        if (value) params.set(key, value);
-      });
+      const params = activityLogParams(filters);
+      params.set("limit", String(PAGE_SIZE));
       if (pageParam) params.set("cursor", String(pageParam));
 
       return internalApiClient.get<ActivityLogPage>(`/activity-logs?${params.toString()}`);

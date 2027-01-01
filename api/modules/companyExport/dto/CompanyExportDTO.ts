@@ -21,6 +21,8 @@ export type CompanyExportFormat = "xlsx" | "csv";
 export type CompanyExportDTO = {
   id: string;
   sections: CompanyExportSection[];
+  /** Every part the company had when the file was made. */
+  everything: boolean;
   /** Null when it names a field the reader may not see; `filtered` still says there is one. */
   filters: FilterDTO[] | null;
   filtered: boolean;

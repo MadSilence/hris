@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ActivityCatalog } from "@/models/activityLog";
+import { resetDisplayPreferences, setDisplayPreferences } from "@/lib/date";
 import { partialMock } from "@/test/types";
 
 const mockLogs = jest.fn();
@@ -43,6 +44,19 @@ describe("LogsContainer", () => {
     expect(asked()).toEqual({});
     expect(exported().get("withoutLogins")).toBeNull();
     expect(screen.getByText(/Logins and sessions are shown/)).toBeInTheDocument();
+  });
+
+  it("asks for the reader's own days, in the file too, and says the days picked", () => {
+    setDisplayPreferences({ timeZone: "Pacific/Auckland", companyTimeZone: "Europe/Warsaw" });
+    try {
+      open("from=2026-12-05T00:00:00&to=2026-12-05T23:59:59");
+      const day = { from: "2026-12-04T11:00:00.000Z", to: "2026-12-05T10:59:59.000Z" };
+      expect(asked()).toEqual({ ...day, withoutLogins: "true" });
+      expect(Object.fromEntries(exported())).toEqual({ ...day, withoutLogins: "true" });
+      expect(screen.getByText(/^When: 5 Dec/)).toBeInTheDocument();
+    } finally {
+      resetDisplayPreferences();
+    }
   });
 
   it("does not say logins are hidden when the filter asks for them", () => {

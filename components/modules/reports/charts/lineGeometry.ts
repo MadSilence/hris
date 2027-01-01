@@ -2,15 +2,6 @@ import type { ChartValue } from "./chartModel";
 
 export type Frame = { left: number; right: number; top: number; bottom: number; width: number; height: number };
 
-/** A scale from zero (or the lowest value when it is under zero) to a round top above the highest. */
-export const niceTop = (max: number): number => {
-  if (max <= 0) return 1;
-  const step = 10 ** Math.floor(Math.log10(max));
-  const units = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
-  for (const u of units) if (u * step >= max) return u * step;
-  return 10 * step;
-};
-
 const STEPS = [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
 
 /** The smallest round step at or above `raw`; a count's step is a whole number. */

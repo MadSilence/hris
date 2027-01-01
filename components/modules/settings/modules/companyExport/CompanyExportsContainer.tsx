@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Alert02Icon, Download04Icon } from "@hugeicons/core-free-icons";
-import { COMPANY_EXPORT_SECTIONS, type CompanyExportDTO, type CompanyExportSection } from "@/api/modules/companyExport/dto";
+import type { CompanyExportDTO } from "@/api/modules/companyExport/dto";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { EmptyState } from "@/components/feedback/EmptyState";
@@ -55,7 +55,7 @@ export const CompanyExportsContainer: React.FC = () => {
             </div>
             {rows === undefined
               ? [0, 1, 2, 3].map((row) => <SkeletonRow key={row} />)
-              : rows.map((row) => <ExportRow key={row.id} row={row} readersSections={list.data?.sections ?? []} />)}
+              : rows.map((row) => <ExportRow key={row.id} row={row} />)}
           </div>
         )}
       </SettingsSheet>
@@ -77,20 +77,13 @@ const SkeletonRow: React.FC = () => (
   </div>
 );
 
-/** Every part there is; a company that keeps no timesheets has one fewer. */
-const isEverything = (row: CompanyExportDTO, readersSections: CompanyExportSection[]) => {
-  const all = COMPANY_EXPORT_SECTIONS.length;
-  const there = readersSections.length === all - 1 && !readersSections.includes("TIMESHEETS") ? readersSections : COMPANY_EXPORT_SECTIONS;
-  return there.every((section) => row.sections.includes(section));
-};
-
-const ExportRow: React.FC<{ row: CompanyExportDTO; readersSections: CompanyExportSection[] }> = ({ row, readersSections }) => {
+const ExportRow: React.FC<{ row: CompanyExportDTO }> = ({ row }) => {
   const t = useTranslations("companyExport");
   const tCommon = useTranslations("common");
   const dates = useShortDates();
   const time = useTimeFormatter();
   const day = momentDay(row.requestedAt);
-  const what = isEverything(row, readersSections) ? t("everything") : row.sections.map((section) => t(`sections.${section}`)).join(", ");
+  const what = row.everything ? t("everything") : row.sections.map((section) => t(`sections.${section}`)).join(", ");
   const maker = row.madeBy?.name ?? t("someoneGone");
   return (
     <div role="row" className={cn(TRACKS, ROW)}>

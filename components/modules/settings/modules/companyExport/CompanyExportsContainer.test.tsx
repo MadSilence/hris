@@ -34,7 +34,7 @@ jest.mock("@/components/modules/settings/modules/importExport/ImportExportPage",
 }));
 
 const row = (over: Partial<CompanyExportDTO>): CompanyExportDTO => ({
-  id: "e1", sections: ["PEOPLE"], filters: [], filtered: false, period: "THIS_YEAR", format: "XLSX", status: "READY",
+  id: "e1", sections: ["PEOPLE"], everything: false, filters: [], filtered: false, period: "THIS_YEAR", format: "XLSX", status: "READY",
   madeBy: { id: "u1", name: "Lena Novak", avatarUrl: null }, requestedAt: "2025-12-12T10:00:00Z", expiresAt: null, mine: true,
   ...over,
 });
@@ -72,7 +72,7 @@ describe("the list of exports", () => {
 
   it("names what is in it and whom it is about", () => {
     show([
-      row({ id: "a", sections: ALL }),
+      row({ id: "a", sections: ALL, everything: true }),
       row({ id: "b", sections: ["LEAVE", "TIMESHEETS"], filtered: true, filters: [{ field: "sys:office", op: "eq", value: "Vilnius" }, { field: "sys:team", op: "eq", value: "Brand" }] }),
       row({ id: "c", filtered: true, filters: null }),
     ]);
@@ -82,6 +82,14 @@ describe("the list of exports", () => {
     expect(within(narrowed).getByText("Leave balances and history, Timesheets")).toBeInTheDocument();
     expect(within(narrowed).getByText("Vilnius · Brand")).toBeInTheDocument();
     expect(within(hidden).getByText("Some people")).toBeInTheDocument();
+  });
+
+  it("takes the server's word for everything, whatever the reader may export", () => {
+    const butTimesheets = ALL.filter((section) => section !== "TIMESHEETS");
+    show([row({ id: "a", sections: butTimesheets, everything: false }), row({ id: "b", sections: butTimesheets, everything: true })], butTimesheets);
+    const [, partly, whole] = screen.getAllByRole("row");
+    expect(within(partly).queryByText("Everything")).not.toBeInTheDocument();
+    expect(within(whole).getByText("Everything")).toBeInTheDocument();
   });
 
   it("invites the first one, and says only that it could not load", () => {
