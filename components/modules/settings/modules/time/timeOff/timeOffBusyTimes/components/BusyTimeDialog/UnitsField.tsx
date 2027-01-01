@@ -3,7 +3,7 @@
 import type { FC } from "react";
 import { useTranslations } from "next-intl";
 import type { TimeOffBusyTimeNamed } from "@/api/modules/timeOff/timeOffBusyTimes/dto";
-import { useListState } from "@/components/modules/publicHolidays/WhoGetsWhat/PlacePicker";
+import { useListState } from "@/components/ui/useListState";
 import { useDepartmentTree } from "@/components/modules/settings/modules/departments/hooks/useDepartmentTree/useDepartmentTree";
 import { flatten } from "@/components/modules/settings/modules/departments/tree/departmentTree";
 import { useTeams } from "@/components/modules/settings/modules/teams/hooks/useTeams/useTeams";

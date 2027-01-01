@@ -1,32 +1,28 @@
 "use client";
 
-import { useId, type FC, type KeyboardEvent, type ReactNode } from "react";
+import { useId, type FC, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Briefcase01Icon, Calendar03Icon, Cancel01Icon, Delete02Icon, Link02Icon } from "@hugeicons/core-free-icons";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { Button } from "@/components/desact/button";
-import { Icon } from "@/components/desact/icon";
 import { Input } from "@/components/desact/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/desact/select";
-import { CALENDAR_ICONS } from "@/components/modules/publicHolidays/CalendarMark";
+import { IconPicker } from "@/components/modules/publicHolidays/IconPicker";
 import { useCalendarRemoval } from "@/components/modules/publicHolidays/data";
 import { SettingsSaveRow, SettingsSection, SettingsSheet } from "@/components/ui/SettingsSheet";
-import { cn } from "@/lib/cn";
 import { useDisplayLanguage, useDisplayLocale, WEEKDAYS } from "@/lib/date";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import {
-  HOLIDAY_CALENDAR_ICONS,
   type HolidayCalendar,
-  type HolidayCalendarIcon,
   type WeekendRule,
 } from "@/models/publicHolidays/holidayCalendars";
+import { HOLIDAY_NAME_MAX } from "@/components/modules/publicHolidays/limits";
 import { DetailRow } from "./DetailRow";
 import { FeedLinkRow } from "./FeedLinkRow";
 import type { DetailsDraft } from "./useDetailsDraft";
 import { useDaysOffWeek } from "./yearOfHolidays";
 
 const RULES: WeekendRule[] = ["NONE", "NEXT_WORKING_DAY", "PREVIOUS_WORKING_DAY", "NEAREST_WORKING_DAY", "MANUAL_COMPENSATION"];
-const MAX_NAME = 120;
 const EVERY_DAY_OFF = "EVERY";
 
 /** "Sunday" for `SUNDAY`; 2 January 2000 is one. */
@@ -95,14 +91,14 @@ const OwnDetails: FC<{ draft: DetailsDraft }> = ({ draft }) => {
           <Input
             id={`${id}-name`}
             value={values.name}
-            maxLength={MAX_NAME}
+            maxLength={HOLIDAY_NAME_MAX}
             onChange={(event) => change({ name: event.target.value })}
             aria-invalid={Boolean(nameError) || undefined}
             disabled={saving}
           />
         </DetailRow>
         <DetailRow label={t("icon")} labelId={`${id}-icon`}>
-          <IconChoice value={values.icon} onChange={(icon) => change({ icon })} labelledBy={`${id}-icon`} disabled={saving} />
+          <IconPicker value={values.icon} onChange={(icon) => change({ icon })} labelledBy={`${id}-icon`} disabled={saving} />
         </DetailRow>
       </SettingsSection>
       <SettingsSection wide icon={Briefcase01Icon} title={t("weekend")}>
@@ -175,48 +171,3 @@ const CountryDetails: FC<{ calendar: HolidayCalendar }> = ({ calendar }) => {
 };
 
 const Text: FC<{ children: ReactNode }> = ({ children }) => <p className="pl-[13px] text-body text-primary">{children}</p>;
-
-/** The ten icons as one choice: a single stop for Tab, the arrows move the pick. */
-const IconChoice: FC<{
-  value: HolidayCalendarIcon | null;
-  onChange: (icon: HolidayCalendarIcon) => void;
-  labelledBy: string;
-  disabled: boolean;
-}> = ({ value, onChange, labelledBy, disabled }) => {
-  const t = useTranslations("holidays.details.icons");
-  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const count = HOLIDAY_CALENDAR_ICONS.length;
-    const next = (index + step + count) % count;
-    onChange(HOLIDAY_CALENDAR_ICONS[next]);
-    (event.currentTarget.parentElement?.children[next] as HTMLElement | undefined)?.focus();
-  };
-  return (
-    <div role="radiogroup" aria-labelledby={labelledBy} className="flex flex-wrap gap-1 py-0.5">
-      {HOLIDAY_CALENDAR_ICONS.map((icon, index) => {
-        const picked = icon === value;
-        return (
-          <button
-            key={icon}
-            type="button"
-            role="radio"
-            aria-checked={picked}
-            aria-label={t(icon)}
-            disabled={disabled}
-            tabIndex={picked || (value === null && index === 0) ? 0 : -1}
-            onClick={() => onChange(icon)}
-            onKeyDown={(event) => onKeyDown(event, index)}
-            className={cn(
-              "flex size-[30px] cursor-pointer items-center justify-center rounded-pill outline-none focus-visible:shadow-focus disabled:cursor-not-allowed",
-              picked ? "border-2 border-accent bg-accent-subtle text-accent-text" : "bg-mist text-secondary hover:text-primary",
-            )}
-          >
-            <Icon icon={CALENDAR_ICONS[icon]} size="sm" />
-          </button>
-        );
-      })}
-    </div>
-  );
-};

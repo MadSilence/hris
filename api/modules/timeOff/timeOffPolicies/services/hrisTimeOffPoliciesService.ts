@@ -25,17 +25,8 @@ export class HrisTimeOffPoliciesService {
     return hrisApiTimeOffPoliciesClient.list();
   }
 
-  /** All or nothing: a window filled from a part of the settings would save the rest away. */
   public async settings(id: string): Promise<TimeOffPolicySettingsDTO> {
-    const [policy, requestRules, editRules, eligibility, accrual, tenureRules] = await Promise.all([
-      hrisApiTimeOffPoliciesClient.getById(id),
-      hrisApiTimeOffPoliciesClient.requestRules(id),
-      hrisApiTimeOffPoliciesClient.editRules(id),
-      hrisApiTimeOffPoliciesClient.eligibility(id),
-      hrisApiTimeOffPoliciesClient.accrual(id),
-      hrisApiTimeOffPoliciesClient.tenureRules(id),
-    ]);
-    return { policy, requestRules, editRules, eligibility, accrual, tenureRules: { tenureRules } };
+    return hrisApiTimeOffPoliciesClient.settings(id);
   }
 
   public async save(

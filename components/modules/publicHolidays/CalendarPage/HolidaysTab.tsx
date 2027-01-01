@@ -15,13 +15,10 @@ import { formatShortDate, useDateStyle, useDisplayLanguage, isoToday, momentDay 
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { PublicHoliday } from "@/models/publicHolidays/holiday";
 import type { HolidayCalendar } from "@/models/publicHolidays/holidayCalendars";
+import { HOLIDAY_YEAR_MAX, HOLIDAY_YEAR_MIN } from "@/components/modules/publicHolidays/limits";
 import type { HolidayChange } from "./holidayChange";
 import { DayActions, HolidayList } from "./HolidayList";
 import { toYearDay, totalsOf, useDaysOffWeek } from "./yearOfHolidays";
-
-/** The years the server keeps holidays for. */
-const FIRST_YEAR = 1900;
-const LAST_YEAR = 2100;
 
 const NONE: PublicHoliday[] = [];
 
@@ -97,7 +94,7 @@ export const HolidaysTab: FC<{
         <FormError message={copy.error ? messageForError(copy.error) : null} className="mx-[34px] my-3" />
         <div className="flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-[34px] py-3">
           <div className="-ml-2">
-            <YearStepper year={year} onChange={stepTo} min={FIRST_YEAR} max={LAST_YEAR} />
+            <YearStepper year={year} onChange={stepTo} min={HOLIDAY_YEAR_MIN} max={HOLIDAY_YEAR_MAX} />
           </div>
           <SegmentedControl<"calendar" | "list">
             size="pill"

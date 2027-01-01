@@ -1,6 +1,6 @@
 "use client";
 
-import { daysOfSpan, nonWorkingDayTest } from "@/lib/date";
+import { daysOfSpan } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { FC, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -14,7 +14,7 @@ import { Illustration } from "@/components/illustrations";
 import { PermissionGate } from "@/components/auth/PermissionGate";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 
@@ -56,7 +56,6 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const { data: person } = useUser(userId);
   const { userId: me } = useCurrentUser();
   useHint("noddo-ai", me === userId);
-  const { company } = useCompanyData();
   const canAdjust = useCanAccess("PEOPLE.TIME_OFF", "MANAGE");
   const own = me === userId;
   // UX only, the gates the server asks: one's own leave by one right, a colleague's by another.
@@ -69,7 +68,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
   const balances = balancesQuery.data;
   const requests = useMemo(() => requestsQuery.data ?? [], [requestsQuery.data]);
   const policyMap = useMemo(() => new Map((policies ?? []).map((p) => [p.id, p])), [policies]);
-  const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
+  const isNonWorking = useIsNonWorking();
   const holidays = useMemo(() => {
     const map = new Map<string, string[]>();
     for (const h of holidaysQuery.data ?? []) {
@@ -256,7 +255,7 @@ export const UserTimeOffCalendar: FC<Props> = ({ userId }) => {
       {assignOpen && (
         <AssignTimeOffPolicyModal
           userId={userId}
-          firstName={firstName}
+          firstName={firstName}
           policies={policies ?? []}
           balances={balances ?? []}
           onCloseAction={() => setAssignOpen(false)}

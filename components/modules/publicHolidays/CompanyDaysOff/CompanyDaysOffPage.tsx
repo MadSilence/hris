@@ -15,16 +15,13 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useShortDates } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { CompanyDayOff, CompanyDaysOffYear } from "@/models/publicHolidays/holidayCalendars";
+import { HOLIDAY_YEAR_MAX, HOLIDAY_YEAR_MIN } from "@/components/modules/publicHolidays/limits";
 import { CompanyDayDialog } from "./CompanyDayDialog";
 import { countDays } from "./countDays";
 import { DeleteCompanyDayDialog } from "./DeleteCompanyDayDialog";
 
 /** A day that repeats is one entry with a date in every year. */
 const keyOf = (day: Pick<CompanyDayOff, "id" | "from">) => `${day.id}:${day.from}`;
-
-/** The years the server keeps holidays for. */
-const FIRST_YEAR = 1900;
-const LAST_YEAR = 2100;
 
 type Open = { kind: "add"; date?: string } | { kind: "edit" | "delete"; day: CompanyDayOff };
 
@@ -152,7 +149,7 @@ const Year: FC<{
       <div className="flex min-h-16 flex-wrap items-center justify-between gap-3 px-[34px] py-3.5">
         {year === undefined
           ? <span className="shimmer block h-7 w-28 rounded-control bg-mist" />
-          : <YearStepper year={year} onChange={onYear} min={FIRST_YEAR} max={LAST_YEAR} />}
+          : <YearStepper year={year} onChange={onYear} min={HOLIDAY_YEAR_MIN} max={HOLIDAY_YEAR_MAX} />}
         <SegmentedControl<"calendar" | "list">
           size="pill"
           accent

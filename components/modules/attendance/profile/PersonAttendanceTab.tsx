@@ -178,7 +178,10 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const canChangeSchedule = Boolean(capabilities.data?.canEditSchedule) && !own;
   const schedules = useWorkSchedules(userId, Boolean(capabilities.data?.canViewSchedule));
   const [held, setHeld] = useState<ReadonlySet<string>>(() => new Set());
-  const days = useMemo(() => withoutEntries(log.data?.days ?? [], held), [log.data, held]);
+  const { days, totals } = useMemo(
+    () => withoutEntries({ days: log.data?.days ?? [], totals: log.data?.totals }, held),
+    [log.data, held],
+  );
   const byDate = useMemo(() => new Map(days.map((d) => [d.date, d])), [days]);
 
   const [face, setFace] = useState<Face>({ kind: "summary" });
@@ -496,7 +499,6 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const next = today && schedules.data ? scheduleAfter(schedules.data, today) : null;
 
   // ── The left card ──────────────────────────────────────────────────────────────────────────────────────────────
-  const totals = log.data?.totals;
   const perDayMinutes = ranges.every((r) => minutesOfDay(r.from) !== null && minutesOfDay(r.to) !== null)
     ? ranges.reduce((n, r) => n + Math.max(0, (minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0)
     : null;

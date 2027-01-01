@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { fieldClasses } from "@/components/desact/input";
 import { Popover, PopoverAnchor, PopoverContent } from "@/components/desact/popover";
 import { cn } from "@/lib/cn";
+import { fold } from "@/lib/fold";
 import { FittedNames } from "@/components/ui/FittedNames";
 
 export type ComboboxOption = {
@@ -39,9 +40,6 @@ export type ComboboxOption = {
   /** One of too many to scroll through: listed only once something is typed, or while it is the chosen one. */
   searchOnly?: boolean;
 };
-
-/** Lower case, accents off: "Zürich" is found by "zur". */
-const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLocaleLowerCase();
 
 const matches = (option: ComboboxOption, query: string): boolean => {
   const q = fold(query.trim());

@@ -36,7 +36,7 @@ jest.mock("@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalance
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockMe, user: { firstName: "Lena", lastName: "Novak", avatarUrl: null } }),
 }));
-jest.mock("@/components/modules/timeOff/requests/hooks/useDecideAnyway", () => ({ useDecideAnyway: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
+jest.mock("@/components/modules/timeOff/requests/hooks/useRejectAnyway", () => ({ useRejectAnyway: () => ({ mutateAsync: jest.fn(), isPending: false }) }));
 jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: (id: string) => ({ data: mockPeople[id] }) }));
 jest.mock("@/components/providers/CompanyDataProvider/CompanyDataProvider", () => ({
   useCompanyData: () => ({ company: undefined }),

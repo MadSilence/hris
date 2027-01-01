@@ -11,12 +11,11 @@ import { CompanyDaysRow } from "./CompanyDaysRow";
 import { Chip, ChipText, ListRow, ListRowSkeleton } from "./ListRow";
 import { NoCalendars } from "./NoCalendars";
 import { Note } from "./Note";
+import { fold } from "@/lib/fold";
 import { useWhoHasIt } from "./useWhoHasIt";
 
 /** A shorter list is read faster than it is searched. */
 const SEARCH_FROM = 10;
-
-const fold = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase();
 
 export type CalendarsTabProps = {
   /** Missing while they load. */

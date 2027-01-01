@@ -15,7 +15,7 @@ export interface TimeOffPolicyAssignmentDTO {
   policyId: string;
   userId: string;
   /** Who the assignment is about. Identity and avatar only — an email answers to a grant, not handed out here. */
-  person?: { id: string; name: string; avatarUrl?: string | null } | null;
+  person?: { id: string; name: string | null; avatarUrl?: string | null } | null;
   /** Null once it ended, and for somebody whose time off the reader may not see. */
   balance?: TimeOffAssignmentBalance | null;
   status: TimeOffPolicyAssignmentStatus;

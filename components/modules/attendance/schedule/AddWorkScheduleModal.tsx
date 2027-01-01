@@ -22,14 +22,8 @@ import { FormError } from "@/components/feedback/FormError";
 import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
 import { parseDuration } from "@/components/modules/attendance/lib";
 import { FieldError } from "@/components/desact/field-error";
-import type { CompanyWeek } from "./ChangeScheduleDialog";
 import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
-
-/** The schedule is stored in hours; a day may be typed as `7:30` or `7.5`. */
-const hoursOf = (value: string): number | null => {
-  const minutes = parseDuration(value);
-  return minutes === null ? null : Math.round((minutes / 60) * 100) / 100;
-};
+import { isDayHours, isWorkingDayHours, scheduleBody, startingMinutes, type CompanyWeek } from "./scheduleForm";
 
 type FormValues = { effectiveFrom: string } & Record<WeekdayHoursKey, string>;
 
@@ -52,10 +46,7 @@ const buildSchema = (t: ReturnType<typeof useTranslations<"attendance">>) => {
   const hoursField = yup
     .string()
     .required(t("schedule.modal.hoursRequired"))
-    .test("hours", t("schedule.modal.hoursInvalid"), (value) => {
-      const minutes = parseDuration(value ?? "");
-      return minutes !== null && minutes >= 0 && minutes <= 24 * 60;
-    });
+    .test("hours", t("schedule.modal.hoursInvalid"), (value) => isDayHours(value ?? ""));
   return yup.object({
     effectiveFrom: yup.string().required(t("schedule.modal.fromRequired")),
     ...Object.fromEntries(WEEKDAY_FIELDS.map((field) => [field.key, hoursField])),
@@ -63,12 +54,9 @@ const buildSchema = (t: ReturnType<typeof useTranslations<"attendance">>) => {
 };
 
 const initialValues = (current: WorkSchedule | null, from: string, company: CompanyWeek | null): FormValues => {
+  const minutes = startingMinutes(current, company);
   const base = { effectiveFrom: from } as FormValues;
-  for (const field of WEEKDAY_FIELDS) {
-    const works = company?.workingDays.some((day) => `${day.toLowerCase()}Hours` === field.key);
-    const fallback = formatMinutes(works ? company?.dailyNormMinutes ?? 0 : 0);
-    base[field.key] = current ? formatMinutes(Number(current[field.key]) * 60) : fallback;
-  }
+  for (const { key } of WEEKDAY_FIELDS) base[key] = formatMinutes(minutes[key]);
   return base;
 };
 
@@ -88,10 +76,12 @@ export const AddWorkScheduleModal: React.FC<Props> = ({ isOpen, current, personN
     validationSchema: schema,
     validateOnChange: false,
     onSubmit: async (values) => {
+      if (!WEEKDAY_FIELDS.some(({ key }) => isWorkingDayHours(values[key]))) {
+        setServerError(t("changeSchedule.pickDay"));
+        return;
+      }
       setServerError(null);
-      const body = { effectiveFrom: values.effectiveFrom } as WorkScheduleWriteRequest;
-      for (const field of WEEKDAY_FIELDS) body[field.key] = hoursOf(values[field.key]) ?? 0;
-      const error = await onSubmitAction(body);
+      const error = await onSubmitAction(scheduleBody(values.effectiveFrom, (day) => values[day]));
       if (error) {
         setServerError(error);
         return;

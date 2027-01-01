@@ -8,9 +8,8 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { DecimalInput } from "@/components/ui/DecimalInput";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
+import { useLeaveTypeOptions } from "@/components/modules/timeOff/data/useLeaveTypeOptions";
 import { useDateFormatter, useDisplayLocale } from "@/lib/date";
-import { LeaveTypeStatus } from "@/models/timeOff";
 import {
   differsFromCompany,
   overtimeChanged,
@@ -233,10 +232,8 @@ const TimeOffRows: React.FC<{
   onChange: (patch: Partial<OvertimeDraft>) => void;
 }> = ({ draft, errors, onChange }) => {
   const t = useTranslations("organization");
-  const leaveTypes = useLeaveTypes();
-  const options = (leaveTypes.data ?? [])
-    .filter((type) => type.status === LeaveTypeStatus.Active || type.id === draft.leaveTypeId)
-    .map((type) => ({ value: type.id, label: type.name }));
+  const { query: leaveTypes, types } = useLeaveTypeOptions([draft.leaveTypeId]);
+  const options = types.map((type) => ({ value: type.id, label: type.name }));
   return (
     <>
       <RecordRow label={t("profile.overtime.timeOffGiven")} state="edit" invalid={Boolean(errors.timeOffRatio)} fieldId="overtime:ratio">

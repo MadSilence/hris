@@ -1,6 +1,6 @@
 "use client";
 
-import { dateToISO, isoToDate, useDateFormatter, localToday, daysOfSpan, nonWorkingDayTest } from "@/lib/date";
+import { dateToISO, isoToDate, useDateFormatter, localToday, daysOfSpan } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
@@ -26,7 +26,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { PayLine } from "@/components/modules/timeOff/PayLine";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useCompanyData } from "@/components/providers/CompanyDataProvider/CompanyDataProvider";
+import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 
 import { useEditTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useEditTimeOffRequest";
 import { useCheckFirstTimeOff } from "@/components/modules/home/hooks/useCheckFirstTimeOff";
@@ -123,11 +123,10 @@ export const RequestTimeOffModal: FC<Props> = ({
   const tTimeOff = useTranslations("timeOff");
   const tHolidays = useTranslations("holidays.person");
   const spanText = useLeaveSpanText();
-  const { company } = useCompanyData();
   const { userId: me } = useCurrentUser();
   const forSomeoneElse = Boolean(me) && me !== userId;
   const today = useCompanyToday();
-  const isNonWorking = useMemo(() => nonWorkingDayTest(company?.workingDays), [company?.workingDays]);
+  const isNonWorking = useIsNonWorking();
   const { data: holidayRows, error: holidaysError, refetch: refetchHolidays } = useUserPublicHolidays({ userId });
   const holidays = useMemo(
     () => new Map((holidayRows ?? []).flatMap((h) => daysOfSpan(h.holidayDate, h.endDate).map((d) => [d, h.name] as const))),

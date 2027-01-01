@@ -106,17 +106,9 @@ export class HrisTimeOffRequestsService {
     return hrisApiTimeOffRequestsClient.reject(id, body);
   }
 
-  /** An administrator's decision over the chain — Approve Anyway, or Reject Anyway with an optional comment. */
-  public async decideAnyway(
-    id: string,
-    decision: "APPROVE" | "REJECT",
-    comment?: string,
-    notifyApprovers?: boolean,
-    version?: number | null,
-  ): Promise<UpdateResponse> {
-    return decision === "APPROVE"
-      ? hrisApiTimeOffRequestsClient.approveAnyway(id, notifyApprovers)
-      : hrisApiTimeOffRequestsClient.rejectAnyway(id, { ...(comment ? { comment } : {}), ...(version == null ? {} : { version }) });
+  /** An administrator's rejection over the chain, with an optional comment. */
+  public async rejectAnyway(id: string, comment?: string, version?: number | null): Promise<UpdateResponse> {
+    return hrisApiTimeOffRequestsClient.rejectAnyway(id, { ...(comment ? { comment } : {}), ...(version == null ? {} : { version }) });
   }
 }
 

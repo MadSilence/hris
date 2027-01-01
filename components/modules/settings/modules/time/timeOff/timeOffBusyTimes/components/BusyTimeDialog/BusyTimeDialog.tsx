@@ -3,7 +3,7 @@
 import { useId, useState, type FC, type FormEvent, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Cancel01Icon, Delete02Icon, SquareLock02Icon, UserGroupIcon } from "@hugeicons/core-free-icons";
-import { LeaveTypeCategory, LeaveTypeStatus } from "@/api/modules/timeOff/leaveTypes/dto";
+import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import {
   TimeOffAwayLimit,
   TimeOffBusyTimeBehavior,
@@ -19,7 +19,7 @@ import { Input } from "@/components/desact/input";
 import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { FormError } from "@/components/feedback/FormError";
-import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
+import { useLeaveTypeOptions } from "@/components/modules/timeOff/data/useLeaveTypeOptions";
 import { useDeleteTimeOffBusyTime } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useDeleteTimeOffBusyTime";
 import { useSaveTimeOffBusyTime } from "@/components/modules/settings/modules/time/timeOff/timeOffBusyTimes/hooks/useSaveTimeOffBusyTime";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
@@ -45,7 +45,6 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
   const tCommon = useTranslations("common");
   const id = useId();
   const words = useBusyTimeWords();
-  const leaveTypes = useLeaveTypes();
   const save = useSaveTimeOffBusyTime();
   const remove = useDeleteTimeOffBusyTime();
   const [start] = useState<BusyTimeValues>(() => (busyTime ? valuesOf(busyTime) : initial ?? emptyBusyTime("NOBODY")));
@@ -53,10 +52,7 @@ export const BusyTimeDialog: FC<Props> = ({ busyTime, initial, onClose }) => {
   const [tried, setTried] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  // An archived category stays on a busy time that already holds it.
-  const types = (leaveTypes.data ?? []).filter(
-    (type) => type.status !== LeaveTypeStatus.Archived || values.leaveTypeIds?.includes(type.id),
-  );
+  const { query: leaveTypes, types } = useLeaveTypeOptions(values.leaveTypeIds ?? []);
   const covered = types.filter((type) => type.category !== LeaveTypeCategory.Sick).map((type) => type.id);
   const missing = tried ? missingIn(values, covered) : new Set<never>();
   const dirty = JSON.stringify(values) !== JSON.stringify(start);

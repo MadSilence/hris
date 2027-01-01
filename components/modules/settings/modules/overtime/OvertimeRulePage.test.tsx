@@ -17,7 +17,12 @@ jest.mock("@/components/modules/salary/hooks", () => ({
   useUpdateCompanyOvertime: () => ({ mutateAsync: mockUpdate, isPending: false, error: null }),
 }));
 jest.mock("@/components/modules/timeOff/data/useLeaveTypes", () => ({
-  useLeaveTypes: () => ({ data: [{ id: "annual", name: "Annual leave" }] }),
+  useLeaveTypes: () => ({
+    data: [
+      { id: "annual", name: "Annual leave", status: "ACTIVE" },
+      { id: "old", name: "Old leave", status: "ARCHIVED" },
+    ],
+  }),
 }));
 
 beforeEach(() => {
@@ -45,6 +50,14 @@ it("asks for the amount and the time off type before it saves", async () => {
   await save();
   expect(mockUpdate).not.toHaveBeenCalled();
   expect(screen.getByText("Pick the time off type the hours are added to.")).toBeInTheDocument();
+});
+
+it("offers no archived time off type", async () => {
+  render(<OvertimeRulePage />);
+  await userEvent.click(screen.getByRole("radio", { name: "Time off" }));
+  await userEvent.click(document.getElementById("overtime-type")!);
+  expect(await screen.findByRole("option", { name: "Annual leave" })).toBeInTheDocument();
+  expect(screen.queryByRole("option", { name: "Old leave" })).not.toBeInTheDocument();
 });
 
 it("reads a percentage as the multiple it is", () => {

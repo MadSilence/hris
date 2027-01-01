@@ -9,8 +9,8 @@ const showSuccess = jest.fn();
 
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
 jest.mock("@/components/modules/timeOff/lib/useInvalidateLeave", () => ({ useInvalidateLeave: () => jest.fn() }));
-jest.mock("@/components/modules/timeOff/requests/hooks/useDecideAnyway", () => ({
-  useDecideAnyway: () => ({ mutateAsync, isPending: false }),
+jest.mock("@/components/modules/timeOff/requests/hooks/useRejectAnyway", () => ({
+  useRejectAnyway: () => ({ mutateAsync, isPending: false }),
 }));
 
 jest.mock("@/components/modules/timeOff/requests/hooks/useRejectTimeOffRequest", () => ({
@@ -73,7 +73,7 @@ describe("DecideAnywayControls", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Decline" }));
 
     await waitFor(() =>
-      expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", decision: "REJECT", comment: "Too short notice", version: 3 }),
+      expect(mutateAsync).toHaveBeenCalledWith({ requestId: "req-1", comment: "Too short notice", version: 3 }),
     );
     await waitFor(() => expect(showSuccess).toHaveBeenCalledWith("You declined Adaeze’s time off"));
   });

@@ -15,16 +15,14 @@ import { FormError } from "@/components/feedback/FormError";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { cn } from "@/lib/cn";
-import { formatMinutes, WEEKDAY_FIELDS, type AttendancePayPeriod, type WeekdayHoursKey, type WorkSchedule, type WorkScheduleWriteRequest } from "@/models/attendance";
+import { formatMinutes, WEEKDAY_FIELDS, type WeekdayHoursKey, type WorkSchedule } from "@/models/attendance";
 import { useAddWorkSchedule, useChangeWorkSchedule, useSetLogsHours } from "@/components/modules/attendance/hooks";
-import { parseDuration } from "@/components/modules/attendance/lib";
 import { ClosedPeriodWarning } from "./ClosedPeriodWarning";
+import { isWorkingDayHours, scheduleBody, startingMinutes, type CompanyWeek } from "./scheduleForm";
 
 /** The next schedule after a day, if one is set from a later date. */
 export const scheduleAfter = (schedules: WorkSchedule[], day: string): WorkSchedule | null =>
   schedules.filter((s) => s.effectiveFrom > day).sort((a, b) => a.effectiveFrom.localeCompare(b.effectiveFrom))[0] ?? null;
-
-export type CompanyWeek = Pick<AttendancePayPeriod, "today" | "workingDays" | "dailyNormMinutes" | "closedUntil">;
 
 type Props = {
   userId: string;
@@ -41,8 +39,6 @@ type Props = {
   onOpenChange: (open: boolean) => void;
 };
 
-const ZERO = Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, 0])) as Record<WeekdayHoursKey, number>;
-
 /** What the window holds, for telling a change from what it opened with; hours of an unticked day do not count. */
 const shapeOf = (
   days: Set<WeekdayHoursKey>,
@@ -57,12 +53,6 @@ const shapeOf = (
   return JSON.stringify({ picked, perDay, hours, from, logsHours });
 };
 
-/** The company's own week, for somebody who has no schedule yet. */
-const companyWeek = (week: CompanyWeek): Record<WeekdayHoursKey, number> => ({
-  ...ZERO,
-  ...Object.fromEntries(week.workingDays.map((day) => [`${day.toLowerCase()}Hours`, week.dailyNormMinutes / 60])),
-});
-
 /**
  * Sets a person's new work schedule from a date: which days they work and how long. What is in force is never edited —
  * a new schedule replaces it from its date, and the hours already counted stay as they were. Only one that has not
@@ -76,8 +66,8 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
   const setLogsHours = useSetLogsHours();
 
   const { today } = company;
-  const start = editing ?? current ?? companyWeek(company);
-  const usual = company.dailyNormMinutes / 60;
+  const start = startingMinutes(editing ?? current, company);
+  const usual = company.dailyNormMinutes;
   const [days, setDays] = useState<Set<WeekdayHoursKey>>(new Set());
   const [perDay, setPerDay] = useState(false);
   const [same, setSame] = useState(formatMinutes(company.dailyNormMinutes));
@@ -91,27 +81,25 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
 
   useEffect(() => {
     if (!open) return;
-    const picked = new Set(WEEKDAY_FIELDS.filter((f) => Number(start[f.key]) > 0).map((f) => f.key));
-    const hours = WEEKDAY_FIELDS.map((f) => Number(start[f.key])).filter((h) => h > 0);
+    const picked = new Set(WEEKDAY_FIELDS.filter((f) => start[f.key] > 0).map((f) => f.key));
+    const worked = WEEKDAY_FIELDS.map((f) => start[f.key]).filter((minutes) => minutes > 0);
+    const usualDay = formatMinutes(worked[0] ?? usual);
+    const eachDay = Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes(start[f.key] || worked[0] || usual)])) as Record<WeekdayHoursKey, string>;
+    const differ = new Set(worked).size > 1;
     setDays(picked);
-    setPerDay(new Set(hours).size > 1);
-    setSame(formatMinutes((hours[0] ?? usual) * 60));
-    setEach(Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || usual) * 60)])) as Record<WeekdayHoursKey, string>);
+    setPerDay(differ);
+    setSame(usualDay);
+    setEach(eachDay);
     const startsOn = editing?.effectiveFrom ?? nextDay(today);
     setFrom(startsOn);
     setTried(false);
     setError(null);
     setLogs(true);
-    setOpened(shapeOf(picked, new Set(hours).size > 1, formatMinutes((hours[0] ?? usual) * 60),
-      Object.fromEntries(WEEKDAY_FIELDS.map((f) => [f.key, formatMinutes((Number(start[f.key]) || hours[0] || usual) * 60)])), startsOn, true));
+    setOpened(shapeOf(picked, differ, usualDay, eachDay, startsOn, true));
     // The window starts from what is in force each time it opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
-  const valid = (text: string) => {
-    const minutes = parseDuration(text);
-    return minutes !== null && minutes > 0 && minutes <= 24 * 60;
-  };
   const toggle = (key: WeekdayHoursKey) =>
     setDays((current) => {
       const next = new Set(current);
@@ -123,12 +111,8 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
   const save = async () => {
     setTried(true);
     if (days.size === 0 || !from) return;
-    if (perDay ? [...days].some((key) => !valid(each[key] ?? "")) : !valid(same)) return;
-    const body = { effectiveFrom: from } as WorkScheduleWriteRequest;
-    for (const field of WEEKDAY_FIELDS) {
-      const text = perDay ? each[field.key] : same;
-      body[field.key] = days.has(field.key) ? Math.round(((parseDuration(text ?? "") ?? 0) / 60) * 100) / 100 : 0;
-    }
+    if (perDay ? [...days].some((key) => !isWorkingDayHours(each[key] ?? "")) : !isWorkingDayHours(same)) return;
+    const body = scheduleBody(from, (day) => (days.has(day) ? (perDay ? each[day] : same) : null));
     setError(null);
     // Turning hours off with the schedule as it was writes only the switch: a copy of the schedule would be noise.
     const unchanged = current !== null && WEEKDAY_FIELDS.every((field) => Number(current[field.key]) === body[field.key]);
@@ -199,7 +183,7 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
                     <Input
                       id={`schedule-${field.key}`}
                       value={each[field.key] ?? ""}
-                      aria-invalid={tried && !valid(each[field.key] ?? "")}
+                      aria-invalid={tried && !isWorkingDayHours(each[field.key] ?? "")}
                       onChange={(event) => setEach((current) => ({ ...current, [field.key]: event.target.value }))}
                     />
                   </div>
@@ -207,14 +191,14 @@ export const ChangeScheduleDialog: FC<Props> = ({ userId, firstName, current, ed
               </div>
             ) : (
               <div className="flex items-center gap-4">
-                <Input id="schedule-hours" className="w-30" value={same} aria-invalid={tried && !valid(same)} onChange={(event) => setSame(event.target.value)} />
+                <Input id="schedule-hours" className="w-30" value={same} aria-invalid={tried && !isWorkingDayHours(same)} onChange={(event) => setSame(event.target.value)} />
                 <Button type="button" variant="link" size="sm" onClick={() => setPerDay(true)}>
                   {t("changeSchedule.eachDay")}
                 </Button>
               </div>
             )}
             <FieldError>
-              {tried && (perDay ? [...days].some((key) => !valid(each[key] ?? "")) : !valid(same)) ? t("schedule.modal.hoursInvalid") : null}
+              {tried && (perDay ? [...days].some((key) => !isWorkingDayHours(each[key] ?? "")) : !isWorkingDayHours(same)) ? t("schedule.modal.hoursInvalid") : null}
             </FieldError>
             {perDay && (
               <Button type="button" variant="link" size="sm" className="self-start" onClick={() => setPerDay(false)}>

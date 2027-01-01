@@ -8,7 +8,7 @@ import { fallbackErrorMessage } from "@/lib/errors/errorMessages";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useApprovedLeaveText } from "@/components/modules/timeOff/lib/useApproveLeave";
 import { useInvalidateLeave } from "@/components/modules/timeOff/lib/useInvalidateLeave";
-import { useDecideAnyway } from "@/components/modules/timeOff/requests/hooks/useDecideAnyway";
+import { useRejectAnyway } from "@/components/modules/timeOff/requests/hooks/useRejectAnyway";
 import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff/DeclineLeaveDialog";
 
 type Props = {
@@ -33,11 +33,11 @@ type Props = {
  */
 export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waitingOn, onDecided, onError, againstPolicy = false, onEdit }) => {
   const tLeave = useTranslations("leave");
-  const decide = useDecideAnyway();
+  const reject = useRejectAnyway();
   const approvedText = useApprovedLeaveText();
   const invalidateLeave = useInvalidateLeave();
   const [holding, setHolding] = useState(false);
-  const busy = decide.isPending || holding;
+  const busy = reject.isPending || holding;
   const [declineOpen, setDeclineOpen] = useState(false);
   const [notifyApprovers, setNotifyApprovers] = useState(false);
 
@@ -87,7 +87,7 @@ export const DecideAnywayControls: React.FC<Props> = ({ requestId, target, waiti
       <DeclineLeaveDialog
         target={declineOpen ? { requestId, ...target } : null}
         onClose={() => setDeclineOpen(false)}
-        submit={(comment) => decide.mutateAsync({ requestId, decision: "REJECT", comment, version: target.version })}
+        submit={(comment) => reject.mutateAsync({ requestId, comment, version: target.version })}
         onDeclined={onDecided}
       />
     </>

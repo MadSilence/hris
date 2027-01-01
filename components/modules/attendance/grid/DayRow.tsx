@@ -1,7 +1,7 @@
 "use client";
 
 import { isoToDate } from "@/lib/date";
-import { useIsNonWorking } from "./useIsNonWorking";
+import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 import type { FC, ReactNode } from "react";
 import { Fragment } from "react";
 import { Calendar03Icon, Copy01Icon, PlusSignIcon, Tick02Icon } from "@hugeicons/core-free-icons";

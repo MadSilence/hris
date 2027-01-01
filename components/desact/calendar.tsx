@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
-import { dateToISO, nonWorkingDayTest, useDisplayLocale, useWeekStartsOn } from "@/lib/date";
-import { useOptionalCompanyData } from "@/components/providers/CompanyDataProvider/companyDataContext";
+import { dateToISO, useDisplayLocale, useWeekStartsOn, weeksOfMonth } from "@/lib/date";
+import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 import { ChoiceMenu } from "./choice-menu";
 import { Icon } from "./icon";
 
@@ -40,19 +40,6 @@ export type CalendarProps = BaseProps &
 const startOfMonth = (d: Date) => new Date(d.getFullYear(), d.getMonth(), 1);
 const sameDay = (a: Date | undefined, b: Date | undefined) => Boolean(a && b && dateToISO(a) === dateToISO(b));
 
-/** The month's weeks: each a row of seven, a day of another month `null`. */
-const weeksOf = (month: Date, weekStartsOn: number): (Date | null)[][] => {
-  const first = startOfMonth(month);
-  const lead = (first.getDay() - weekStartsOn + 7) % 7;
-  const days = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate();
-  const cells: (Date | null)[] = [
-    ...Array.from({ length: lead }, () => null),
-    ...Array.from({ length: days }, (_, i) => new Date(first.getFullYear(), first.getMonth(), i + 1)),
-  ];
-  while (cells.length % 7 !== 0) cells.push(null);
-  return Array.from({ length: cells.length / 7 }, (_, w) => cells.slice(w * 7, w * 7 + 7));
-};
-
 const YEARS_BACK = 100;
 const YEARS_AHEAD = 30;
 
@@ -61,8 +48,7 @@ function Calendar(props: CalendarProps) {
   const t = useTranslations("common");
   const locale = useDisplayLocale();
   const weekStartsOn = useWeekStartsOn();
-  const workingDays = useOptionalCompanyData()?.company?.workingDays;
-  const isDayOff = React.useMemo(() => nonWorkingDayTest(workingDays), [workingDays]);
+  const isDayOff = useIsNonWorking();
   const today = React.useMemo(() => new Date(), []);
   const isRange = props.mode === "range";
   const single = props.mode === "single" ? props.selected : undefined;
@@ -95,7 +81,7 @@ function Calendar(props: CalendarProps) {
       }),
     [locale, weekStartsOn],
   );
-  const weeks = React.useMemo(() => weeksOf(month, weekStartsOn), [month, weekStartsOn]);
+  const weeks = React.useMemo(() => weeksOfMonth(month.getFullYear(), month.getMonth(), weekStartsOn), [month, weekStartsOn]);
 
   // The band: a picked range, or — while only its first day is picked — the stretch to the day under the pointer.
   const choosing = Boolean(range?.from && !range.to);

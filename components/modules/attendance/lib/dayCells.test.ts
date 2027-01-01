@@ -100,7 +100,7 @@ describe("withoutEntries", () => {
 
   it("takes a held entry out of its day and its hours", () => {
     const days = [day("2026-12-28", { loggedMinutes: 510, overtimeMinutes: 30, entries: [entry("a", 180), entry("b", 330)] })];
-    const [shown] = withoutEntries(days, new Set(["b"]));
+    const { days: [shown] } = withoutEntries({ days }, new Set(["b"]));
     expect(shown.entries.map((e) => e.id)).toEqual(["a"]);
     expect(shown.loggedMinutes).toBe(180);
     expect(shown.overtimeMinutes).toBe(0);
@@ -108,7 +108,27 @@ describe("withoutEntries", () => {
 
   it("leaves the days untouched when nothing is held", () => {
     const days = [day("2026-12-28", { loggedMinutes: 180, entries: [entry("a", 180)] })];
-    expect(withoutEntries(days, new Set())).toBe(days);
+    expect(withoutEntries({ days }, new Set()).days).toBe(days);
+  });
+
+  it("lowers the period's hours and overtime by what is held, and nothing else of its totals", () => {
+    const days = [
+      day("2026-12-28", { loggedMinutes: 510, overtimeMinutes: 30, entries: [entry("a", 180), entry("b", 330)] }),
+      day("2026-12-29", { loggedMinutes: 540, overtimeMinutes: 60, entries: [entry("c", 540)] }),
+    ];
+    const totals = { expectedDays: 4, loggedDays: 2, loggedMinutes: 1050, expectedMinutes: 1920, missingDays: 2, overtimeMinutes: 90 };
+    expect(withoutEntries({ days, totals }, new Set(["b"])).totals).toEqual({ ...totals, loggedMinutes: 720, overtimeMinutes: 60 });
+    expect(withoutEntries({ days, totals }, new Set(["c"])).totals).toEqual({
+      ...totals, loggedDays: 1, loggedMinutes: 510, overtimeMinutes: 30,
+    });
+  });
+
+  it("invents no overtime on a day the server counts none on", () => {
+    const days = [day("2026-12-28", { normMinutes: 0, loggedMinutes: 510, entries: [entry("a", 180), entry("b", 330)] })];
+    const totals = { expectedDays: 0, loggedDays: 1, loggedMinutes: 510, expectedMinutes: 0, missingDays: 0, overtimeMinutes: 0 };
+    const shown = withoutEntries({ days, totals }, new Set(["b"]));
+    expect(shown.days[0].overtimeMinutes).toBe(0);
+    expect(shown.totals).toMatchObject({ loggedMinutes: 180, overtimeMinutes: 0 });
   });
 });
 
