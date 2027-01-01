@@ -4,6 +4,7 @@ import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { editorRead, savingKeys } from "@/lib/editorRead";
+import { savesArrived } from "@/lib/feedback/savesOnTheirWay";
 import type {
   AllAnswers,
   AnswersSummary,
@@ -51,7 +52,11 @@ export const useForm = (id: string | null, { refetchOnFocus = false }: { refetch
   const { internalApiClient } = useAppDataContext();
   return useQuery<Form>({
     queryKey: formsQueryKeys.one(id ?? ""),
-    queryFn: () => internalApiClient.get<Form>(`/forms/${id}`),
+    queryFn: async () => {
+      // The editor just left may still be sending its last words.
+      if (id) await savesArrived(savingKeys.form(id));
+      return internalApiClient.get<Form>(`/forms/${id}`);
+    },
     enabled: Boolean(id),
     retry: false,
     // The editor holds what is typed; a refetch under it would undo a keystroke. A page showing a form that is being

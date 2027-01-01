@@ -6,6 +6,8 @@ export const savingKeys = {
   review: (assignmentId: string) => `review:${assignmentId}`,
   hubPage: (id: string) => `hub-page:${id}`,
   hubPost: (id: string) => `hub-post:${id}`,
+  form: (id: string) => `form-itself:${id}`,
+  documentTemplate: (id: string) => `document-template:${id}`,
 };
 
 /**

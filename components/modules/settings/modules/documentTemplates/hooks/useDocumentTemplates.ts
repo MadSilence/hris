@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { savingKeys } from "@/lib/editorRead";
 import { NotFoundError } from "@/lib/errors/exceptions";
+import { savesArrived } from "@/lib/feedback/savesOnTheirWay";
 import { isTemplateInUse, type DocumentTemplate, type TemplateField, type TemplateImpact, type TemplateImport, type TemplateReadiness, type TemplateVersion } from "@/models/documentTemplates";
 
 const ROOT = "DOCUMENT_TEMPLATES";
@@ -66,7 +68,11 @@ export const useDocumentTemplate = (id: string | null) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<DocumentTemplate>({
     queryKey: documentTemplateKeys.one(id ?? ""),
-    queryFn: () => internalApiClient.get<DocumentTemplate>(`/documents/templates/${id}`),
+    queryFn: async () => {
+      // The editor just left may still be sending its last words.
+      if (id) await savesArrived(savingKeys.documentTemplate(id));
+      return internalApiClient.get<DocumentTemplate>(`/documents/templates/${id}`);
+    },
     enabled: id !== null,
     retry: false,
     // The editor holds what is typed; a refetch under it would undo a keystroke.

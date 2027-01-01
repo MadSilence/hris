@@ -18,6 +18,8 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { useUnarchiveWithUndo } from "@/components/modules/archive";
 import { createFormAction, updateFormAction } from "@/components/modules/forms/actions";
 import { useForm, useProfileFields } from "@/components/modules/forms/hooks";
+import { savingKeys } from "@/lib/editorRead";
+import { saveOnItsWay } from "@/lib/feedback/savesOnTheirWay";
 import { formsQueryKeys } from "@/lib/queryKeys/forms";
 import { announceNewForm, asksForEmptyQuestions, emptyQuestions, formTint, PICK_FOR, takeFormDraft } from "@/components/modules/forms/shared";
 import { SendFormDialog } from "@/components/modules/forms/send";
@@ -136,6 +138,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
   const idRef = useRef(formId);
   const versionRef = useRef<number | null>(null);
   const inFlight = useRef<Promise<boolean> | null>(null);
+  const gone = useRef(false);
 
   // The server's copy is taken once; a later refetch would overwrite what is being typed.
   useEffect(() => {
@@ -212,7 +215,7 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
         if (!id) {
           idRef.current = saved.id;
           setFormId(saved.id);
-          window.history.replaceState(null, "", `/forms/${saved.id}${window.location.search}`);
+          if (!gone.current) window.history.replaceState(null, "", `/forms/${saved.id}${window.location.search}`);
           // A flow step or a task opened this tab for a new form: it picks this one.
           if (opened.pickFor) announceNewForm(opened.pickFor, saved.id);
         }
@@ -245,6 +248,24 @@ export function FormEditorContainer({ formId: initialId }: { formId: string | nu
     const timer = window.setTimeout(() => void saveRef.current(), AUTOSAVE_MS);
     return () => window.clearTimeout(timer);
   }, [draft, dirty, canEdit, held, conflict, failed]);
+
+  // Leaving inside the app does not ask: what is typed goes out with the page.
+  const keepsRef = useRef(false);
+  keepsRef.current = canEdit && !held && !conflict;
+  useEffect(() => {
+    gone.current = false;
+    return () => {
+      gone.current = true;
+      const waiting = keepsRef.current && draftRef.current !== null && !sameDraft(draftRef.current, persistedRef.current);
+      if (!waiting && !inFlight.current) return;
+      const last = waiting ? saveRef.current() : inFlight.current;
+      const id = idRef.current;
+      if (!id || !last) return;
+      void saveOnItsWay(savingKeys.form(id), last);
+      // Opened again before it arrives, the editor reads the server's copy rather than this old one.
+      queryClient.removeQueries({ queryKey: formsQueryKeys.one(id), exact: true });
+    };
+  }, [queryClient]);
 
   // Closing the tab with a change still on its way asks first.
   useEffect(() => {

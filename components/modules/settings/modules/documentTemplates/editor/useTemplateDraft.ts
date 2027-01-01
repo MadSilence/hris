@@ -5,7 +5,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { parseDoc } from "@/models/hub";
 import { showActionError, showError } from "@/lib/errors/errorToast";
+import { savingKeys } from "@/lib/editorRead";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";
+import { saveOnItsWay } from "@/lib/feedback/savesOnTheirWay";
 import type { ActionResult } from "@/lib/errors/withActionError";
 import type { DocumentTemplate, TemplatePatch, TemplateSigner } from "@/models/documentTemplates";
 import { saveTemplateDraftAction, updateTemplateAction } from "../actions";
@@ -42,6 +44,7 @@ export const useTemplateDraft = (loaded: DocumentTemplate) => {
 
   const versionRef = React.useRef(loaded.version);
   const queue = React.useRef<Promise<unknown>>(Promise.resolve());
+  const sending = React.useRef(0);
   const now = React.useRef({ text, savedText, signers, savedSigners, conflict });
   now.current = { ...now.current, text, signers, conflict };
 
@@ -58,7 +61,11 @@ export const useTemplateDraft = (loaded: DocumentTemplate) => {
 
   const enqueue = React.useCallback(<T,>(work: () => Promise<T>): Promise<T> => {
     setBusy((n) => n + 1);
-    const run = queue.current.then(work).finally(() => setBusy((n) => n - 1));
+    sending.current += 1;
+    const run = queue.current.then(work).finally(() => {
+      sending.current -= 1;
+      setBusy((n) => n - 1);
+    });
     queue.current = run.catch(() => undefined);
     return run;
   }, []);
@@ -133,9 +140,13 @@ export const useTemplateDraft = (loaded: DocumentTemplate) => {
   React.useEffect(
     () => () => {
       const { text: body, savedText: before, signers: who, savedSigners: whoBefore } = now.current;
-      if (body !== null && (body !== before || shape(who) !== whoBefore)) void saveNow();
+      const waiting = body !== null && (body !== before || shape(who) !== whoBefore);
+      if (!waiting && !sending.current) return;
+      void saveOnItsWay(savingKeys.documentTemplate(loaded.id), waiting ? saveNow() : queue.current);
+      // Opened again before it arrives, the editor reads the server's copy rather than this old one.
+      queryClient.removeQueries({ queryKey: documentTemplateKeys.one(loaded.id), exact: true });
     },
-    [saveNow],
+    [saveNow, loaded.id, queryClient],
   );
 
   /** A setting, shown at once; a refusal puts the old one back. */
