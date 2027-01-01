@@ -1,3 +1,4 @@
+import { requestBody } from "@/api/utils/requestBody";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type { DocumentDTO } from "@/api/modules/documents/dto";
 import type { RestoreConsequences } from "@/models/archive";
@@ -16,7 +17,6 @@ import type {
 } from "@/models/documentTemplates";
 
 const BASE = "/documents/templates";
-const body = <T extends object>(value: T): Record<string, unknown> => value as unknown as Record<string, unknown>;
 const one = (id: string) => `${BASE}/${encodeURIComponent(id)}`;
 const query = (params: Record<string, string | null>) => {
   const q = new URLSearchParams();
@@ -42,9 +42,9 @@ export class HrisApiDocumentTemplatesClient {
   previewForPerson = (id: string, userId: string, values: TypedValues): Promise<Response> =>
     hrisApiClient.postForBinary(`${one(id)}/preview`, { userId, values }, "application/pdf");
 
-  create = (write: TemplateCreate) => hrisApiClient.post<{ id: string }>(`${BASE}/create`, body(write));
+  create = (write: TemplateCreate) => hrisApiClient.post<{ id: string }>(`${BASE}/create`, requestBody(write));
   saveDraft = (id: string, draft: TemplateDraft) => hrisApiClient.put<DocumentTemplate, TemplateDraft>(`${one(id)}/draft`, draft);
-  update = (id: string, patch: TemplatePatch) => hrisApiClient.patch<DocumentTemplate>(one(id), body(patch));
+  update = (id: string, patch: TemplatePatch) => hrisApiClient.patch<DocumentTemplate>(one(id), requestBody(patch));
   publish = (id: string, note: string | null) => hrisApiClient.post<DocumentTemplate>(`${one(id)}/publish`, { note });
   restore = (id: string, version: number) => hrisApiClient.post<DocumentTemplate>(`${one(id)}/versions/${version}/restore`);
   duplicate = (id: string) => hrisApiClient.post<DocumentTemplate>(`${one(id)}/duplicate`);
@@ -53,7 +53,6 @@ export class HrisApiDocumentTemplatesClient {
   imports = () => hrisApiClient.get<TemplateImport[]>(`${BASE}/imports`);
   importGoogle = (link: string) => hrisApiClient.post<TemplateImport>(`${BASE}/imports/google`, { link });
   retryImport = (id: string) => hrisApiClient.post<TemplateImport>(`${BASE}/imports/${encodeURIComponent(id)}/retry`);
-  dismissImport = (id: string) => hrisApiClient.post<void>(`${BASE}/imports/${encodeURIComponent(id)}/dismiss`);
 
   beginWriting = (name: string) => hrisApiClient.post<DocumentTemplate>(`${BASE}/writing`, { name });
   saveWriting = (id: string, text: string) => hrisApiClient.put<void, { body: string }>(`${one(id)}/writing`, { body: text });

@@ -1,3 +1,4 @@
+import { streamBinary } from "@/api/utils/exportResponse";
 import type { SaveTimeOffPolicyRequest } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { hrisTimeOffPoliciesService } from "@/api/modules/timeOff/timeOffPolicies/services/";
 
@@ -12,15 +13,7 @@ export class TimeOffPoliciesRoutes {
     const url = new URL(req.url);
     const format = url.searchParams.get("format") === "xlsx" ? "xlsx" : "csv";
     const backendResponse = await hrisTimeOffPoliciesService.exportPolicies(format);
-    return new Response(backendResponse.body, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type":
-          backendResponse.headers.get("content-type") ?? "application/octet-stream",
-        "Content-Disposition":
-          backendResponse.headers.get("content-disposition") ?? "attachment",
-      },
-    });
+    return streamBinary(backendResponse);
   }
 
   public async history(_req: Request, id: string) {

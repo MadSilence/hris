@@ -1,11 +1,11 @@
 "use client";
 
+import { copyText } from "@/lib/clipboard";
 import { saveBlob } from "@/lib/saveBlob";
 import * as React from "react";
 import { FieldError } from "@/components/desact/field-error";
 import { useTranslations } from "next-intl";
-import QRCode from "qrcode";
-import { Copy01Icon, Download01Icon } from "@hugeicons/core-free-icons";
+import { Copy01Icon, Download01Icon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 
 import { Button } from "@/components/desact/button";
@@ -14,6 +14,7 @@ import { Input } from "@/components/desact/input";
 import { Label } from "@/components/desact/label";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
+import { useEnrolmentQr } from "./useEnrolmentQr";
 
 /**
  * The six-digit code: numeric keyboard on a phone, and `one-time-code` so a phone that
@@ -47,8 +48,7 @@ export const CodeField: React.FC<{
 };
 
 /**
- * Setting up an authenticator app: the QR code drawn in the browser from the `otpauth://` address (the
- * seed is never an image on the server), the key for typing in, and the first code.
+ * Setting up an authenticator app: the QR code, the key for typing in, and the first code.
  */
 export const TotpEnrolment: React.FC<{
   otpauthUri: string;
@@ -60,21 +60,10 @@ export const TotpEnrolment: React.FC<{
 }> = ({ otpauthUri, secret, busy, error, onConfirm, confirmLabel: confirmLabelProp }) => {
   const t = useTranslations("auth");
   const confirmLabel = confirmLabelProp ?? t("mfa.enrolment.turnOn");
-  const [qr, setQr] = React.useState<string | null>(null);
-  const [showKey, setShowKey] = React.useState(false);
+  const { qr, keyShown, showKey } = useEnrolmentQr(otpauthUri, 200);
   const [code, setCode] = React.useState("");
   const [tried, setTried] = React.useState(false);
   const tCommon = useTranslations("common");
-
-  React.useEffect(() => {
-    let alive = true;
-    QRCode.toDataURL(otpauthUri, { width: 200, margin: 1 })
-      .then((url) => alive && setQr(url))
-      .catch(() => alive && setShowKey(true));
-    return () => {
-      alive = false;
-    };
-  }, [otpauthUri]);
 
   return (
     <form
@@ -96,7 +85,7 @@ export const TotpEnrolment: React.FC<{
           <div className="h-[200px] w-[200px] rounded-control border border-dashed border-divider" />
         )}
       </div>
-      {showKey ? (
+      {keyShown ? (
         <div className="space-y-1 text-center">
           <p className="text-hint text-tertiary">{t("mfa.enrolment.keyPrompt")}</p>
           <code className="block break-all rounded-control bg-subtle px-2 py-1.5 font-mono text-body">
@@ -104,7 +93,7 @@ export const TotpEnrolment: React.FC<{
           </code>
         </div>
       ) : (
-        <button type="button" className="mx-auto block text-body text-secondary underline" onClick={() => setShowKey(true)}>
+        <button type="button" className="mx-auto block text-body text-secondary underline" onClick={showKey}>
           {t("mfa.enrolment.cantScan")}
         </button>
       )}
@@ -134,6 +123,7 @@ export const BackupCodesSheet: React.FC<{
   const tCommon = useTranslations("common");
   const [saved, setSaved] = React.useState(false);
   const [tried, setTried] = React.useState(false);
+  const [copy, setCopy] = React.useState<"done" | "failed" | null>(null);
   const text = codes.join("\n");
 
   const download = () => {
@@ -151,15 +141,23 @@ export const BackupCodesSheet: React.FC<{
           <li key={c}>{c}</li>
         ))}
       </ul>
-      <div className="flex gap-2">
-        <Button type="button" variant="secondary" className="gap-1.5" onClick={() => void navigator.clipboard?.writeText(text)}>
-          <Icon icon={Copy01Icon} size="sm" />
-          {tCommon("actions.copy")}
-        </Button>
-        <Button type="button" variant="secondary" className="gap-1.5" onClick={download}>
-          <Icon icon={Download01Icon} size="sm" />
-          {tCommon("actions.download")}
-        </Button>
+      <div>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="secondary"
+            className="gap-1.5"
+            onClick={async () => setCopy((await copyText(text)) ? "done" : "failed")}
+          >
+            <Icon icon={copy === "done" ? Tick02Icon : Copy01Icon} size="sm" />
+            {copy === "done" ? tCommon("states.copied") : tCommon("actions.copy")}
+          </Button>
+          <Button type="button" variant="secondary" className="gap-1.5" onClick={download}>
+            <Icon icon={Download01Icon} size="sm" />
+            {tCommon("actions.download")}
+          </Button>
+        </div>
+        <FieldError>{copy === "failed" ? tCommon("states.copyFailed") : null}</FieldError>
       </div>
       <div className="flex items-center gap-2">
         <Checkbox id="mfa-codes-saved" checked={saved} onCheckedChange={(v) => setSaved(Boolean(v))} />

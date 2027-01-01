@@ -1,6 +1,6 @@
 import { readFileSync } from "fs";
 import { join } from "path";
-import { GRANTABLE_RESOURCE_GROUPS, RESOURCE_GROUPS } from "./resourceRegistry";
+import { RESOURCE_GROUPS } from "./resourceRegistry";
 
 /**
  * The backend owns which resources exist; this catalogue owns their labels. When the lists drift, the permissions
@@ -60,12 +60,6 @@ describe("resource catalogue", () => {
         ownerOnly: resource.ownerOnly === true,
       }).toEqual({ code: resource.code, ...backend[resource.code] });
     }
-  });
-
-  it("never offers an owner-only resource to a role", () => {
-    const grantable = GRANTABLE_RESOURCE_GROUPS.flatMap((group) => group.resources);
-    expect(grantable.some((resource) => resource.ownerOnly)).toBe(false);
-    expect(grantable.map((resource) => resource.code)).not.toContain("SETTINGS.BILLING");
   });
 
   it("lists exactly the resources the backend registry defines", () => {

@@ -27,10 +27,6 @@ export async function retryPersonAction(input: { id: string; recipientId: string
   }
 }
 
-export async function retryEverybodyAction(id: string): Promise<ActionResult<DocumentSendingDTO>> {
-  return runAction("retryEverybodyAction", () => hrisApiDocumentSendingsService.retryAll(id));
-}
-
 export async function remindSendingAction(input: { id: string; userIds: string[] | null }): Promise<ActionResult<{ count: number }>> {
   return runAction("remindSendingAction", () => hrisApiDocumentSendingsService.remind(input.id, input.userIds));
 }

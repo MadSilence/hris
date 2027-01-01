@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import type { RoleDraft } from "@/api/modules/operations/propose/draftRole";
 import type { RolePermissionsDTO, UpdateRolePermissionsRequest } from "@/api/modules/roles/dto/RolePermissionsDTO";

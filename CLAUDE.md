@@ -196,8 +196,7 @@ now, the only one (`(claude)/technical_documentation/I18N.md`):
 - **ICU only**: named arguments, `{count, plural, …}` for every count (the Slavic languages on the list have four forms), `t.rich` for
   bold and links. Never glue a sentence from pieces.
 - **A new key goes into `en`, and into every translation that exists.** `test/catalogues.test.ts` parses every message and compares
-  the arguments; `test/i18nLiterals/` is the ratchet — a file may not gain literal text, and
-  `npm run i18n:baseline` tightens it after extraction.
+  the arguments; `test/i18nLiterals/` fails on any literal text in a component.
 - **Dates and numbers** go through `lib/date.ts`, never through a message — during render through the page's language:
   `useDateFormatter()` / `useDisplayLocale()` in a client component, `language: languageOf(await getLocale())` in a
   server one. The bare `formatDisplayDate` / `displayLocale()` guess the language from the browser and are for event

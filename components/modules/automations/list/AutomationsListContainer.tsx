@@ -129,8 +129,11 @@ export const AutomationsListContainer: React.FC<{
   const takeOver = useAutomationMutation(takeOverAutomationAction);
 
   const { user: viewer } = useCurrentUser();
-  const archivedCount =
-    (scope === "mine" ? inScope(archivedList.data ?? [], scope, viewer?.id).length : (companyArchived.data ?? 0)) - back.size;
+  // Undefined until it is known, and after a read that failed: only a zero says the archive is empty. Mine also waits
+  // for whose list it is.
+  const inArchive =
+    scope !== "mine" ? companyArchived.data : viewer && archivedList.data ? inScope(archivedList.data, scope, viewer.id).length : undefined;
+  const archivedCount = inArchive === undefined ? undefined : inArchive - back.size;
   const automations = React.useMemo(
     () => inScope(asHeld(query.data ?? [], heldOff), scope, viewer?.id).filter((each) => !(showArchived && back.has(each.id))),
     [query.data, heldOff, scope, viewer?.id, showArchived, back],
@@ -274,7 +277,7 @@ export const AutomationsListContainer: React.FC<{
   const nothingHere = !showArchived && automations.length === 0 && listedAgents.length === 0;
 
   // Mine is empty while the company has some: no search row, a short invitation, the way to the company's. With
-  // something of the reader's archived the toolbar stays, so the archive can still be reached.
+  // something of the reader's archived, or an archive not read yet, the toolbar stays, so the archive can still be reached.
   const mineEmpty = scope === "mine" && companyHasSome && canManage && (
     <EmptyState
       scene="automations"
@@ -287,11 +290,11 @@ export const AutomationsListContainer: React.FC<{
       }
     />
   );
-  if (nothingHere && mineEmpty && !archivedCount) return mineEmpty;
+  if (nothingHere && mineEmpty && archivedCount === 0) return mineEmpty;
 
-  // Nothing at all: no toolbar, because there is nothing to search. With something archived the toolbar stays, so the
-  // archive can still be reached.
-  if (nothingHere && !archivedCount) return empty;
+  // Nothing at all: no toolbar, because there is nothing to search. With something archived, or an archive not read
+  // yet, the toolbar stays, so the archive can still be reached.
+  if (nothingHere && archivedCount === 0) return empty;
 
   const searchOnly = filters.q.trim() !== "" && filters.kind === "ALL" && filters.status === "ALL";
 
@@ -319,8 +322,8 @@ export const AutomationsListContainer: React.FC<{
           )
         }
         archived={{
-          // Zero closes the archived view, so Mine has no count until it is known whose list it is.
-          count: (scope === "mine" ? !viewer || !archivedList.data : companyArchived.data === undefined) ? undefined : archivedCount,
+          count: archivedCount,
+          countFailed: scope === "mine" ? archivedList.isError : companyArchived.isError,
           showing: showArchived,
           onChange: (next) => {
             setShowArchived(next);

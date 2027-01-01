@@ -3,7 +3,6 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/desact/icon";
-import { Skeleton } from "@/components/desact/skeleton";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { Illustration } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
@@ -64,17 +63,3 @@ export const TriggerList: React.FC<TriggerListProps> = ({ catalog, current, onPi
     </div>
   );
 };
-
-/** The list while the catalogue loads: three groups of skeleton rows. */
-export const TriggerListSkeleton: React.FC = () => (
-  <div className="flex flex-col gap-4" aria-hidden>
-    {[3, 2, 3].map((n, g) => (
-      <div key={g} className="flex flex-col gap-2">
-        <Skeleton className="h-4 w-20" />
-        {Array.from({ length: n }, (_, i) => (
-          <Skeleton key={i} className="h-9 w-full" />
-        ))}
-      </div>
-    ))}
-  </div>
-);

@@ -84,6 +84,7 @@ export const LeaveWindow: React.FC<{ kind: "archive" | "delete"; id: string; nam
       onCancelAction={onClose}
       onRunAction={onRun}
     >
+      {impact.isError && !impact.data && <p className="text-body font-medium text-primary">{t("archive.flowsUnchecked")}</p>}
       {flows > 0 && <p className="text-body font-medium text-primary">{t("archive.flows", { count: flows, names: named.length > 0 ? names : "none" })}</p>}
     </ConfirmActionModal>
   );

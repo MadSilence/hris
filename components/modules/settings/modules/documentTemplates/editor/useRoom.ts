@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 
 /** How wide the place for the page is; 0 until it is measured. */

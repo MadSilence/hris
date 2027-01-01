@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowDown01Icon, ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 
 import { cn } from "@/lib/cn";
-import { dateToISO, useDisplayLocale, useWeekStartsOn, weeksOfMonth } from "@/lib/date";
+import { dateToISO, localToday, useDisplayLocale, useWeekStartsOn, weeksOfMonth } from "@/lib/date";
 import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
 import { ChoiceMenu } from "./choice-menu";
 import { Icon } from "./icon";
@@ -49,7 +49,7 @@ function Calendar(props: CalendarProps) {
   const locale = useDisplayLocale();
   const weekStartsOn = useWeekStartsOn();
   const isDayOff = useIsNonWorking();
-  const today = React.useMemo(() => new Date(), []);
+  const today = React.useMemo(() => localToday(), []);
   const isRange = props.mode === "range";
   const single = props.mode === "single" ? props.selected : undefined;
   const range = props.mode === "range" ? props.selected : undefined;

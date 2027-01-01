@@ -12,8 +12,3 @@ export const postStatusOf = (value: string | null): PostStatusFilter =>
   STATUSES.includes(value as PostStatusFilter) ? (value as PostStatusFilter) : "ALL";
 
 export const agreementTabOf = (value: string | null): AgreementTab => (value === "AGREED" ? "AGREED" : "NOT_YET");
-
-export const textOf = (value: string | null): string | null => {
-  const text = value?.trim() ?? "";
-  return text ? text.slice(0, 200) : null;
-};

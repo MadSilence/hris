@@ -52,10 +52,6 @@ export async function retryImportAction(id: string): Promise<ActionResult<Templa
   return runAction("retryImportAction", () => hrisApiDocumentTemplatesService.retryImport(id));
 }
 
-export async function dismissImportAction(id: string): Promise<ActionResult<void>> {
-  return runAction("dismissImportAction", () => hrisApiDocumentTemplatesService.dismissImport(id));
-}
-
 /** Longer than a text takes to write: the writing outlives this answer and cannot renew the session. */
 const WRITING_TOKEN_SECONDS = 300;
 

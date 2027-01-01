@@ -44,10 +44,11 @@ import {
   useUpdateReportShare,
 } from "@/components/modules/reports/hooks";
 import type { ReportDefinition, ReportGrantee, ReportShareDTO } from "@/api/modules/reports/dto";
+import { copyText } from "@/lib/clipboard";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { showUndoToast } from "@/lib/feedback/undoToast";
-import { dateToISO, useDateFormatter } from "@/lib/date";
+import { addDays, isoToday, useDateFormatter } from "@/lib/date";
 import { displayName } from "@/models/user/personName";
 import {
   candidatesOf,
@@ -75,11 +76,7 @@ const granteeOf = (share: ReportShareDTO): ReportGrantee => ({
   permission: share.permission,
 });
 
-const daysFromToday = (days: number) => {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return dateToISO(d);
-};
+const daysFromToday = (days: number) => addDays(isoToday(), days);
 
 /** A ready report as Share sees it: it has no id of its own until the reader's copy is made. */
 export type ReadyShareSource = { key: string; name: string; definition: ReportDefinition };
@@ -398,12 +395,8 @@ const ReportPublicLink: React.FC<{
       showError(new Error(t("publicLink.unavailable")));
       return;
     }
-    try {
-      await navigator.clipboard.writeText(publicReportUrl(window.location.origin, token));
-      showSuccess(t("copied"));
-    } catch {
-      showError(new Error(t("copyFailed")));
-    }
+    if (await copyText(publicReportUrl(window.location.origin, token))) showSuccess(t("copied"));
+    else showError(new Error(t("copyFailed")));
   };
 
   const turnOff = () => {

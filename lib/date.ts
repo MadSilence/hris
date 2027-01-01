@@ -65,6 +65,10 @@ export const weeksOfMonth = (year: number, month: number, weekStartsOn: number):
 /** Whole days from one `yyyy-MM-dd` to another. */
 export const daysBetween = (from: string, to: string): number => Math.round((utcDay(to) - utcDay(from)) / DAY_MS);
 
+/** Whole calendar months from `from` to `to`; a month not yet complete does not count. */
+export const wholeMonths = (from: Date, to: Date): number =>
+  (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth() - (to.getDate() < from.getDate() ? 1 : 0);
+
 /** Minutes from midnight as a clock's text: 540 → `09:00`; past a day's end it stays at `23:59`. */
 export const clockOfMinutes = (minutes: number): string => {
   const m = Math.min(Math.max(minutes, 0), 23 * 60 + 59);
@@ -579,6 +583,15 @@ export const formatShortRange = (
 /** A month of a year: "Mar 2018". */
 export const formatMonthYear = (iso: string, language: string): string =>
   threeLetterMonths(new Intl.DateTimeFormat(displayLocale(language), { month: "short", year: "numeric" }).format(isoToDate(iso)));
+
+/** The heading over a `yyyy-MM` month: "March 2026". Many languages write a month in lower case; a heading does not. */
+export const useMonthHeading = () => {
+  const locale = useDisplayLocale();
+  return useCallback((month: string): string => {
+    const text = dateTimeFormat(locale, { month: "long", year: "numeric" }).format(isoToDate(`${month}-01`));
+    return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  }, [locale]);
+};
 
 /** The name of the month a `yyyy-MM-dd` is in, with no year: "August". */
 export const useMonthName = () => {

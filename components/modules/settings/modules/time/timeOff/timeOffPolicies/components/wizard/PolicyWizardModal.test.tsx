@@ -9,6 +9,7 @@ import { ActionError } from "@/lib/errors/ActionError";
 
 const values = { ...defaultPolicyWizardValues, name: "Annual Leave", yearlyQuota: "20" };
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2027-03-10" }));
 jest.mock("@/components/modules/settings/modules/general/companyProfile/hooks/useCompanySettings", () => ({
   useCompanySettings: () => ({ data: { dailyNormMinutes: 480 } }),
 }));

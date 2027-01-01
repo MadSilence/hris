@@ -14,6 +14,7 @@ import { DragHandle, SortableList } from "@/components/modules/settings/modules/
 import { PersonFace } from "@/components/ui/PersonLine";
 import { cn } from "@/lib/cn";
 import { emptySegment } from "@/models/segment/Segment";
+import { ListError } from "@/components/ui/PeoplePicker";
 import { displayName } from "@/models/user/personName";
 import type { User } from "@/models/user/User";
 import { Choice, IconTile, NumberBox, PictureCards, Words } from "../../wizard/parts";
@@ -146,6 +147,7 @@ const AddApprover: FC<{ taken: ApproverDraft[]; onAdd: (approver: ApproverDraft)
   const related = RELATED.filter((type) =>
     !taken.some((one) => one.type === type) && t(`who.${type}`).toLowerCase().includes(query.trim().toLowerCase()));
   const people = found.items.filter((person) => !taken.some((one) => one.userId === person.id));
+  const failed = found.isError && found.items.length === 0;
   const add = (type: TimeOffPolicyApproverType, userId: string | null) => {
     onAdd({ key: userId ?? type, type, userId });
     setOpen(false);
@@ -183,7 +185,8 @@ const AddApprover: FC<{ taken: ApproverDraft[]; onAdd: (approver: ApproverDraft)
               <span className="min-w-0 truncate text-body font-medium text-primary">{displayName(person) || person.email}</span>
             </button>
           ))}
-          {!found.isLoading && related.length === 0 && people.length === 0 ? (
+          {failed ? <ListError onRetry={() => void found.refetch()} /> : null}
+          {!found.isLoading && !failed && related.length === 0 && people.length === 0 ? (
             <p className="px-2 py-3 text-body text-tertiary">{t("nobodyFound")}</p>
           ) : null}
         </div>

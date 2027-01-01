@@ -7,13 +7,16 @@ import fs from "fs";
 import path from "path";
 
 const ROOT = path.resolve(__dirname, "../..");
-const FOLDERS = ["app", "components", "lib", "hooks", "models", "api"];
-const CLIENT_HOOK =
-  /import\s*\{[^}]*\b(?:useEffect|useLayoutEffect|useState|useReducer|useRef|useSyncExternalStore|createContext)\b[^}]*\}\s*from\s*["']react["']/;
+const FOLDERS = ["app", "components", "lib", "models", "api"];
+/** What React leaves out of its build for server components. */
+const CLIENT_ONLY =
+  "useState|useReducer|useEffect|useLayoutEffect|useInsertionEffect|useEffectEvent|useRef|useImperativeHandle|useContext|useSyncExternalStore|useTransition|useDeferredValue|useOptimistic|useActionState|createContext";
+const CLIENT_HOOK = new RegExp(
+  String.raw`import\s*(?:\w+\s*,\s*)?\{[^}]*\b(?:${CLIENT_ONLY})\b[^}]*\}\s*from\s*["']react["']|\bReact\.(?:${CLIENT_ONLY})\b`,
+);
 const MARKED = /^\s*(?:\/\/[^\n]*\n\s*|\/\*[\s\S]*?\*\/\s*)*["']use client["']/;
 
 const sources = (dir: string): string[] => {
-  if (!fs.existsSync(dir)) return [];
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) return entry.name === "node_modules" ? [] : sources(full);
@@ -33,6 +36,10 @@ describe("client-only hooks", () => {
 
   it("can tell a marked module from an unmarked one", () => {
     expect(unmarked('import { useEffect } from "react";\n')).toBe(true);
+    expect(unmarked('import * as React from "react";\nconst [a] = React.useState(0);\n')).toBe(true);
+    expect(unmarked('import React, { useTransition } from "react";\n')).toBe(true);
+    expect(unmarked('"use client";\nimport * as React from "react";\nReact.useContext(C);\n')).toBe(false);
+    expect(unmarked('import * as React from "react";\nReact.useId();\n')).toBe(false);
     expect(unmarked('import { createContext, useContext } from "react";\n')).toBe(true);
     expect(unmarked('"use client";\nimport { useEffect } from "react";\n')).toBe(false);
     expect(unmarked('import { useMemo } from "react";\n')).toBe(false);

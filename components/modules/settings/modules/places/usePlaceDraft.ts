@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import { changedFields, putOver } from "@/lib/changedFields";
 import { isSavedElsewhere } from "@/lib/errors/savedElsewhere";

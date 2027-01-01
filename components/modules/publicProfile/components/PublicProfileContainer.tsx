@@ -3,6 +3,7 @@
 import { errorCodes } from "@/lib/errors/codes";
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { useBlobUrl } from "@/components/hooks/useBlobUrl";
 import { useSWRConfig } from "swr";
 import { useQueryClient } from "@tanstack/react-query";
 import { Globe02Icon } from "@hugeicons/core-free-icons";
@@ -88,7 +89,6 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
   const [serverLinkError, setServerLinkError] = React.useState<{ linkedin: true } | { row: string } | null>(null);
   const [focusPart, setFocusPart] = React.useState<FocusPart | null>(null);
   const [isAskingDiscard, setIsAskingDiscard] = React.useState(false);
-  const [newSoundUrl, setNewSoundUrl] = React.useState<string | null>(null);
 
   const isEditing = draft !== null && initial !== null;
   const changes = React.useMemo<PublicProfilePart[]>(
@@ -98,15 +98,7 @@ export const PublicProfileContainer: React.FC<{ userId: string }> = ({ userId })
   const changeCount = changes.length;
 
   // A fresh recording plays from the browser until it is saved.
-  React.useEffect(() => {
-    if (draft?.recording.kind !== "new") {
-      setNewSoundUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(draft.recording.blob);
-    setNewSoundUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [draft?.recording]);
+  const newSoundUrl = useBlobUrl(draft?.recording.kind === "new" ? draft.recording.blob : undefined);
 
   const saveRef = React.useRef<() => Promise<boolean>>(async () => true);
   React.useEffect(() => {

@@ -15,6 +15,7 @@ import {
 } from "@/components/desact/dialog";
 import { Label } from "@/components/desact/label";
 import { Skeleton } from "@/components/desact/skeleton";
+import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { issueScimTokenAction, revokeScimTokenAction } from "@/components/modules/identity/actions";
@@ -86,6 +87,8 @@ export const SyncPeople: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
           )}
           {tokens.isLoading ? (
             <Skeleton className="h-16 w-full" />
+          ) : tokens.isError && !tokens.data ? (
+            <ErrorState compact error={tokens.error} onRetry={() => void tokens.refetch()} />
           ) : (
             <ul className="divide-y divide-divider rounded-control border border-divider">
               {(tokens.data ?? []).length === 0 && <li className="px-4 py-3 text-body text-tertiary">{t("identity.scim.noTokens")}</li>}

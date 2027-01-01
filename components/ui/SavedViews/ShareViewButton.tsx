@@ -6,6 +6,7 @@ import { Copy01Icon, Link01Icon, Share05Icon } from "@hugeicons/core-free-icons"
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { ShareDialog, ShareLinkRow } from "@/components/ui/ShareDialog";
+import { copyText } from "@/lib/clipboard";
 import { showError, showSuccess } from "@/lib/errors/errorToast";
 
 type Props = {
@@ -30,13 +31,9 @@ export const ShareViewButton: FC<Props> = ({ href, name, description, children, 
   const [open, setOpen] = useState(false);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(new URL(href(), window.location.origin).toString());
-      showSuccess(t("copied"));
-    } catch {
-      // Not the browser's own refusal text: ours. The state is in the address bar, so the link can be copied by hand.
-      showError(new Error(t("copyFailed")));
-    }
+    if (await copyText(new URL(href(), window.location.origin).toString())) showSuccess(t("copied"));
+    // The state is in the address bar, so the link can be copied by hand.
+    else showError(new Error(t("copyFailed")));
   };
 
   return (

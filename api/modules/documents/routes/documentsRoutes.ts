@@ -1,3 +1,4 @@
+import { streamBinary } from "@/api/utils/exportResponse";
 import { hrisDocumentsService } from "@/api/modules/documents/services/hrisDocumentsService";
 
 export class DocumentsRoutes {
@@ -37,29 +38,12 @@ export class DocumentsRoutes {
   public async downloadZip(req: Request) {
     const ids = new URL(req.url).searchParams.getAll("ids");
     const backendResponse = await hrisDocumentsService.downloadZip(ids);
-    return new Response(backendResponse.body, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type": backendResponse.headers.get("content-type") ?? "application/zip",
-        "Content-Disposition": backendResponse.headers.get("content-disposition") ?? 'attachment; filename="documents.zip"',
-      },
-    });
+    return streamBinary(backendResponse, { fallbackName: "documents.zip" });
   }
 
   public async downloadDocument(_req: Request, documentId: string) {
     const backendResponse = await hrisDocumentsService.downloadDocument(documentId);
-
-    const contentType = backendResponse.headers.get("content-type") ?? "application/octet-stream";
-    const contentDisposition =
-      backendResponse.headers.get("content-disposition") ?? 'attachment';
-
-    return new Response(backendResponse.body, {
-      status: backendResponse.status,
-      headers: {
-        "Content-Type": contentType,
-        "Content-Disposition": contentDisposition,
-      },
-    });
+    return streamBinary(backendResponse);
   }
 }
 

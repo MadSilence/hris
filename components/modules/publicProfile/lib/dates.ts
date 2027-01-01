@@ -1,3 +1,4 @@
+import { isoToDate, wholeMonths } from "@/lib/date";
 import type { Birthday } from "@/models/publicProfile";
 
 const DAY = 86_400_000;
@@ -18,21 +19,14 @@ export function nextBirthday(birthday: Birthday, today: Date = new Date()): { da
   return { date, days: Math.round((midnight(date).getTime() - start.getTime()) / DAY) };
 }
 
-const localDate = (iso: string): Date => {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
-
 /** A span in whole years and months — "3 years 5 months"; a month not complete does not count. Null before it starts. */
 export function spanOf(from: string | null | undefined, until: Date): { years: number; months: number } | null {
   if (!from) return null;
-  const start = localDate(from);
+  const start = isoToDate(from.slice(0, 10));
   if (start > until) return null;
-  let months = (until.getFullYear() - start.getFullYear()) * 12 + until.getMonth() - start.getMonth();
-  if (until.getDate() < start.getDate()) months -= 1;
-  months = Math.max(0, months);
+  const months = Math.max(0, wholeMonths(start, until));
   return { years: Math.floor(months / 12), months: months % 12 };
 }
 
 /** The end of a span given as a date, or today. */
-export const untilOf = (iso: string | null | undefined, today: Date = new Date()): Date => (iso ? localDate(iso) : today);
+export const untilOf = (iso: string | null | undefined, today: Date = new Date()): Date => (iso ? isoToDate(iso.slice(0, 10)) : today);

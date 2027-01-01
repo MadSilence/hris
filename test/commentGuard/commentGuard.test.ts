@@ -69,7 +69,39 @@ const trackedFiles = (): string[] =>
     // A file deleted and not yet committed is still listed; it has no comment left to check.
     .filter((f) => fs.existsSync(path.join(ROOT, f)));
 
+const SERVER = path.resolve(ROOT, "../hris-api/src/test/java/com/example/CommentGuardTest.java");
+
+/** One spelling for a pattern both languages mean: a character for its `\\u` code, a brace or slash with no backslash. */
+const spelt = (pattern: string): string =>
+  pattern.replace(/\\u([0-9a-fA-F]{4})/g, (_, code: string) => String.fromCharCode(parseInt(code, 16))).replace(/\\([{}/])/g, "$1");
+
+/** The value of a Java expression made of string literals and `TOKEN`. */
+const javaText = (expression: string, token: string): string =>
+  [...expression.matchAll(/"((?:[^"\\]|\\.)*)"|\bTOKEN\b/g)]
+    .map(([, literal]) => (literal === undefined ? token : literal.replace(/\\(["\\])/g, "$1")))
+    .join("");
+
+/** The server's patterns, in the order they are written: the token, what is not a code, what is quoted, then the rules. */
+const serverPatterns = (java: string): string[] => {
+  const token = javaText(/String TOKEN = (.*);/.exec(java)?.[1] ?? "", "");
+  const compiled = [...java.matchAll(/Pattern\.compile\(((?:"(?:[^"\\]|\\.)*"|TOKEN|[\s+])+)(, Pattern\.CASE_INSENSITIVE)?\)/g)]
+    .map(([, expression, anyCase]) => spelt(javaText(expression, token)) + (anyCase ? " any case" : ""));
+  // The first is the bare token, compiled to be searched for.
+  return [spelt(token), ...compiled.slice(1)];
+};
+
+const ourPatterns = (): string[] => [
+  spelt(TOKEN),
+  spelt(NOT_A_CODE.source.replace(/^\^\(\?:|\)\$$/g, "")),
+  spelt(QUOTED.source),
+  ...RULES.map(({ pattern }) => spelt(pattern.source) + (pattern.flags.includes("i") ? " any case" : "")),
+];
+
 describe("comments cite no document and tell no story", () => {
+  (fs.existsSync(SERVER) ? it : it.skip)("looks for what the server's guard looks for (needs hris-api beside hris)", () => {
+    expect(serverPatterns(fs.readFileSync(SERVER, "utf8"))).toEqual(ourPatterns());
+  });
+
   it("finds nothing in the code", () => {
     const found = trackedFiles().flatMap((file) =>
       problems(fs.readFileSync(path.join(ROOT, file), "utf8"), path.extname(file)).map((p) => `${file} ${p}`),

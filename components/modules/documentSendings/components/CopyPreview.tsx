@@ -15,7 +15,7 @@ import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { errorCodes } from "@/lib/errors/codes";
 import { useSendingCopy } from "../hooks";
 import { useLeftOutReason } from "../lib/leftOutReason";
-import { useBlobUrl } from "../lib/useBlobUrl";
+import { useBlobUrl } from "@/components/hooks/useBlobUrl";
 
 /** The refusals that say why this person's copy cannot be made. */
 const ABOUT_THE_PERSON: readonly string[] = [

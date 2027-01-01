@@ -8,9 +8,10 @@ import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogTitle } f
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FormError } from "@/components/feedback/FormError";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { ChoiceRows } from "@/components/ui/ChoiceRows";
 import { DatePicker } from "@/components/ui/DatePicker";
-import { isoToday, nextDay } from "@/lib/date";
+import { nextDay } from "@/lib/date";
 import { useTimeOffPolicyChangeImpact } from "../../hooks/useTimeOffPolicyChangeImpact";
 import { PolicyInTitle } from "../PolicyInTitle";
 import { NO_CHOICES, PolicyChangeList, type PolicyChangeChoices, type YearlyDays } from "./PolicyChangeList";
@@ -31,6 +32,7 @@ export const SavePolicyDialog: FC<{
 }> = ({ policyId, name, color, edited, was, planned, saving, error, onSave, onClose }) => {
   const t = useTranslations("timeOff.policyWizard");
   const tCommon = useTranslations("common");
+  const today = useCompanyToday();
   const impact = useTimeOffPolicyChangeImpact(policyId, edited);
   const [choices, setChoices] = useState(planned?.choices ?? NO_CHOICES);
   // Null is today, "" a day not picked yet.
@@ -77,7 +79,7 @@ export const SavePolicyDialog: FC<{
                 <DatePicker
                   value={startsOn ?? ""}
                   onChange={pickDay}
-                  min={nextDay(isoToday())}
+                  min={nextDay(today)}
                   clearable={false}
                   ariaLabel={t("startsOn.date")}
                   invalid={noDate}

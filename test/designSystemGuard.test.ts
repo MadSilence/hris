@@ -116,8 +116,6 @@ const RULES: Rule[] = [
       /^components\/providers\/WorkspaceAccent\//,
       // A form's colour is stored as one of eleven HEX values, and the server checks the same list.
       /^models\/forms\/index\.ts$/,
-      // The design system's own token files.
-      /^styles\//,
       // The product's icons and manifest draw the noddo mark, which is Wine and Rose by definition.
       /^app\/(manifest|apple-icon)\.tsx?$/,
     ],
@@ -137,20 +135,17 @@ const RULES: Rule[] = [
   {
     name: "a hand-painted status panel (an inline message is InlineAlert, a page's state is Banner)",
     pattern: /rounded-(?:control|tag|card) border border-status-(?:declined|pending|approved|info)-border/g,
-    // The two surfaces themselves.
-    allow: [/^components\/desact\/alert\.tsx$/],
   },
   {
     name: "a hand-made error line (a field's error is FieldError, a form's refusal is FormError)",
     pattern: /<p\b[^>]*\btext-danger-text\b/g,
-    // The password rule is one line in three states — quiet, unmet, met — where FieldError knows only the red one.
-    allow: [/^components\/desact\/field-error\.tsx$/, /^components\/modules\/auth\/password\/PasswordRuleTicks\.tsx$/],
+    allow: [/^components\/desact\/field-error\.tsx$/],
   },
   {
     name: "a colour written as numbers (components read role tokens)",
     pattern: /\brgba?\(/g,
     // A picture is drawn on a canvas, which reads no classes; the numbers stand in for a missing token.
-    allow: [/^components\/modules\/reports\/window\/pictureExport\.ts$/, /\.css$/, /\.test\.tsx?$/, /^test\//],
+    allow: [/^components\/modules\/reports\/window\/pictureExport\.ts$/, /\.test\.tsx?$/, /^test\//],
   },
   {
     name: "a type size in a style (a size is a role: text-body, text-label…)",
@@ -198,8 +193,21 @@ const RULES: Rule[] = [
   },
 ];
 
+/** The exceptions that no longer excuse anything: one left behind would let the next offence through. */
+const unneeded = (rule: Rule, files: { file: string; text: string }[]): RegExp[] =>
+  (rule.allow ?? []).filter((allowed) => !files.some(({ file, text }) => allowed.test(file) && text.search(rule.pattern) >= 0));
+
 describe("the noddo design system", () => {
   const files = sources();
+
+  it("excuses only files that still need it", () => {
+    expect(RULES.flatMap((rule) => unneeded(rule, files).map((allowed) => `${rule.name}: ${allowed}`))).toEqual([]);
+  });
+
+  it("can tell an exception nobody needs", () => {
+    const rule: Rule = { name: "", pattern: /red/g, allow: [/^a\.ts$/, /^b\.ts$/] };
+    expect(unneeded(rule, [{ file: "a.ts", text: "red" }, { file: "b.ts", text: "blue" }])).toEqual([/^b\.ts$/]);
+  });
 
   it.each(RULES.map((rule) => [rule.name, rule] as const))("has no %s", (_name, rule) => {
     const found: string[] = [];

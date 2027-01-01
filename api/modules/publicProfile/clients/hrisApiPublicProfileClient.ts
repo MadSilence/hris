@@ -1,12 +1,6 @@
+import { queryString } from "@/lib/queryString";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import type { City, NameRecording, PublicProfile, PublicProfileUpdate, SkillSuggestion } from "@/models/publicProfile";
-
-const query = (params: Record<string, string | null | undefined>): string => {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
-  const text = search.toString();
-  return text ? `?${text}` : "";
-};
 
 /** The public profile's backend URLs, one method per endpoint. No logic. */
 export class HrisApiPublicProfileClient {
@@ -14,9 +8,9 @@ export class HrisApiPublicProfileClient {
   update = (userId: string, update: PublicProfileUpdate) =>
     hrisApiClient.patch<{ id: string }, PublicProfileUpdate>(`/users/${userId}/public-profile`, update);
   skills = (q: string | null, limit: number | null) =>
-    hrisApiClient.get<SkillSuggestion[]>(`/skills${query({ query: q, limit: limit == null ? null : String(limit) })}`);
+    hrisApiClient.get<SkillSuggestion[]>(`/skills${queryString({ query: q, limit: limit == null ? null : String(limit) })}`);
   cities = (q: string | null, limit: number | null) =>
-    hrisApiClient.get<City[]>(`/cities${query({ query: q, limit: limit == null ? null : String(limit) })}`);
+    hrisApiClient.get<City[]>(`/cities${queryString({ query: q, limit: limit == null ? null : String(limit) })}`);
   recording = (userId: string): Promise<Response> => hrisApiClient.fetch(`/users/${userId}/name-recording`, "audio/*");
   uploadRecording = (userId: string, file: File, durationMs: number) => {
     const form = new FormData();

@@ -3,6 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { useBlobUrl } from "@/components/hooks/useBlobUrl";
 import { useQuery } from "@tanstack/react-query";
 import { Alert02Icon } from "@hugeicons/core-free-icons";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
@@ -42,13 +43,7 @@ export const PreviewWindow: React.FC<{
     refetchOnWindowFocus: false,
     retry: false,
   });
-  const [url, setUrl] = React.useState<string | null>(null);
-  React.useEffect(() => {
-    if (!pdf.data) return setUrl(null);
-    const next = URL.createObjectURL(pdf.data);
-    setUrl(next);
-    return () => URL.revokeObjectURL(next);
-  }, [pdf.data]);
+  const url = useBlobUrl(pdf.data);
 
   const empty = fields.filter((f) => f.state === "EMPTY" && used.includes(f.key)).map((f) => label(f.key));
 

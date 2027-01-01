@@ -1,19 +1,7 @@
 import type { useTranslations } from "next-intl";
-import { isoToDate } from "@/lib/date";
+import { isoToDate, wholeMonths } from "@/lib/date";
 
 type OrgTranslator = ReturnType<typeof useTranslations<"organization">>;
-
-/** Whole calendar months from `from` to `to`; a month not yet complete does not count. */
-const wholeMonths = (from: Date, to: Date): number => {
-  let months = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
-  if (to.getDate() < from.getDate()) months -= 1;
-  return months;
-};
-
-const localDate = (iso: string): Date => {
-  const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
 
 /**
  * A span in years and months — "3y 5m", "2y", "7m" — the one format the header's "With us" and a date's bracket share.
@@ -27,7 +15,7 @@ export function durationOf(
 ): string | null {
   if (!from) return null;
   const end = until ? isoToDate(until.slice(0, 10)) : now;
-  const start = localDate(from);
+  const start = isoToDate(from.slice(0, 10));
   if (start > end) return null;
   const months = wholeMonths(start, end);
   if (months < 1) return null;
@@ -51,7 +39,7 @@ export function tenureOf(
 ): string | null {
   if (!hireDate) return null;
   const today = lastDay ? isoToDate(lastDay.slice(0, 10)) : now;
-  const start = localDate(hireDate);
+  const start = isoToDate(hireDate.slice(0, 10));
   if (start > today) return null;
   if (wholeMonths(start, today) < 1) {
     // Calendar days, so a change of clocks does not make a day 23 hours short of one.

@@ -1,4 +1,4 @@
-import { copyWhenReady } from "./clipboard";
+import { copyText, copyWhenReady } from "./clipboard";
 
 type Clip = { write?: jest.Mock; writeText?: jest.Mock };
 
@@ -9,6 +9,24 @@ const withClipboard = (clip: Clip | undefined) => {
 afterEach(() => {
   withClipboard(undefined);
   delete (globalThis as { ClipboardItem?: unknown }).ClipboardItem;
+});
+
+describe("copyText", () => {
+  it("answers yes once the text is on the clipboard", async () => {
+    const writeText = jest.fn().mockResolvedValue(undefined);
+    withClipboard({ writeText });
+    await expect(copyText("a")).resolves.toBe(true);
+    expect(writeText).toHaveBeenCalledWith("a");
+  });
+
+  it("answers no when the browser refuses", async () => {
+    withClipboard({ writeText: jest.fn().mockRejectedValue(new Error("Write permission denied")) });
+    await expect(copyText("a")).resolves.toBe(false);
+  });
+
+  it("answers no where there is no clipboard at all", async () => {
+    await expect(copyText("a")).resolves.toBe(false);
+  });
 });
 
 describe("copyWhenReady", () => {

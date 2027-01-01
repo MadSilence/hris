@@ -17,12 +17,14 @@ import { useDisplayLocale } from "@/lib/date";
 export const ArchivedToggle: React.FC<{
   /** How many archived records exist. Zero renders nothing at all; undefined is a list that has not come yet. */
   count: number | undefined;
+  /** The count could not be read: the toggle is shown without a number, or the archive could not be reached. */
+  countFailed?: boolean;
   showingArchived: boolean;
   onChange: (showArchived: boolean) => void;
   /** A list whose closed records are not archived but done names them itself: "Finished". */
   label?: string;
   icon?: IconSvgElement;
-}> = ({ count, showingArchived, onChange, label, icon = Archive02Icon }) => {
+}> = ({ count, countFailed = false, showingArchived, onChange, label, icon = Archive02Icon }) => {
   const t = useTranslations("common");
   const locale = useDisplayLocale();
   // Unarchiving the last archived record while the archived view is on would leave an empty list with the way back
@@ -31,8 +33,9 @@ export const ArchivedToggle: React.FC<{
     if (count === 0 && showingArchived) onChange(false);
   }, [count, showingArchived, onChange]);
 
-  if (!count) return null;
-  const number = new Intl.NumberFormat(locale).format(count);
+  const unknown = count === undefined && countFailed;
+  if (!count && !unknown) return null;
+  const number = count === undefined ? null : new Intl.NumberFormat(locale).format(count);
 
   if (showingArchived) {
     return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { queryString } from "@/lib/queryString";
 import { keepPreviousData, useInfiniteQuery, useQuery, useQueryClient, type InfiniteData, type QueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
@@ -55,13 +56,6 @@ export const hubQueryKeys = {
   audienceRoles: ["HUB", "AUDIENCE", "ROLES"] as const,
 };
 
-const qs = (params: Record<string, string | null | undefined>): string => {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (value) search.set(key, value);
-  const text = search.toString();
-  return text ? `?${text}` : "";
-};
-
 /** Refreshes everything the hub shows — after any write, since one act (a publish, an agreement) moves several counts. */
 export const useInvalidateHub = () => {
   const queryClient = useQueryClient();
@@ -73,7 +67,7 @@ export const useHubHome = (scope: FeedScope) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<HubHome>({
     queryKey: hubQueryKeys.home(scope),
-    queryFn: () => internalApiClient.get<HubHome>(`/hub/home${qs({ scope })}`),
+    queryFn: () => internalApiClient.get<HubHome>(`/hub/home${queryString({ scope })}`),
     placeholderData: keepPreviousData,
   });
 };
@@ -85,7 +79,7 @@ export const useHubPosts = (scope: FeedScope, q: string) => {
     queryKey: hubQueryKeys.posts(scope, q),
     initialPageParam: null as string | null,
     queryFn: ({ pageParam }) =>
-      internalApiClient.get<PostPage>(`/hub/posts${qs({ scope, q: q.trim() || null, cursor: pageParam as string | null })}`),
+      internalApiClient.get<PostPage>(`/hub/posts${queryString({ scope, q: q.trim() || null, cursor: pageParam as string | null })}`),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: keepPreviousData,
   });
@@ -150,7 +144,7 @@ export const useHubSearch = (q: string, pagesOnly = false) => {
   const term = q.trim();
   return useQuery<HubSearchResult>({
     queryKey: hubQueryKeys.search(term, pagesOnly),
-    queryFn: () => internalApiClient.get<HubSearchResult>(`/hub/search${qs({ q: term, pagesOnly: pagesOnly ? "true" : null })}`),
+    queryFn: () => internalApiClient.get<HubSearchResult>(`/hub/search${queryString({ q: term, pagesOnly: pagesOnly ? "true" : null })}`),
     enabled: term.length >= 2,
     placeholderData: keepPreviousData,
     staleTime: 30_000,
@@ -167,7 +161,7 @@ export const useManagePosts = (status: PostStatusFilter, q: string) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<ManagePostRow[]>({
     queryKey: hubQueryKeys.managePosts(status, q.trim()),
-    queryFn: () => internalApiClient.get<ManagePostRow[]>(`/hub/manage/posts${qs({ status, q: q.trim() || null })}`),
+    queryFn: () => internalApiClient.get<ManagePostRow[]>(`/hub/manage/posts${queryString({ status, q: q.trim() || null })}`),
     placeholderData: keepPreviousData,
   });
 };
@@ -213,7 +207,7 @@ export const useWhoAgreed = (id: string, tab: AgreementTab) => {
   const { internalApiClient } = useAppDataContext();
   return useQuery<WhoAgreed>({
     queryKey: hubQueryKeys.whoAgreed(id, tab),
-    queryFn: () => internalApiClient.get<WhoAgreed>(`/hub/manage/pages/${id}/agreements${qs({ tab })}`),
+    queryFn: () => internalApiClient.get<WhoAgreed>(`/hub/manage/pages/${id}/agreements${queryString({ tab })}`),
     placeholderData: keepPreviousData,
   });
 };

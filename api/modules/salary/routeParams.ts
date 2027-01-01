@@ -1,3 +1,4 @@
+import { textOf } from "@/api/utils/routeParams";
 import type { FilterDTO } from "@/models/user/fields";
 import type { PayPeriodQuery, SalaryPageQuery } from "@/models/salary";
 
@@ -6,11 +7,6 @@ import type { PayPeriodQuery, SalaryPageQuery } from "@/models/salary";
  * rows, JSON), `currency`, and for the Pay period tab `period` (or `periodStart`: a period's first day). `group` and `basis` are the
  * screen's (grouping and Month / Year are drawn in the browser) and are accepted and ignored.
  */
-const text = (value: string | null): string | null => {
-  const t = value?.trim() ?? "";
-  return t ? t.slice(0, 200) : null;
-};
-
 const filtersOf = (value: string | null): FilterDTO[] | null => {
   if (!value) return null;
   try {
@@ -24,9 +20,9 @@ const filtersOf = (value: string | null): FilterDTO[] | null => {
 const dateOf = (value: string | null): string | null => (value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null);
 
 export const pageQueryOf = (params: URLSearchParams): SalaryPageQuery => ({
-  q: text(params.get("q")),
+  q: textOf(params.get("q")),
   filters: filtersOf(params.get("filters")),
-  currency: text(params.get("currency")),
+  currency: textOf(params.get("currency")),
 });
 
 export const payPeriodQueryOf = (params: URLSearchParams): PayPeriodQuery => ({

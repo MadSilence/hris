@@ -33,14 +33,15 @@ jest.mock("@/components/modules/automations/actions/automationActions", () => ({
 
 type Envelope = { status: string; data?: unknown; errorMessage?: string };
 let list: AutomationSummary[] = [];
-let archivedCount = 0;
+let archivedCount: number | undefined = 0;
+let archivedCountFailed = false;
 let archivedList: AutomationSummary[] | null = null;
 let listState: { isLoading: boolean; error: Error | null } = { isLoading: false, error: null };
 
 jest.mock("@/components/modules/automations/hooks", () => ({
   useAutomations: (archived?: boolean) => ({ data: archived && archivedList ? archivedList : list, ...listState, refetch: jest.fn() }),
   useInvalidateAutomations: () => jest.fn(),
-  useArchivedAutomationsCount: () => ({ data: archivedCount }),
+  useArchivedAutomationsCount: () => ({ data: archivedCount, isError: archivedCountFailed }),
   useAutomationMutation: <TInput,>(action: (input: TInput) => Promise<Envelope>) => {
     const run = async (input: TInput) => {
       const result = await action(input);
@@ -136,6 +137,7 @@ beforeEach(() => {
   push.mockReset();
   ask.mockReset();
   archivedCount = 0;
+  archivedCountFailed = false;
   archivedList = null;
   listState = { isLoading: false, error: null };
   list = [
@@ -325,6 +327,19 @@ describe("the states", () => {
   it("the owner's face on Company only", () => {
     renderList();
     expect(within(cardOf("Probation review reminder")).getByLabelText("Owner: Marta Nowak")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["is not known yet", false],
+    ["could not be read", true],
+  ])("nothing live and the archive's count %s — the toolbar stays", (_how, countFailed) => {
+    list = [];
+    archivedCount = undefined;
+    archivedCountFailed = countFailed;
+    renderList();
+    expect(screen.getByRole("textbox", { name: "Search in Agents & flows" })).toBeInTheDocument();
+    // A count that failed must not cost the way to the archive.
+    expect(screen.queryAllByRole("button", { name: "Archived" })).toHaveLength(countFailed ? 1 : 0);
   });
 
   it("everything archived — says none is active, not that none was ever made", () => {

@@ -12,7 +12,6 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "i18n:baseline": "node test/i18nLiterals/scan.js",
     "illustrations": "node components/illustrations/generate.mjs",
     "help:index": "node scripts/help-index.mjs",
     "assistant:eval": "jest api/modules/assistant/eval"

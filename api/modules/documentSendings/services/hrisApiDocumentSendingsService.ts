@@ -34,7 +34,6 @@ export class HrisApiDocumentSendingsService {
     const row = await client.retry(id, recipientId, values);
     return { ...row, person: withPhoto(row.person) };
   };
-  retryAll = async (id: string) => whole(await client.retryAll(id));
   remind = (id: string, userIds: string[] | null) => client.remind(id, userIds);
   cancel = async (id: string, reason: string | null) => whole(await client.cancel(id, reason));
   dismiss = (id: string) => client.dismiss(id);

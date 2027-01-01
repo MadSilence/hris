@@ -34,18 +34,24 @@ const sources = (): { file: string; text: string }[] => {
 
 const PLAIN_CANCEL = /<Button\b(?:[^>]|=>)*?>\s*\{\w+\("(?:[\w]+\.)*cancel"\)\}\s*<\/Button>/g;
 
+// A form drawn inside another file's window has only the footer.
+const drawsAWindow = (text: string) => text.includes("<DialogContent") || text.includes("<DialogFooter");
+
 describe("a window's Cancel is DialogCancel", () => {
   it("draws no plain Cancel button in a file that renders a dialog or a dialog's footer", () => {
     const offenders: string[] = [];
     for (const { file, text } of sources()) {
-      // A form drawn inside another file's window has only the footer.
-      const drawsAWindow = text.includes("<DialogContent") || text.includes("<DialogFooter");
-      if (!drawsAWindow || ALLOWED[file]) continue;
+      if (!drawsAWindow(text) || ALLOWED[file]) continue;
       for (const match of text.matchAll(PLAIN_CANCEL)) {
         offenders.push(`${file}:${text.slice(0, match.index).split("\n").length}`);
       }
     }
     expect(offenders).toEqual([]);
+  });
+
+  it("excuses only files that still need it", () => {
+    const needed = sources().filter(({ text }) => drawsAWindow(text) && text.search(PLAIN_CANCEL) >= 0).map(({ file }) => file);
+    expect(Object.keys(ALLOWED).filter((file) => !needed.includes(file))).toEqual([]);
   });
 
   it("still finds a plain Cancel, so a pass means something", () => {

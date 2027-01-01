@@ -9,6 +9,7 @@ import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { useHolidayCalendarLink } from "@/components/modules/calendarFeeds/hooks/useHolidayCalendarLink";
+import { copyText } from "@/lib/clipboard";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { DetailRow } from "./DetailRow";
 
@@ -21,13 +22,9 @@ export const FeedLinkRow: FC<{ calendarId: string }> = ({ calendarId }) => {
 
   const copy = async () => {
     if (!link.data) return;
-    try {
-      await navigator.clipboard.writeText(link.data);
-      setCopyFailed(false);
-      showSuccess(t("copied"));
-    } catch {
-      setCopyFailed(true);
-    }
+    const copied = await copyText(link.data);
+    setCopyFailed(!copied);
+    if (copied) showSuccess(t("copied"));
   };
 
   return (
