@@ -456,7 +456,7 @@ const TaskWindowBody: React.FC<Omit<Props, "task"> & { task: Task }> = ({
           </p>
           {task.kind === "SIGN"
             ? mayCancel && <p>{t("window.notSentToSignNext")}</p>
-            : task.sendProblem.code !== errorCodes.forms.FORM_NOT_FOUND && <p>{t("window.noFormNext")}</p>}
+            : task.sendProblem.code !== errorCodes.form.FORM_NOT_FOUND && <p>{t("window.noFormNext")}</p>}
         </InlineAlert>
       )}
       {body && <div className="mt-6">{body}</div>}

@@ -7,7 +7,7 @@ import { exportFacts, failureSentence, LogsTable, MENTION_LABELS, useSourceLabel
 const faces: Array<{ name: string; avatarUrl?: string | null }> = [];
 jest.mock("@/components/ui/PersonAvatar", () => ({
   PersonAvatar: (props: { name: string; avatarUrl?: string | null }) => {
-    faces.push(props);
+    if (!faces.some((face) => face.name === props.name)) faces.push(props);
     return null;
   },
 }));

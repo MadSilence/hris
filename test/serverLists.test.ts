@@ -105,8 +105,7 @@ const CODES: [file: string, constant: string, web: readonly string[]][] = [
   [REGISTRY, "GENDER_OPTIONS", GENDERS],
   [REGISTRY, "PRONOUN_OPTIONS", PRONOUNS],
   [REGISTRY, "TWO_STEP_STATES", TWO_STEP_STATES],
-  ["features/users/services/UserLifecycleService", "TERMINATION_REASONS", LEAVING_TYPES],
-  ["features/reports/fields/ReportFieldCatalog", "TERMINATION_REASONS", LEAVING_TYPES],
+  [REGISTRY, "TERMINATION_REASONS", LEAVING_TYPES],
 ];
 
 withBackend("the web's lists are the backend's (needs hris-api beside hris)", () => {
