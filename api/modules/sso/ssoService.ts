@@ -1,7 +1,7 @@
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { signInResultOf, type SignInResult } from "@/api/modules/auth/services/sessionTokens";
 import type { LoginResponse } from "@/api/modules/auth/dto";
-import { isSharedProvider, type SharedProvider } from "@/models/identity";
+import { isSharedProvider, knownProvider, type CompanyProvider, type SharedProvider } from "@/models/identity";
 
 /**
  * Whether a company's login page offers its identity provider, and under whose name — and which of Google and Microsoft
@@ -9,7 +9,7 @@ import { isSharedProvider, type SharedProvider } from "@/models/identity";
  */
 export type PublicSso = {
   mode: "OFF" | "OPTIONAL" | "REQUIRED";
-  provider: "OKTA" | "ENTRA" | "OTHER" | "GOOGLE_WORKSPACE" | "MICROSOFT_365" | null;
+  provider: CompanyProvider | null;
   /** The admin's words for a provider not known by name. */
   buttonName: string | null;
   protocol: "OIDC" | "SAML" | null;
@@ -38,7 +38,7 @@ class SsoService {
     try {
       const read = await hrisApiClient.get<PublicSso>(`/public/company-sso/${encodeURIComponent(subdomain)}`);
       // One button per provider: the company's own Workspace or Microsoft 365 is the company button, not a second one.
-      const domain = read.provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : read.provider === "MICROSOFT_365" ? "MICROSOFT" : null;
+      const domain = knownProvider(read.provider)?.shared ?? null;
       const inviteProviders = (read.sharedProviders ?? []).filter(isSharedProvider);
       const sharedProviders = inviteProviders.filter((p) => read.mode === "OFF" || p !== domain);
       return { ...read, sharedProviders, inviteProviders };

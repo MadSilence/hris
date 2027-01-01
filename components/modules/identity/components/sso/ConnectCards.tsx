@@ -5,14 +5,14 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import type { IdentityConnectionDTO } from "@/api/modules/identity/dto";
 import { FormError } from "@/components/feedback/FormError";
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { SettingsSheet } from "@/components/ui/SettingsSheet";
 import { cn } from "@/lib/cn";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { explain } from "@/lib/feedback/explainToast";
+import { useLeaveForProvider } from "../../hooks";
 import { ConnectionForm } from "./ConnectionForm";
 import { ProviderLogo } from "./provider";
-import type { SharedProvider } from "@/models/identity";
+import { isSharedProvider, type SharedProvider } from "@/models/identity";
 
 const SSO_TAB = "/settings/tech/login-and-sso?tab=sso";
 
@@ -22,13 +22,13 @@ const SSO_TAB = "/settings/tech/login-and-sso?tab=sso";
  */
 export const ConnectCards: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
   const t = useTranslations("settings");
-  const { internalApiClient } = useAppDataContext();
+  const leaveForProvider = useLeaveForProvider();
   // Back without a connection: the address names the provider that refused.
   const refused = useSearchParams()?.get("provider");
   const [other, setOther] = React.useState(false);
   const [leaving, setLeaving] = React.useState(false);
   const [error, setError] = React.useState<string | null>(
-    refused === "GOOGLE" || refused === "MICROSOFT" ? t("identity.connect.failed", { provider: refused }) : null,
+    isSharedProvider(refused) ? t("identity.connect.failed", { provider: refused }) : null,
   );
   const locked = !c.mayChangeProvider;
 
@@ -37,12 +37,7 @@ export const ConnectCards: React.FC<{ c: IdentityConnectionDTO }> = ({ c }) => {
     setLeaving(true);
     setError(null);
     try {
-      const res = await internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
-        purpose: "DOMAIN_CONNECT",
-        provider,
-        returnTo: SSO_TAB,
-      });
-      window.location.assign(res.redirectUrl);
+      await leaveForProvider({ purpose: "DOMAIN_CONNECT", provider, returnTo: SSO_TAB });
     } catch (e) {
       setError(messageForError(e));
       setLeaving(false);

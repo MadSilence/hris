@@ -20,7 +20,7 @@ import { ForgotPasswordSent, sendPasswordResetLink } from "@/components/modules/
 import { isEmail } from "@/lib/email";
 import { APP_HOME, secondStepPath } from "@/lib/companyAddress";
 import type { PublicSso } from "@/api/modules/sso/ssoService";
-import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
+import { COMPANY_PROVIDERS, knownProvider, SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
 /*
  * The company's login: which ways in it shows follows Login & SSO settings (the server enforces the same; a hidden
@@ -46,11 +46,11 @@ type Props = {
 function useCompanySsoLabel(sso: PublicSso | null) {
   const t = useTranslations("auth");
   if (!sso || sso.mode === "OFF") return null;
-  if (sso.provider === "ENTRA") return { button: t("company.logInWithCompanyAccount"), name: "Microsoft" };
+  if (sso.provider === "ENTRA") return { button: t("company.logInWithCompanyAccount"), name: COMPANY_PROVIDERS.ENTRA.short };
+  const known = knownProvider(sso.provider);
   // The company's own Workspace or Microsoft 365 goes through the shared application: one button per provider.
-  if (sso.provider === "GOOGLE_WORKSPACE") return { button: t("company.continueWith", { provider: "Google" }), name: "Google", shared: "GOOGLE" as const };
-  if (sso.provider === "MICROSOFT_365") return { button: t("company.continueWith", { provider: "Microsoft" }), name: "Microsoft", shared: "MICROSOFT" as const };
-  const name = sso.provider === "OKTA" ? "Okta" : sso.buttonName ?? t("company.singleSignOn");
+  if (known?.shared) return { button: t("company.continueWith", { provider: known.short }), name: known.short, shared: known.shared };
+  const name = known?.short ?? sso.buttonName ?? t("company.singleSignOn");
   return { button: t("company.logInWith", { provider: name }), name };
 }
 

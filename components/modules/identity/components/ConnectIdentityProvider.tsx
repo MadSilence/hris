@@ -7,11 +7,9 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { toast } from "sonner";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { messageForError } from "@/lib/errors/errorMessages";
-
-/** The provider as the messages choose between them (`{provider, select, …}`); anything else is "other". */
-const providerArg = (provider: string | null): string =>
-  provider === "OKTA" || provider === "ENTRA" ? provider
-    : provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : provider === "MICROSOFT_365" ? "MICROSOFT" : "OTHER";
+import { knownProvider } from "@/models/identity";
+import { useLeaveForProvider } from "../hooks";
+import { ProviderLogo } from "./sso/provider";
 
 /**
  * Connect — the person links their own account to the company's identity provider. The one way a
@@ -20,18 +18,21 @@ const providerArg = (provider: string | null): string =>
 export const ConnectIdentityProvider: React.FC<{ provider: string | null; connected?: boolean }> = ({ provider, connected }) => {
   const t = useTranslations("settings");
   const { internalApiClient } = useAppDataContext();
-  const args = { provider: providerArg(provider) };
+  const leaveForProvider = useLeaveForProvider();
+  const known = knownProvider(provider);
+  // The provider as the messages choose between them (`{provider, select, …}`); anything else is "other".
+  const args = { provider: known ? (known.shared ?? provider ?? "OTHER") : "OTHER" };
   const [busy, setBusy] = React.useState(false);
 
   const connect = async () => {
     setBusy(true);
     try {
       // The company's own Workspace or Microsoft 365 goes through our application; any other provider, its own.
-      const shared = provider === "GOOGLE_WORKSPACE" ? "GOOGLE" : provider === "MICROSOFT_365" ? "MICROSOFT" : null;
-      const res = await (shared
-        ? internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", { purpose: "CONNECT", provider: shared, returnTo: "/preferences" })
-        : internalApiClient.post<{ redirectUrl: string }>("/auth/sso/connect"));
-      window.location.assign(res.redirectUrl);
+      if (known?.shared) {
+        await leaveForProvider({ purpose: "CONNECT", provider: known.shared, returnTo: "/preferences" });
+      } else {
+        window.location.assign((await internalApiClient.post<{ redirectUrl: string }>("/auth/sso/connect")).redirectUrl);
+      }
     } catch (e) {
       toast.error(t("identity.connect.failed", args), {
         description: messageForError(e),
@@ -41,15 +42,10 @@ export const ConnectIdentityProvider: React.FC<{ provider: string | null; connec
     }
   };
 
-  const logo = args.provider === "OKTA" ? "okta" : args.provider === "GOOGLE" ? "google" : args.provider === "OTHER" ? null : "microsoft";
-
   return (
     <div className="flex min-h-12 items-center justify-between gap-4">
       <div className="flex min-w-0 items-center gap-3">
-        {logo && (
-          // eslint-disable-next-line @next/next/no-img-element -- a fixed brand mark, served as is
-          <img src={`/brand/providers/${logo}.png`} alt="" width={20} height={20} className="shrink-0" />
-        )}
+        {known && <ProviderLogo provider={provider} size={20} />}
         <div className="min-w-0">
           <p className="text-body font-medium text-primary">{t("identity.connect.name", args)}</p>
           <p className="text-label font-normal text-tertiary">{t("identity.connect.hint", args)}</p>

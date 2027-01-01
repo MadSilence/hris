@@ -16,12 +16,11 @@ import { PasswordField } from "@/components/modules/auth/components/PasswordFiel
 import { PasswordRuleTicks } from "@/components/modules/auth/password/PasswordRuleTicks";
 import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { isPasswordTooShort, newPasswordError } from "@/components/modules/auth/password/passwordRules";
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { useImpersonationContext } from "@/components/providers/ImpersonationProvider";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { disconnectAccountAction, setFirstPasswordAction } from "../actions/personalSignInActions";
-import { SIGN_IN_OVERVIEW_QK, useSignInOverview } from "../hooks";
+import { SIGN_IN_OVERVIEW_QK, useLeaveForProvider, useSignInOverview } from "../hooks";
 import { RemovePasswordDialog } from "./RemovePasswordDialog";
 import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
@@ -35,7 +34,7 @@ export type ProviderReturn = "connected" | "failed" | "inUse" | null;
  */
 export function SignInMethodsSection({ returned = null }: { returned?: ProviderReturn }) {
   const t = useTranslations("settings");
-  const { internalApiClient } = useAppDataContext();
+  const leaveForProvider = useLeaveForProvider();
   const queryClient = useQueryClient();
   // Somebody acting as this person sees none of their ways in.
   const { isImpersonating } = useImpersonationContext();
@@ -54,9 +53,7 @@ export function SignInMethodsSection({ returned = null }: { returned?: ProviderR
     setBusy(provider);
     setError(null);
     try {
-      const res = await internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person",
-        { purpose: "CONNECT", provider, returnTo: "/preferences" });
-      window.location.assign(res.redirectUrl);
+      await leaveForProvider({ purpose: "CONNECT", provider, returnTo: "/preferences" });
     } catch (e) {
       setError(messageForError(e));
       setBusy(null);

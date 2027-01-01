@@ -7,11 +7,11 @@ import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { AuthAlert, AuthHeading, AuthSplit, ProviderMark, type AuthBrand } from "@/components/modules/auth/layout";
-import { useAppDataContext } from "@/components/providers/AppDataProvider";
 import { APP_HOME } from "@/lib/companyAddress";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showActionError } from "@/lib/errors/errorToast";
 import { declineConnectOfferAction } from "../actions/personalSignInActions";
+import { useLeaveForProvider } from "../hooks";
 import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
 
 
@@ -29,7 +29,7 @@ export function ConnectOffer({
   failure?: { provider: SharedProvider; inUse: boolean } | null;
 }) {
   const t = useTranslations("auth.connectOffer");
-  const { internalApiClient } = useAppDataContext();
+  const leaveForProvider = useLeaveForProvider();
   const [busy, setBusy] = React.useState<SharedProvider | "keep" | null>(null);
   const [error, setError] = React.useState<string | null>(null);
 
@@ -37,13 +37,7 @@ export function ConnectOffer({
     setBusy(provider);
     setError(null);
     try {
-      const res = await internalApiClient.post<{ redirectUrl: string }>("/auth/provider/person", {
-        purpose: "CONNECT",
-        provider,
-        returnTo: APP_HOME,
-        backTo: window.location.pathname,
-      });
-      window.location.assign(res.redirectUrl);
+      await leaveForProvider({ purpose: "CONNECT", provider, returnTo: APP_HOME, backTo: window.location.pathname });
     } catch (e) {
       setError(messageForError(e));
       setBusy(null);

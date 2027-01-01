@@ -75,7 +75,7 @@ export const LoginTab: React.FC<{ settings: SecuritySettingsDTO; connection: Ide
       }
       // Last, because turning the password off can end the reader's own login.
       if (ways.dirty) {
-        const res = await saveIdentityConnectionAction({ ssoMode: ways.values.ssoMode, version: ways.version });
+        const res = await saveIdentityConnectionAction({ ssoMode: ways.values.ssoMode, version: ways.version ?? null });
         if (res.status !== ActionStatus.SUCCESS) {
           ways.refused(res);
           setError(isSavedElsewhere(res) ? null : (res.errorMessage ?? null));
