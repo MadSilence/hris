@@ -6,10 +6,19 @@ import { triggerExportPostDownload } from "@/components/ui/ExportDataModal/trigg
 jest.mock("@/components/auth/PermissionGate", () => ({ PermissionGate: ({ children }: { children: ReactNode }) => children }));
 jest.mock("@/components/ui/ExportDataModal/triggerExportDownload", () => ({ triggerExportPostDownload: jest.fn() }));
 jest.mock("@/components/ui/ExportDataModal", () => ({
-  ExportDataForm: ({ onSubmitAction }: { onSubmitAction: (values: { format: "csv" }) => void }) => (
-    <button type="button" onClick={() => onSubmitAction({ format: "csv" })}>go</button>
+  ExportDataForm: ({ onSubmitAction, includedText }: { onSubmitAction: (values: { format: "csv" }) => void; includedText: string }) => (
+    <>
+      <p>{includedText}</p>
+      <button type="button" onClick={() => onSubmitAction({ format: "csv" })}>go</button>
+    </>
   ),
 }));
+
+it("writes the days as the reader's dates", async () => {
+  render(<CompanyCalendarExport from="2031-12-01" to="2031-12-31" filters={[]} />);
+  fireEvent.click(screen.getByRole("button"));
+  expect(await screen.findByText(/^Included: 1 Dec 2031 – 31 Dec 2031,/)).toBeInTheDocument();
+});
 
 it("asks for the people off that day alone when the board shows only them", async () => {
   render(<CompanyCalendarExport from="2026-12-01" to="2026-12-31" filters={[]} offOn="2026-12-21" />);

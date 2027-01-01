@@ -21,6 +21,7 @@ import {
   type ExportDataFormValues,
 } from "@/components/ui/ExportDataModal";
 import { triggerExportPostDownload } from "@/components/ui/ExportDataModal/triggerExportDownload";
+import { useShortDates } from "@/lib/date";
 import type { FilterDTO } from "@/models/user/fields";
 
 type Props = {
@@ -42,6 +43,7 @@ type Props = {
 export const CompanyCalendarExport: FC<Props> = ({ from, to, q, filters, offOn = null, person = null }) => {
   const t = useTranslations("calendar");
   const tCommon = useTranslations("common");
+  const shortDates = useShortDates();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export const CompanyCalendarExport: FC<Props> = ({ from, to, q, filters, offOn =
             <FormError message={errorMessage} />
             <ExportDataForm
               isLoading={busy}
-              includedText={t("export.included", { from, to })}
+              includedText={t("export.included", { from: shortDates.date(from), to: shortDates.date(to) })}
               onCancelAction={close}
               onSubmitAction={onConfirm}
             />
