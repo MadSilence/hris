@@ -1,13 +1,8 @@
 import { PublicEnvironmentConfig } from "@/config/env.types";
 
-/** Where the JWKS lives on the backend — the path is fixed, only the host comes from the env. */
-const JWKS_PATH = "/.well-known/jwks.json";
-
 /**
- * The issuer is the backend, so it is derived from `BACKEND_URL` rather than configured twice.
- *
  * The fallback matters: this module is also in the client bundle (via `internalApiClient`), where `BACKEND_URL` is
- * `undefined` and `new URL()` would throw at load. Nothing on the client reads `issuerUri`.
+ * `undefined` and `new URL()` would throw at load. Nothing on the client reads either address.
  */
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8081";
 
@@ -17,8 +12,9 @@ const publicConfig: Readonly<PublicEnvironmentConfig> = {
     // host, and a fixed origin like `localhost:3000` would never receive them.
     basePath: "",
   },
+  backendUrl: BACKEND_URL,
   auth: {
-    issuerUri: new URL(JWKS_PATH, BACKEND_URL).toString(),
+    jwksUri: new URL("/.well-known/jwks.json", BACKEND_URL).toString(),
   },
   // Server-side variables, handed to the browser through `getPublicEnv` rather than a `NEXT_PUBLIC_`
   // prefix, so one deployment's addresses are not baked into the bundle at build time.

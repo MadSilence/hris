@@ -11,6 +11,7 @@ const tokens = [{ id: "t1", publicId: "nod_1", createdAt: "2026-12-01T10:00:00Z"
   failureCount: 0, revokedAt: null, revokedReason: null }];
 const post = jest.fn();
 jest.mock("@/components/modules/identity/hooks", () => ({
+  ...jest.requireActual("@/components/modules/identity/hooks/useLeaveForProvider"),
   useIdentityConnection: () => ({ data: connection, isLoading: false, error: null, refetch: jest.fn() }),
   useIdpGroups: () => ({ data: [], isLoading: false, error: null }),
   useScimTokens: () => ({ data: tokens, isLoading: false, error: null }),

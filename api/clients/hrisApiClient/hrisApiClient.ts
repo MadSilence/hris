@@ -70,12 +70,7 @@ const tokenExpiry = (token: string): number | null => {
 };
 
 export class HrisApiClient {
-  private readonly BASE_URL: string =
-    process.env.BACKEND_URL ||
-    (() => {
-      const issuer = new URL(publicConfig.auth.issuerUri);
-      return issuer.origin;
-    })();
+  private readonly BASE_URL: string = publicConfig.backendUrl;
 
   public async get<T>(path: string): Promise<T> {
     return this.request("GET", path);

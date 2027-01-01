@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
+import { handoffAddress } from "@/api/modules/auth/services/handoffAddress";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
+import { clearSignupProviderCookie } from "@/api/modules/auth/services/sessionCookies";
 import { SIGNUP_PROVIDER_COOKIE } from "@/config/security/sessionCookieNames";
-import publicConfig from "@/config/publicConfig";
-import { companyOrigin } from "@/lib/companyAddress";
 
 /**
  * The company from a Google or Microsoft draft. As with the password registration the session belongs to the new company's own address,
@@ -19,8 +19,7 @@ export const POST = withErrorMiddleware(async (req) => {
     companyName: String(payload?.companyName ?? ""),
     subdomain: String(payload?.subdomain ?? ""),
   });
-  const next = `${companyOrigin(registered.subdomain, publicConfig.web)}/api/auth/handoff?token=${encodeURIComponent(registered.handoffToken)}`;
-  const res = NextResponse.json({ ok: true, next }, { status: 200 });
-  res.cookies.set({ name: SIGNUP_PROVIDER_COOKIE, value: "", httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });
+  const res = NextResponse.json({ ok: true, next: handoffAddress(registered) }, { status: 200 });
+  clearSignupProviderCookie(res);
   return res;
 });

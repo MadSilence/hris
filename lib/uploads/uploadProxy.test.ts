@@ -2,7 +2,7 @@
 import { passedResponseHeaders, proxyUpload, uploadPath } from "./uploadProxy";
 
 jest.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "tok" }) }), headers: async () => new Map() }));
-jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://api.test/issuer" } } }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { backendUrl: "http://api.test" } }));
 
 const headers = (values: Record<string, string>) => ({
   get: (name: string): string | null => values[name.toLowerCase()] ?? null,

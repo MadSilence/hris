@@ -7,7 +7,7 @@ jest.mock("next/headers", () => ({
   cookies: async () => ({ get: () => ({ value: "tok" }) }),
   headers: async () => new Map([["x-forwarded-for", "203.0.113.7"], ["user-agent", "Mozilla/5.0"]]),
 }));
-jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://api.test/issuer" } } }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { backendUrl: "http://api.test", auth: { jwksUri: "http://api.test/jwks" } } }));
 
 const upload = withErrorMiddleware(async (req) => forwardUpload(req, "/forms/files/header"));
 const request = () => {

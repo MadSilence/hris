@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { dropCookie, providerProblem, providerService } from "@/api/modules/provider";
+import { clearSsoStateCookie } from "@/api/modules/auth/services/sessionCookies";
+import { providerProblem, providerService } from "@/api/modules/provider";
 import { SSO_STATE_COOKIE } from "@/config/security/sessionCookieNames";
 
 /**
@@ -19,7 +20,7 @@ export const GET = async (req: NextRequest) => {
     });
     if (!redirectUrl) return providerProblem();
     const res = NextResponse.redirect(redirectUrl, 303);
-    dropCookie(res, SSO_STATE_COOKIE);
+    clearSsoStateCookie(res);
     return res;
   } catch {
     return providerProblem();

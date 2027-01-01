@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
 import { endSignIn } from "@/api/modules/auth/services/endSignIn";
+import { clearLoginNextCookie } from "@/api/modules/auth/services/sessionCookies";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
 import { EMAIL_CODE_COOKIE, LOGIN_NEXT_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
@@ -25,7 +26,7 @@ export const GET = async (req: NextRequest) => {
       store.get(TRUSTED_DEVICE_COOKIE)?.value,
     );
     const res = endSignIn(result, { company, returnTo, answer: to });
-    res.cookies.set({ name: LOGIN_NEXT_COOKIE, value: "", httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 0 });
+    clearLoginNextCookie(res);
     return res;
   } catch (error) {
     const otherBrowser = error instanceof ApiError && error.code === errorCodes.auth.EMAIL_CODE_OTHER_BROWSER;

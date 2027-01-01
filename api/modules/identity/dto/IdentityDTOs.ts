@@ -1,10 +1,10 @@
-import type { SharedProvider } from "@/models/identity";
+import type { CompanyProvider, SharedProvider } from "@/models/identity";
 
 /** Settings → Login & SSO. */
 export type IdentityConnectionDTO = {
   configured: boolean;
   /** Read from the address, never chosen. */
-  provider: "OKTA" | "ENTRA" | "OTHER" | "GOOGLE_WORKSPACE" | "MICROSOFT_365" | null;
+  provider: CompanyProvider | null;
   /** The sign-in button's words for a provider not known by name. */
   buttonName: string | null;
   protocol: "OIDC" | "SAML";
@@ -66,8 +66,10 @@ export type IdentityConnectionUpdate = Partial<{
   trustEmail: boolean;
   /** `yyyy-MM-dd`; an empty string clears it. */
   secretExpiresAt: string;
+}> & {
+  /** The version the form was read at; null before the first save. A save without it is refused as stale. */
   version: number | null;
-}>;
+};
 
 export type RecogniseIdentityRequest = { address?: string; samlMetadataXml?: string };
 

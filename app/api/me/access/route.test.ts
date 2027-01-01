@@ -7,7 +7,7 @@ jest.mock("next/headers", () => ({
   cookies: async () => ({ get: () => (token ? { value: token } : undefined) }),
   headers: async () => new Map([["user-agent", "Mozilla/5.0"]]),
 }));
-jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { auth: { issuerUri: "http://inner.api:8081/issuer" } } }));
+jest.mock("@/config/publicConfig", () => ({ __esModule: true, default: { backendUrl: "http://inner.api:8081", auth: { jwksUri: "http://inner.api:8081/jwks" } } }));
 
 const fetchMock = jest.fn();
 const ask = (headers: Record<string, string> = {}) =>

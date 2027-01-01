@@ -18,6 +18,9 @@ export type Registered = { subdomain: string; handoffToken: string };
 /** What a provider said about the person registering. */
 export type ProviderDraft = { provider: SharedProvider; email: string; firstName: string | null; lastName: string | null };
 
+/** The remembered-device cookie, passed on: the backend decides whether it skips the second step. */
+const rememberedDevice = (token?: string) => (token ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${token}` } : undefined);
+
 class HrisAuthSessionService {
   /** A six-digit code to the address. `browserToken` is the `__Host-code` cookie. */
   public async registrationCode(email: string, browserToken: string): Promise<void> {
@@ -66,7 +69,7 @@ class HrisAuthSessionService {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       path,
       { ...body },
-      trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
+      rememberedDevice(trustedDeviceToken),
     );
     return signInResultOf(data, response);
   }
@@ -76,7 +79,7 @@ class HrisAuthSessionService {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       "/auth/invite/accept",
       { token, password },
-      trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
+      rememberedDevice(trustedDeviceToken),
     );
     return signInResultOf(data, response);
   }
@@ -86,7 +89,7 @@ class HrisAuthSessionService {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       "/auth/handoff",
       { token, subdomain },
-      trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
+      rememberedDevice(trustedDeviceToken),
     );
     return signInResultOf(data, response);
   }
@@ -101,7 +104,7 @@ class HrisAuthSessionService {
     const { data, response } = await hrisApiClient.postWithResponse<LoginResponse>(
       "/auth/login",
       { email: payload.email, password: payload.password, subdomain: payload.subdomain },
-      trustedDeviceToken ? { Cookie: `${TRUSTED_DEVICE_COOKIE}=${trustedDeviceToken}` } : undefined,
+      rememberedDevice(trustedDeviceToken),
     );
     return signInResultOf(data, response);
   }
