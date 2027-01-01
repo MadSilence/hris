@@ -19,11 +19,17 @@ const stepsChanged = (before: AutomationDefinition, after: AutomationDefinition)
   return counted || (meaning(before.steps) === meaning(after.steps) ? 0 : 1);
 };
 
-/** An answer with the parts it left out put in, so the editor never holds a definition without its conditions. */
-export const completed = (answer: AutomationDefinition): AutomationDefinition => {
-  const empty = emptyDefinition();
-  return { ...answer, trigger: answer.trigger ?? null, conditions: { ...empty.conditions, ...answer.conditions } };
-};
+/**
+ * An answer with the parts it left out as they were before it: a forgotten condition must not make the flow run for
+ * everybody. To take the conditions off, an answer sends them empty.
+ */
+export const completed = (answer: AutomationDefinition, before: AutomationDefinition): AutomationDefinition => ({
+  ...answer,
+  trigger: answer.trigger === undefined ? before.trigger : answer.trigger,
+  conditions: { ...emptyDefinition().conditions, ...before.conditions, ...answer.conditions },
+  latePolicy: answer.latePolicy ?? before.latePolicy,
+  lateWindowDays: answer.lateWindowDays === undefined ? before.lateWindowDays : answer.lateWindowDays,
+});
 
 /** What an answer changes in the flow; nothing when it holds the same flow. */
 export const draftChanges = (before: AutomationDefinition, after: AutomationDefinition): VersionChange[] => {

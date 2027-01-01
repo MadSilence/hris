@@ -961,7 +961,7 @@ export const AutomationEditor: React.FC<{
     request: draftInEditorAction,
     landed: ({ definition: answer }, before) => {
       // A reply that changes nothing leaves the draft as it was: nothing to save, nothing to undo.
-      const next = completed(answer);
+      const next = completed(answer, before);
       const changes = draftChanges(before, next);
       return changes.length > 0 ? { state: next, changed: changes.map(changeWords).join(" · ") } : null;
     },
