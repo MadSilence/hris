@@ -7,7 +7,7 @@ import { Notification01Icon, UserIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { GroupBandLabel } from "@/components/ui/Grouping";
-import { PersonAvatar } from "@/components/modules/attributeField/reading";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
 import { useShortDates } from "@/lib/date";
 import { formatMinutes, type AttendanceLogDay, type AttendanceReportRow } from "@/models/attendance";
@@ -126,7 +126,7 @@ const Row = memo<{
       }}
     >
       <div role="rowheader" className={cn(PINNED, "left-0 gap-3 pr-3 after:left-full after:bg-linear-to-r", FADE_START)} style={{ width: PERSON_W }}>
-        <PersonAvatar name={name} avatarUrl={row.person.avatarUrl} size="row" />
+        <PersonAvatar name={name} avatarUrl={row.person.avatarUrl} size={28} />
         <PersonName id={row.person.id} name={name} title={name} className="truncate text-body font-semibold text-primary" />
       </div>
       <div role="cell" className="shrink-0">

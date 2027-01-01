@@ -8,9 +8,10 @@ import { AccountMenuItems } from "@/components/layout/Sidebar/AccountMenuItems";
 import { useCanAccess } from "@/components/auth/useAccess";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
+import { useReaderToday } from "@/components/hooks/useReaderToday";
 import { useSignOut } from "@/components/modules/auth/hooks/useSignOut";
 import { cn } from "@/lib/cn";
-import { dayIn, useShortDates } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
 import type { HomeHeaderStyle } from "@/models/home";
 import { greetingFor, hourInZone } from "@/lib/zonedTime";
 import { displayName, givenName, initialsOf } from "@/models/user/personName";
@@ -104,7 +105,7 @@ export const Greeting: React.FC<{ style: HomeHeaderStyle; faded?: boolean; years
   const now = new Date();
   const companyZone = settings.data?.companyTimeZone ?? null;
   const hour = hourInZone(now, settings.data?.timeZone ?? companyZone);
-  const today = dayIn(now, settings.data?.timeZone ?? companyZone);
+  const today = useReaderToday();
   const name = givenName(user ?? {}) || undefined;
 
   return (

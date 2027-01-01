@@ -22,6 +22,7 @@ import { LEAVING_TYPES, type LeavingType } from "@/models/user/Employment";
 import { cancelScheduledChangeAction } from "@/components/modules/organization/modules/profile/actions/scheduledChangeActions";
 import { useUserScheduledChanges } from "@/components/modules/organization/modules/profile/hooks/useUserScheduledChanges";
 import { useRefreshPerson } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
+import { AddFieldButton } from "../../PersonalInfoContainer/components/AddFieldButton";
 import type { EndValues } from "../EndEmploymentWindow";
 
 const YES = "yes";
@@ -72,7 +73,6 @@ export const EndBlock: React.FC<{
   lastDayError?: string | null;
 }> = ({ user, firstName, values, editing, mayChange, onChange, onAdd, onRemoved, lastDayError }) => {
   const t = useTranslations("organization");
-  const tCommon = useTranslations("common");
   const formatDate = useDateFormatter();
   const today = useCompanyToday();
   const date = (iso: string) => formatDate(iso, { style: "medium" });
@@ -105,16 +105,7 @@ export const EndBlock: React.FC<{
   };
 
   const empty = (label: string) =>
-    mayChange && onAdd ? (
-      <button
-        type="button"
-        onClick={onAdd}
-        aria-label={t("profile.record.addField", { field: label })}
-        className="font-medium text-accent-text hover:underline"
-      >
-        {tCommon("actions.add")}
-      </button>
-    ) : null;
+    mayChange && onAdd ? <AddFieldButton label={label} onClick={onAdd}/> : null;
 
   const typeLabel = values.type ? t(`profile.employment.leavingTypes.${values.type}`) : null;
   const rehireLabel = values.canBeRehired === null ? null : values.canBeRehired ? t("profile.employment.yes") : t("profile.employment.no");

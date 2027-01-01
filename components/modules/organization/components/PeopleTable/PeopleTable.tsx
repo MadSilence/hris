@@ -20,8 +20,8 @@ import {
   gridMinWidth,
   gridTemplate,
 } from "@/components/modules/organization/components/PeopleTable/peopleColumns";
+import { NAME_COLUMN } from "@/components/modules/organization/components/PeopleTable/nameColumn";
 import {
-  NAME_COLUMN,
   PeopleCell,
   profileHref,
 } from "@/components/modules/organization/components/PeopleTable/PeopleCell";

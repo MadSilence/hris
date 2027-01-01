@@ -4,7 +4,6 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon, Link01Icon, PinIcon } from "@hugeicons/core-free-icons";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
@@ -12,6 +11,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/too
 import { Illustration } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { ReportChart, type BuiltChart } from "../charts";
 import { hoverNames, type CardSharing } from "./cardSharing";
 import type { NoDataBody } from "./useNoDataBody";
@@ -131,9 +131,7 @@ const SharingLine: React.FC<{ sharing: CardSharing; onClick?: () => void }> = ({
       <span className="flex min-w-0 items-center gap-1.5">
         {sharing.sharedBy ? (
           <>
-            <Avatar className="size-5">
-              <AvatarFallback name={sharing.sharedBy} />
-            </Avatar>
+            <PersonAvatar name={sharing.sharedBy} size={20} />
             <span className="truncate">{t("sharing.sharedBy", { name: sharing.sharedBy })}</span>
           </>
         ) : sharing.views !== undefined ? (

@@ -169,14 +169,6 @@
       "title": "Document expires soon",
       "message": "{hasPerson, select, yes {{person}: {file}} other {Your {file}}} is valid{hasDue, select, yes { until {due}} other {}}. Renew it or upload the new one."
     },
-    "signatureRequested": {
-      "title": "Signature requested",
-      "message": "{what} waits for your signature."
-    },
-    "signatureCompleted": {
-      "title": "Signed by everyone",
-      "message": "{what} has been signed by everyone."
-    },
     "signatureDeclined": {
       "title": "Signature declined",
       "message": "{who} declined to sign {what}.{hasReason, select, yes { “{reason}”} other {}}"
@@ -306,10 +298,6 @@
       "title": "Self review in",
       "message": "{subject} submitted {pronoun, select, she {her} he {his} other {their}} self review in {cycle}."
     },
-    "reviewShared": {
-      "title": "Your review is ready",
-      "message": "Your review in {cycle} has been shared with you."
-    },
     "reviewAmended": {
       "title": "Your review was updated",
       "message": "Your manager updated your review in {cycle}. Read the new version and acknowledge it again."
@@ -417,10 +405,6 @@
       "title": "Waiting requests are over the limit",
       "message": "{hasPolicy, select, yes {{policy}} other {A time off policy}} was changed, and {count, plural, one {a request that was waiting asks} other {# requests that were waiting ask}} for more than it allows now. Whoever approves will see a warning."
     },
-    "carryoverExpiring": {
-      "title": "Carried-over days expire soon",
-      "message": "{unit, select, HOURS {{count, plural, one {{amount} carried-over hour} other {{amount} carried-over hours}}} other {{count, plural, one {{amount} carried-over day} other {{amount} carried-over days}}}} of {hasPolicy, select, yes {{policy}} other {your leave}} expire on {date}. Take them before then."
-    },
     "sharedWithYou": {
       "title": "Shared with you",
       "message": "{hasActor, select, yes {{actor} shared} other {Somebody shared}} a report{hasName, select, yes { “{name}”} other {}} with you."
@@ -474,14 +458,6 @@
     "profileChangeAnswered": {
       "title": "A profile change you answered",
       "message": "{name} asked to change their profile."
-    },
-    "profileFinished": {
-      "title": "You finished your profile",
-      "message": "Every detail you were asked for is there."
-    },
-    "holidaysChanged": {
-      "title": "Public holidays of {country} changed",
-      "message": "{added, plural, =0 {} one {# day added} other {# days added}}{moved, plural, =0 {} other {{added, plural, =0 {{moved, plural, one {# day moved} other {# days moved}}} other {, {moved} moved}}}}{removed, plural, =0 {} other {{both, plural, =0 {{removed, plural, one {# day removed} other {# days removed}}} other {, {removed} removed}}}}"
     }
   },
   "unsubscribe": {

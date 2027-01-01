@@ -10,8 +10,6 @@ import { Button } from "@/components/desact/button";
 import { Illustration } from "@/components/illustrations";
 import { useAccess } from "@/components/auth/useAccess";
 import { useUserSettings } from "@/components/modules/userSettings/hooks";
-import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useEmployeeTimeOffBalancesByUser } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { cn } from "@/lib/cn";
 import type { HomeHeaderStyle } from "@/models/home";
 import { homeRoleOf } from "@/components/modules/home/widgets";
@@ -21,6 +19,7 @@ import { EditHome } from "@/components/modules/home/edit";
 import { WidgetFailedContext } from "./WidgetCard";
 import { WidgetCell, WidgetGrid } from "./WidgetGrid";
 import { useHomeMoments } from "../hooks/useHomeMoments";
+import { useHomeReader } from "../hooks/useHomeReader";
 import { WelcomeBack } from "./WelcomeBack";
 import { WaveRings } from "@/components/desact/nod";
 import { Greeting, HomeBand, ProfileMenu } from "./HomeHeader";
@@ -45,14 +44,8 @@ export const HomeContainer: React.FC = () => {
 
   const role = homeRoleOf(access);
   const stored = useMemo(() => settings.data?.homeLayout ?? [], [settings.data?.homeLayout]);
-  const attendanceTracked = settings.data?.attendanceTracked;
-  const { userId } = useCurrentUser();
-  const balances = useEmployeeTimeOffBalancesByUser({ userId: userId ?? "" });
-  const hasTimeOffPolicy = balances.data ? balances.data.length > 0 : undefined;
-  const available = useMemo(
-    () => homeWidgetsFor(access, stored, { attendanceTracked, hasTimeOffPolicy }),
-    [access, stored, attendanceTracked, hasTimeOffPolicy],
-  );
+  const { reader, settled } = useHomeReader();
+  const available = useMemo(() => homeWidgetsFor(access, stored, reader), [access, stored, reader]);
   const placed = useMemo(() => arrangeHome(available, stored, role), [available, stored, role]);
   // Every widget showing its error is one failure, told once. It stays until Try again: the one card takes the
   // widgets, and their errors, off the page.
@@ -101,7 +94,7 @@ export const HomeContainer: React.FC = () => {
   // `isFetched`, not `isLoading`: a widget that mounts asks for the settings again, and after a failed read that would
   // take the grid down, mount it and ask again for as long as the server is away.
   // The balances decide whether Next time off has a place, so the grid waits for their first answer, not for retries.
-  const ready = !loading && settings.isFetched && !(balances.isLoading && balances.failureCount === 0);
+  const ready = !loading && settings.isFetched && settled;
   const retry = () => {
     retryWhatFailed();
     void refresh();

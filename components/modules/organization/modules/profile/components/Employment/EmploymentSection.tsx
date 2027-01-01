@@ -29,7 +29,8 @@ import {
   useRehireCancelPreview,
   useUserEmployments,
 } from "@/components/modules/organization/modules/profile/hooks/useUserEmployments";
-import { useSetInactive } from "@/components/modules/organization/modules/profile/hooks/useSetInactive";
+import { SetInactiveDialog } from "@/components/modules/organization/modules/profile/components/UserDataHeader/LifecycleDialogs";
+import { isArchivedStatus } from "@/models/user/status";
 import type { Employment } from "@/models/user/Employment";
 import type { User } from "@/models/user/User";
 import { EmploymentWindow, type EmploymentWindowMode } from "./EmploymentWindow";
@@ -89,14 +90,13 @@ export const EmploymentSection = React.forwardRef<
   const [windowMode, setWindowMode] = useState<EmploymentWindowMode | null>(null);
   const [isEnding, setIsEnding] = useState(false);
   const [isShowingHistory, setIsShowingHistory] = useState(false);
-  const inactive = useSetInactive(user.id, firstName);
   /** Inactive is an archive: asked first, as from the header's menu. */
   const [isAskingInactive, setIsAskingInactive] = useState(false);
 
   const [isCancelingRehire, setIsCancelingRehire] = useState(false);
   const rehireTakes = useRehireCancelPreview(user.id, isCancelingRehire);
 
-  const isArchived = (user.status ?? "").toUpperCase() === "ARCHIVED";
+  const isArchived = isArchivedStatus(user.status);
   const mayManage = currentUserId !== user.id && (user.capabilities?.["PEOPLE.PROFILE"] ?? []).includes("MANAGE");
   const { ended, ending } = employmentStateOf(user, current.data?.ended);
   const planned = current.data?.planned ?? null;
@@ -123,10 +123,6 @@ export const EmploymentSection = React.forwardRef<
       )}
     </span>
   ) : null;
-
-  const setInactive = async () => {
-    if (await inactive.setInactive()) setIsAskingInactive(false);
-  };
 
   const plannedWhat = planned
     ? [planned.job?.name, planned.level?.name, planned.office?.name].filter(Boolean).join(" · ")
@@ -345,19 +341,7 @@ export const EmploymentSection = React.forwardRef<
         onCloseAction={() => setIsShowingHistory(false)}
       />
       <EarlierWindow employment={openEarlier} onCloseAction={() => setOpenEarlier(null)}/>
-      <ConfirmActionModal
-        isOpen={isAskingInactive}
-        title={t("profile.setInactive.title", { name: firstName })}
-        description={t("profile.setInactive.description", { name: firstName })}
-        confirmLabel={t("profile.header.setInactive")}
-        isLoading={inactive.isBusy}
-        errorMessage={inactive.error}
-        onCancelAction={() => {
-          setIsAskingInactive(false);
-          inactive.clearError();
-        }}
-        onConfirmAction={setInactive}
-      />
+      <SetInactiveDialog user={user} firstName={firstName} open={isAskingInactive} onCloseAction={() => setIsAskingInactive(false)}/>
     </>
   );
 });

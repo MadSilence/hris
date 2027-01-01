@@ -1,6 +1,7 @@
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
 import type { PatchUserPayload } from "@/api/modules/users/clients/hrisApiUsersClient";
 import { toPatchPayload, type ProfilePatch } from "@/api/modules/users/toPatchPayload";
+import { attributeIdOf } from "@/models/attribute";
 import { AttributeType } from "@/models/attribute/AttributeType";
 import type { FieldDTO } from "@/models/user/fields";
 import type { User } from "@/models/user/User";
@@ -135,7 +136,7 @@ const payloadOf = (changes: ProfileUpdateArgs["changes"], fields: FieldDTO[]): P
     else if (field === MANAGER) patch.managerId = value || null;
     else {
       const type = fields.find((f) => f.id === field)?.type ?? AttributeType.TEXT;
-      attributes[field.slice("attr:".length)] = customValue(type, value);
+      attributes[attributeIdOf(field)!] = customValue(type, value);
     }
   }
   return toPatchPayload({ ...patch, attributes });

@@ -10,6 +10,7 @@ import { Button } from "@/components/desact/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/popover";
 import { FilterPopover } from "@/components/audience/FilterPopover";
 import { ColumnsManager } from "@/components/modules/organization/components/PeopleTopbar/components/ColumnsManager";
+import { NAME_COLUMN } from "@/components/modules/organization/components/PeopleTable/nameColumn";
 import type { ColumnItem } from "@/models/userTable";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { SearchBox } from "@/components/ui/SearchBox";
@@ -44,8 +45,6 @@ const Folded: React.FC<{ folded: boolean; label: string; children: React.ReactEl
   );
 
 export type FieldMeta = Pick<FieldDTO, "id" | "key" | "label" | "type" | "isSystem" | "options" | "sortable" | "decScale">;
-
-const PINNED_COLUMN_ID = "sys:first_name";
 
 /**
  * How many applied filter chips People's toolbar shows before "+N more": three beside the 260 search and Filter;
@@ -136,7 +135,7 @@ export default function PeopleTopbar({
             </PopoverTrigger>
           </Folded>
           <PopoverContent align="end" className="w-60 p-1">
-            <ColumnsManager columns={columns} onChange={onColumnsChangeAction} pinnedId={PINNED_COLUMN_ID} />
+            <ColumnsManager columns={columns} onChange={onColumnsChangeAction} pinnedId={NAME_COLUMN} />
           </PopoverContent>
         </Popover>
       ) : null}

@@ -4,15 +4,14 @@ import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AddIcon, BirthdayCakeIcon, Calendar03Icon } from "@hugeicons/core-free-icons";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Icon } from "@/components/desact/icon";
 import { useDateFormatter, useShortDates, localToday } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import type { Birthday, PublicProfileRef, Teammates } from "@/models/publicProfile";
 import { nextBirthday, peopleBySkillHref, peopleByTeamHref, publicProfileHref, spanOf, untilOf } from "../../lib";
 import { DateItem } from "./DateItem";
-import { initialsOf } from "@/models/user/personName";
 import { useHint } from "@/components/modules/hints";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 export const ColumnHeading: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <h3 className="mb-[18px] font-heading text-profile-heading text-primary">{children}</h3>
@@ -39,10 +38,7 @@ export const WorksWithColumn: React.FC<{ teams: Teammates[] }> = ({ teams }) => 
             {team.people.map((p) => (
               <li key={p.id}>
                 <Link href={publicProfileHref(p.id)} className="group flex items-center gap-2.5 py-1.5">
-                  <Avatar className="size-8">
-                    {p.avatarUrl ? <AvatarImage src={p.avatarUrl} alt="" /> : null}
-                    <AvatarFallback name={p.displayName}>{initialsOf(p.displayName)}</AvatarFallback>
-                  </Avatar>
+                  <PersonAvatar name={p.displayName} avatarUrl={p.avatarUrl} size={32} />
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-body font-medium text-primary group-hover:underline">{p.displayName}</span>
                     {p.jobTitle && <span className="truncate text-label font-normal text-secondary">{p.jobTitle}</span>}

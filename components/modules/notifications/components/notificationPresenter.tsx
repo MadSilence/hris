@@ -1,16 +1,13 @@
-import { postHref } from "@/lib/navigation/postLink";
 import type { useTranslations } from "next-intl";
 import { formatShortDate, formatShortRange, formatTimeOfDay } from "@/lib/date";
 import { formatDayAmount } from "@/models/timeOff/formatDayAmount";
-import { HELD_ACTION_KINDS, type HeldActionKind } from "@/api/modules/heldActions/dto";
 import type { Notification } from "@/models/notifications";
-import { belowLimitHref } from "@/components/modules/calendar/lib/calendarUrlState";
-import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
 import { isLanguage } from "@/i18n/locales";
 import { leaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { asHourOfDay, asTimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto/TimeOffDayPart";
 import { pronounSelect } from "@/models/user/pronouns";
+import { isHeldKind, str, type Params } from "./notificationDestinations";
 
 /** The `notifications` translator, handed to the pure helpers that build a notification's sentence. */
 export type NotificationsTranslator = ReturnType<typeof useTranslations<"notifications">>;
@@ -22,17 +19,11 @@ const processKind = (p: Record<string, unknown>): string =>
 export type NotificationPresentation = {
   title: string;
   message: string;
-  href: string | null;
 };
-
-export const str = (v: unknown): string => (v == null ? "" : String(v));
 
 /** A select argument: whether an optional part of the sentence is there. */
 export const has = (v: unknown): "yes" | "no" => (str(v).trim() ? "yes" : "no");
 const yesNo = (b: boolean): "yes" | "no" => (b ? "yes" : "no");
-
-/** What an event carries. */
-export type Params = Record<string, unknown>;
 
 /** The arguments of an inline `{count, plural, … {{amount} days}}`: the plural by the number, the number as people write it. */
 export const dayArgs = (p: Params, amount: string, language?: string): { count: number; amount: string; unit: "HOURS" | "DAYS" } => {
@@ -101,28 +92,9 @@ const returned = (p: Params, language?: string) => {
 const withReason = (t: NotificationsTranslator, message: string, reason: unknown): string =>
   str(reason).trim() ? t("presenter.withReason", { message, reason: str(reason).trim() }) : message;
 
-const ownTimeOff = (userId: unknown): string | null =>
-  str(userId) ? `/organization/people/${str(userId)}/time-off` : null;
-
-/**
- * A notification about one request opens that request in full: Home with it open — the inbox opens it over
- * itself instead — and the person's time off when the notification carries no request.
- */
-const theRequest = (n: Notification, p: Params, userId: unknown): string | null => {
-  const requestId = n.targetType === "TIME_OFF_REQUEST" ? str(n.targetId) : str(p.requestId);
-  return requestId ? requestOnHome(requestId) : ownTimeOff(userId);
-};
-
-const ownProfile = (userId: unknown): string | null =>
-  str(userId) ? `/organization/people/${str(userId)}/personal` : null;
-
 /** The `{kind, select, …}` argument of a review message. */
 const reviewKind = (kind: unknown): string =>
   kind === "SELF" || kind === "MANAGER" || kind === "PEER" || kind === "UPWARD" ? kind : "other";
-
-/** An automation in the editor (`/automations/<id>`), with a run's window open when there is one. */
-const automationHref = (ruleId: string, query?: { run: string }): string =>
-  query ? `/automations/${ruleId}?run=${encodeURIComponent(query.run)}` : `/automations/${ruleId}`;
 
 /** The `{reason, select, …}` argument of a pause: one of the four codes, else `other`. */
 const pauseReason = (reason: unknown): string =>
@@ -138,73 +110,10 @@ export const holidayDays = (p: Params) => {
   return { added, moved, removed: Number(p.removed) || 0, both: added + moved };
 };
 
-/** The kinds a held answer can be (`HeldActionKind`); anything else reads as "your answer". */
-const isHeldKind = (kind: string): kind is HeldActionKind => (HELD_ACTION_KINDS as readonly string[]).includes(kind);
-
-/** Where a held answer that failed is mended: the request, the tasks, the page's place in the handbook. */
-const HELD_TARGET_HREF: Record<HeldActionKind, (targetId: string) => string | null> = {
-  TIME_OFF_APPROVE: requestOnHome,
-  TIME_OFF_CANCELLATION_CONFIRM: requestOnHome,
-  TIME_OFF_APPROVE_ANYWAY: requestOnHome,
-  TIME_OFF_REQUEST_CANCEL: requestOnHome,
-  HUB_POST_PUBLISH: () => "/hub/manage/posts",
-  HUB_POST_UNPUBLISH: () => "/hub/manage/posts",
-  DOCUMENT_REQUEST: (id) => `/organization/people/${id}/documents`,
-  PROFILE_DETAILS_REQUEST: (id) => `/organization/people/${id}/personal`,
-  PROFILE_CHANGE_APPROVE: (id) => `/organization/people/${id}/personal`,
-  REPORT_UNSHARE: (id) => `/reports/${id}`,
-  AUTOMATION_TURN_ON: (id) => `/automations/${id}`,
-  AUTOMATION_TURN_OFF: (id) => `/automations/${id}`,
-  SIGNING_REMIND: () => "/documents",
-  HOLIDAY_CALENDAR_REMOVE: () => "/settings/time/public-holidays",
-  HOLIDAY_CALENDAR_PICK: () => "/settings/time/public-holidays",
-  AUTOMATION_APPROVAL_APPROVE: () => "/tasks",
-  TASK_COMPLETE: () => "/tasks",
-  TASK_CANCEL: () => null,
-  HUB_PAGE_UNPUBLISH: () => "/hub/manage/pages",
-  HUB_PAGE_PUBLISH: (id) => `/hub/manage/pages/${id}/edit`,
-  HUB_REMIND: (id) => `/hub/manage/pages/${id}/agreed`,
-  USER_MANAGER_CHANGE: (id) => `/organization/chart?person=${encodeURIComponent(id)}`,
-  ATTENDANCE_REMIND: () => "/attendance",
-  ATTENDANCE_ENTRY_DELETE: () => null,
-  ATTENDANCE_DAYS_REPLACE: () => null,
-  FORM_SEND: (id) => `/forms/${id}`,
-  FORM_REMIND: (id) => `/forms/sent/${id}`,
-  // A policy's own page needs its leave type too, which the notice does not carry.
-  TIME_OFF_POLICY_ARCHIVE: () => "/settings/time/leave-type",
-  FORM_ARCHIVE: (id) => `/forms/${id}`,
-  PROCESS_TEMPLATE_ARCHIVE: (id) => `/processes/templates/${id}`,
-  REVIEW_FORM_ARCHIVE: (id) => `/reviews/forms/${id}`,
-  AUTOMATION_ARCHIVE: (id) => `/automations/${id}`,
-  DOCUMENT_TEMPLATE_ARCHIVE: (id) => `/settings/people/document-templates/${id}`,
-  ROLE_TAKE: (id) => `/organization/people/${id}`,
-  OFFICE_UNARCHIVE: (id) => `/settings/general/offices/${id}`,
-  LEGAL_ENTITY_UNARCHIVE: (id) => `/settings/general/legal-entities/${id}`,
-  DEPARTMENT_UNARCHIVE: (id) => `/settings/general/departments/${id}`,
-  TEAM_UNARCHIVE: (id) => `/settings/general/teams/${id}`,
-  JOB_ROLE_UNARCHIVE: (id) => `/settings/general/job-catalog/${id}`,
-  TEST_ITEMS_DELETE: () => "/inbox",
-  JOB_FAMILY_UNARCHIVE: () => "/settings/general/job-catalog",
-  ROLE_UNARCHIVE: (id) => `/settings/general/roles/${id}`,
-  FORM_UNARCHIVE: (id) => `/forms/${id}`,
-  PROCESS_TEMPLATE_UNARCHIVE: (id) => `/processes/templates/${id}`,
-  AUTOMATION_UNARCHIVE: (id) => `/automations/${id}`,
-  DOCUMENT_TEMPLATE_UNARCHIVE: (id) => `/settings/people/document-templates/${id}`,
-  REVIEW_FORM_UNARCHIVE: (id) => `/reviews/forms/${id}`,
-  TASK_DELETE: () => "/tasks",
-  PEOPLE_VIEW_DELETE: () => "/organization/people",
-  CALENDAR_VIEW_DELETE: () => "/calendar",
-  ATTENDANCE_VIEW_DELETE: () => "/attendance",
-};
-
-const heldTargetHref = (kind: string, targetId: string): string | null =>
-  targetId && isHeldKind(kind) ? HELD_TARGET_HREF[kind](targetId) : null;
-
 /**
- * Turns a stored notification (type + params) into display text + a deep-link, rendered at read time
- * (templates, not snapshot strings). Deep-links are built here from target/params via a shared
- * resolver; a type with no destination yet returns href=null (renders as a non-navigating item).
- * Every type is one message of the `notifications` catalogue with named arguments.
+ * A stored notification's own title and message, rendered at read time from its type and params. The inbox writes some
+ * types in its own sentence and takes these where it has none, or where a name it needs is missing; a type it always
+ * writes itself has no text here. Every type is one message of the `notifications` catalogue with named arguments.
  */
 export const presentNotification = (n: Notification, t: NotificationsTranslator, language?: string): NotificationPresentation => {
   const p = n.params ?? {};
@@ -212,16 +121,7 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
   const cycle = str(p.cycleName) || t("fallback.aReviewCycle");
 
   switch (n.type) {
-    case "PUBLIC_HOLIDAYS_CHANGED":
-      return {
-        title: t("presenter.holidaysChanged.title", { country: str(p.country) }),
-        message: t("presenter.holidaysChanged.message", holidayDays(p)),
-        // The calendar reads the change back from the notification to ring its days.
-        href: str(p.calendarId) ? `/settings/time/public-holidays/${str(p.calendarId)}?change=${n.id}` : null,
-      };
     case "TIMEOFF_APPROVAL_REQUESTED": {
-      // Opens the request itself, where Approve and Decline are, rather than the person's time-off tab,
-      // which an approver without a role over them may not be able to open.
       return {
         title: t("presenter.approvalRequested.title"),
         // A delegate's copy says whom they are answering for ("for Anna").
@@ -232,9 +132,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
         }),
-        href: n.targetType === "TIME_OFF_REQUEST" && str(n.targetId)
-          ? requestOnHome(str(n.targetId))
-          : ownTimeOff(p.requesterId),
       };
     }
     case "TIMEOFF_REQUEST_UNANSWERED":
@@ -246,7 +143,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           forSomeone: has(p.onBehalfOfName),
           onBehalfOf: str(p.onBehalfOfName),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_RECORDED":
       return {
@@ -256,7 +152,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...dayArgs(p, str(p.amount), language),
           dates: dates(p, t, language),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_DECIDED_OVER_YOU":
       return {
@@ -266,7 +161,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           requester: str(p.requesterName) || t("fallback.anEmployee"),
           dates: dates(p, t, language),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_REQUESTED":
       return {
@@ -282,7 +176,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           }),
           p.reason,
         ),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_CANCELLED":
       return {
@@ -292,13 +185,11 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           t("presenter.requestCancelled.message", { requester: str(p.requesterName) || t("fallback.anEmployee"), dates: dates(p, t, language) }),
           p.reason,
         ),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_APPROVED":
       return {
         title: t("presenter.requestApproved.title"),
         message: t("presenter.requestApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p) }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_REQUEST_REJECTED":
       // "{full name} declined your time off request" / "{Policy}, {dates}" / "Comment: {text}" when there is one.
@@ -311,13 +202,11 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasComment: has(p.comment ?? p.reason),
           comment: str(p.comment ?? p.reason).trim(),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_APPROVED":
       return {
         title: t("presenter.cancellationApproved.title"),
         message: t("presenter.cancellationApproved.message", { ...leave(p), dates: dates(p, t, language), ...by(p), ...returned(p, language) }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_CANCELLATION_DECLINED":
       return {
@@ -325,7 +214,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.cancellationDeclined.message", {
           ...leave(p), dates: dates(p, t, language), ...by(p), lapsed: yesNo(p.lapsed === true),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_FILED_FOR_YOU":
       return {
@@ -333,7 +221,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.leaveFiledForYou.message", {
           ...leave(p), dates: dates(p, t, language), ...by(p), waits: yesNo(p.waits === true),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_CHANGED":
       return {
@@ -341,7 +228,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: t("presenter.leaveChanged.message", {
           ...leave(p), dates: dates(p, t, language), ...by(p), waits: yesNo(p.waits === true),
         }),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_LEAVE_CANCELLED":
       return {
@@ -357,7 +243,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           }),
           p.reason,
         ),
-        href: theRequest(n, p, p.requesterId),
       };
     case "TIMEOFF_POLICY_ASSIGNED": {
       const args = {
@@ -370,7 +255,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: str(p.actorName)
           ? t("presenter.policyAssigned.withActor", { ...args, actor: str(p.actorName) })
           : t("presenter.policyAssigned.withoutActor", args),
-        href: ownTimeOff(p.userId),
       };
     }
     case "TIMEOFF_POLICY_ENDED": {
@@ -384,7 +268,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: str(p.actorName)
           ? t("presenter.policyEnded.withActor", { ...args, actor: str(p.actorName) })
           : t("presenter.policyEnded.withoutActor", args),
-        href: ownTimeOff(p.userId),
       };
     }
     case "TIMEOFF_APPROVALS_DELEGATED":
@@ -398,7 +281,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           pronoun: pronounSelect(str(p.delegatorPronouns)),
           waiting: Number(p.waitingCount ?? 0) || 0,
         }),
-        href: "/preferences",
       };
     case "TIMEOFF_BALANCE_ADJUSTED": {
       if (str(p.holidayName)) {
@@ -410,7 +292,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
             hasUntil: has(p.takeBy),
             until: sentenceDate(p.takeBy, language),
           }),
-          href: ownTimeOff(p.userId),
         };
       }
       const args = { ...leave(p), amount: signedDays(t, p, str(p.amount), language) };
@@ -423,7 +304,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
             : t("presenter.balanceAdjusted.withoutActor", args),
           p.reason,
         ),
-        href: ownTimeOff(p.userId),
       };
     }
     case "TIMEOFF_REQUEST_REPRICED": {
@@ -442,7 +322,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           previousCount: previous.count,
           previous: previous.amount,
         }),
-        href: n.targetType === "TIME_OFF_REQUEST" ? theRequest(n, p, p.userId) : ownTimeOff(p.userId),
       };
     }
     case "MANAGER_CHANGED": {
@@ -457,7 +336,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : actor
             ? t("presenter.managerChanged.removedWithActor", { actor })
             : t("presenter.managerChanged.removedWithoutActor"),
-        href: ownProfile(p.userId),
       };
     }
     case "ORG_UNIT_ASSIGNED":
@@ -480,7 +358,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : actor
             ? t("presenter.orgUnit.unassignedWithActor", { ...unit, actor })
             : t("presenter.orgUnit.unassignedWithoutActor", unit),
-        href: ownProfile(p.userId),
       };
     }
     case "POSITION_CHANGED": {
@@ -495,23 +372,19 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           : actor
             ? t("presenter.positionChanged.setWithActor", { actor, job })
             : t("presenter.positionChanged.setWithoutActor", { job }),
-        href: ownProfile(p.userId),
       };
     }
     case "DOCUMENT_ADDED_TO_FILE": {
-      const userId = str(p.userId);
       return {
         title: t("presenter.documentAdded.title"),
         message: t("presenter.documentAdded.message", {
           who: str(p.actorName) || t("fallback.somebody"),
           file: str(p.fileName) || t("fallback.aDocument"),
         }),
-        href: userId ? `/organization/people/${userId}/documents` : null,
       };
     }
     case "DOCUMENT_EXPIRING_SOON":
     case "DOCUMENT_EXPIRED": {
-      const userId = str(p.userId);
       const key = n.type === "DOCUMENT_EXPIRED" ? "documentExpired" : "documentExpiringSoon";
       const person = str(p.personName);
       return {
@@ -523,7 +396,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           person,
           ...dueOn(p.expiresOn, language),
         }),
-        href: userId ? `/organization/people/${userId}/documents` : null,
       };
     }
     case "DOCUMENT_REQUESTED": {
@@ -534,56 +406,43 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           what: str(p.title) || t("fallback.aDocument"),
           ...dueOn(p.dueDate, language),
         }),
-        href: "/tasks",
       };
     }
     case "FORM_SENT":
     case "FORM_REMINDED": {
-      // Opens the form to fill in; a closed or answered one says so there.
-      const recipientId = str(p.recipientId);
       return {
         title: t(n.type === "FORM_SENT" ? "presenter.formSent.title" : "presenter.formReminded.title"),
         message: t(n.type === "FORM_SENT" ? "presenter.formSent.message" : "presenter.formReminded.message", {
           form: str(p.formName) || t("fallback.aForm"),
           ...dueOn(p.dueDay, language),
         }),
-        href: recipientId ? `/forms/answer/${recipientId}` : "/tasks",
       };
     }
     case "DOCUMENT_REQUEST_FULFILLED": {
       // What the reader asked for came — the file, in the person's Documents.
-      const userId = str(p.userId);
       return {
         title: t("presenter.documentRequestFulfilled.title"),
         message: t("presenter.documentRequestFulfilled.message", {
           who: str(p.actorName) || t("fallback.somebody"),
           what: str(p.title) || t("fallback.aDocument"),
         }),
-        href: userId ? `/organization/people/${userId}/documents` : null,
       };
     }
-    case "DOCUMENT_SIGNATURE_REQUESTED":
-    case "DOCUMENT_SIGNATURE_COMPLETED":
     case "DOCUMENT_SIGNATURE_DECLINED":
     case "DOCUMENT_SIGNATURE_EXPIRED":
     case "DOCUMENT_SIGNER_UNAVAILABLE":
     case "DOCUMENT_SIGNATURE_CANCELLED": {
       const keys: Record<
         string,
-        "signatureRequested" | "signatureCompleted" | "signatureDeclined" | "signatureExpired" | "signerUnavailable" | "signatureCancelled"
+        "signatureDeclined" | "signatureExpired" | "signerUnavailable" | "signatureCancelled"
       > = {
-        DOCUMENT_SIGNATURE_REQUESTED: "signatureRequested",
-        DOCUMENT_SIGNATURE_COMPLETED: "signatureCompleted",
         DOCUMENT_SIGNATURE_DECLINED: "signatureDeclined",
         DOCUMENT_SIGNATURE_EXPIRED: "signatureExpired",
         DOCUMENT_SIGNER_UNAVAILABLE: "signerUnavailable",
         DOCUMENT_SIGNATURE_CANCELLED: "signatureCancelled",
       };
       const key = keys[n.type];
-      const userId = str(p.userId);
       const reason = str(p.reason);
-      const envelopeId = str(p.envelopeId);
-      const documentsHref = userId ? `/organization/people/${userId}/documents` : null;
       return {
         title: t(`presenter.${key}.title`),
         message: t(`presenter.${key}.message`, {
@@ -592,9 +451,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasReason: reason ? "yes" : "no",
           reason,
         }),
-        // A request to sign opens the signing screen, as Home's card does; the outcomes
-        // open the documents of the person the envelope is about.
-        href: n.type === "DOCUMENT_SIGNATURE_REQUESTED" && envelopeId ? `/documents/sign/${envelopeId}` : documentsHref,
       };
     }
     case "LIFECYCLE_TASK_DUE": {
@@ -606,11 +462,9 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           target: person,
           kind: processKind(p),
         }),
-        href: "/tasks",
       };
     }
     case "LIFECYCLE_TASK_OVERDUE": {
-      const processId = str(p.processId);
       return {
         title: t("presenter.taskOverdue.title"),
         message: t("presenter.taskOverdue.message", {
@@ -621,7 +475,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasAssignee: has(p.assigneeName),
           assignee: str(p.assigneeName),
         }),
-        href: processId ? `/processes/${processId}` : "/tasks",
       };
     }
     case "LIFECYCLE_TASKS_ASSIGNED": {
@@ -633,7 +486,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         return {
           title: t("presenter.tasksAssigned.oneTitle"),
           message: t("presenter.tasksAssigned.assigned", { task: str(p.assignedTaskTitle), target: person, kind, ...due }),
-          href: "/tasks",
         };
       }
       // A task that waited for another and has just opened: one task, named.
@@ -641,7 +493,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         return {
           title: t("presenter.tasksAssigned.oneTitle"),
           message: t("presenter.tasksAssigned.opened", { task: str(p.openedTaskTitle), target: person, kind, ...due }),
-          href: "/tasks",
         };
       }
       return {
@@ -652,16 +503,13 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           count,
           ...due,
         }),
-        href: "/tasks",
       };
     }
     case "LIFECYCLE_PROCESS_STEP_FAILED": {
-      const processId = str(p.processId);
       const kind = processKind(p);
       return {
         title: t("presenter.stepFailed.title", { kind }),
         message: t("presenter.stepFailed.message", { target: str(p.targetName) || t("fallback.APerson"), kind }),
-        href: processId ? `/processes/${processId}` : null,
       };
     }
     // Automations. A rule's own message is the author's text, rendered
@@ -671,8 +519,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: str(p.ruleName) || t("fallback.automation"),
         message: str(p.text) || t("fallback.automationMessage"),
-        // A message naming a signed document opens that person's documents.
-        href: str(p.documentUserId) ? `/organization/people/${str(p.documentUserId)}/documents` : ownProfile(p.personId),
       };
     }
     case "AUTOMATION_TASK_ASSIGNED": {
@@ -686,38 +532,30 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           rule: str(p.ruleName),
           ...dueOn(p.dueDate, language),
         }),
-        href: "/tasks",
       };
     }
     case "AUTOMATION_RUN_FAILED": {
-      // "{Automation} couldn't finish for {Name}." — opens the run, where its failed step says why.
-      const ruleId = str(p.automationRuleId);
-      const runId = str(p.runId);
+      // "{Automation} couldn't finish for {Name}."
       return {
         title: t("presenter.automationRunFailed.title"),
         message: t("presenter.automationRunFailed.message", {
           rule: str(p.ruleName) || t("fallback.anAutomation"),
           person: str(p.personName) || t("fallback.aPerson"),
         }),
-        href: ruleId ? automationHref(ruleId, runId ? { run: runId } : undefined) : null,
       };
     }
     case "AUTOMATION_RULE_PAUSED": {
       // The reason is a code (MANUAL, OWNER_LEFT, OWNER_BLOCKED, OWNER_LACKS_RIGHT, TARGET_GONE); `detail` is the engine's and not shown.
-      const ruleId = str(p.automationRuleId);
       return {
         title: t("presenter.automationPaused.title"),
         message: t("presenter.automationPaused.message", {
           rule: str(p.ruleName) || t("fallback.anAutomation"),
           reason: pauseReason(p.reason),
         }),
-        href: ruleId ? automationHref(ruleId) : null,
       };
     }
     case "AUTOMATION_WAIT_TIMED_OUT": {
       // A wait set to "Stop and tell someone" ran out: the people it names are told.
-      const ruleId = str(p.automationRuleId);
-      const runId = str(p.runId);
       const days = Number(p.maxDays);
       const hasDays = str(p.maxDays) !== "" && Number.isFinite(days) && days > 0;
       return {
@@ -729,7 +567,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasDays: yesNo(hasDays),
           days: hasDays ? days : 0,
         }),
-        href: ruleId ? automationHref(ruleId, runId ? { run: runId } : undefined) : null,
       };
     }
     case "AUTOMATION_APPROVAL_REMINDER": {
@@ -741,35 +578,28 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasPerson: has(p.personName),
           person: str(p.personName),
         }),
-        href: "/tasks",
       };
     }
     case "INVITATION_FAILED": {
       // A scheduled invitation outside any process that could not go out — told to whoever scheduled it.
-      const userId = str(p.userId);
       return {
         title: t("presenter.invitationFailed.title"),
         message: t("presenter.invitationFailed.message", { target: person, pronoun: pronounSelect(str(p.targetPronouns)) }),
-        href: userId ? `/organization/people/${userId}` : null,
       };
     }
     case "DATED_ROLE_FAILED": {
       // A role scheduled from a later day that was not given on the day — told to whoever scheduled it.
-      const userId = str(p.userId);
       return {
         title: t("presenter.datedRoleFailed.title"),
         message: t("presenter.datedRoleFailed.message", { hasRole: p.roleName ? "yes" : "no", role: str(p.roleName), target: person }),
-        href: userId ? `/organization/people/${userId}` : null,
       };
     }
     case "ACCOUNT_LOCKED": {
       // Sent to the person's manager and to whoever holds BLOCK over them — the people who can send
-      // the password reset that lifts the lock, which lives in the profile's Person Actions.
-      const userId = str(p.userId);
+      // the password reset that lifts the lock.
       return {
         title: t("presenter.accountLocked.title"),
         message: t("presenter.accountLocked.message", { name: str(p.name) || t("fallback.somebody"), pronoun: pronounSelect(str(p.pronouns)) }),
-        href: userId ? `/organization/people/${userId}/personal` : null,
       };
     }
     case "SECURITY_CHANGED": {
@@ -791,11 +621,9 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
                   : event === "IDP_GROUP_ROLES_CHANGED"
                     ? t("presenter.securityChanged.idpGroupRolesChanged", { who })
                     : t("presenter.securityChanged.other", { who });
-      const securityUserId = str(p.userId);
       return {
         title: t("presenter.securityChanged.title"),
         message,
-        href: securityUserId ? `/organization/people/${securityUserId}/personal` : "/settings/tech/login-and-sso",
       };
     }
     case "TRIAL_EXTENDED": {
@@ -807,25 +635,20 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.trialExtended.title"),
         message: t("presenter.trialExtended.message", { what, days, credits, hasUntil: yesNo(Boolean(until)), until }),
-        href: "/settings/admin/subscription",
       };
     }
     case "OUTSIDE_CLIENT_CONNECTED":
-      // Only to the person whose account it is; ending it is in their sessions.
       return {
         title: t("presenter.outsideClientConnected.title"),
         message: t("presenter.outsideClientConnected.message", { client: str(p.clientName) || t("fallback.anApp") }),
-        href: "/preferences",
       };
     case "ASSISTANT_BUDGET_LOW":
-      // To whoever holds the integrations settings; there is no settings screen yet to send them to.
       return {
         title: t("presenter.assistantBudgetLow.title"),
         message: t("presenter.assistantBudgetLow.message", {
           trial: p.trial === true || str(p.trial) === "true" ? "true" : "false",
           percent: Number(p.percent ?? 80),
         }),
-        href: null,
       };
     case "INTEGRATION_FAILING": {
       // To whoever set it up. Settings → Integrations has no screen yet, so there is nowhere to send them.
@@ -836,7 +659,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           str(p.event) === "WEBHOOK_ENDPOINT_DISABLED"
             ? t("presenter.integrationFailing.webhookDisabled", { name })
             : t("presenter.integrationFailing.connectionBroken", { name }),
-        href: null,
       };
     }
     // Performance reviews. A review's own page is the reviewer's; a cycle's is its runner's.
@@ -847,7 +669,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle: str(p.cycleName) || t("fallback.AReviewCycle"),
           ...dueOn(p.firstDueOn, language),
         }),
-        href: "/reviews/me",
       };
     }
     case "REVIEW_ASSIGNED": {
@@ -859,7 +680,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           subject: str(p.subjectName),
           cycle,
         }),
-        href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_DUE_SOON": {
@@ -872,7 +692,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle,
           ...dueOn(p.dueDate, language),
         }),
-        href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_DUE": {
@@ -884,14 +703,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           subject: str(p.subjectName),
           cycle,
         }),
-        href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_REMINDER": {
       return {
         title: t("presenter.reviewReminder.title"),
         message: t("presenter.reviewReminder.message", { kind: reviewKind(p.kind), cycle }),
-        href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_OVERDUE": {
@@ -904,7 +721,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle: str(p.cycleName) || t("fallback.yourCycle"),
           due: sentenceDate(p.dueDate, language),
         }),
-        href: str(p.cycleId) ? `/reviews/cycles/${str(p.cycleId)}` : "/reviews",
       };
     }
     case "REVIEW_DECLINED": {
@@ -915,7 +731,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           subject: str(p.subjectName) || t("fallback.aPerson"),
           cycle: str(p.cycleName) || t("fallback.yourCycle"),
         }),
-        href: str(p.cycleId) ? `/reviews/cycles/${str(p.cycleId)}` : "/reviews",
       };
     }
     case "REVIEW_SELF_SUBMITTED": {
@@ -927,21 +742,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
-        href: "/reviews/me",
-      };
-    }
-    case "REVIEW_SHARED": {
-      return {
-        title: t("presenter.reviewShared.title"),
-        message: t("presenter.reviewShared.message", { cycle }),
-        href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_AMENDED": {
       return {
         title: t("presenter.reviewAmended.title"),
         message: t("presenter.reviewAmended.message", { cycle }),
-        href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_ACKNOWLEDGED": {
@@ -954,7 +760,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           cycle,
           commented: yesNo(p.commented === true),
         }),
-        href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_PEERS_TO_APPROVE": {
@@ -966,7 +771,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           pronoun: pronounSelect(str(p.subjectPronouns)),
           cycle,
         }),
-        href: n.targetId ? `/reviews/nominations/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_PEERS_APPROVED": {
@@ -975,28 +779,24 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: p.autoApproved === true
           ? t("presenter.reviewPeersApproved.auto", { cycle })
           : t("presenter.reviewPeersApproved.manual", { cycle }),
-        href: n.targetId ? `/reviews/nominations/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_TO_APPROVE": {
       return {
         title: t("presenter.reviewToApprove.title"),
         message: t("presenter.reviewToApprove.message", { subject: str(p.subjectName) || t("fallback.aPerson"), cycle }),
-        href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_APPROVED": {
       return {
         title: t("presenter.reviewApproved.title"),
         message: t("presenter.reviewApproved.message", { subject: str(p.subjectName) || t("fallback.aPerson"), cycle }),
-        href: n.targetId ? `/reviews/packets/${str(n.targetId)}` : "/reviews/me",
       };
     }
     case "REVIEW_SENT_BACK": {
       return {
         title: t("presenter.reviewSentBack.title"),
         message: t("presenter.reviewSentBack.message", { subject: str(p.subjectName) || t("fallback.aPerson"), cycle }),
-        href: n.targetId ? `/reviews/write/${str(n.targetId)}` : "/reviews/me",
       };
     }
     // The company hub: a must-read page asks, reminds and is missed; a post goes out.
@@ -1012,7 +812,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           ...dueOn(p.dueOn, language),
           ...by(p),
         }),
-        href: str(p.pageId) ? `/hub/handbook/${str(p.pageId)}` : "/hub/to-agree",
       };
     }
     case "HUB_AGREEMENT_MISSED": {
@@ -1027,7 +826,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           more: Number(p.more) || 0,
           pageCount: Number(p.pageCount) || 1,
         }),
-        href: str(p.userId) ? `/organization/people/${str(p.userId)}` : "/organization/people",
       };
     }
     // Notes about a person: who and about whom, never the note's text.
@@ -1038,13 +836,10 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           author: str(p.authorName) || t("fallback.aPerson"),
           person: str(p.personName) || t("fallback.aPerson"),
         }),
-        href: str(p.personId) && str(p.noteId) ? `/organization/people/${str(p.personId)}/notes?note=${str(p.noteId)}` : "/inbox",
       };
     // A task written by hand with Add task, and a due date somebody moved.
     case "ATTENDANCE_HOURS_REMINDED": {
       const days = Array.isArray(p.days) ? p.days.map(String) : [];
-      const userId = str(p.userId);
-      const query = new URLSearchParams({ ...(days[0] ? { day: days[0] } : {}), log: "1" }).toString();
       return {
         title: t("presenter.hoursReminded.title"),
         message: t("presenter.hoursReminded.message", {
@@ -1053,7 +848,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
             ? formatShortDate(days[0], { weekday: true, language })
             : formatShortRange(str(p.from), str(p.to), { language }),
         }),
-        href: userId ? `/organization/people/${userId}/attendance?${query}` : "/",
       };
     }
     case "HOME_ADDRESS_ASKED":
@@ -1064,7 +858,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasHolidays: has(p.holidaysOf),
           holidays: str(p.holidaysOf),
         }),
-        href: "/tasks",
       };
     case "TASK_ASSIGNED":
       return {
@@ -1076,7 +869,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           author: str(p.authorName) || t("fallback.somebody"),
           ...dueOn(p.dueDate, language),
         }),
-        href: "/tasks",
       };
     case "TASK_DUE_MOVED":
       return {
@@ -1090,13 +882,11 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasPrevious: has(p.previousDueDate),
           previous: sentenceDate(p.previousDueDate, language),
         }),
-        href: "/tasks",
       };
     case "LIFECYCLE_PROCESSES_YOURS":
       return {
         title: t("presenter.processesYours.title", { count: Number(p.processCount) || 1 }),
         message: t("presenter.processesYours.message", { person: str(p.personName) || t("fallback.somebody") }),
-        href: "/processes",
       };
     case "TASKS_HANDED_OVER":
       return {
@@ -1107,7 +897,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           count: Number(p.taskCount) || 1,
           ...dueOn(p.firstDueDate, language),
         }),
-        href: "/tasks",
       };
     case "PERSON_NOTE_TASK_ASSIGNED":
       return {
@@ -1119,13 +908,11 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           author: str(p.authorName) || t("fallback.aPerson"),
           ...dueOn(p.dueDate, language),
         }),
-        href: "/tasks",
       };
     case "HUB_POST_PUBLISHED":
       return {
         title: t("presenter.hubPostPublished.title"),
         message: t("presenter.hubPostPublished.message", { author: str(p.authorName) || t("fallback.aPerson"), title: str(p.postTitle) }),
-        href: str(p.postId) ? postHref(str(p.postId)) : "/hub/news",
       };
     case "TEAM_MEMBER_JOINING":
     case "TEAM_MEMBER_LEAVING": {
@@ -1139,7 +926,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           when: today ? "today" : str(p.when) === "PAST" ? "past" : "ahead",
           date: sentenceDate(p.date, language),
         }),
-        href: str(p.userId) ? `/organization/people/${str(p.userId)}` : null,
       };
     }
     case "TEAM_MEMBERS_MOVED":
@@ -1152,22 +938,17 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           person: str(p.personName),
           count: Number(p.count) || 1,
         }),
-        href: str(p.userId) ? `/organization/people/${str(p.userId)}` : "/organization/people",
       };
     case "LIFECYCLE_PROCESS_COMPLETED": {
-      const processId = str(p.processId);
       return {
         title: t("presenter.processCompleted.title", { kind: str(p.processType) === "OFFBOARDING" ? "offboarding" : "onboarding" }),
         message: t("presenter.processCompleted.message", {
           kind: str(p.processType) === "OFFBOARDING" ? "offboarding" : "onboarding",
           target: str(p.targetName) || t("fallback.aPerson"),
         }),
-        href: processId ? `/processes/${processId}` : null,
       };
     }
     case "TIMEOFF_POLICY_CHANGE_FAILED": {
-      const policyId = str(p.policyId);
-      const leaveTypeId = str(p.leaveTypeId);
       return {
         title: t("presenter.policyChangeFailed.title"),
         message: t("presenter.policyChangeFailed.message", {
@@ -1175,11 +956,9 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           policy: str(p.policyName),
           date: sentenceDate(p.effectiveAt, language),
         }),
-        href: policyId && leaveTypeId ? `/settings/time/leave-type/${leaveTypeId}/policies/${policyId}` : null,
       };
     }
     case "TIMEOFF_REQUESTS_NOW_SHORT": {
-      const policyId = str(p.policyId);
       return {
         title: t("presenter.requestsNowShort.title"),
         message: t("presenter.requestsNowShort.message", {
@@ -1187,22 +966,9 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           policy: str(p.policyName),
           count: Number(p.count) || 1,
         }),
-        href: policyId ? belowLimitHref(policyId) : null,
-      };
-    }
-    case "TIMEOFF_CARRYOVER_EXPIRING": {
-      return {
-        title: t("presenter.carryoverExpiring.title"),
-        message: t("presenter.carryoverExpiring.message", {
-          ...leave(p),
-          ...dayArgs(p, str(p.amount), language),
-          date: sentenceDate(p.expiresOn, language),
-        }),
-        href: ownTimeOff(p.userId),
       };
     }
     case "SHARED_WITH_YOU": {
-      // Only a report is shared now: saved People views are their owner's alone.
       return {
         title: t("presenter.sharedWithYou.title"),
         message: t("presenter.sharedWithYou.message", {
@@ -1210,8 +976,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
           hasName: has(p.name),
           name: str(p.name),
         }),
-        // Reports have no screen yet.
-        href: null,
       };
     }
     case "HELD_ACTION_FAILED": {
@@ -1225,7 +989,6 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
         message: hasMessageForCode(code)
           ? messageForCode(code, undefined, Array.isArray(p.failureParams) ? p.failureParams.map(String) : undefined, isLanguage(language) ? language : undefined)
           : t("presenter.heldActionFailed.noReason"),
-        href: heldTargetHref(kind, str(n.targetId) || str(p.targetId)),
       };
     }
     // Lines of what the reader answered or gave themself: the person or the profile it was about.
@@ -1233,17 +996,12 @@ export const presentNotification = (n: Notification, t: NotificationsTranslator,
       return {
         title: t("presenter.profileChangeAnswered.title"),
         message: t("presenter.profileChangeAnswered.message", { name: str(p.personName) }),
-        href: ownProfile(n.targetId),
       };
-    case "PROFILE_FINISHED":
-      return { title: t("presenter.profileFinished.title"), message: t("presenter.profileFinished.message"), href: ownProfile(n.targetId) };
     default:
       return {
         // An unknown type shows its own code, humanised — there is no text for it to translate.
         title: n.type.replaceAll("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()),
         message: "",
-        // No destination is known for a type the presenter has no case for.
-        href: null,
       };
   }
 };

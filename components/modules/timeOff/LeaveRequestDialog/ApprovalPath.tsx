@@ -4,11 +4,10 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Tick02Icon } from "@hugeicons/core-free-icons";
 import type { TimeOffApprovalStepDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { Icon } from "@/components/desact/icon";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import { cn } from "@/lib/cn";
-import { initialsOf } from "@/models/user/personName";
 
 const SHOWN = 3;
 
@@ -30,10 +29,7 @@ const Approver: React.FC<{ step: TimeOffApprovalStepDTO }> = ({ step }) => {
   return (
     <li className="flex min-w-0 items-center gap-2.5">
       <span className="relative shrink-0">
-        <Avatar className={cn("size-9", next && "opacity-50")}>
-          {user?.avatarUrl && <AvatarImage src={user.avatarUrl} alt="" />}
-          <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-        </Avatar>
+        <PersonAvatar name={name} avatarUrl={user?.avatarUrl} size={36} className={next ? "opacity-50" : undefined} />
         {done && (
           <span className="absolute -right-1 -bottom-1 flex size-[18px] items-center justify-center rounded-pill border-2 border-card bg-status-approved-icon text-on-inverse">
             <Icon icon={Tick02Icon} size="sm" className="size-3" />

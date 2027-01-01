@@ -10,6 +10,7 @@ import { useUserSettings } from "@/components/modules/userSettings/hooks";
 import { canAccess, type EffectiveAccess } from "@/models/access";
 import type { HomeWidgetPlacement, HomeWidgetSize } from "@/models/home";
 import { addAt, arrangeHome, removeWidget, toPlacements } from "@/components/modules/home/layout";
+import { useHomeReader } from "@/components/modules/home/hooks/useHomeReader";
 import { useSaveUserSettings } from "@/components/hooks/useSaveUserSettings";
 import { showUndoToast } from "@/lib/feedback/undoToast";
 import { availableWidgets, homeRoleOf, type HomeReader, type HomeWidgetDefinition, type HomeWidgetProps } from "../catalogue";
@@ -57,7 +58,7 @@ export const reportWidgetsFrom = (stored: HomeWidgetPlacement[] | null | undefin
 export const homeWidgetsFor = (
   access: EffectiveAccess | null,
   stored: HomeWidgetPlacement[] | null | undefined,
-  reader: HomeReader = {},
+  reader: HomeReader,
 ): HomeWidgetDefinition[] => [
   ...availableWidgets(access, reader),
   ...reportWidgetsFrom(stored, access),
@@ -74,7 +75,8 @@ export const useHomeReports = () => {
   const settings = useUserSettings();
   const save = useSaveUserSettings();
   const stored = React.useMemo(() => settings.data?.homeLayout ?? [], [settings.data?.homeLayout]);
-  const ready = Boolean(settings.data) && !save.isPending;
+  const { reader, settled } = useHomeReader();
+  const ready = Boolean(settings.data) && settled && !save.isPending;
 
   const isOnHome = (reportId: string) => stored.some((p) => p.id === reportWidgetId(reportId) && !p.hidden);
 
@@ -82,7 +84,7 @@ export const useHomeReports = () => {
     save.mutate({ homeLayout: next }, { onSuccess: onDone, onError: (error) => toast.error(t("toasts.failed"), { description: reasonOf(error) }) });
 
   const placedNow = () => {
-    const available = homeWidgetsFor(access, stored, { attendanceTracked: settings.data?.attendanceTracked });
+    const available = homeWidgetsFor(access, stored, reader);
     return { available, placed: arrangeHome(available, stored, homeRoleOf(access)) };
   };
 

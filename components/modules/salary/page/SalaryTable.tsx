@@ -10,7 +10,7 @@ import { Icon } from "@/components/desact/icon";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { GroupBandLabel } from "@/components/ui/Grouping";
 import { fittedTrack, useMeasuredColumns, type ColumnFit } from "@/components/ui/FittedColumns";
-import { PersonAvatar } from "@/components/modules/attributeField/reading";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
 import type { SalaryPersonDTO } from "@/models/salary";
 
@@ -116,7 +116,7 @@ export function SalaryGrid({
 export function PersonCell({ person, link }: { person: SalaryPersonDTO; link?: boolean }) {
   const name = (
     <span className="flex min-w-0 items-center gap-2.5">
-      <PersonAvatar name={person.fullName} avatarUrl={person.avatarUrl} size="row" />
+      <PersonAvatar name={person.fullName} avatarUrl={person.avatarUrl} size={28} />
       <TruncatedText text={person.fullName} className="text-body font-semibold text-primary" />
     </span>
   );

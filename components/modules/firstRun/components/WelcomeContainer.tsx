@@ -30,7 +30,7 @@ import { catalogLabel } from "@/models/attribute/managedCatalogs";
 import { displayName, givenName } from "@/models/user/personName";
 import { WelcomeFrame, type FirstRunCompany } from "./FirstRunPieces";
 import { LanguagesYouSpeak } from "./LanguagesYouSpeak";
-import { ATTR_PREFIX } from "./ownFields";
+import { attributeKey } from "@/models/attribute";
 import { PhotoStep } from "./PhotoStep";
 import { TimeLanguageWindow } from "./TimeLanguageWindow";
 import { useOwnFields, type OwnList } from "./useOwnFields";
@@ -136,7 +136,7 @@ export const WelcomeContainer: React.FC<{ company: FirstRunCompany }> = ({ compa
 
   const asksName = own.selfDescribed.includes(NAME);
   const languages = own.attributes[0];
-  const languagesKey = languages ? `${ATTR_PREFIX}${languages.id}` : null;
+  const languagesKey = languages ? attributeKey(languages.id) : null;
 
   const preferredName = asksName ? text(own.values[NAME]) : text(person.preferredName);
   const names = { firstName: person.firstName, lastName: person.lastName, preferredName };

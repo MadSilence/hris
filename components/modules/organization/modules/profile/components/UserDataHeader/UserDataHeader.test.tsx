@@ -3,10 +3,12 @@ import type { User } from "@/models/user/User";
 import { partialMock } from "@/test/types";
 import { UserDataHeader } from "./UserDataHeader";
 
+let mockFetched: unknown;
+let mockAsked: boolean | undefined;
 // Every right is held over somebody: only the answer on this person may count.
 jest.mock("@/components/auth/useAccess", () => ({ useAccess: () => ({ access: null }), useCanAccess: () => true }));
 jest.mock("@/components/modules/demo", () => ({ SampleBadge: () => null, useIsDemo: () => false }));
-jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: undefined }) }));
+jest.mock("@/components/hooks/useUser/useUser", () => ({ useUser: () => ({ data: mockFetched }) }));
 jest.mock("next/navigation", () => ({
   useRouter: () => ({ push: jest.fn(), replace: jest.fn(), refresh: jest.fn() }),
 }));
@@ -15,7 +17,7 @@ let mockReader = "reader";
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({
   useCurrentUser: () => ({ userId: mockReader, impersonating: false }),
 }));
-jest.mock("@/components/modules/tasks", () => ({ PROCESS_VISUALS: { OFFBOARDING: {} }, useProcessSummary: () => ({ data: [] }) }));
+jest.mock("@/components/modules/tasks", () => ({ PROCESS_VISUALS: { OFFBOARDING: {} }, useProcessSummary: (_id: string, asked: boolean) => { mockAsked = asked; return { data: [] }; } }));
 jest.mock("@/components/modules/lifecycle/start", () => ({ StartProcessModal: () => null }));
 jest.mock("@/components/modules/auth/impersonation/hooks/useStartImpersonation", () => ({ useStartImpersonation: () => ({ mutate: jest.fn() }) }));
 jest.mock("@/components/modules/auth/components/ChangePasswordModal", () => ({ ChangePasswordModal: () => null }));
@@ -54,7 +56,13 @@ const menu = (): string[] => {
 };
 
 describe("UserDataHeader — what it offers on this person", () => {
-  beforeEach(() => { mockReader = "reader"; });
+  beforeEach(() => { mockReader = "reader"; mockFetched = undefined; });
+
+  it("goes by the answer it fetched, not by the one the page was opened with", () => {
+    mockFetched = partialMock<User>({ id: "u1", firstName: "Ann", status: "ACTIVE", accountStatus: "ACTIVE", capabilities: { "PEOPLE.LIFECYCLE_PROCESSES": ["VIEW"] } });
+    draw({}, []);
+    expect(mockAsked).toBe(true);
+  });
 
   it("ends and archives an employment only with the right on them", () => {
     const { unmount } = draw({}, ["VIEW", "MANAGE"]);

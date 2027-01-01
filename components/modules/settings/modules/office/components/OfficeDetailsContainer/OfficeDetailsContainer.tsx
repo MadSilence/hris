@@ -44,16 +44,6 @@ import { sameChoice, tidyChoice } from "@/models/publicHolidays/calendarChoice";
 import type { CalendarChoice, HolidayCalendar, HolidayWaySettings } from "@/models/publicHolidays/holidayCalendars";
 import { displayName } from "@/models/user/personName";
 
-/**
- * The calendar the office gives: the line of the mix that names it while the company is on the mix, else its own. A row
- * nobody has saved is only a suggestion, and such an office gives the company's calendar.
- */
-const officeCalendar = (way: HolidayWaySettings, officeId: string): CalendarChoice => {
-  const inMix = way.way === "MIX" ? way.mix.find((line) => line.kind === "OFFICE" && line.ref === officeId) : undefined;
-  const row = inMix ?? way.offices.find((line) => line.ref === officeId);
-  return row?.decided ? tidyChoice(row.choice) : { kind: "COMPANY_CALENDAR" };
-};
-
 /** Whether people get holidays by their office now, or the mix has a line for this one. */
 const isOfficeAsked = (way: HolidayWaySettings, officeId: string): boolean =>
   way.way === "BY_OFFICE" ||
@@ -74,14 +64,14 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
   const { access } = useAccess();
   const offices = useOffice();
   const seesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "VIEW" });
-  // Who gets what is read by whoever may change it; anybody else reads this office's calendar alone.
+  // Who gets what is read by whoever may change it, to say whether offices are asked at all.
   const givesCalendars = canAccess({ access, resource: "ORG.PUBLIC_HOLIDAY_CALENDAR", action: "EDIT" });
   const way = useHolidayWay(givesCalendars);
-  const given = useOfficeHolidayCalendar(officeId, seesCalendars && !givesCalendars);
+  const given = useOfficeHolidayCalendar(officeId, seesCalendars);
   const calendars = useHolidayCalendars(seesCalendars);
 
   // The rights kept in the browser may be older than the server's: a read refused under them stops counting once they arrive.
-  const reads = [offices, ...(givesCalendars ? [way] : [given]), ...(seesCalendars ? [calendars] : [])];
+  const reads = [offices, ...(givesCalendars ? [way] : []), ...(seesCalendars ? [given, calendars] : [])];
   const failed = reads.find((query) => query.isError && query.data === undefined);
   if (failed) {
     return (
@@ -98,7 +88,7 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
   if (offices.data && !office) {
     return <SettingsNotFound scene="office" title={t("offices.details.notFound")} steps={steps} openLabel={t("offices.details.openAll")} />;
   }
-  if (!office || (seesCalendars && (!(way.data ?? given.data) || !calendars.data))) {
+  if (!office || (seesCalendars && (!given.data || !calendars.data)) || (givesCalendars && !way.data)) {
     return (
       <SettingsPage title={office?.name ?? ""} steps={steps}>
         <SettingsSheetSkeleton sections={[3, 3, 2, 1]} />
@@ -110,7 +100,7 @@ export default function OfficeDetailsContainer({ officeId }: { officeId: string 
       key={office.id}
       office={office}
       calendars={calendars.data ?? []}
-      calendar={office.archived ? null : way.data ? officeCalendar(way.data, office.id) : (given.data ?? null)}
+      calendar={office.archived || !given.data ? null : tidyChoice(given.data)}
       canGiveCalendar={givesCalendars}
       calendarInUse={!way.data || isOfficeAsked(way.data, office.id)}
     />

@@ -94,7 +94,7 @@ export const NextTimeOffWidget: React.FC<HomeWidgetProps> = ({ size, preview }) 
         kind: "LEAVE",
         start: r.startDate,
         end: r.endDate,
-        // The leave type's name, never the policy's: "days to your vacation".
+        // The policy as the reader knows it, or its leave type's name: "days to your vacation".
         name: policyMap.get(r.policyId)?.name ?? policyMap.get(r.policyId)?.leaveTypeName ?? null,
         amount: r.requestedAmount,
         inHours: r.unit === "HOURS",

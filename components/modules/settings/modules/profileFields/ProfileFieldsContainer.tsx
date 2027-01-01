@@ -16,6 +16,7 @@ import { FloatingSaveBar } from "@/components/ui/FloatingSaveBar";
 import { saveRefusal } from "@/lib/errors/savedElsewhere";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { canAccess } from "@/models/access";
+import { attributeIdOf } from "@/models/attribute";
 import type { ProfileFields } from "@/models/attribute/profileFields";
 import { typingType, type Typing } from "./AddField";
 import { DeleteFieldDialog, DeleteSectionDialog } from "./DeleteDialogs";
@@ -299,7 +300,7 @@ const ProfileFieldsPage: React.FC<{ page: ProfileFields }> = ({ page }) => {
       )}
       {deleting && "field" in deleting && (
         <DeleteFieldDialog
-          attributeId={deleting.field.id!.slice("attr:".length)}
+          attributeId={attributeIdOf(deleting.field.id)!}
           name={deleting.field.name}
           onDelete={() => dropField(deleting.field)}
           onClose={() => setDeleting(null)}

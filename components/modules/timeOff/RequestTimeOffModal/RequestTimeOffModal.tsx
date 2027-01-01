@@ -11,7 +11,6 @@ import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Label } from "@/components/desact/label";
 import { Textarea } from "@/components/desact/textarea";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { FieldError } from "@/components/desact/field-error";
 import { Skeleton } from "@/components/desact/skeleton";
 import { FormError } from "@/components/feedback/FormError";
@@ -62,7 +61,7 @@ import {
 import { isRuleRefusal } from "@/components/modules/timeOff/lib/brokenRules";
 import { OutsidePolicyRows } from "@/components/modules/timeOff/AgainstPolicy";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { initialsOf } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 type Props = {
   isOpen: boolean;
@@ -772,10 +771,7 @@ export const RequestTimeOffModal: FC<Props> = ({
               <p className="mr-auto text-label font-normal text-secondary">{t("againstPolicy.stopped", { policy: policy?.name ?? "" })}</p>
             ) : firstStep && !coverageWarning && (!mayRequestApprovals || requestApprovals) ? (
               <p className="mr-auto flex min-w-0 items-center gap-2 text-label font-normal text-secondary">
-                <Avatar className="size-6">
-                  {firstStep.avatarUrl ? <AvatarImage src={firstStep.avatarUrl} alt="" /> : null}
-                  <AvatarFallback name={firstStep.name}>{initialsOf(firstStep.name)}</AvatarFallback>
-                </Avatar>
+                <PersonAvatar name={firstStep.name} avatarUrl={firstStep.avatarUrl} size={24} />
                 <span className="line-clamp-2">
                   {t.rich("request.goesTo", {
                     more: laterSteps.length,

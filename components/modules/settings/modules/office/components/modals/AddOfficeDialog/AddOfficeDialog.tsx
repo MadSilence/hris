@@ -4,7 +4,8 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { Input } from "@/components/desact/input";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import type { CreateOfficeActionOutput } from "@/components/modules/settings/modules/office/actions/createOfficeAction";
+import type { ActionResult } from "@/lib/errors/withActionError";
+import type { NewEntity } from "@/models/misc";
 import { useCreateOfficeAction } from "@/components/modules/settings/modules/office/hooks/useCreateOfficeAction";
 import { AddPlaceDialog } from "@/components/modules/settings/modules/places";
 import { SettingsField } from "@/components/ui/SettingsSheet";
@@ -13,7 +14,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 const BLANK = { email: "", phone: "" };
 
 export const AddOfficeDialog: React.FC<{
-  onAdded: (result: CreateOfficeActionOutput) => void;
+  onAdded: (result: ActionResult<NewEntity>) => void;
   onClose: () => void;
 }> = ({ onAdded, onClose }) => {
   const t = useTranslations("structure.offices");

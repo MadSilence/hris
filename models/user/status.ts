@@ -32,6 +32,9 @@ export const isActiveStatus = (status?: string | null): boolean =>
 export const isProspectiveStatus = (status?: string | null): boolean =>
   (status ?? "").toUpperCase() === "PROSPECTIVE";
 
+export const isArchivedStatus = (status?: string | null): boolean =>
+  (status ?? "").toUpperCase() === "ARCHIVED";
+
 export const ACCOUNT_STATUSES = ["DRAFT", "INVITED", "ACTIVE", "BLOCKED"] as const;
 
 export type AccountStatus = (typeof ACCOUNT_STATUSES)[number];

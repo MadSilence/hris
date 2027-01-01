@@ -75,6 +75,7 @@ export class HrisApiTimeOffRequestsClient {
       request: dto.request,
       requesterName: dto.requesterName,
       requesterGivenName: dto.requesterGivenName ?? null,
+      requesterAvatarUrl: dto.requesterAvatarUrl ?? null,
       balance: dto.balance ?? null,
       otherLeave: dto.otherLeave,
       peersAway: dto.peersAway,

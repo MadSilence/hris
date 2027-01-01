@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowUp02Icon, Search01Icon, AiMagicIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
 import { useGlobalSearch } from "@/components/modules/search/hooks";
 import { cn } from "@/lib/cn";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useRequestTimeOff } from "./HomeRequestTimeOff";
 import {
   AttachButton,
@@ -20,7 +20,6 @@ import {
   useVoice,
   type AttachedFile,
 } from "@/components/modules/assistant";
-import { initialsOf } from "@/models/user/personName";
 
 /** Six lines of 26 px, then the text scrolls inside. */
 const MAX_TEXT_HEIGHT = 156;
@@ -111,7 +110,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
     [requestTimeOff, router, t, userId, onEditHome],
   );
 
-  const rows: Row[] = useMemo(() => {
+  const rowsNow = (): Row[] => {
     if (term.length < 2) return [];
     const needle = term.toLocaleLowerCase();
     const people = (search.groups.find((g) => g.kind === "PEOPLE")?.items ?? []).slice(0, 4).map(
@@ -129,9 +128,8 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
       .map((a): Row => ({ key: `do-${a.key}`, group: "do", label: a.label, run: a.run }));
     const askRow: Row[] = asking ? [{ key: "ask", group: "ask", label: t("ai.askRow", { text: term }), run: ask }] : [];
     return [...people, ...doing, ...askRow];
-    // `ask` is stable in what it does; leaving it out keeps the list from rebuilding on every render.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [term, search.groups, actions, router, t, asking]);
+  };
+  const rows = rowsNow();
 
   const close = () => {
     setOpen(false);
@@ -316,10 +314,7 @@ export const AiBox: React.FC<{ onEditHome?: () => void; onOpenChange?: (open: bo
                               )}
                             >
                               {row.group === "people" && (
-                                <Avatar className="size-6">
-                                  {row.avatarUrl && <AvatarImage src={row.avatarUrl} alt="" />}
-                                  <AvatarFallback name={row.label}>{initialsOf(row.label)}</AvatarFallback>
-                                </Avatar>
+                                <PersonAvatar name={row.label} avatarUrl={row.avatarUrl} size={24} />
                               )}
                               <span className="truncate text-primary">{row.label}</span>
                               {row.detail && <span className="truncate text-hint text-tertiary">{row.detail}</span>}

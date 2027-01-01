@@ -1,32 +1,19 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisApiPeopleViewsService } from "@/api/modules/peopleViews/services/hrisApiPeopleViewsService";
 import type { PeopleView, ViewPayload } from "@/models/peopleView";
-import { toActionError, type ActionResult } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 
 export async function createViewAction(name: string, payload: ViewPayload): Promise<ActionResult<PeopleView>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiPeopleViewsService.create({ name, payload }) };
-  } catch (error) {
-    return toActionError(error, "peopleViewActions");
-  }
+  return runAction("peopleViewActions", () => hrisApiPeopleViewsService.create({ name, payload }));
 }
 
 /** Rename — the name alone; the definition a view was saved with stays as it was. */
 export async function renameViewAction(id: string, name: string): Promise<ActionResult<PeopleView>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiPeopleViewsService.update(id, { name }) };
-  } catch (error) {
-    return toActionError(error, "peopleViewActions");
-  }
+  return runAction("peopleViewActions", () => hrisApiPeopleViewsService.update(id, { name }));
 }
 
 /** Drop saves the order at once: the views are personal, so there is nothing to confirm. */
 export async function reorderViewsAction(ids: string[]): Promise<ActionResult<PeopleView[]>> {
-  try {
-    return { status: ActionStatus.SUCCESS, data: await hrisApiPeopleViewsService.reorder(ids) };
-  } catch (error) {
-    return toActionError(error, "peopleViewActions");
-  }
+  return runAction("peopleViewActions", () => hrisApiPeopleViewsService.reorder(ids));
 }

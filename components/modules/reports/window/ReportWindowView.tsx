@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Calendar03Icon, Cancel01Icon, InformationCircleIcon, SquareLock02Icon } from "@hugeicons/core-free-icons";
 import type { ReportResult } from "@/api/modules/reports/dto";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
@@ -13,6 +12,7 @@ import { Skeleton } from "@/components/desact/skeleton";
 import { Illustration, type Scene } from "@/components/illustrations";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { ReportChart, type BuiltChart } from "../charts";
 import { DateTag, LiveMark, ReportCardMenu, type NoDataBody, type ReportCardActions } from "../card";
 import { MeasureDefinition, type DefinedMeasure } from "./MeasureDefinition";
@@ -213,9 +213,7 @@ export const ReportWindowView: React.FC<ReportWindowViewProps> = ({
                 <span data-slot="report-shared-by" className="mt-1 flex items-center gap-1.5 text-hint text-tertiary">
                   {viewOnly.sharedBy ? (
                     <>
-                      <Avatar className="size-5">
-                        <AvatarFallback name={viewOnly.sharedBy} />
-                      </Avatar>
+                      <PersonAvatar name={viewOnly.sharedBy} size={20} />
                       {t("sharedByView", { name: viewOnly.sharedBy })}
                     </>
                   ) : (

@@ -5,8 +5,8 @@ import { useTranslations } from "next-intl";
 import { Cancel01Icon, MicIcon, PlayIcon, StopIcon, Tick02Icon } from "@hugeicons/core-free-icons";
 import { FieldError } from "@/components/desact/field-error";
 import { Icon } from "@/components/desact/icon";
-import { showError } from "@/lib/errors/errorToast";
 import { cn } from "@/lib/cn";
+import { useNameSound } from "../../hooks/useNameSound";
 import { recordingLength } from "../../lib";
 import { RECORDING_BARS, useNameRecorder, type FinishedRecording } from "../../recorder";
 import type { NameSound } from "../view/NamePill";
@@ -30,36 +30,7 @@ export const NameRecordingField: React.FC<{
   const t = useTranslations("publicProfile");
   const recorder = useNameRecorder(onRecorded);
   const recordHint = useHint("record-name", offer && !sound && recorder.state === "idle");
-  const audioRef = React.useRef<HTMLAudioElement | null>(null);
-  const [playing, setPlaying] = React.useState(false);
-
-  React.useEffect(
-    () => () => {
-      audioRef.current?.pause();
-      audioRef.current = null;
-    },
-    [sound?.src],
-  );
-
-  const toggle = () => {
-    if (!sound) return;
-    if (playing) {
-      audioRef.current?.pause();
-      return;
-    }
-    if (!audioRef.current) {
-      const audio = new Audio(sound.src);
-      audio.onended = () => setPlaying(false);
-      audio.onpause = () => setPlaying(false);
-      audioRef.current = audio;
-    }
-    audioRef.current.currentTime = 0;
-    setPlaying(true);
-    audioRef.current.play().catch((error: unknown) => {
-      setPlaying(false);
-      showError(error);
-    });
-  };
+  const { playing, play, stop } = useNameSound(sound?.src);
 
   const problem =
     recorder.state === "blocked" ? t("edit.micBlocked") : recorder.state === "failed" ? t("edit.micFailed") : null;
@@ -102,7 +73,7 @@ export const NameRecordingField: React.FC<{
         <div className="flex h-9 items-center gap-2 rounded-control border border-strong bg-card pr-1.5 pl-1.5">
           <button
             type="button"
-            onClick={toggle}
+            onClick={playing ? stop : play}
             aria-label={t("edit.play")}
             aria-pressed={playing}
             className="flex size-7 shrink-0 items-center justify-center rounded-pill text-accent-text hover:bg-accent-subtle"

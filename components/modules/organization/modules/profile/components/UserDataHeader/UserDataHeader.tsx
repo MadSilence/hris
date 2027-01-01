@@ -77,7 +77,7 @@ export function UserDataHeader({ userId, user: userProp }: UserDataHeaderProps) 
   const canSeeCalendar = useCanAccess("PEOPLE.CALENDAR", "VIEW");
   const { data: absences } = usePersonAbsenceSummary(userId, canSeeCalendar);
   // Starts, Last day and "Onboarding · 4 of 12" are for whoever may see the person's processes: the server's answer on this person, and the process lines it reads.
-  const seesProcesses = ((userProp ?? userFetched)?.capabilities?.["PEOPLE.LIFECYCLE_PROCESSES"] ?? []).includes("VIEW");
+  const seesProcesses = (user?.capabilities?.["PEOPLE.LIFECYCLE_PROCESSES"] ?? []).includes("VIEW");
   const { data: processSummaries } = useProcessSummary(userId, seesProcesses);
   // Java lists only what this reader may act on, so a reader who may only view gets none.
   const { data: scheduledChanges } = useUserScheduledChanges(userId);

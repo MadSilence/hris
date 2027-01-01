@@ -17,7 +17,6 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogCancel, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/desact/dialog";
 import { Icon } from "@/components/desact/icon";
@@ -36,6 +35,7 @@ import { useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { newId } from "@/lib/newId";
 import type { EnvelopeDTO, SignerInput } from "@/api/modules/signing/dto";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { sendForSignatureAction } from "../actions";
 
 /** One signer in a step box: a person in the company, or a guest by name and email. */
@@ -269,10 +269,7 @@ export function SendForSignatureDialog({
                       </span>
                       {d.kind === "user" ? (
                         <>
-                          <Avatar className="size-6 shrink-0">
-                            {d.avatarUrl ? <AvatarImage src={d.avatarUrl} alt="" /> : null}
-                            <AvatarFallback name={d.name} />
-                          </Avatar>
+                          <PersonAvatar name={d.name} avatarUrl={d.avatarUrl} size={24} />
                           <div className="min-w-0 flex-1">
                             <p className="truncate text-body font-medium text-primary">{d.name}</p>
                             {subOf(d) && <p className="truncate text-hint text-tertiary">{subOf(d)}</p>}
@@ -440,10 +437,7 @@ function SignerSearch({
             return (
               <button key={u.id} type="button" onMouseDown={keep} className={row}
                 onClick={() => onPickAction({ id: newId(), kind: "user", userId: u.id, name, sub, avatarUrl: u.avatarUrl ?? null })}>
-                <Avatar className="size-7 shrink-0">
-                  {u.avatarUrl ? <AvatarImage src={u.avatarUrl} alt="" /> : null}
-                  <AvatarFallback name={name} />
-                </Avatar>
+                <PersonAvatar name={name} avatarUrl={u.avatarUrl} size={28} />
                 <span className="min-w-0">
                   <span className="block truncate text-body font-medium text-primary"><HighlightedLabel text={name} query={query} /></span>
                   {sub && <span className="block truncate text-hint text-tertiary">{sub}</span>}

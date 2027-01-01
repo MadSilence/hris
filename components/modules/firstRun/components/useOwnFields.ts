@@ -6,15 +6,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { valueToSave } from "@/components/modules/attributeField/profile";
 import { WELCOME_QK, useWelcome } from "@/components/modules/firstRun/hooks";
-import {
-  updateUserAction,
-  type UpdateUserActionOutput,
-} from "@/components/modules/organization/modules/profile/actions/updateUserAction";
+import { updateUserAction } from "@/components/modules/organization/modules/profile/actions/updateUserAction";
 import { useAttributeGroups } from "@/components/modules/settings/modules/attributes/hooks/AttributeGroup/useAttributeGroups";
+import type { ActionResult } from "@/lib/errors/withActionError";
+import { attributeIdOf, attributeKey } from "@/models/attribute";
 import type { Attribute } from "@/models/attribute/Attribute";
 import { choicesToIds, isEmptyValue } from "@/models/attribute/attributeValue";
 import {
-  ATTR_PREFIX,
   ownEditableAttributes,
   ownSelfDescribedFields,
   SELF_DESCRIBED_KEYS,
@@ -25,7 +23,7 @@ import {
 /** `refused`: the reason is already shown at its field. */
 export type OwnFieldsSave =
   | { outcome: "unchanged" | "saved" | "refused" }
-  | { outcome: "failed"; result: UpdateUserActionOutput };
+  | { outcome: "failed"; result: ActionResult<void> };
 
 export type OwnList = { selfDescribed: SelfDescribedField[]; attributes: Attribute[] };
 
@@ -35,8 +33,10 @@ const EMPTY_LIST: OwnList = { selfDescribed: [], attributes: [] };
 const written = (attribute: Attribute, value: unknown) => valueToSave(attribute, choicesToIds(attribute.type, value));
 
 /** A field's name in the save request, as a refusal gives it back. */
-const requestKey = (key: string): string =>
-  key.startsWith(ATTR_PREFIX) ? `attributes.${key.slice(ATTR_PREFIX.length)}` : SELF_DESCRIBED_KEYS[key as SelfDescribedField];
+const requestKey = (key: string): string => {
+  const attributeId = attributeIdOf(key);
+  return attributeId ? `attributes.${attributeId}` : SELF_DESCRIBED_KEYS[key as SelfDescribedField];
+};
 
 const without = (record: Record<string, string>, key: string): Record<string, string> => {
   if (!(key in record)) return record;
@@ -72,8 +72,8 @@ export const useOwnFields = ({ pick }: { pick?: (list: OwnList) => OwnList } = {
   const changedAttributes = (): Record<string, unknown> => {
     const changed: Record<string, unknown> = {};
     for (const attribute of attributes) {
-      const now = written(attribute, values[`${ATTR_PREFIX}${attribute.id}`]);
-      const before = written(attribute, stored[`${ATTR_PREFIX}${attribute.id}`]);
+      const now = written(attribute, values[attributeKey(attribute.id)]);
+      const before = written(attribute, stored[attributeKey(attribute.id)]);
       if (isEmptyValue(now) && isEmptyValue(before)) continue;
       if (JSON.stringify(now) !== JSON.stringify(before)) changed[attribute.id] = now;
     }
@@ -82,7 +82,7 @@ export const useOwnFields = ({ pick }: { pick?: (list: OwnList) => OwnList } = {
 
   /** Puts a refusal at its fields; false when it names none of them. */
   const refuse = (fieldErrors: Record<string, string> | undefined): boolean => {
-    const keys = [...selfDescribed, ...attributes.map(({ id }) => `${ATTR_PREFIX}${id}`)].map(requestKey);
+    const keys = [...selfDescribed, ...attributes.map(({ id }) => attributeKey(id))].map(requestKey);
     if (!keys.some((key) => fieldErrors?.[key])) return false;
     setRefused(fieldErrors ?? {});
     return true;

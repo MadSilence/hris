@@ -13,7 +13,6 @@ import {
   PlayIcon,
   Tick02Icon,
 } from "@hugeicons/core-free-icons";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { InlineAlert } from "@/components/desact/alert";
 import { Button } from "@/components/desact/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
@@ -36,6 +35,7 @@ import {
 } from "@/components/modules/automations/actions/automationActions";
 import { allSteps, APPROVED, branchList, DECLINED, findStep, numbers } from "@/components/modules/automations/model/tree";
 import type { TestRunWindowProps } from "@/components/modules/automations/contracts";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import type {
   ApprovalPick,
   AutomationDefinition,
@@ -48,7 +48,6 @@ import type {
   TestSent,
 } from "@/models/automations";
 import { SegmentedControl, tokensAsWords, useAutomationWords, usePlaceholderLabel } from "./seams";
-import { initialsOf } from "@/models/user/personName";
 
 const PICKS: ApprovalPick[] = ["APPROVES", "DECLINES", "NO_ANSWER"];
 
@@ -278,11 +277,7 @@ const TestRunBody: React.FC<{ definition: AutomationDefinition; state: TestRunSt
     value: c.id,
     label: c.startDate ? t("test.caseLabel", { label: c.label, dates: dates.range(c.startDate, c.endDate) }) : c.label,
     icon: (
-      <Avatar className="size-6">
-        <AvatarFallback name={c.person.name ?? c.label}>
-          {initialsOf(c.person.name ?? c.label)}
-        </AvatarFallback>
-      </Avatar>
+      <PersonAvatar name={c.person.name ?? c.label} size={24} />
     ),
   }));
 

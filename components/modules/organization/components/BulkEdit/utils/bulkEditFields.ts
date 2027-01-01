@@ -24,8 +24,7 @@ export type EditField = {
 };
 
 /**
- * Reference catalogues that bulk edit can actually write — `BulkEditService.ASSIGNABLE` knows
- * department, office, legal entity and job. Team, calendar, manager and role are references too,
+ * Reference catalogues that bulk edit can write: department, office, legal entity and job. Team, calendar, manager and role are references too,
  * but there is no bulk write path for them, so they are not offered here.
  * The labels come from the field catalogue; only this permission mapping stays local.
  */

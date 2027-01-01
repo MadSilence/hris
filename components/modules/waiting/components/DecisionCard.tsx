@@ -17,11 +17,9 @@ import { PersonName } from "@/components/ui/PersonName";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useHint } from "@/components/modules/hints";
 import { hubIcon } from "@/components/modules/hub/shared";
-import { FinishProfileWindow } from "@/components/modules/organization/modules/profile/components/DetailsRequest";
-import { DeclineChangeDialog, useFieldNames } from "@/components/modules/profileChanges";
+import { useFieldNames } from "@/components/modules/profileChanges";
 import { TaskDescription } from "@/components/modules/tasks/components/TaskDescription";
 import { AgainstPolicyLine } from "@/components/modules/timeOff/AgainstPolicy";
-import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
 import { leftOf } from "@/components/modules/timeOff/lib/balances";
 import { acceptedOf, isAgainstPolicy, useBrokenRuleWords } from "@/components/modules/timeOff/lib/brokenRules";
 import { halfOf, hoursOf } from "@/components/modules/timeOff/lib/dayParts";
@@ -36,13 +34,14 @@ import { daysBetween, momentDay, useDisplayLocale, useShortDates } from "@/lib/d
 import { isOneTick } from "@/models/lifecycle";
 import { dayAmountArgs } from "@/models/timeOff";
 import { displayName, givenName } from "@/models/user/personName";
+import { CardWindows } from "./CardWindows";
 
 /**
  * A card's header: the person or the object, then what it is about. While a time-off card's context loads the name is
  * a skeleton — "Someone" would read as an answer.
  */
 const CardHeader: React.FC<{
-  face?: string | null;
+  face?: { name: string; avatarUrl?: string | null } | null;
   /** The person the card is about. The header is itself the card's link, so the name stays plain: links cannot nest. */
   personId?: string | null;
   name: React.ReactNode;
@@ -60,7 +59,7 @@ const CardHeader: React.FC<{
       <Skeleton className="my-0.5 h-3.5 w-40" />
     ) : (
       <span className="flex min-w-0 items-center gap-1.5 text-body leading-[18px] font-semibold text-primary">
-        {face && <NamedFace name={face} size={20} />}
+        {face && <NamedFace {...face} size={20} />}
         <PersonName id={personId} name={name} linked={false} className="truncate" />
       </span>
     )}
@@ -121,7 +120,7 @@ export const DecisionCard: React.FC<{
     header = (
       <CardHeader
         loading={!context.data}
-        face={name}
+        face={{ name, avatarUrl: context.data?.requesterAvatarUrl }}
         personId={card.request.userId}
         name={name}
         line={t(card.kind === "CANCELLATION" ? "waitingOnYou.wantsToCancel" : "waitingOnYou.wantsTimeOff", {
@@ -396,7 +395,7 @@ export const DecisionCard: React.FC<{
   } else if (card.kind === "PROFILE_CHANGE") {
     const { change } = card;
     const name = change.person.name ?? change.firstName;
-    header = <CardHeader face={name} personId={change.person.id} name={name} line={t("waitingOnYou.profileChange.wants", { what: change.what })} />;
+    header = <CardHeader face={{ name, avatarUrl: change.person.avatarUrl }} personId={change.person.id} name={name} line={t("waitingOnYou.profileChange.wants", { what: change.what })} />;
     when = dates.ago(change.askedAt);
     main = change.fields.every((f) => f.empties)
       ? t("waitingOnYou.profileChange.remove", { what: change.what })
@@ -494,42 +493,15 @@ export const DecisionCard: React.FC<{
         )}
         <span className="ml-auto flex gap-2">{actions}</span>
       </div>
-      {card.kind === "PROFILE" && finishing && (
-        <FinishProfileWindow
-          userId={card.userId}
-          fields={finishFields(card.fields, t("waitingOnYou.profile.emergencyContact"))}
-          onCloseAction={() => setFinishing(false)}
-        />
-      )}
-      {card.kind === "PROFILE_CHANGE" && declining && (
-        <DeclineChangeDialog
-          userId={card.change.person.id}
-          firstName={card.change.firstName}
-          what={card.change.what}
-          value={changeLine(card.change)}
-          ids={card.change.fields.map((f) => f.id)}
-          onClose={() => setDeclining(false)}
-        />
-      )}
-      {card.kind === "TIME_OFF" ? (
-        <DeclineLeaveDialog
-          target={declining
-            ? {
-                requestId: card.request.id,
-                version: card.request.version,
-                startDate: card.request.startDate,
-                endDate: card.request.endDate,
-                startPart: card.request.startPart,
-                endPart: card.request.endPart,
-                fromHour: card.request.fromHour,
-                toHour: card.request.toHour,
-                policyName,
-                firstName: context.data?.requesterGivenName ?? context.data?.requesterName ?? null,
-              }
-            : null}
-          onClose={() => setDeclining(false)}
-        />
-      ) : null}
+      <CardWindows
+        card={card}
+        finishing={finishing}
+        onFinishingClose={() => setFinishing(false)}
+        declining={declining}
+        onDecliningClose={() => setDeclining(false)}
+        policyName={policyName}
+        firstName={context.data?.requesterGivenName ?? context.data?.requesterName}
+      />
     </article>
   );
 };

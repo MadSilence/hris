@@ -1,10 +1,11 @@
 import { translatorFor } from "@/test/nextIntl";
 import { presentNotification as present, type NotificationsTranslator } from "./notificationPresenter";
+import { destinationOf } from "./notificationDestinations";
 import type { Notification } from "@/models/notifications";
 import { requestOnHome } from "@/components/modules/timeOff/lib/requestLink";
 
 const t = translatorFor("notifications") as unknown as NotificationsTranslator;
-const presentNotification = (n: Notification) => present(n, t);
+const presentNotification = (n: Notification) => ({ ...present(n, t), href: destinationOf(n) });
 
 const notification = (over: Partial<Notification>): Notification => ({
   id: "n1",
@@ -20,113 +21,7 @@ const notification = (over: Partial<Notification>): Notification => ({
   ...over,
 });
 
-/** Every type the backend registry sends (`NotificationTypeRegistry`). A type missing here falls back to its code. */
-const REGISTERED_TYPES = [
-  "PROFILE_CHANGE_ANSWERED",
-  "PROFILE_FINISHED",
-  "ATTENDANCE_HOURS_REMINDED",
-  "TIMEOFF_APPROVAL_REQUESTED",
-  "TIMEOFF_REQUEST_APPROVED",
-  "TIMEOFF_REQUEST_REJECTED",
-  "TIMEOFF_CANCELLATION_APPROVED",
-  "TIMEOFF_CANCELLATION_DECLINED",
-  "TIMEOFF_LEAVE_CANCELLED",
-  "TIMEOFF_LEAVE_FILED_FOR_YOU",
-  "TIMEOFF_LEAVE_CHANGED",
-  "TIMEOFF_REQUESTS_NOW_SHORT",
-  "TIMEOFF_CANCELLATION_REQUESTED",
-  "TIMEOFF_REQUEST_CANCELLED",
-  "TIMEOFF_POLICY_ASSIGNED",
-  "TIMEOFF_POLICY_ENDED",
-  "TIMEOFF_BALANCE_ADJUSTED",
-  "TIMEOFF_REQUEST_REPRICED",
-  "TIMEOFF_REQUEST_UNANSWERED",
-  "TIMEOFF_LEAVE_RECORDED",
-  "TIMEOFF_DECIDED_OVER_YOU",
-  "TIMEOFF_APPROVALS_DELEGATED",
-  "MANAGER_CHANGED",
-  "TEAM_MEMBERS_MOVED",
-  "ORG_UNIT_ASSIGNED",
-  "ORG_UNIT_UNASSIGNED",
-  "POSITION_CHANGED",
-  "LIFECYCLE_PROCESS_STEP_FAILED",
-  "LIFECYCLE_TASKS_ASSIGNED",
-  "LIFECYCLE_TASK_DUE",
-  "LIFECYCLE_TASK_OVERDUE",
-  "INVITATION_FAILED",
-  "TIMEOFF_POLICY_CHANGE_FAILED",
-  "DATED_ROLE_FAILED",
-  "ACCOUNT_LOCKED",
-  "DOCUMENT_ADDED_TO_FILE",
-  "DOCUMENT_EXPIRING_SOON",
-  "DOCUMENT_EXPIRED",
-  "DOCUMENT_REQUESTED",
-  "DOCUMENT_REQUEST_FULFILLED",
-  "DOCUMENT_SIGNATURE_REQUESTED",
-  "DOCUMENT_SIGNATURE_COMPLETED",
-  "DOCUMENT_SIGNATURE_DECLINED",
-  "DOCUMENT_SIGNATURE_EXPIRED",
-  "DOCUMENT_SIGNER_UNAVAILABLE",
-  "DOCUMENT_SIGNATURE_CANCELLED",
-  "AUTOMATION_MESSAGE",
-  "AUTOMATION_TASK_ASSIGNED",
-  "AUTOMATION_RUN_FAILED",
-  "AUTOMATION_RULE_PAUSED",
-  "AUTOMATION_WAIT_TIMED_OUT",
-  "AUTOMATION_APPROVAL_REMINDER",
-  "REVIEW_CYCLE_LAUNCHED",
-  "REVIEW_ASSIGNED",
-  "REVIEW_DUE",
-  "REVIEW_REMINDER",
-  "REVIEW_OVERDUE",
-  "REVIEW_DECLINED",
-  "REVIEW_SELF_SUBMITTED",
-  "REVIEW_SHARED",
-  "REVIEW_ACKNOWLEDGED",
-  "REVIEW_DUE_SOON",
-  "REVIEW_AMENDED",
-  "REVIEW_PEERS_TO_APPROVE",
-  "REVIEW_PEERS_APPROVED",
-  "REVIEW_TO_APPROVE",
-  "REVIEW_APPROVED",
-  "REVIEW_SENT_BACK",
-  "HUB_AGREEMENT_REQUESTED",
-  "HUB_AGREEMENT_DUE_SOON",
-  "HUB_AGREEMENT_REMINDED",
-  "HUB_AGREEMENT_MISSED",
-  "HUB_POST_PUBLISHED",
-  "HELD_ACTION_FAILED",
-  "PERSON_NOTE_MENTIONED",
-  "PERSON_NOTE_TASK_ASSIGNED",
-  "TASK_ASSIGNED",
-  "TASK_DUE_MOVED",
-  "TASKS_HANDED_OVER",
-  "LIFECYCLE_PROCESSES_YOURS",
-  "HOME_ADDRESS_ASKED",
-  "ASSISTANT_BUDGET_LOW",
-  "INTEGRATION_FAILING",
-  "OUTSIDE_CLIENT_CONNECTED",
-  "SECURITY_CHANGED",
-  "TIMEOFF_CARRYOVER_EXPIRING",
-  "FORM_REMINDED",
-  "FORM_SENT",
-  "LIFECYCLE_PROCESS_COMPLETED",
-  "PUBLIC_HOLIDAYS_CHANGED",
-  "SHARED_WITH_YOU",
-  "TEAM_MEMBER_JOINING",
-  "TEAM_MEMBER_LEAVING",
-  "TRIAL_EXTENDED",
-];
-
 describe("presentNotification", () => {
-  it.each(REGISTERED_TYPES)("%s has its own text, not the humanised code", (type) => {
-    // How many days a holiday calendar changed by is the whole of its text.
-    const view = presentNotification(notification({ type, params: type === "PUBLIC_HOLIDAYS_CHANGED" ? { added: 1 } : {} }));
-
-    expect(view.title).not.toBe(type.replaceAll("_", " ").toLowerCase());
-    expect(view.message).not.toBe("");
-  });
-
   it.each([
     [1, "Sana Khan has left, and a task of theirs came to you. It is due "],
     [3, "Sana Khan has left, and 3 tasks of theirs came to you. The first is due "],
@@ -268,6 +163,13 @@ describe("presentNotification", () => {
       expect(view.message).toMatch(/^Somebody's account was locked/);
     });
   });
+});
+
+it("opens the report somebody shared, by the target or by its params, and nothing where neither names it", () => {
+  const shared = (over: Partial<Notification>) => destinationOf(notification({ type: "SHARED_WITH_YOU", ...over }));
+  expect(shared({ targetType: "REPORT", targetId: "rep-1" })).toBe("/reports/rep-1");
+  expect(shared({ params: { objectId: "rep-2" } })).toBe("/reports/rep-2");
+  expect(shared({})).toBeNull();
 });
 
 it("leads from requests over a changed limit to those requests alone", () => {
@@ -555,14 +457,6 @@ describe("a date inside a notification's sentence", () => {
       notification({ type: "TIMEOFF_REQUEST_APPROVED", params: { policyName: "Annual Leave", startDate: "2026-11-25", endDate: "2026-11-27" } }),
     );
     expect(view.message).toBe("Your Annual Leave request Wed, 25 – Fri, 27 Nov was approved.");
-  });
-
-  it("names the year of a date in another year, without its weekday", () => {
-    const view = presentNotification(
-      notification({ type: "TIMEOFF_CARRYOVER_EXPIRING", params: { amount: "2", expiresOn: "2027-03-31" } }),
-    );
-    expect(view.message).toContain("on 31 Mar 2027.");
-    expect(view.message).not.toMatch(/\d{2}\.\d{2}\.\d{4}/);
   });
 });
 

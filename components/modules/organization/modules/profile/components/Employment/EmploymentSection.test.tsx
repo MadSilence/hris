@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { UserAdd01Icon } from "@hugeicons/core-free-icons";
 import { ActionStatus } from "@/components/models/ActionStatus";
@@ -9,6 +9,7 @@ import { EmploymentSection } from "./EmploymentSection";
 
 let mockCurrent: object = {};
 let mockPreview: object = {};
+const mockSetInactive = jest.fn();
 jest.mock("@/components/providers/CurrentUserProvider/CurrentUserProvider", () => ({ useCurrentUser: () => ({ userId: "me" }) }));
 jest.mock("@/components/modules/organization/modules/profile/actions/userLifecycleActions/userLifecycleActions", () => ({
   cancelRehireAction: jest.fn(),
@@ -19,7 +20,7 @@ jest.mock("@/components/modules/organization/modules/profile/hooks/useUserEmploy
   useRehireCancelPreview: () => mockPreview,
   useUserEmployments: () => ({ data: [] }),
 }));
-jest.mock("@/components/modules/organization/modules/profile/hooks/useSetInactive", () => ({ useSetInactive: () => ({ isBusy: false, error: null }) }));
+jest.mock("@/components/modules/organization/modules/profile/hooks/useSetInactive", () => ({ useSetInactive: () => ({ isBusy: false, error: null, setInactive: mockSetInactive, clearError: jest.fn() }) }));
 jest.mock("@/lib/errors/errorToast", () => ({ showSuccess: jest.fn() }));
 jest.mock("./EmploymentWindow", () => ({ EmploymentWindow: () => null }));
 jest.mock("./EndEmploymentWindow", () => ({ EndEmploymentWindow: () => null }));
@@ -78,5 +79,20 @@ describe("the position history", () => {
     mockCurrent = { ...mockCurrent, positionChanged: true };
     draw(["VIEW"]);
     expect(screen.getByRole("button", { name: "History" })).toBeInTheDocument();
+  });
+});
+
+describe("an employment that has ended", () => {
+  it("offers to set the person inactive, asks first and closes once it is done", async () => {
+    mockCurrent = { startedOn: "2024-02-01", ended: true, earlier: 0, planned: null, rehireAhead: false };
+    mockSetInactive.mockResolvedValue(true);
+    draw(["VIEW", "MANAGE"]);
+    await userEvent.click(screen.getByRole("button", { name: "Set to inactive" }));
+    expect(mockSetInactive).not.toHaveBeenCalled();
+    const dialog = await screen.findByRole("alertdialog");
+    const buttons = within(dialog).getAllByRole("button");
+    await userEvent.click(buttons.find((b) => /inactive/i.test(b.textContent ?? ""))!);
+    expect(mockSetInactive).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
   });
 });

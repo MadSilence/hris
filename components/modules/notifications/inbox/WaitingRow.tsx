@@ -7,11 +7,8 @@ import { CancelCircleIcon, CheckmarkCircle02Icon } from "@hugeicons/core-free-ic
 import { Icon } from "@/components/desact/icon";
 import { Button } from "@/components/desact/button";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
-import { useChangeLine } from "@/components/modules/waiting/hooks/useChangeLine";
-import { finishFields, hrefOf } from "@/components/modules/waiting/lib/cards";
-import { DeclineChangeDialog } from "@/components/modules/profileChanges";
-import { DeclineLeaveDialog } from "@/components/modules/timeOff/DeclineLeaveDialog";
-import { FinishProfileWindow } from "@/components/modules/organization/modules/profile/components/DetailsRequest";
+import { CardWindows } from "@/components/modules/waiting/components/CardWindows";
+import { hrefOf } from "@/components/modules/waiting/lib/cards";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
 import { cn } from "@/lib/cn";
 import { TestTag } from "./TestTag";
@@ -39,9 +36,7 @@ export const WaitingRow: React.FC<{
   onClear: () => void;
 }> = ({ item, words, answer, onApprove, onMarkDone, onDeclined, onClear }) => {
   const t = useTranslations("notifications");
-  const tHome = useTranslations("home");
   const leaveHref = useLeaveRequestHref();
-  const changeLine = useChangeLine();
   const [declining, setDeclining] = React.useState(false);
   const [finishing, setFinishing] = React.useState(false);
   const { card, request } = item;
@@ -118,44 +113,16 @@ export const WaitingRow: React.FC<{
       </div>
       <div className="relative z-10 flex shrink-0 items-center gap-2 max-md:w-full max-md:basis-full">{end}</div>
 
-      {card.kind === "PROFILE" && finishing && (
-        <FinishProfileWindow
-          userId={card.userId}
-          fields={finishFields(card.fields, tHome("waitingOnYou.profile.emergencyContact"))}
-          onCloseAction={() => setFinishing(false)}
-        />
-      )}
-      {card.kind === "PROFILE_CHANGE" && declining && (
-        <DeclineChangeDialog
-          userId={card.change.person.id}
-          firstName={card.change.firstName}
-          what={card.change.what}
-          value={changeLine(card.change)}
-          ids={card.change.fields.map((f) => f.id)}
-          onClose={() => setDeclining(false)}
-          onDeclined={onDeclined}
-        />
-      )}
-      {card.kind === "TIME_OFF" && (
-        <DeclineLeaveDialog
-          target={declining
-            ? {
-                requestId: card.request.id,
-                version: card.request.version,
-                startDate: card.request.startDate,
-                endDate: card.request.endDate,
-                startPart: card.request.startPart,
-                endPart: card.request.endPart,
-                fromHour: card.request.fromHour,
-                toHour: card.request.toHour,
-                policyName: request?.policyName,
-                firstName: request?.firstName ?? request?.person?.name,
-              }
-            : null}
-          onClose={() => setDeclining(false)}
-          onDeclined={onDeclined}
-        />
-      )}
+      <CardWindows
+        card={card}
+        finishing={finishing}
+        onFinishingClose={() => setFinishing(false)}
+        declining={declining}
+        onDecliningClose={() => setDeclining(false)}
+        onDeclined={onDeclined}
+        policyName={request?.policyName}
+        firstName={request?.firstName ?? request?.person?.name}
+      />
     </li>
   );
 };

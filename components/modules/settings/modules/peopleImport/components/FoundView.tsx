@@ -11,7 +11,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 import { useDisplayLanguage } from "@/lib/date";
 import { useApplyPeopleImports, useUpdatePeopleImport } from "../hooks";
 import { inFoundOrder, openPolicies } from "./importKinds";
-import { bold, FoundRow, ImportSheet } from "./parts";
+import { bold, FoundRow, ImportSheet, StructureCount } from "./parts";
 
 /** What the files hold, what in them needs a fix, and the button that brings it all in. */
 export const FoundView: React.FC<{
@@ -100,11 +100,7 @@ export const FoundView: React.FC<{
 const WhatIsIn: React.FC<{ file: PeopleImportDTO }> = ({ file }) => {
   const t = useTranslations("peopleImport");
   const count = file.rowCount;
-  if (file.kind === "ORG_STRUCTURE") {
-    const { departments = 0, teams = 0 } = file.summary;
-    if (departments > 0 && teams > 0) return t.rich("found.structure", { departments, teams, b: bold });
-    return teams > 0 ? t.rich("found.teams", { count: teams, b: bold }) : t.rich("found.departments", { count: departments, b: bold });
-  }
+  if (file.kind === "ORG_STRUCTURE") return <StructureCount summary={file.summary} />;
   if (file.kind === "LEAVE_BALANCES") return t.rich("found.balances", { count, b: bold });
   if (file.kind === "PAST_LEAVES") return t.rich("found.pastLeaves", { count, b: bold });
   return t.rich("found.people", { count, b: bold });

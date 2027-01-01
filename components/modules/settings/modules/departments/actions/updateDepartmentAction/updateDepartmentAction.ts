@@ -1,26 +1,15 @@
 "use server";
 
-import { ActionStatus } from "@/components/models/ActionStatus";
 import { hrisDepartmentsService } from "@/api/modules/departments/services";
 import type { UpdateDepartmentRequest } from "@/api/modules/departments/dto";
 import type { UpdateResponse } from "@/api/models/misc";
-import { toActionError } from "@/lib/errors/withActionError";
+import { runAction, type ActionResult } from "@/lib/errors/withActionError";
 
-export const updateDepartmentAction = async (
+export async function updateDepartmentAction(
   id: string,
   submission: UpdateDepartmentActionInput,
-): Promise<UpdateDepartmentActionOutput> => {
-  try {
-    const data = await hrisDepartmentsService.update(id, submission);
-    return { status: ActionStatus.SUCCESS, data };
-  } catch (error) {
-    return toActionError(error, "updateDepartmentAction");
-  }
-};
+): Promise<ActionResult<UpdateResponse>> {
+  return runAction("updateDepartmentAction", () => hrisDepartmentsService.update(id, submission));
+}
 
 export type UpdateDepartmentActionInput = UpdateDepartmentRequest;
-export type UpdateDepartmentActionOutput = {
-  status: ActionStatus;
-  data?: UpdateResponse;
-  errorMessage?: string;
-};

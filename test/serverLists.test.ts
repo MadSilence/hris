@@ -18,11 +18,19 @@ import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto/
 import { SINGLE_VALUED } from "@/components/audience/assignment/provenance/ProvenanceMarker";
 import { LEDGER_REASONS } from "@/components/modules/timeOff/lib/ledgerReasons";
 import type { CelebrationKind } from "@/models/home";
+import { ATTRIBUTE_GROUP_KEYS, ATTRIBUTE_KEYS } from "@/models/attribute/systemKeys";
 import type { NotificationOutcome } from "@/models/notifications/Notification";
 import { HOLIDAY_CALENDAR_ICONS, type HolidayGivenBy, type HolidayWay } from "@/models/publicHolidays/holidayCalendars";
+import { LANGUAGE_LEVELS } from "@/models/publicProfile/publicProfile";
 import notifications from "@/messages/en/notifications.json";
 import { REPORT_RELATIVE_DATES } from "@/api/modules/reports/dto";
 import { SEARCH_KINDS } from "@/models/search";
+import { LEAVING_TYPES } from "@/models/user/Employment";
+import { EMPLOYMENT_TYPES } from "@/models/user/employmentType";
+import { GENDERS } from "@/models/user/gender";
+import { PRONOUNS } from "@/models/user/pronouns";
+import { ACCOUNT_STATUSES, USER_STATUSES } from "@/models/user/status";
+import { TWO_STEP_STATES } from "@/models/user/twoStep";
 
 const BACKEND = path.resolve(__dirname, "../../hris-api/src/main/java/com/example");
 const TYPES = path.join(BACKEND, "features/notifications/catalog/types");
@@ -74,6 +82,31 @@ const LISTS: [enumFile: string, web: readonly string[]][] = [
     keys<NotificationOutcome>({ APPROVED: true, DECLINED: true, SIGNED: true, AGREED: true, DONE: true, CLOSED: true }),
   ],
   ["features/notifications/catalog/NotificationCategory", Object.keys(notifications.categories)],
+  ["entities/AttributeGroupKey", ATTRIBUTE_GROUP_KEYS],
+  ["entities/AttributeKey", ATTRIBUTE_KEYS],
+  ["entities/LanguageLevel", LANGUAGE_LEVELS],
+  ["entities/user/Pronouns", PRONOUNS],
+  ["entities/user/UserAccountStatus", ACCOUNT_STATUSES],
+];
+
+/** The codes of a constant that lists strings: `NAME = Set.of("A", "B")`, or options as `("A", "Label")`. */
+const codesOf = (file: string, constant: string): string[] => {
+  const code = fs.readFileSync(path.join(BACKEND, `${file}.java`), "utf8");
+  const body = code.match(new RegExp(`\\b${constant}\\s*=([^;]*);`))?.[1] ?? "";
+  const options = [...body.matchAll(/Option\(\s*"([A-Z_]+)"/g)].map((m) => m[1]);
+  return options.length > 0 ? options : [...body.matchAll(/"([A-Z_]+)"/g)].map((m) => m[1]);
+};
+
+const REGISTRY = "security/access/FieldRegistry";
+
+const CODES: [file: string, constant: string, web: readonly string[]][] = [
+  [REGISTRY, "USER_STATUSES", USER_STATUSES],
+  [REGISTRY, "EMPLOYMENT_TYPES", EMPLOYMENT_TYPES.map((type) => type.id)],
+  [REGISTRY, "GENDER_OPTIONS", GENDERS],
+  [REGISTRY, "PRONOUN_OPTIONS", PRONOUNS],
+  [REGISTRY, "TWO_STEP_STATES", TWO_STEP_STATES],
+  ["features/users/services/UserLifecycleService", "TERMINATION_REASONS", LEAVING_TYPES],
+  ["features/reports/fields/ReportFieldCatalog", "TERMINATION_REASONS", LEAVING_TYPES],
 ];
 
 withBackend("the web's lists are the backend's (needs hris-api beside hris)", () => {
@@ -93,6 +126,10 @@ withBackend("the web's lists are the backend's (needs hris-api beside hris)", ()
     expect([...REPORT_RELATIVE_DATES].sort()).toEqual((body.split("}")[0].match(/[A-Z_]+/g) ?? []).sort());
   });
 
+  it.each(CODES)("%s %s", (file, constant, web) => {
+    expect([...web].sort()).toEqual(codesOf(file, constant).sort());
+  });
+
   it("the reasons a balance's history can put into words", () => {
     const file = path.join(BACKEND, "features/timeOff/timeOffPolicy/services/BalanceLedgerReasons.java");
     const written = [...source(file).matchAll(/public static final String (\w+)/g)].map((m) => m[1]);
@@ -108,7 +145,7 @@ withBackend("the web's lists are the backend's (needs hris-api beside hris)", ()
     expect([...LEDGER_REASONS].sort()).toEqual([...written, ...causes, ...cuts].sort());
   });
 
-  it("the notifications the inbox can put into words", () => {
+  it("the notifications the inbox can put into words and open", () => {
     const sent = fs
       .readdirSync(TYPES)
       .filter((file) => file.endsWith("NotificationType.java"))
@@ -118,8 +155,9 @@ withBackend("the web's lists are the backend's (needs hris-api beside hris)", ()
     ];
 
     expect(sent.length).toBeGreaterThan(0);
-    expect(cases("components/notificationPresenter.tsx").sort()).toEqual([...sent].sort());
-    // The inbox has a sentence of its own for some of them only, and falls back to the presenter's title.
-    expect(cases("inbox/updateWords.tsx").filter((type) => !sent.includes(type))).toEqual([]);
+    expect(cases("components/notificationDestinations.ts").sort()).toEqual([...sent].sort());
+    // Each in the inbox's own sentence or in the presenter's title, or in both.
+    const worded = new Set([...cases("inbox/updateWords.tsx"), ...cases("components/notificationPresenter.tsx")]);
+    expect([...worded].sort()).toEqual([...sent].sort());
   });
 });

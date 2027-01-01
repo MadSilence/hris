@@ -5,18 +5,17 @@ import { UsersSearchArgs } from "@/api/modules/users/services/hrisUsersService";
 import { userMapper } from "@/api/modules/users/mappers/userMapper";
 import { FieldDTO, UsersSearchRequest, UsersSearchResponseDTO } from "@/models/user/fields";
 import { User } from "@/models/user/User";
+import type { LeavingType } from "@/models/user/Employment";
 import { OrgChartUser } from "@/models/orgChart/OrgChartUser";
 import type { OrgChartUnit, OrgChartUnitType } from "@/models/orgChart/OrgChartUnit";
 import { CreateResponse } from "@/api/models/misc";
 import type { PeopleExportRequest } from "@/models/user/peopleExport";
 
-export type TerminationReason = "VOLUNTARY" | "INVOLUNTARY" | "END_OF_CONTRACT";
-
 /** End employment. Only the last day is needed; nothing changes for the person until it has passed. */
 export type TerminatePayload = {
   lastWorkingDay: string;
   noticeGivenOn: string | null;
-  type: TerminationReason | null;
+  type: LeavingType | null;
   canBeRehired: boolean | null;
   /** Free text: why the person leaves. */
   reason: string | null;

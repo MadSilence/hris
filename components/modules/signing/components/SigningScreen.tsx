@@ -18,7 +18,6 @@ import {
   UserIcon,
 } from "@hugeicons/core-free-icons";
 
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { Label } from "@/components/desact/label";
@@ -40,7 +39,7 @@ import { PdfViewer, type PdfMark } from "@/components/ui/PdfViewer";
 import { StepList, type StepListPerson } from "@/components/ui/StepList";
 import { SignatureInput, type SignatureValue } from "./SignatureInput";
 import { CompanyBand, GuestFooter, type GuestBrand } from "@/components/ui/GuestPage";
-import { initialsOf } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 type Step = "read" | "details" | "code" | "signature" | "signed" | "declining" | "declined";
 
@@ -801,10 +800,7 @@ function SignerAvatar({ signer }: { signer: EnvelopeSignerDTO }) {
       <Icon icon={UserIcon} size="sm" className="size-3" />
     </span>
   ) : (
-    <Avatar className="size-6 shrink-0">
-      {signer.avatarUrl ? <AvatarImage src={signer.avatarUrl} alt="" /> : null}
-      <AvatarFallback name={signer.name}>{initialsOf(signer.name)}</AvatarFallback>
-    </Avatar>
+    <PersonAvatar name={signer.name} avatarUrl={signer.avatarUrl} size={24} />
   );
 }
 

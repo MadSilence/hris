@@ -22,6 +22,7 @@ import {
 
 import PeopleTable, { PeopleGrid, PeopleSelectableContext, PeopleSkeletonRow, type PeopleColumn } from "@/components/modules/organization/components/PeopleTable/PeopleTable";
 import { PeopleSkillsFilterContext } from "@/components/modules/organization/components/PeopleTable/PeopleCell";
+import { columnLabelOf, NAME_COLUMN } from "@/components/modules/organization/components/PeopleTable/nameColumn";
 import { skillsFilterOf, withSkillsColumn } from "@/components/modules/organization/components/PeopleTable/skillsColumn";
 import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
 import { SYSTEM_FIELD_KEYS } from "@/models/user/fieldLabels";
@@ -88,7 +89,6 @@ const NO_COLLAPSED: ReadonlySet<string> = new Set();
  * column and drops the separate Last name one. Only the *column* list is trimmed: filters, bulk edit and the profile
  * still address the two fields separately, which is what their labels in the field registry are for.
  */
-const NAME_COLUMN_ID = "sys:first_name";
 const LAST_NAME_FIELD_ID = "sys:last_name";
 
 /**
@@ -100,7 +100,7 @@ const NOT_A_COLUMN = new Set([LAST_NAME_FIELD_ID, "sys:two_step"]);
 const isColumnOffered = (f: FieldDTO): boolean => !NOT_A_COLUMN.has(f.id);
 
 const columnLabel = (f: FieldDTO, nameLabel: string): string =>
-  f.id === NAME_COLUMN_ID ? nameLabel : f.label ?? f.key ?? f.id;
+  columnLabelOf(f.id, f.label ?? f.key ?? f.id, nameLabel);
 
 /** The columns in the default order, each labelled; the rest after them, off. */
 const defaultColumns = (visible: FieldDTO[], nameLabel: string): ColumnItem[] => {
@@ -110,7 +110,7 @@ const defaultColumns = (visible: FieldDTO[], nameLabel: string): ColumnItem[] =>
   const toColumn = (f: FieldDTO, checked: boolean): ColumnItem => ({
     id: f.id,
     label: columnLabel(f, nameLabel),
-    checked: checked || f.id === NAME_COLUMN_ID,
+    checked: checked || f.id === NAME_COLUMN,
     group: f.isSystem ? "system" : "other",
   });
   return [...on.map((f) => toColumn(f, true)), ...off.map((f) => toColumn(f, false))];
@@ -200,7 +200,7 @@ const PeopleTableContainer: React.FC = () => {
   // The columns as this person arranged them last, from their settings. Nothing is laid out, and the address is
   // neither read nor written, until they answer: a default laid out first would be written into the address as a link
   // the moment they arrived, and a link wins over the saved arrangement.
-  const { savedShown, settled: columnsSettled, save: saveShown } = usePeopleColumnsPreference(NAME_COLUMN_ID);
+  const { savedShown, settled: columnsSettled, save: saveShown } = usePeopleColumnsPreference(NAME_COLUMN);
   const arrangedBySaved = useRef(false);
   const changeColumns = useCallback(
     (next: ColumnItem[]) => {
@@ -250,7 +250,7 @@ const PeopleTableContainer: React.FC = () => {
         ? withSkillsColumn(visibleColumns, skillsColumn)
         : DEFAULT_COLUMNS.map((id) => ({
             id,
-            label: id === NAME_COLUMN_ID ? nameLabel : tAccess(SYSTEM_FIELD_KEYS[id as keyof typeof SYSTEM_FIELD_KEYS]),
+            label: columnLabelOf(id, tAccess(SYSTEM_FIELD_KEYS[id as keyof typeof SYSTEM_FIELD_KEYS]), nameLabel),
             checked: true,
           })),
     [columns.length, visibleColumns, skillsColumn, nameLabel, tAccess],
@@ -368,7 +368,7 @@ const PeopleTableContainer: React.FC = () => {
   const applyConfig = useCallback(
     (payload: ViewPayload, hiddenByServer = 0) => {
       const applied = applyPayload(payload, visibleFields, fieldsData);
-      setColumns(applied.columns.map((c) => (c.id === NAME_COLUMN_ID ? { ...c, label: nameLabel } : c)));
+      setColumns(applied.columns.map((c) => ({ ...c, label: columnLabelOf(c.id, c.label, nameLabel) })));
       setFilters(applied.filters);
       setSort(applied.sort);
       changeGrouping(applied.grouping && groupingOptions.includes(applied.grouping) ? applied.grouping : null);

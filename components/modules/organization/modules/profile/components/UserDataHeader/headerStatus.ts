@@ -3,7 +3,7 @@ import type { CompanyCalendarAbsenceSpan, CompanyCalendarAbsenceSummary } from "
 import type { User } from "@/models/user/User";
 import { isOpenProcess, type PersonProcessSummary } from "@/models/lifecycle";
 import { addDays, dateToISO, localToday, daysBetween } from "@/lib/date";
-import { canBeInvited, isActiveStatus, isProspectiveStatus } from "@/models/user/status";
+import { canBeInvited, isActiveStatus, isArchivedStatus, isProspectiveStatus } from "@/models/user/status";
 import { type EffectiveAccess, mayChooseDelegateFor } from "@/models/access";
 
 /** How far ahead the next leave is named beside the name. */
@@ -48,7 +48,7 @@ export const nameStatusOf = (
   if (seesProcess && isProspectiveStatus(user.status) && hire && hire > todayIso) return { kind: "starts", date: hire };
 
   const last = user.terminationDate ? String(user.terminationDate).slice(0, 10) : null;
-  if (seesProcess && last && (user.status ?? "").toUpperCase() !== "ARCHIVED" && last >= todayIso) return { kind: "lastDay", date: last };
+  if (seesProcess && last && !isArchivedStatus(user.status) && last >= todayIso) return { kind: "lastDay", date: last };
 
   const current = absences?.current;
   if (current) {
@@ -82,7 +82,7 @@ export type AccountPill = {
 export const accountPillOf = (
   user: Pick<User, "status" | "accountStatus" | "accountLocked" | "loginRestricted">,
 ): AccountPill | null => {
-  if ((user.status ?? "").toUpperCase() === "ARCHIVED") return { tone: "inactive", word: "inactive" };
+  if (isArchivedStatus(user.status)) return { tone: "inactive", word: "inactive" };
   switch (user.accountStatus) {
     case "BLOCKED":
       return { tone: "declined", word: "blocked" };
@@ -138,7 +138,7 @@ export type HeaderReader = {
 
 /** The ⋯ menu's status; Active also with a last day ahead, Inactive by hand or after the last day. */
 export const menuStatusOf = (user: Pick<User, "status" | "accountStatus">): MenuStatus => {
-  if ((user.status ?? "").toUpperCase() === "ARCHIVED") return "inactive";
+  if (isArchivedStatus(user.status)) return "inactive";
   if (user.accountStatus === "DRAFT") return "draft";
   return user.accountStatus === "INVITED" ? "joining" : "active";
 };

@@ -3,15 +3,14 @@
 import type { FC } from "react";
 import { useTranslations } from "next-intl";
 import type { TimeOffPolicyHistoryEntryDTO, TimeOffPolicyPart } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { Dialog, DialogContent, DialogTitle } from "@/components/desact/dialog";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { momentDay, useShortDates } from "@/lib/date";
 import type { TagColor } from "@/lib/theme/tags";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useTimeOffPolicyHistory } from "../../hooks/useTimeOffPolicyHistory";
 import { usePolicyChangeWords } from "./usePolicyChangeWords";
-import { initialsOf } from "@/models/user/personName";
 
 const ACTIONS = [
   "TIME_OFF_POLICY_CREATED", "TIME_OFF_POLICY_DUPLICATED", "TIME_OFF_POLICY_ACTIVATED", "TIME_OFF_POLICY_TURNED_OFF",
@@ -68,7 +67,7 @@ const Entry: FC<{ entry: TimeOffPolicyHistoryEntryDTO }> = ({ entry }) => {
   return (
     <li className="border-t border-divider py-4 first:border-t-0">
       <p className="flex items-center gap-2.5">
-        <Avatar className="size-6"><AvatarFallback name={person}>{initialsOf(person)}</AvatarFallback></Avatar>
+        <PersonAvatar name={person} size={24} />
         <span className="text-body font-medium text-primary">{person}</span>
         <span className="text-label font-normal text-tertiary">{dates.date(momentDay(entry.at))}</span>
       </p>

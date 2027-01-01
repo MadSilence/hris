@@ -8,7 +8,6 @@ import { CheckmarkCircle02Icon, Clock01Icon } from "@hugeicons/core-free-icons";
 import { Button } from "@/components/desact/button";
 import { Input } from "@/components/desact/input";
 import { Icon } from "@/components/desact/icon";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { FieldError } from "@/components/desact/field-error";
 import { RequiredLabel } from "@/components/ui/RequiredLabel";
 import { FormError } from "@/components/feedback/FormError";
@@ -21,9 +20,9 @@ import { newPasswordError } from "@/components/modules/auth/password/passwordRul
 import { useTrialService } from "@/components/modules/trial/hooks/useTrialService";
 import { messageForError } from "@/lib/errors/errorMessages";
 import type { ProviderDraft } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { initialsOf } from "@/models/user/personName";
 import { CompanyFields, useCompanyFields } from "./CompanyFields";
 import { SHARED_PROVIDER_NAME, type SharedProvider } from "@/models/identity";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 /*
  * Registering a company. Email first; names, the company and a password come after the address is proved by a code
@@ -204,7 +203,6 @@ function ProviderDetailsStep({ draft, rootDomain, onExpired }: { draft: Provider
   const service = useTrialService();
   const providerName = SHARED_PROVIDER_NAME[draft.provider];
   const fullName = [draft.firstName, draft.lastName].filter(Boolean).join(" ");
-  const initials = initialsOf(fullName || draft.email);
 
   return (
     <DetailsForm
@@ -216,7 +214,7 @@ function ProviderDetailsStep({ draft, rootDomain, onExpired }: { draft: Provider
         <>
           <AuthHeading title={t("registration.detailsTitle")} lead={t("registration.continuingWith", { provider: providerName })} />
           <div className="flex items-center gap-3 rounded-control border border-field px-3 py-2.5">
-            <Avatar className="size-8"><AvatarFallback name={fullName || draft.email}>{initials}</AvatarFallback></Avatar>
+            <PersonAvatar name={fullName || draft.email} size={32} />
             <div className="flex min-w-0 flex-1 flex-col">
               {fullName && <span className="text-body font-medium text-primary [overflow-wrap:anywhere]">{fullName}</span>}
               <span className="text-hint text-tertiary [overflow-wrap:anywhere]">{draft.email}</span>

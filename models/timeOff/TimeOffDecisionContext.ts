@@ -21,6 +21,7 @@ export interface TimeOffDecisionContext {
   requesterName: string | null;
   /** What the requester goes by, for a sentence about them. */
   requesterGivenName?: string | null;
+  requesterAvatarUrl?: string | null;
   balance: EmployeeTimeOffBalance | null;
   otherLeave: TimeOffRequest[];
   peersAway: TimeOffOverlapDTO[];

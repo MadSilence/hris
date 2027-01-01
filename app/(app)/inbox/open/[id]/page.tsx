@@ -1,12 +1,7 @@
 import { redirect } from "next/navigation";
-import { getLocale, getTranslations } from "next-intl/server";
 import { hrisNotificationsService } from "@/api/modules/notifications/services";
-import {
-  presentNotification,
-  type NotificationsTranslator,
-} from "@/components/modules/notifications/components/notificationPresenter";
+import { destinationOf } from "@/components/modules/notifications/components/notificationDestinations";
 import type { Notification } from "@/models/notifications";
-import { languageOf } from "@/i18n/locales";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -24,7 +19,5 @@ export default async function OpenNotificationPage({ params }: Props) {
     notification = null;
   }
   if (!notification) redirect("/inbox");
-  const t = (await getTranslations("notifications")) as unknown as NotificationsTranslator;
-  const href = presentNotification(notification, t, languageOf(await getLocale())).href;
-  redirect(href ?? "/inbox");
+  redirect(destinationOf(notification) ?? "/inbox");
 }

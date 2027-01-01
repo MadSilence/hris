@@ -1,8 +1,6 @@
 import type { WelcomeDTO } from "@/api/modules/firstRun/dto";
+import { attributeIdOf } from "@/models/attribute";
 import type { Attribute } from "@/models/attribute/Attribute";
-
-/** The welcome's fields are keyed `attr:<attribute id>`, the profile's own attribute ids without it. */
-export const ATTR_PREFIX = "attr:";
 
 /**
  * The person's own fields they may edit about themselves (the backend's `WelcomeService` decides which), as the
@@ -15,9 +13,8 @@ export const ownEditableAttributes = (
 ): Attribute[] => {
   const wanted = new Set(
     (welcome?.fields ?? [])
-      .map((f) => f.id)
-      .filter((id) => Boolean(id) && id.startsWith(ATTR_PREFIX))
-      .map((id) => id.slice(ATTR_PREFIX.length)),
+      .map((f) => attributeIdOf(f.id))
+      .filter((id) => id !== null),
   );
   if (!wanted.size) return [];
   return (groups ?? []).flatMap((group) => group.attributes).filter((attribute) => wanted.has(attribute.id));

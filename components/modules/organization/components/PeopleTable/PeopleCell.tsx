@@ -12,13 +12,12 @@ import { formatEmploymentType } from "@/models/user/employmentType";
 import { formatPronouns } from "@/models/user/pronouns";
 import { formatGender } from "@/models/user/gender";
 import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
-import { AttributeValue, CellText as Text, PersonAvatar, PersonValue } from "@/components/modules/attributeField/reading";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
+import { AttributeValue, CellText as Text, PersonValue } from "@/components/modules/attributeField/reading";
 import type { FieldMeta } from "@/components/modules/organization/components/PeopleTopbar";
 import { displayName } from "@/models/user/personName";
+import { NAME_COLUMN } from "./nameColumn";
 import { orderSkillsForCell, type SkillsFilter } from "./skillsColumn";
-
-/** The Name column — both names in one (there is no Last name column). */
-export const NAME_COLUMN = "sys:first_name";
 
 export const profileHref = personHref;
 
@@ -33,7 +32,7 @@ export const NameCell: React.FC<{ row: UsersSearchItemDTO }> = ({ row }) => {
   const name = fullName(row);
   return (
     <span className="flex min-w-0 items-center gap-2.5">
-      <PersonAvatar name={name} avatarUrl={row.avatarUrl} size="row" />
+      <PersonAvatar name={name} avatarUrl={row.avatarUrl} size={28} />
       <PersonName id={row.id} className="min-w-0 text-body font-semibold text-primary group-hover/row:text-accent-text">
         <TruncatedText text={name} className="block" />
       </PersonName>

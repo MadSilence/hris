@@ -3,7 +3,8 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import { ActionStatus } from "@/components/models/ActionStatus";
-import type { CreateLegalEntityActionOutput } from "@/components/modules/settings/modules/legalEntity/actions/createLegalEntityAction";
+import type { ActionResult } from "@/lib/errors/withActionError";
+import type { NewEntity } from "@/models/misc";
 import { RegistrationFields } from "@/components/modules/settings/modules/legalEntity/components/RegistrationFields";
 import { useCreateLegalEntityAction } from "@/components/modules/settings/modules/legalEntity/hooks/useCreateLegalEntityAction";
 import { AddPlaceDialog } from "@/components/modules/settings/modules/places";
@@ -12,7 +13,7 @@ import { messageForError } from "@/lib/errors/errorMessages";
 const BLANK = { registrationNumber: "", taxId: "", registeredOn: "" };
 
 export const AddLegalEntityDialog: React.FC<{
-  onAdded: (result: CreateLegalEntityActionOutput) => void;
+  onAdded: (result: ActionResult<NewEntity>) => void;
   onClose: () => void;
 }> = ({ onAdded, onClose }) => {
   const t = useTranslations("structure.legalEntities");

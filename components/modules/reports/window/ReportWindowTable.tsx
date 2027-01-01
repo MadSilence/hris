@@ -3,11 +3,11 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
 import type { ReportResult, ReportRow } from "@/api/modules/reports/dto";
-import { Avatar, AvatarFallback } from "@/components/desact/avatar";
 import { TruncatedText } from "@/components/ui/DataTable";
 import { useFittedTable, type ColumnFit } from "@/components/ui/FittedColumns";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { useMeasureLabel } from "../charts/useMeasureLabel";
 import {
   ChartFigure,
@@ -277,9 +277,7 @@ const CellView: React.FC<{
   if (cell.kind === "person") {
     return (
       <span className="flex min-w-0 items-center gap-2.5">
-        <Avatar className="size-6">
-          <AvatarFallback name={cell.name} />
-        </Avatar>
+        <PersonAvatar name={cell.name} size={24} />
         <TruncatedText text={cell.name} className="text-body font-semibold text-primary" />
       </span>
     );

@@ -12,7 +12,6 @@ import {
   Video01Icon,
 } from "@hugeicons/core-free-icons";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/desact/dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { Button } from "@/components/desact/button";
 import { Icon, type IconSvgElement } from "@/components/desact/icon";
 import { Textarea } from "@/components/desact/textarea";
@@ -22,22 +21,19 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { useShortDates, useTimeFormatter } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { isLive, type TrialCall, type TrialView } from "@/models/demo";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { sendTrialNoteAction, trialCallLinkAction } from "../actions/trialActions";
 import { NeetoCalEmbed } from "./NeetoCalEmbed";
 import { isoDayIn, videoKind, zoneCity } from "./trialFormat";
-import { initialsOf } from "@/models/user/personName";
 
 export type AskView = "call" | "note" | "booked" | "sent";
 
 const POLL_MS = 5_000;
 
-function PersonAvatar({ view, badge }: { view: TrialView; badge?: IconSvgElement }) {
+function PersonWithBadge({ view, badge }: { view: TrialView; badge?: IconSvgElement }) {
   return (
     <span className="relative size-10 shrink-0">
-      <Avatar className="size-10">
-        {view.person.avatarUrl && <AvatarImage src={view.person.avatarUrl} alt="" />}
-        <AvatarFallback name={view.person.name}>{initialsOf(view.person.name)}</AvatarFallback>
-      </Avatar>
+      <PersonAvatar name={view.person.name} avatarUrl={view.person.avatarUrl} size={40} />
       {badge && (
         <span className="absolute -right-1 -bottom-1 flex size-5 items-center justify-center rounded-pill bg-status-approved-text text-on-accent ring-2 ring-card">
           <Icon icon={badge} size="sm" className="size-3" />
@@ -51,7 +47,7 @@ function Header({ view, title, line, badge }: { view: TrialView; title: string; 
   const t = useTranslations("common");
   return (
     <div className="flex items-start gap-3.5">
-      <PersonAvatar view={view} badge={badge} />
+      <PersonWithBadge view={view} badge={badge} />
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <DialogTitle className="font-heading">{title}</DialogTitle>
         <DialogDescription>{line}</DialogDescription>

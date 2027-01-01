@@ -755,7 +755,7 @@
   "IMP00212": "The manager {0} is in row {1}, which has errors. Fix that row first.",
   "IMP00213": "A person cannot be their own manager.",
   "IMP00214": "These people would be each other’s managers: {0}.",
-  "IMP00215": "“{0}” is in more than one row, and {1} must be unique.",
+  "IMP00215": "“{0}” is in more than one row, and this field must be unique.",
   "IMP00217": "This row could not be created: {0}",
   "IMP00218": "The person was created, but their manager could not be set: {0}",
   "IMP00219": "“{0}” is not a whole number, and {1} takes whole numbers only.",

@@ -2,11 +2,11 @@
 
 import { type FC, useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useTimeOffOverlaps } from "@/components/modules/timeOff/requests/hooks/useTimeOffOverlaps";
 import { useShortDates } from "@/lib/date";
-import { displayName, initialsOf } from "@/models/user/personName";
+import { displayName } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 type Group = "team" | "department";
 
@@ -55,10 +55,7 @@ export const AlsoOff: FC<Props> = ({ userId, startDate, endDate, forOther }) => 
             const beside = one.manager ? t("manager", { whose: forOther ? "their" : "your" }) : one.teamName;
             return (
               <li key={`${one.userId}-${one.startDate}`} className="flex h-8 items-center gap-2.5 text-label">
-                <Avatar className="size-6">
-                  {one.avatarUrl ? <AvatarImage src={one.avatarUrl} alt="" /> : null}
-                  <AvatarFallback name={name}>{initialsOf(name)}</AvatarFallback>
-                </Avatar>
+                <PersonAvatar name={name} avatarUrl={one.avatarUrl} size={24} />
                 <span className="min-w-0 truncate font-medium text-primary">{name}</span>
                 {beside ? <span className="min-w-0 truncate font-normal text-tertiary">{beside}</span> : null}
                 <span className="ml-auto shrink-0 font-normal text-tertiary">

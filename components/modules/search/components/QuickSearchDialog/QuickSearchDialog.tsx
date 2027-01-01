@@ -20,7 +20,6 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/desact/dialog";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/desact/avatar";
 import { AccountStatusBadge, UserStatusBadge } from "@/components/ui/StatusBadge";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { NoResults } from "@/components/feedback/EmptyState";
@@ -46,7 +45,7 @@ import { isActiveStatus } from "@/models/user/status";
 import type { SearchGroup, SearchItem, SearchKind } from "@/models/search";
 import { NodRing } from "@/components/desact/nod";
 import { useSkillsFieldId } from "@/components/modules/publicProfile/hooks";
-import { initialsOf } from "@/models/user/personName";
+import { PersonAvatar } from "@/components/ui/PersonAvatar";
 
 const DEBOUNCE_MS = 200;
 
@@ -290,10 +289,7 @@ export const QuickSearchDialog: React.FC<Props> = ({ open, onOpenChange, appPage
 
 const PersonHit: React.FC<{ item: SearchItem }> = ({ item }) => (
   <>
-    <Avatar className="size-7 shrink-0">
-      <AvatarImage src={item.avatarUrl ?? undefined} alt=""/>
-      <AvatarFallback name={item.title}>{initialsOf(item.title)}</AvatarFallback>
-    </Avatar>
+    <PersonAvatar name={item.title} avatarUrl={item.avatarUrl} size={28} />
     <span className="flex min-w-0 flex-col">
       <span className="truncate">{item.title}</span>
       {item.subtitle ? <span className="truncate text-hint text-tertiary">{item.subtitle}</span> : null}
