@@ -1,7 +1,8 @@
 import { cookies } from "next/headers";
 import { decodeJwt } from "jose";
 import { personalSignInService } from "@/api/modules/identity/services";
-import { hrisApiFirstRunClient } from "@/api/modules/firstRun/clients";
+import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
+import { resolveBackendAssetUrl } from "@/api/modules/users/mappers/userMapper/resolveBackendAssetUrl";
 import type {
   WelcomeDTO,
   CompanySetupDTO,
@@ -38,35 +39,44 @@ export const isImpersonatingSession = async (): Promise<boolean> => {
 
 export class HrisFirstRunService {
   public async getCompanySetup(): Promise<CompanySetupDTO> {
-    return hrisApiFirstRunClient.getCompanySetup();
+    return hrisApiClient.get<CompanySetupDTO>("/company-setup");
   }
 
   public async getSetupCountries(): Promise<SetupCountryDTO[]> {
-    return hrisApiFirstRunClient.getSetupCountries();
+    return hrisApiClient.get<SetupCountryDTO[]>("/company-setup/countries");
   }
 
   public async submitCompanySetup(body: CompanySetupSubmitRequest): Promise<CompanySetupDTO> {
-    return hrisApiFirstRunClient.submitCompanySetup(body);
+    return hrisApiClient.post<CompanySetupDTO>("/company-setup", { ...body });
   }
 
+  /**
+   * The welcome, with the photo's address as a page writes it: the backend answers `/uploads/<key>`, which every
+   * company host serves itself.
+   */
   public async getWelcome(): Promise<WelcomeDTO> {
-    return hrisApiFirstRunClient.getWelcome();
+    const dto = await hrisApiClient.get<WelcomeDTO>("/me/welcome");
+    return { ...dto, avatarUrl: resolveBackendAssetUrl(dto.avatarUrl) };
   }
 
+  /** Who a QR upload link belongs to. Peeked, never spent: opening the page is not using it. */
   public async resolveAvatarUploadToken(token: string): Promise<{ firstName: string | null; lastName: string | null }> {
-    return hrisApiFirstRunClient.resolveAvatarUploadToken(token);
+    return hrisApiClient.post<{ firstName: string | null; lastName: string | null }>(
+      "/public/avatar/view",
+      { token },
+    );
   }
 
   public async uploadAvatarByToken(form: FormData): Promise<{ id: string }> {
-    return hrisApiFirstRunClient.uploadAvatarByToken(form);
+    return hrisApiClient.postForm<{ id: string }>("/public/avatar/upload", form);
   }
 
   public async skipFinishProfile(): Promise<void> {
-    return hrisApiFirstRunClient.skipFinishProfile();
+    await hrisApiClient.post<void>("/me/finish-profile/skip", {});
   }
 
   public async completeWelcome(): Promise<void> {
-    return hrisApiFirstRunClient.completeWelcome();
+    await hrisApiClient.post<void>("/me/welcome/complete", {});
   }
 
   /**
@@ -76,7 +86,7 @@ export class HrisFirstRunService {
    */
   public async getFirstRunState(): Promise<FirstRunState> {
     const [setup, settings] = await Promise.allSettled([
-      hrisApiFirstRunClient.getCompanySetup(),
+      this.getCompanySetup(),
       hrisUserSettingsService.getUserSettings(),
     ]);
     const impersonating = await isImpersonatingSession();

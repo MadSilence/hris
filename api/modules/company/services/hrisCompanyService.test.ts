@@ -1,4 +1,4 @@
-import { hrisApiCompanyClient } from "@/api/modules/company/clients/hrisApiCompanyClient";
+import { hrisApiCompanyService } from "@/api/modules/company/services/hrisCompanyService";
 import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 
 jest.mock("@/api/clients/hrisApiClient/hrisApiClient", () => ({
@@ -7,7 +7,7 @@ jest.mock("@/api/clients/hrisApiClient/hrisApiClient", () => ({
   },
 }));
 
-describe("HrisApiCompanyClient", () => {
+describe("HrisApiCompanyService", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env.BACKEND_URL = "http://localhost:8080";
@@ -23,7 +23,7 @@ describe("HrisApiCompanyClient", () => {
       website: null,
     });
 
-    const result = await hrisApiCompanyClient.getCompany();
+    const result = await hrisApiCompanyService.getCompany();
 
     expect(hrisApiClient.get).toHaveBeenCalledWith("/company");
     expect(result).toEqual({

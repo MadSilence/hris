@@ -1,16 +1,16 @@
 import { sendFeedbackAction } from "@/components/modules/feedback/actions/feedbackActions";
 import { hrisApiFeedbackService } from "@/api/modules/feedback/services";
-import { hrisApiFeedbackClient } from "@/api/modules/feedback/clients";
+import { hrisApiClient } from "@/api/clients/hrisApiClient/hrisApiClient";
 import { ActionStatus } from "@/components/models/ActionStatus";
 import { ApiError, ValidationError } from "@/lib/errors/exceptions";
 
-jest.mock("@/api/modules/feedback/clients", () => ({
-  hrisApiFeedbackClient: { send: jest.fn() },
+jest.mock("@/api/clients/hrisApiClient/hrisApiClient", () => ({
+  hrisApiClient: { post: jest.fn() },
 }));
 jest.mock("next/navigation", () => ({ redirect: jest.fn() }));
 jest.mock("next/headers", () => ({ headers: async () => new Headers() }));
 
-const send = hrisApiFeedbackClient.send as jest.Mock;
+const send = hrisApiClient.post as jest.Mock;
 
 describe("sendFeedbackAction", () => {
   beforeEach(() => {
@@ -39,7 +39,7 @@ describe("sendFeedbackAction", () => {
       context: { route: "/organization/people?f=salary#top", buildId: "b1" },
     });
 
-    expect(send).toHaveBeenCalledWith({
+    expect(send).toHaveBeenCalledWith("/feedback", {
       kind: "PROBLEM",
       message: "Filter broke",
       context: { route: "/organization/people", buildId: "b1" },
