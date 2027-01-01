@@ -188,6 +188,19 @@ const RULES: Rule[] = [
     pattern: /placeholder:text-disabled/g,
   },
   {
+    name: "a list joined by its own rules (\"A, B and C\" is listInSentence, so every list has the same commas)",
+    pattern: /Intl\.ListFormat/g,
+    allow: [
+      /^lib\/listInSentence\.ts$/,
+      // "A, B, C" with no word before the last one.
+      /^components\/modules\/organization\/modules\/profile\/components\/UserDataHeader\/modals\/DeleteProfileModal\/DeleteProfileModal\.tsx$/,
+      /^components\/modules\/publicHolidays\/CalendarsTab\/NoCalendars\.tsx$/,
+      /^components\/modules\/publicHolidays\/WhoGetsWhat\/SwitchWayDialog\.tsx$/,
+      /^components\/modules\/settings\/modules\/time\/timeOff\/timeOffPolicies\/components\/PolicyDetailContainer\/NotLiveYet\.tsx$/,
+      /^components\/modules\/waiting\/hooks\/useChangeLine\.ts$/,
+    ],
+  },
+  {
     name: "three dots in a string (an ellipsis is one character, and waiting is a nodding ring)",
     pattern: /["'`>][^"'`<>\n]*[A-Za-z]\.\.\.["'`<]/g,
   },

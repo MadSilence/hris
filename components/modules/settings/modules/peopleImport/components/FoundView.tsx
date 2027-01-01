@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/desact/checkbox";
 import { FormError } from "@/components/feedback/FormError";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { useDisplayLanguage } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import { useApplyPeopleImports, useUpdatePeopleImport } from "../hooks";
 import { inFoundOrder, openPolicies } from "./importKinds";
 import { bold, FoundRow, ImportSheet, StructureCount } from "./parts";
@@ -31,7 +32,7 @@ export const FoundView: React.FC<{
   const wrong = shown.filter((file) => file.errorRowCount > 0 && !undecided.includes(file));
   const people = shown.find((file) => file.kind === "PEOPLE_CREATE");
   const balances = shown.find((file) => file.kind === "LEAVE_BALANCES");
-  const names = new Intl.ListFormat(language, { type: "conjunction" }).format(files.map((file) => file.fileName));
+  const names = listInSentence(files.map((file) => file.fileName), "conjunction", language);
 
   const bringIn = () => {
     if (undecided.length > 0) onPolicies();

@@ -34,6 +34,7 @@ import { showSuccess } from "@/lib/errors/errorToast";
 import { useDisplayLocale } from "@/lib/date";
 import { cn } from "@/lib/cn";
 import { newId } from "@/lib/newId";
+import { listInSentence } from "@/lib/listInSentence";
 import type { EnvelopeDTO, SignerInput } from "@/api/modules/signing/dto";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { sendForSignatureAction } from "../actions";
@@ -176,7 +177,7 @@ export function SendForSignatureDialog({
     }
     // Who signs first, by first name — "Sent for signature. Meryem signs first".
     const first = (steps[0] ?? []).map((d) => firstWordOf(d.kind === "user" ? d.name : d.guestName));
-    const names = new Intl.ListFormat(locale, { type: "conjunction" }).format(first);
+    const names = listInSentence(first, "conjunction", locale);
     showSuccess(first.length ? t("send.sentFirst", { names, count: first.length }) : t("send.sent"));
     onSentAction(result.data);
   };

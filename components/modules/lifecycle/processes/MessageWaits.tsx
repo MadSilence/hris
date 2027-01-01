@@ -7,6 +7,7 @@ import { AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { usePlaceholderLabel } from "@/components/modules/automations/settings/tokens";
 import type { Process } from "@/models/lifecycle";
+import { listInSentence } from "@/lib/listInSentence";
 
 /** The welcome message is held back while a field it uses is empty; this says which, and where to fill them in. */
 export const MessageWaits: React.FC<{ process: Process }> = ({ process }) => {
@@ -20,7 +21,7 @@ export const MessageWaits: React.FC<{ process: Process }> = ({ process }) => {
       <Icon icon={AlertCircleIcon} size="sm" className="size-3.5 shrink-0" />
       <span>
         {t("process.messageWaits", {
-          fields: new Intl.ListFormat(locale, { type: "conjunction" }).format(fields.map(label)),
+          fields: listInSentence(fields.map(label), "conjunction", locale),
           count: fields.length,
         })}
       </span>

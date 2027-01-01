@@ -9,6 +9,7 @@ import { useUser } from "@/components/hooks/useUser/useUser";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import { useDateFormatter, useDisplayLocale } from "@/lib/date";
 import { inSentence } from "@/lib/inSentence";
+import { listInSentence, listInSentenceParts } from "@/lib/listInSentence";
 import type { FieldDTO, FilterDTO } from "@/models/user/fields";
 import { displayName } from "@/models/user/personName";
 import type { EditorSettings } from "./editorModel";
@@ -79,9 +80,7 @@ const ConditionInSentence: React.FC<{ filter: FilterDTO; dto: FieldDTO | null }>
     // "1 more" would take the place of the name itself.
     const shown = names.length > VALUES_NAMED + 1 ? names.slice(0, VALUES_NAMED) : names;
     const rest = names.length - shown.length;
-    return new Intl.ListFormat(locale, { type: "disjunction" }).format(
-      rest > 0 ? [...shown, t("sentence.moreValues", { count: rest })] : shown,
-    );
+    return listInSentence(rest > 0 ? [...shown, t("sentence.moreValues", { count: rest })] : shown, "disjunction", locale);
   };
 
   return (
@@ -110,7 +109,7 @@ export const PeopleInSentence: React.FC<{ people: EditorSettings["people"] }> = 
   const known = fields.data;
 
   const conditions = () =>
-    new Intl.ListFormat(locale, { type: "conjunction" }).formatToParts(filters.map((_, i) => String(i))).map((part, i) => {
+    listInSentenceParts(filters.map((_, i) => String(i)), "conjunction", locale).map((part, i) => {
       if (part.type === "literal") return <React.Fragment key={i}>{part.value}</React.Fragment>;
       const filter = filters[Number(part.value)];
       return <ConditionInSentence key={i} filter={filter} dto={known.find((f) => f.id === filter.field) ?? null} />;

@@ -19,6 +19,7 @@ import { personHref } from "@/components/ui/PersonName";
 import { cn } from "@/lib/cn";
 import { useDisplayLocale } from "@/lib/date";
 import { showSuccess } from "@/lib/errors/errorToast";
+import { listInSentence } from "@/lib/listInSentence";
 import type { DocumentTemplate, TemplateField, TemplateReadiness, TypedValues } from "@/models/documentTemplates";
 import { generateDocumentAction } from "../actions";
 import { useFieldLabel, useTemplateReadiness, useWhoSigns } from "../hooks";
@@ -136,7 +137,7 @@ export const MakeDocumentWindow: React.FC<{
     if (result.status !== ActionStatus.SUCCESS || !result.data) return setFailed(result.errorMessage ?? t("noPdf"));
     const step = Math.min(...result.data.signers.map((s) => s.order));
     const first = result.data.signers.filter((s) => s.order === step).map((s) => (s.userId === person.id ? person.firstName : firstWordOf(s.name)));
-    showSuccess(tSigning("sentFirst", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(first), count: first.length }));
+    showSuccess(tSigning("sentFirst", { names: listInSentence(first, "conjunction", locale), count: first.length }));
     onMade();
     onClose();
   };

@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useDisplayLocale } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import type { CalendarGiver, HolidayWay } from "@/models/publicHolidays/holidayCalendars";
 
 /** An office named "Vilnius office" is not called "Vilnius office office". */
@@ -11,7 +12,7 @@ const saysOffice = (name: string) => /\boffices?\b/i.test(name);
 export const useWhoHasIt = (way: HolidayWay | null | undefined) => {
   const t = useTranslations("holidays.calendars");
   const locale = useDisplayLocale();
-  const join = (parts: string[]) => new Intl.ListFormat(locale, { type: "conjunction" }).format(parts);
+  const join = (parts: string[]) => listInSentence(parts, "conjunction", locale);
 
   return (givers: CalendarGiver[]): string => {
     const parts: string[] = [];

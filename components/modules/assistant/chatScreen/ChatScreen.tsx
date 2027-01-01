@@ -34,6 +34,7 @@ import { previewEnabled, type LimitReached } from "../seam/noddoAssistant";
 import { useQuery } from "@tanstack/react-query";
 import { internalApiClient } from "@/components/clients/apiClient";
 import { useDisplayLocale, useShortDates } from "@/lib/date";
+import { listInSentence } from "@/lib/listInSentence";
 import type { ForYouCard } from "@/api/modules/assistant/forYou";
 import { useAssistant } from "../state/AssistantProvider";
 import { useChatSession } from "../state/useChatSession";
@@ -87,7 +88,7 @@ const useForYou = () => {
           key: card.kind,
           icon: FOR_YOU_ICON[card.kind],
           title: t("approvals.title", { count: card.count }),
-          line: t("approvals.line", { names: new Intl.ListFormat(locale, { type: "conjunction" }).format(card.names) }),
+          line: t("approvals.line", { names: listInSentence(card.names, "conjunction", locale) }),
           ...words,
         };
       case "overdue":

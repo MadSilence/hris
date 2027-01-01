@@ -16,6 +16,7 @@ import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { cn } from "@/lib/cn";
 import { addDays, isoToday, momentDay, useShortDates, useTimeFormatter } from "@/lib/date";
 import { hasMessageForCode, messageForCode } from "@/lib/errors/errorMessages";
+import { listInSentence } from "@/lib/listInSentence";
 import type { ActivityCatalog, ActivityLogEntry } from "@/models/activityLog";
 
 const GRID = "grid min-w-[680px] grid-cols-[64px_minmax(0,236fr)_minmax(0,408fr)_minmax(0,210fr)_16px] gap-x-6 px-[34px]";
@@ -259,7 +260,7 @@ const useAbout = (words: Words) => {
     if (people.length > 3) return { text: tCommon("people.count", { count: people.length }), kept: true };
     if (people.length > 0) {
       const names = people.map((person) => person.name ?? t("unknownPerson"));
-      return { text: new Intl.ListFormat(locale, { type: "conjunction" }).format(names), kept: true };
+      return { text: listInSentence(names, "conjunction", locale), kept: true };
     }
     if (row.objectName) return { text: kept(row.objectName) ?? row.objectName, kept: row.objectName !== ERASED };
     const exported = exportFacts(row.metadata ?? {});
@@ -310,7 +311,7 @@ const Opened: React.FC<{ row: ActivityLogEntry; words: Words }> = ({ row, words 
         {salary ? <SalaryLine facts={salary} /> : <ChangesDiff changes={changes} />}
         {people.length > 3 && (
           <DiffRow label={tTable("about")}>
-            {new Intl.ListFormat(locale, { type: "conjunction" }).format(people.map((person) => person.name ?? tTable("unknownPerson")))}
+            {listInSentence(people.map((person) => person.name ?? tTable("unknownPerson")), "conjunction", locale)}
           </DiffRow>
         )}
         {failure && <DiffRow label={t("error")}><span className={failure === ERASED ? "text-tertiary" : undefined}>{kept(failure)}</span></DiffRow>}

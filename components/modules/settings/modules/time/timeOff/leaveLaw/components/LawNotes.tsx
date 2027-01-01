@@ -9,6 +9,7 @@ import { ConfirmActionModal } from "@/components/ui/ConfirmActionModal";
 import { useDisplayLanguage, useDisplayLocale, useShortDates } from "@/lib/date";
 import { messageForError } from "@/lib/errors/errorMessages";
 import { showError } from "@/lib/errors/errorToast";
+import { listInSentence } from "@/lib/listInSentence";
 import { countryName } from "@/models/attribute/managedCatalogs";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useHideLeaveLawChange, useLeaveLawChanges, useRemoveLeaveLawDrafts } from "../hooks";
@@ -89,7 +90,7 @@ const ChangedNote: FC<{ news: LawNews; canHide: boolean }> = ({ news, canHide })
   const told = !only
     ? t("many", {
         count: news.policies.length,
-        names: new Intl.ListFormat(locale, { type: "conjunction" }).format(news.policies.map((one) => one.policyName)),
+        names: listInSentence(news.policies.map((one) => one.policyName), "conjunction", locale),
       })
     : !days
       ? t("one", { name: only.policyName })

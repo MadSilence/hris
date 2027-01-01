@@ -3,6 +3,7 @@ import type { StepSpec } from "@/models/automations";
 import { definitionFixture } from "@/test/fixtures/automationCatalog";
 import { automationWords, type AutomationsTranslator, type NameBook } from "./automationWords";
 import type { SettingsTranslator } from "../parts/problems";
+import { listInSentence } from "@/lib/listInSentence";
 
 const names: NameBook = {
   role: (id) => (id === "r-hr" ? "Admin" : null),
@@ -28,7 +29,7 @@ const words = automationWords({
   tA: translatorFor("automations") as unknown as AutomationsTranslator,
   names,
   date: (iso) => `day ${iso}`,
-  list: (items) => new Intl.ListFormat("en", { type: "conjunction" }).format(items),
+  list: (items) => listInSentence(items, "conjunction", "en"),
   weekday: (d) => ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][d],
   dayOfMonth: (m, d) => `${d} ${["", "January", "February", "March"][m] ?? m}`,
 });
