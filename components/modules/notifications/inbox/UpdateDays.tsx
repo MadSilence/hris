@@ -4,6 +4,7 @@ import * as React from "react";
 import { useTranslations } from "next-intl";
 import { TickDouble02Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { MovingBlock } from "@/components/ui/ListMotion";
 import type { useNotificationPages } from "@/components/modules/notifications/hooks/useNotifications";
 import type { InboxDay, Notification } from "@/models/notifications";
@@ -30,18 +31,13 @@ export const UpdateDays: React.FC<{
 }> = ({ pages, action, onClearDay }) => {
   const t = useTranslations("notifications");
   const { data, hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage } = pages;
-  const end = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    const el = end.current;
+  const end = useReachedEnd({
+    hasMore: hasNextPage,
+    busy: isFetchingNextPage,
+    onReach: fetchNextPage,
     // A page that failed is asked for again by the next scroll, not in a loop.
-    if (!el || !hasNextPage || isFetchingNextPage || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && void fetchNextPage(), {
-      rootMargin: isFetchNextPageError ? "0px" : "400px",
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [hasNextPage, isFetchingNextPage, isFetchNextPageError, fetchNextPage]);
+    margin: isFetchNextPageError ? "0px" : "400px",
+  });
 
   const groups = groupByDay(data?.pages.flatMap((page) => page.items) ?? [], data?.pages[0]?.days ?? []);
   return (

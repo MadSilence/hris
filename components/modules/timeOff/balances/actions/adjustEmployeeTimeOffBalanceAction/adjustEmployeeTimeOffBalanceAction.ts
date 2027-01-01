@@ -10,8 +10,7 @@ export const adjustEmployeeTimeOffBalanceAction = async (
   submission: AdjustEmployeeTimeOffBalanceActionInput
 ): Promise<AdjustEmployeeTimeOffBalanceActionOutput> => {
   try {
-    // userId is only for the hook's cache invalidation; the backend DTO does not declare it.
-    const { balanceId, userId: _userId, ...body } = submission;
+    const { balanceId, ...body } = submission;
     const data = await hrisEmployeeTimeOffBalancesService.adjust(
       balanceId,
       body
@@ -28,7 +27,6 @@ export const adjustEmployeeTimeOffBalanceAction = async (
 
 export type AdjustEmployeeTimeOffBalanceActionInput = {
   balanceId: string;
-  userId: string;
 } & AdjustEmployeeTimeOffBalanceRequest;
 
 export type AdjustEmployeeTimeOffBalanceActionOutput = {

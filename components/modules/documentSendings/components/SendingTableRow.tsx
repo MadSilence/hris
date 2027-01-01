@@ -8,7 +8,8 @@ import { Alert02Icon, SignatureIcon, UserGroupIcon } from "@hugeicons/core-free-
 import type { DocumentSendingDTO } from "@/api/modules/documentSendings/dto";
 import { Icon } from "@/components/desact/icon";
 import { TableCell, TableRow } from "@/components/desact/table";
-import { DocumentName, FileTypeTile, isRowClick } from "@/components/modules/documents/components/DocumentPieces";
+import { DocumentName, FileTypeTile } from "@/components/modules/documents/components/DocumentPieces";
+import { isRowClick } from "@/components/ui/rowOpens";
 import { stickyColumn } from "@/components/ui/DataTable";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
 import { PersonName } from "@/components/ui/PersonName";

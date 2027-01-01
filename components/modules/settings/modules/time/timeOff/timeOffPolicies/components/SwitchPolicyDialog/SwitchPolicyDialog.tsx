@@ -10,6 +10,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/desact/radio-group";
 import { FormError } from "@/components/feedback/FormError";
 import { cn } from "@/lib/cn";
 import { useDateFormatter } from "@/lib/date";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 
 type Choice = "switch" | "keep";
@@ -63,7 +64,7 @@ export const SwitchPolicyDialog: FC<Props> = ({ same, own = false, policy, effec
     try {
       await onAnswerAction(choice === "switch");
     } catch (failure) {
-      setRefusal(failure instanceof Error && failure.message ? failure.message : tAssign("failed", { policy: policy.name }));
+      setRefusal(reasonOf(failure) ?? tAssign("failed", { policy: policy.name }));
     } finally {
       setBusy(false);
     }

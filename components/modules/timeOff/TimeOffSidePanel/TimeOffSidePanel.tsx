@@ -1,11 +1,11 @@
 "use client";
 
-import { FC, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
 import { Skeleton } from "@/components/desact/skeleton";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
+import { TruncatedText } from "@/components/ui/DataTable";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { ScrollFade } from "@/components/ui/ScrollFade";
@@ -16,6 +16,7 @@ import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/mo
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { longLeaveOf } from "@/models/timeOff/longLeave";
 import { currentPeriods, leftOf } from "@/components/modules/timeOff/lib/balances";
+import { comingUp } from "@/components/modules/timeOff/lib/comingUp";
 import { lengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { compareNames } from "@/lib/compareNames";
@@ -73,24 +74,6 @@ export const panelOrder = (standings: PolicyStanding[]): PolicyStanding[] =>
     return b.used - a.used || compareNames(a.name, b.name);
   });
 
-/** A name cut with … shows its whole text in the light tooltip — only when it is cut. */
-const CutName: FC<{ name: string }> = ({ name }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const [cut, setCut] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (el) setCut(el.scrollWidth > el.clientWidth);
-  }, [name]);
-  const text = <span ref={ref} className="min-w-0 flex-1 truncate text-left text-body font-medium text-primary">{name}</span>;
-  if (!cut) return text;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>{text}</TooltipTrigger>
-      <TooltipContent>{name}</TooltipContent>
-    </Tooltip>
-  );
-};
-
 const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ standing, onOpen }) => {
   const t = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
@@ -103,7 +86,7 @@ const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ stan
       className="flex w-full items-center gap-2 border-divider py-3 text-left transition-colors @min-[700px]/page:py-2 @min-[1300px]/page:py-3 duration-(--duration-hover) hover:bg-subtle [&+&]:border-t"
     >
       <PolicyMarker color={standing.color} />
-      <CutName name={standing.name} />
+      <TruncatedText text={standing.name} className="flex-1 text-left text-body font-medium text-primary" />
       <span className="flex shrink-0 flex-col items-end @min-[700px]/page:flex-row @min-[700px]/page:items-baseline @min-[700px]/page:gap-1.5 @min-[1300px]/page:flex-col @min-[1300px]/page:items-end @min-[1300px]/page:gap-0">
         <span className="font-heading text-leave-balance tabular-nums text-primary">{formatDayAmount(value)}</span>
         <span className="text-hint text-tertiary">
@@ -113,12 +96,6 @@ const BalanceRow: FC<{ standing: PolicyStanding; onOpen: () => void }> = ({ stan
     </button>
   );
 };
-
-const UPCOMING_STATUSES = new Set<string>([
-  TimeOffRequestStatus.Pending,
-  TimeOffRequestStatus.Approved,
-  TimeOffRequestStatus.CancellationPending,
-]);
 
 /**
  * The time off card's body: **Balances**, each row opening its history; **Upcoming**, each row opening the request in
@@ -143,15 +120,7 @@ export const TimeOffSidePanel: FC<{
     [balances, policyMap, todayISO, fallbackName],
   );
 
-  const upcoming = useMemo(
-    () =>
-      (requests ?? [])
-        .filter((r) => UPCOMING_STATUSES.has(r.status) && r.endDate >= todayISO)
-        .sort((a, b) => a.startDate.localeCompare(b.startDate))
-        .slice(0, UPCOMING),
-    [requests, todayISO],
-  );
-
+  const upcoming = useMemo(() => comingUp(requests ?? [], todayISO).slice(0, UPCOMING), [requests, todayISO]);
 
   return (
     <>

@@ -9,7 +9,7 @@ jest.mock("@/components/auth", () => ({ useAccess: () => ({ access: null }) }));
 jest.mock("@/components/modules/userSettings/actions", () => ({ updateUserSettingsAction: jest.fn() }));
 jest.mock("../components/ReportShare", () => ({ ReportShareDialog: () => null }));
 jest.mock("../window", () => ({ useReportWindow: () => null }));
-jest.mock("./useInView", () => ({ useInView: () => ({ ref: () => undefined, seen: true }) }));
+jest.mock("@/components/hooks/useInView", () => ({ useInView: () => ({ ref: () => undefined, seen: true }) }));
 jest.mock("../hooks", () => ({
   downloadReportExport: jest.fn(),
   useCopyReadyReport: () => ({ mutate: jest.fn() }),

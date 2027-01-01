@@ -16,13 +16,13 @@ import { TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto"
 import { TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { ANY, CancelLeaveRequestDialog, RequestFilterMenu, useLeaveStatus } from "@/components/modules/timeOff";
 import { useCancelOwnRequest } from "@/components/modules/timeOff/lib/useCancelOwnRequest";
+import { comingUp } from "@/components/modules/timeOff/lib/comingUp";
 import { lengthOf, requestUnitOf, takenWords } from "@/components/modules/timeOff/lib/leaveWords";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { ScrollFade } from "@/components/ui/ScrollFade";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
 import { PastLeaves, usePastLeaves } from "./PastLeaves";
 import { compareNames } from "@/lib/compareNames";
-
-const LIVE = new Set<string>([TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending]);
 
 /**
  * **All requests**: Policy and Status filters, then Coming up and each year with the days taken in it, Declined
@@ -62,9 +62,8 @@ export const AllRequestsDialog: FC<{
 
   const filtered = requests.filter((r) =>
     (policyFilter === ANY || r.policyId === policyFilter) && (statusFilter === ANY || r.status === statusFilter));
-  const comingUp = filtered.filter((r) => LIVE.has(r.status) && r.endDate >= todayISO)
-    .sort((a, b) => a.startDate.localeCompare(b.startDate));
-  const comingIds = new Set(comingUp.map((r) => r.id));
+  const coming = comingUp(filtered, todayISO);
+  const comingIds = new Set(coming.map((r) => r.id));
   const byYear = new Map<number, TimeOffRequest[]>();
   for (const r of filtered.filter((x) => !comingIds.has(x.id)).sort((a, b) => b.startDate.localeCompare(a.startDate))) {
     const year = Number(r.startDate.slice(0, 4));
@@ -80,8 +79,8 @@ export const AllRequestsDialog: FC<{
         <div
           role="button"
           tabIndex={0}
-          onClick={() => onOpenRequest(r.id)}
-          onKeyDown={(e) => { if (e.key === "Enter") onOpenRequest(r.id); }}
+          onClick={(e) => isRowClick(e) && onOpenRequest(r.id)}
+          onKeyDown={onRowEnter(() => onOpenRequest(r.id))}
           className="group grid h-12 cursor-pointer grid-cols-[minmax(0,200px)_minmax(0,140px)_120px_24px_1fr_auto] items-center gap-3 px-1 text-body hover:bg-subtle"
         >
           <span className="flex min-w-0 items-center gap-2">
@@ -105,7 +104,7 @@ export const AllRequestsDialog: FC<{
           <span className="flex justify-end">
             <StatusBadge status={status.tone} label={status.label} />
           </span>
-          <span className="flex w-9 items-center justify-end" onClick={(e) => e.stopPropagation()}>
+          <span className="flex w-9 items-center justify-end">
             {cancellable ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -161,10 +160,10 @@ export const AllRequestsDialog: FC<{
             {filtered.length === 0 && (filteredOut || !pastLeaves.data?.length) ? (
               <p className="py-6 text-center text-body text-tertiary">{filteredOut ? t("all.emptyFiltered") : t("all.empty")}</p>
             ) : null}
-            {comingUp.length > 0 ? (
+            {coming.length > 0 ? (
               <section>
                 <p className="pb-1 text-hint font-medium text-tertiary">{t("all.comingUp")}</p>
-                {comingUp.map(row)}
+                {coming.map(row)}
               </section>
             ) : null}
             {[...byYear.entries()].map(([year, rows]) => (

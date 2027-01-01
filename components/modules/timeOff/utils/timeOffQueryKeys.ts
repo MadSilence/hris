@@ -118,19 +118,7 @@ export const getEmployeeTimeOffBalanceTransactionsQueryKey = (
   balanceId: string
 ) => [TIME_OFF_QUERY_KEY, "balances", balanceId, "transactions"];
 
-export const getTimeOffRequestsByUserQueryKey = (
-  userId: string,
-  filters?: { year?: number | null; status?: string | null },
-) => [
-  TIME_OFF_QUERY_KEY,
-  "requests",
-  "user",
-  userId,
-  // In the key, so changing a filter refetches rather than showing the previous answer. Invalidating
-  // by the prefix above still clears every filtered variant at once.
-  filters?.year ?? null,
-  filters?.status ?? null,
-];
+export const getTimeOffRequestsByUserQueryKey = (userId: string) => [TIME_OFF_QUERY_KEY, "requests", "user", userId];
 
 export const getCompanyTimeOffRequestsQueryKey = (filters: TimeOffRequestListFilters) => [
   TIME_OFF_QUERY_KEY,

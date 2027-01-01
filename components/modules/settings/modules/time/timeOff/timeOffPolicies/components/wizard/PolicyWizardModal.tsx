@@ -31,6 +31,7 @@ import {
   type WizardStepId,
 } from "./policyWizardTypes";
 import { ActionError } from "@/lib/errors/ActionError";
+import { reasonOf } from "@/lib/errors/errorMessages";
 
 /** A working day until the company has set its own. */
 const DEFAULT_DAY_MINUTES = 480;
@@ -179,7 +180,7 @@ export const PolicyWizardModal: FC<Props> = ({
         open("name");
         setNameError(forName);
       } else {
-        setError(failure instanceof Error && failure.message ? failure.message : t("saveFailed"));
+        setError(reasonOf(failure) ?? t("saveFailed"));
       }
     } finally {
       setSaving(false);

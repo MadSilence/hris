@@ -1,4 +1,4 @@
-import { currentAnchor } from "./useInView";
+import { currentAnchor } from "./useSectionInView";
 
 describe("currentAnchor", () => {
   const tops = [

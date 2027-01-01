@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/desact/button";
 import { FormError } from "@/components/feedback/FormError";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useCancelTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCancelTimeOffRequest";
@@ -35,7 +36,7 @@ const WORDS = {
  * that approval.
  */
 export const CancelLeaveRequestDialog: React.FC<{
-  request: Pick<TimeOffRequest, "id" | "userId" | "startDate" | "endDate" | "requestedAmount"> | null;
+  request: Pick<TimeOffRequest, "id" | "startDate" | "endDate" | "requestedAmount"> | null;
   policy: TimeOffPolicy | undefined;
   /** The reader's own request — "your balance". */
   own: boolean;
@@ -59,12 +60,12 @@ export const CancelLeaveRequestDialog: React.FC<{
     if (!request) return;
     setError(null);
     try {
-      await cancel.mutateAsync({ requestId: request.id, userId: request.userId, cancellationReason: null });
+      await cancel.mutateAsync({ requestId: request.id, cancellationReason: null });
       showSuccess(t(WORDS[kind].done));
       onCanceled?.();
       onClose();
     } catch (e) {
-      setError(e instanceof Error ? e.message : tCalendar("requests.errors.cancel"));
+      setError(reasonOf(e) ?? tCalendar("requests.errors.cancel"));
     }
   };
 

@@ -8,7 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/desact/pop
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/desact/tooltip";
 import { cn } from "@/lib/cn";
 import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser } from "@/models/calendar";
-import { toISO } from "@/components/modules/calendar/lib/dateRange";
+import { dateToISO } from "@/lib/date";
 import {
   NAME_COL,
   ROW_H,
@@ -57,7 +57,7 @@ export const toLaneSegments = (
   rangeStart: Date,
   dayCount: number,
 ): { segments: LeaveSegment[]; lanes: number } => {
-  const firstISO = toISO(rangeStart);
+  const firstISO = dateToISO(rangeStart);
   const segments = absences
     .map((a, i): LeaveSegment | null => {
       const start = indexOfISO(rangeStart, a.startDate);
@@ -175,7 +175,7 @@ export const CompanyCalendarRow: FC<RowProps> = ({ user: u, marks, absences = NO
   const dayISO = (col: number) => {
     const d = new Date(rangeStart);
     d.setDate(d.getDate() + col);
-    return toISO(d);
+    return dateToISO(d);
   };
   const columnAt = (clientX: number): number | null => {
     const area = dayArea.current;
@@ -385,9 +385,9 @@ const LeavePillWithCard: FC<{ segment: LeaveSegment; suffix: string | null; left
             }
             onDecline={
               decide
-                ? () => {
+                ? (version) => {
                     setOpen(false);
-                    decisions.decline(a, registry.nameOf(a.userId));
+                    decisions.decline(a, version, registry.nameOf(a.userId));
                   }
                 : undefined
             }
@@ -432,20 +432,25 @@ export const CompanyCalendarSkeletonRow: FC<{ index: number }> = ({ index }) => 
 
 /**
  * The board's leave card for someone who can decide it: reads the request's decision context to know whether
- * it goes against its policy, and approves the version read there.
+ * it goes against its policy, and answers the version read there. Until it is read, or when it cannot be, there is
+ * nothing to answer: both buttons wait.
  */
-const DecidableLeaveCard: FC<Omit<ComponentProps<typeof LeaveCard>, "onApprove"> & {
+const DecidableLeaveCard: FC<Omit<ComponentProps<typeof LeaveCard>, "onApprove" | "onDecline" | "unread"> & {
   requestId: string | null;
   onApprove?: (approval: LeaveApproval) => void;
-}> = ({ requestId, onApprove, ...card }) => {
+  onDecline?: (version: number | null) => void;
+}> = ({ requestId, onApprove, onDecline, ...card }) => {
   const context = useLeaveRequestContext(requestId, { staleTime: 30_000 });
+  const request = context.data?.request;
   return (
     <LeaveCard
       {...card}
       againstPolicy={isAgainstPolicy(context.data)}
+      unread={!request}
       onApprove={onApprove && requestId
-        ? () => onApprove({ requestId, version: context.data?.request.version, ...acceptedOf(context.data) })
+        ? () => request && onApprove({ requestId, version: request.version, ...acceptedOf(context.data) })
         : undefined}
+      onDecline={onDecline ? () => request && onDecline(request.version) : undefined}
     />
   );
 };

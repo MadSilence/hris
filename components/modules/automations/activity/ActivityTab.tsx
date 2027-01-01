@@ -13,10 +13,12 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState, NoResults } from "@/components/feedback/EmptyState";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { useAutomation, useAutomationRuns } from "@/components/modules/automations/hooks";
 import { RunStatusBadge, RunWindow, runDay, useRunWords } from "./seams";
 import { PersonAvatar } from "@/components/ui/PersonAvatar";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import type { AutomationRun, RunChip, RunCounts } from "@/models/automations";
 import { cn } from "@/lib/cn";
@@ -239,17 +241,7 @@ const RunsTable: React.FC<{
   const router = useRouter();
   const when = useWhen();
   const { about } = useRunWords();
-  const sentinel = React.useRef<HTMLTableRowElement>(null);
-
-  React.useEffect(() => {
-    const node = sentinel.current;
-    if (!node || !hasMore || !onLoadMore) return;
-    const observer = new IntersectionObserver((entries) => {
-      if (entries[0]?.isIntersecting && !loadingMore) onLoadMore();
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [hasMore, loadingMore, onLoadMore]);
+  const end = useReachedEnd({ hasMore, busy: loadingMore, onReach: () => onLoadMore?.() });
 
   const widths = oneAutomation ? ["w-[50%]", "w-[20%]", "w-[30%]"] : ["w-[35%]", "w-[30%]", "w-[14%]", "w-[21%]"];
   const columns = oneAutomation ? 3 : 4;
@@ -298,10 +290,8 @@ const RunsTable: React.FC<{
                       tabIndex={0}
                       aria-selected={run.id === selectedRunId}
                       className={cn("cursor-pointer border-divider", run.id === selectedRunId && "bg-accent-subtle")}
-                      onClick={() => open(run)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter") open(run);
-                      }}
+                      onClick={(event) => isRowClick(event) && open(run)}
+                      onKeyDown={onRowEnter(() => open(run))}
                     >
                       <TableCell className={CELL}>
                         <div className="flex min-w-0 items-center gap-2.5">
@@ -340,10 +330,7 @@ const RunsTable: React.FC<{
                               type="button"
                               variant="secondary"
                               size="sm"
-                              onClick={(event) => {
-                                event.stopPropagation();
-                                open(run);
-                              }}
+                              onClick={() => open(run)}
                             >
                               {t("activity.seeWhy")}
                             </Button>
@@ -354,7 +341,7 @@ const RunsTable: React.FC<{
                   );
                 })}
             {hasMore ? (
-              <TableRow ref={sentinel} className="h-[60px]">
+              <TableRow ref={end} className="h-[60px]">
                 <TableCell colSpan={columns}>
                   <Skeleton className="h-4 w-1/3" />
                 </TableCell>

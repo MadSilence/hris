@@ -5,6 +5,7 @@ import { ActionStatus } from "@/components/models/ActionStatus";
 import { homeQueryKeys } from "@/components/modules/home/hooks/useHomeQueries";
 import { personAbsenceSummaryQueryKey } from "@/components/modules/organization/modules/profile/hooks/usePersonAbsenceSummary";
 import { useCreateTimeOffRequest } from "@/components/modules/timeOff/requests/hooks/useCreateTimeOffRequest";
+import { timeOffDecisionQueryKey } from "@/components/modules/timeOff/lib/requestQuery";
 import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 
 const mockCreate = jest.fn();
@@ -20,6 +21,7 @@ it("a request filed is seen everywhere leave is shown", async () => {
   const keys = [
     [TIME_OFF_QUERY_KEY, "requests", "u1"],
     [TIME_OFF_QUERY_KEY, "balances", "u1"],
+    timeOffDecisionQueryKey("r1"),
     ["company-calendar-absences", "2026-12-01", "2026-12-31", ""],
     ["company-calendar-view-count", "off", "2026-12-21", "", "[]"],
     ["company-calendar-people", "", "[]", "flat", "2026-12-21"],

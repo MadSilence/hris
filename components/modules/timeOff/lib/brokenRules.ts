@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { useShortDates } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
+import { calendarYearOf } from "@/components/modules/timeOff/lib/balances";
 import { lengthOf } from "@/components/modules/timeOff/lib/leaveWords";
 import type { TimeOffBrokenRuleDTO } from "@/api/modules/timeOff/timeOffRequests/dto";
 import type { TimeOffDecisionContext } from "@/models/timeOff";
@@ -46,8 +47,7 @@ export const useBrokenRuleWords = () => {
     const limit = (rule: TimeOffBrokenRuleDTO) => format(rule.limit ?? 0);
     /** What every sentence about the balance is made of. */
     const balance = (rule: TimeOffBrokenRuleDTO, name: string | null | undefined) => {
-      const year = rule.periodStart?.slice(0, 4);
-      const isYear = Boolean(year) && rule.periodStart === `${year}-01-01` && rule.periodEnd === `${year}-12-31`;
+      const year = rule.periodStart ? calendarYearOf({ periodStart: rule.periodStart, periodEnd: rule.periodEnd }) : null;
       return {
         who: name ? "they" : "you",
         name: name ?? "",
@@ -55,8 +55,8 @@ export const useBrokenRuleWords = () => {
         needs: format(rule.actual ?? 0),
         below: rule.limit ? "some" : "zero",
         floor: length(rule, rule.limit),
-        period: !rule.periodStart ? "none" : isYear ? "year" : "date",
-        in: !rule.periodStart ? "" : isYear && year ? year : dates.date(rule.periodStart),
+        period: !rule.periodStart ? "none" : year ? "year" : "date",
+        in: !rule.periodStart ? "" : year ?? dates.date(rule.periodStart),
       };
     };
     const waiting = (rule: TimeOffBrokenRuleDTO, name: string | null | undefined) =>

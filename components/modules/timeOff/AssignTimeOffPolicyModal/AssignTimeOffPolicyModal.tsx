@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TimeOffPolicyStatus, type TimeOffGrantChoice } from "@/api/modules/timeOff/timeOffPolicies/dto";
 import { useCanAccess } from "@/components/auth/useAccess";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 import { Button } from "@/components/desact/button";
 import { Checkbox } from "@/components/desact/checkbox";
 import { Dialog, DialogCancel, DialogContent, DialogTitle } from "@/components/desact/dialog";
@@ -14,7 +15,6 @@ import { NoResults } from "@/components/feedback/EmptyState";
 import { FormError } from "@/components/feedback/FormError";
 import { Illustration } from "@/components/illustrations";
 import { useLeaveTypes } from "@/components/modules/timeOff/data/useLeaveTypes";
-import { useInvalidateEmployeeTimeOffBalancesQuery } from "@/components/modules/timeOff/balances/hooks/useEmployeeTimeOffBalancesByUser";
 import { useCreateTimeOffPolicyAssignment } from "@/components/modules/timeOff/data/useCreateTimeOffPolicyAssignment";
 import { useAskTimeOffAssignmentImpact } from "@/components/modules/timeOff/data/useTimeOffAssignmentImpact";
 import { unitOf } from "@/components/modules/timeOff/lib/leaveWords";
@@ -22,7 +22,7 @@ import { DatePicker } from "@/components/ui/DatePicker";
 import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchBox } from "@/components/ui/SearchBox";
 import { cn } from "@/lib/cn";
-import { isoToday } from "@/lib/date";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import type { EmployeeTimeOffBalance, TimeOffPolicy } from "@/models/timeOff";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
@@ -52,15 +52,15 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policie
   const t = useTranslations("calendar.assign");
   const tCommon = useTranslations("common");
   const create = useCreateTimeOffPolicyAssignment();
-  const invalidateBalances = useInvalidateEmployeeTimeOffBalancesQuery();
   const { data: types } = useLeaveTypes();
   // UX only: the button leads to a page this right opens.
   const maySeeSettings = useCanAccess("PEOPLE.TIME_OFF_POLICIES", "VIEW");
 
-  const [today] = useState(() => isoToday());
+  const today = useCompanyToday();
   /** The ticked policies, in the order they were ticked. */
   const [picks, setPicks] = useState<Record<string, Answers>>({});
-  const [effectiveFrom, setEffectiveFrom] = useState(today);
+  const [pickedFrom, setPickedFrom] = useState<string | null>(null);
+  const effectiveFrom = pickedFrom ?? today;
   const [busy, setBusy] = useState(false);
   const [words, setWords] = useState("");
   const [tried, setTried] = useState(false);
@@ -101,7 +101,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policie
     const refused: Record<string, string> = {};
     const done: string[] = [];
     const why = (id: string, failure: unknown) =>
-      failure instanceof Error && failure.message ? failure.message : t("failed", { policy: on.find((one) => one.id === id)?.name ?? "" });
+      reasonOf(failure) ?? t("failed", { policy: on.find((one) => one.id === id)?.name ?? "" });
     const known = await Promise.all(
       ticked.map((policyId) => askImpact({ policyId, userIds, effectiveFrom }).then((impact) => ({ policyId, impact }), (failure: unknown) => ({ policyId, failure }))),
     );
@@ -126,7 +126,6 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policie
       }
     }
     if (done.length > 0) {
-      invalidateBalances();
       showSuccess(t("done", { count: done.length }));
     }
     setBusy(false);
@@ -205,7 +204,7 @@ export const AssignTimeOffPolicyModal: FC<Props> = ({ userId, firstName, policie
               <div className="w-60">
                 <DatePicker
                   value={effectiveFrom}
-                  onChange={(iso) => iso && setEffectiveFrom(iso)}
+                  onChange={(iso) => iso && setPickedFrom(iso)}
                   clearable={false}
                   disabled={busy}
                   ariaLabel={from}

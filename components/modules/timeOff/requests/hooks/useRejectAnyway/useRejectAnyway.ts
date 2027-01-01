@@ -16,7 +16,7 @@ export const useRejectAnyway = () => {
       unwrapAction(result);
       return result;
     },
-    // Not waited for: the window that sent it closes at once.
-    onSuccess: () => { void invalidateLeave(); },
+    // Refused too: it was changed or answered elsewhere, and the lists still hold what it was. Not waited for.
+    onSettled: () => { void invalidateLeave(); },
   });
 };

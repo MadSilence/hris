@@ -9,3 +9,10 @@ export enum TimeOffRequestStatus {
   Rejected = "REJECTED",
   Cancelled = "CANCELLED",
 }
+
+/** Leave that still stands: its days are booked, whether or not everybody has answered. */
+export const LIVE_STATUSES: ReadonlySet<string> = new Set([
+  TimeOffRequestStatus.Pending,
+  TimeOffRequestStatus.Approved,
+  TimeOffRequestStatus.CancellationPending,
+]);

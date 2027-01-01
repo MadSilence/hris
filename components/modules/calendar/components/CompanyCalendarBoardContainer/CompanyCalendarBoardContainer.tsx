@@ -3,7 +3,6 @@
 import { AccessDenied } from "@/components/auth/AccessDenied";
 import { FC, useCallback, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { ArrowExpand01Icon } from "@hugeicons/core-free-icons";
 import { Icon } from "@/components/desact/icon";
@@ -15,7 +14,6 @@ import { useDebouncedValue } from "@/components/hooks/useDebouncedValue";
 import { useUserFields } from "@/components/hooks/useUserFields";
 import { useUser } from "@/components/hooks/useUser/useUser";
 import {
-  COMPANY_CALENDAR_ABSENCES_QUERY_KEY,
   useCompanyCalendarAbsences,
   useCompanyCalendarGroups,
   useCompanyCalendarMarks,
@@ -48,6 +46,7 @@ import {
   BoardRequestTimeOff,
   type BoardRequest,
 } from "@/components/modules/calendar/components/CompanyCalendarBoardContainer/BoardRequestTimeOff";
+import { useLeaveRequestContext } from "@/components/modules/timeOff/lib/requestQuery";
 import { DeclineLeaveDialog, type DeclineTarget } from "@/components/modules/timeOff";
 import { REQUEST_PARAM } from "@/components/modules/timeOff/lib/requestLink";
 import { useLeaveRequestHref } from "@/components/modules/timeOff/lib/useLeaveRequestHref";
@@ -56,7 +55,7 @@ import { useCurrentUser } from "@/components/providers/CurrentUserProvider/Curre
 import { useCanAccess, useCanAny } from "@/components/auth/useAccess";
 import { ACCESS_SCOPES, type AccessCheck } from "@/models/access";
 import { useIsNonWorking } from "@/components/providers/CompanyDataProvider/useIsNonWorking";
-import { isoToDate, useShortDates, localToday } from "@/lib/date";
+import { dateToISO, isoToDate, useShortDates, localToday, shiftDate } from "@/lib/date";
 import type {
   CompanyCalendarAbsence,
   CompanyCalendarGrouping,
@@ -65,7 +64,6 @@ import type {
 import type { FilterDTO } from "@/models/user/fields";
 import { availableGroupings } from "@/components/modules/calendar/lib/grouping";
 import { rowsState, type Read } from "@/components/modules/calendar/lib/rowsState";
-import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
 import { rangeISO } from "@/components/modules/calendar/lib/boardGeometry";
 import {
   BUILT_IN_VIEWS,
@@ -95,8 +93,7 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const t = useTranslations("calendar");
   const shortDates = useShortDates();
   const searchParams = useSearchParams();
-  const todayISO = toISO(localToday());
-  const queryClient = useQueryClient();
+  const todayISO = dateToISO(localToday());
 
   const address = useBoardAddress();
   const {
@@ -205,6 +202,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
 
   // ── Deciding from the card ──
   const [declining, setDeclining] = useState<DeclineTarget | null>(null);
+  // Changed since the board was read: the window takes the new dates and version, and the next press works.
+  const declinedNow = useLeaveRequestContext(declining?.requestId ?? null, { staleTime: 30_000 }).data?.request;
   const router = useRouter();
   const leaveHref = useLeaveRequestHref();
   const closeListing = () => {
@@ -219,19 +218,16 @@ export const CompanyCalendarBoardContainer: FC = () => {
   // Approve is held on the server with Undo; while held, the board reads the
   // card as answered for its reader (`awaitingYou` false), so re-reading it is all the page does.
   const approveLeave = useApproveLeave();
-  const refreshLeave = useCallback(
-    () => void queryClient.invalidateQueries({ queryKey: [COMPANY_CALENDAR_ABSENCES_QUERY_KEY] }),
-    [queryClient],
-  );
   const decisions = useMemo<LeaveDecisions>(
     () => ({
       canDecide: (a: CompanyCalendarAbsence) =>
         Boolean(a.awaitingYou && a.status === "PENDING" && a.requestId),
       approve: (approval) => void approveLeave(approval),
-      decline: (a: CompanyCalendarAbsence, name?: string) =>
+      decline: (a: CompanyCalendarAbsence, version: number | null, name?: string) =>
         a.requestId &&
         setDeclining({
           requestId: a.requestId,
+          version,
           startDate: a.requestStartDate ?? a.startDate,
           endDate: a.requestEndDate ?? a.endDate,
           startPart: a.startPart ?? null,
@@ -341,8 +337,8 @@ export const CompanyCalendarBoardContainer: FC = () => {
   const personField = usePersonField();
   const myTeamField = useMyTeamField();
   const exportTo = (() => {
-    const last = addDays(isoToDate(visible.first), EXPORT_MAX_DAYS - 1);
-    return visible.last < toISO(last) ? visible.last : toISO(last);
+    const last = shiftDate(isoToDate(visible.first), EXPORT_MAX_DAYS - 1);
+    return visible.last < dateToISO(last) ? visible.last : dateToISO(last);
   })();
 
   if (lost?.error instanceof ForbiddenError) return <AccessDenied />;
@@ -493,9 +489,19 @@ export const CompanyCalendarBoardContainer: FC = () => {
         />
       ) : null}
       <DeclineLeaveDialog
-        target={declining}
+        target={declining && declinedNow
+          ? {
+              ...declining,
+              version: declinedNow.version,
+              startDate: declinedNow.startDate,
+              endDate: declinedNow.endDate,
+              startPart: declinedNow.startPart,
+              endPart: declinedNow.endPart,
+              fromHour: declinedNow.fromHour,
+              toHour: declinedNow.toHour,
+            }
+          : declining}
         onClose={() => setDeclining(null)}
-        onDeclined={refreshLeave}
       />
     </div>
   );

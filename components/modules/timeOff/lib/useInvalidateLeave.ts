@@ -2,6 +2,7 @@
 
 import { useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import { timeOffDecisionsRoot } from "@/components/modules/timeOff/lib/requestQuery";
 import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 import { getWaitingOnMeQueryKey } from "@/lib/notificationsQueryKeys";
 import {
@@ -27,6 +28,8 @@ export const useInvalidateLeave = () => {
           // Every request list, the awaiting-me one among them.
           [TIME_OFF_QUERY_KEY, "requests"],
           [TIME_OFF_QUERY_KEY, "balances"],
+          // What each open request says: its dates, its version, the rules it breaks.
+          timeOffDecisionsRoot,
           getWaitingOnMeQueryKey(),
           // The board's bars, how many are off that day and who they are, and how many of each group.
           [COMPANY_CALENDAR_ABSENCES_QUERY_KEY],

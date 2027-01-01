@@ -5,7 +5,7 @@ import {
   NAME_COL,
   ROW_H,
   dayWidthFor,
-  daysBetween,
+  daysApart,
   extendRange,
   extensionNeeded,
   initialRange,
@@ -25,8 +25,8 @@ describe("the board's geometry", () => {
   it("opens with the anchor's week loaded and room on both sides", () => {
     const thursday = new Date(2026, 10, 19);
     const range = initialRange(thursday, 1);
-    expect(daysBetween(range.start, new Date(2026, 10, 16))).toBeGreaterThan(30);
-    expect(daysBetween(new Date(2026, 10, 16), new Date(range.start.getTime() + range.length * 86_400_000))).toBeGreaterThan(90);
+    expect(daysApart(range.start, new Date(2026, 10, 16))).toBeGreaterThan(30);
+    expect(daysApart(new Date(2026, 10, 16), new Date(range.start.getTime() + range.length * 86_400_000))).toBeGreaterThan(90);
   });
 
   it("grows at either end without moving the other", () => {
@@ -42,7 +42,7 @@ describe("the board's geometry", () => {
   });
 
   it("counts days across a change of clocks", () => {
-    expect(daysBetween(new Date(2026, 2, 28), new Date(2026, 2, 30))).toBe(2);
+    expect(daysApart(new Date(2026, 2, 28), new Date(2026, 2, 30))).toBe(2);
   });
 
   it("asks for more days within a board's width of either end, and not in the middle", () => {

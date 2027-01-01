@@ -1,5 +1,4 @@
-import { addDays, toISO } from "@/components/modules/calendar/lib/dateRange";
-import { isoToDate, startOfWeekISO } from "@/lib/date";
+import { dateToISO, isoToDate, shiftDate, startOfWeekISO } from "@/lib/date";
 
 /**
  * The company calendar's geometry — the pure half, so it can be tested without a board. A month is fixed-width days,
@@ -35,14 +34,14 @@ export const dayWidthFor = (scale: BoardScale, boardWidth: number): number =>
   scale === "month" ? MONTH_DAY_W : Math.max(MIN_WEEK_DAY_W, Math.floor((boardWidth - NAME_COL) / 7));
 
 /** Whole days from `a` to `b`, local dates, safe over a daylight-saving change. */
-export const daysBetween = (a: Date, b: Date): number =>
+export const daysApart = (a: Date, b: Date): number =>
   Math.round(
     (Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) /
       86_400_000,
   );
 
 /** `YYYY-MM-DD` → its index from `start`, local dates. */
-export const indexOfISO = (start: Date, iso: string): number => daysBetween(start, new Date(`${iso}T00:00:00`));
+export const indexOfISO = (start: Date, iso: string): number => daysApart(start, new Date(`${iso}T00:00:00`));
 
 /** The run of days the board holds: from `start`, `length` days. */
 export type BoardRange = { start: Date; length: number };
@@ -56,11 +55,11 @@ export const DAYS_BEFORE_TODAY = 3;
  * seven days fill the board.
  */
 export const landingDay = (anchor: Date, weekStartsOn: number, scale: BoardScale = "month"): Date =>
-  scale === "week" ? isoToDate(startOfWeekISO(toISO(anchor), weekStartsOn)) : addDays(anchor, -DAYS_BEFORE_TODAY);
+  scale === "week" ? isoToDate(startOfWeekISO(dateToISO(anchor), weekStartsOn)) : shiftDate(anchor, -DAYS_BEFORE_TODAY);
 
 /** The days loaded when the board opens on `anchor`. */
 export const initialRange = (anchor: Date, weekStartsOn: number): BoardRange => ({
-  start: addDays(landingDay(anchor, weekStartsOn), -LOAD_BEFORE),
+  start: shiftDate(landingDay(anchor, weekStartsOn), -LOAD_BEFORE),
   length: LOAD_BEFORE + LOAD_AFTER,
 });
 
@@ -68,19 +67,19 @@ export const initialRange = (anchor: Date, weekStartsOn: number): BoardRange => 
 export const extendRange = (range: BoardRange, direction: "forward" | "back", n: number): BoardRange => {
   const length = Math.min(range.length + n, MAX_RANGE_DAYS);
   const letGo = range.length + n - length;
-  return { start: addDays(range.start, direction === "forward" ? letGo : -n), length };
+  return { start: shiftDate(range.start, direction === "forward" ? letGo : -n), length };
 };
 
 /** The range's last day, and both ends as ISO dates — the window the marks and leave are asked for. */
-export const rangeEnd = (range: BoardRange): Date => addDays(range.start, range.length - 1);
+export const rangeEnd = (range: BoardRange): Date => shiftDate(range.start, range.length - 1);
 export const rangeISO = (range: BoardRange): { from: string; to: string } => ({
-  from: toISO(range.start),
-  to: toISO(rangeEnd(range)),
+  from: dateToISO(range.start),
+  to: dateToISO(rangeEnd(range)),
 });
 
 /** The days of the range, as dates. */
 export const rangeDays = (range: BoardRange): Date[] =>
-  Array.from({ length: range.length }, (_, i) => addDays(range.start, i));
+  Array.from({ length: range.length }, (_, i) => shiftDate(range.start, i));
 
 /**
  * Whether the reader is close enough to an end to load more: within one board's width of it. `back` wins only when

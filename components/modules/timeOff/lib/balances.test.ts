@@ -1,4 +1,4 @@
-import { currentPeriod, currentPeriods, leftAfterRequest, leftOf, requestPeriods } from "./balances";
+import { calendarYearOf, currentPeriod, currentPeriods, leftAfterRequest, leftOf, requestPeriods } from "./balances";
 
 const TODAY = "2026-06-15";
 const period = (id: string, periodStart: string, periodEnd: string | null, policyId = "p1") =>
@@ -45,6 +45,13 @@ describe("the current period of a policy", () => {
   it("is absent without periods", () => {
     expect(currentPeriod([], TODAY)).toBeUndefined();
   });
+});
+
+it("names a period by its year when it is one, or when it has no end", () => {
+  expect(calendarYearOf(year)).toBe("2026");
+  expect(calendarYearOf(later)).toBe("2028");
+  expect(calendarYearOf({ periodStart: "2026-04-01", periodEnd: null })).toBe("2026");
+  expect(calendarYearOf(spring)).toBeNull();
 });
 
 describe("the current periods of a person", () => {

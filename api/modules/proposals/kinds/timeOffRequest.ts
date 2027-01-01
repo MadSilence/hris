@@ -2,7 +2,7 @@ import { callerId } from "@/api/clients/hrisApiClient/callerId";
 import { hrisTimeOffRequestsService } from "@/api/modules/timeOff/timeOffRequests/services";
 import { hrisEmployeeTimeOffBalancesService } from "@/api/modules/timeOff/employeeTimeOffBalances/services";
 import { hrisApiUsersService } from "@/api/modules/users/services/hrisUsersService";
-import { TimeOffRequestStatus, type TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { LIVE_STATUSES, type TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { TimeOffRuleBreaks } from "@/api/modules/timeOff/timeOffPolicyRequestRules/dto/TimeOffRuleBreaks";
 import { policyNames } from "@/api/modules/operations/read/names";
 import { NOT_VISIBLE } from "@/api/modules/operations/operation";
@@ -40,8 +40,6 @@ const hoursIn = ({ fromHour, toHour }: Pick<TimeOffRequestArgs, "fromHour" | "to
   ...(fromHour !== undefined ? { fromHour } : {}),
   ...(toHour !== undefined ? { toHour } : {}),
 });
-
-const HOLDING = [TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending];
 
 /** A new leave request, created as the reader through the ordinary create endpoint. */
 export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
@@ -119,7 +117,7 @@ export const timeOffRequestKind: ProposalKind<TimeOffRequestArgs> = {
     // The overlap endpoint names colleagues only. Whether the halves meet and whether the policy allows it stays Java's
     // to decide at Apply; the card only says the dates are already taken.
     const clash = booked
-      .filter((r) => HOLDING.includes(r.status) && r.startDate <= endDate && r.endDate >= startDate)
+      .filter((r) => LIVE_STATUSES.has(r.status) && r.startDate <= endDate && r.endDate >= startDate)
       .map((r) => `${r.id}:${r.startDate}:${r.endDate}:${r.status}`)
       .sort();
     if (clash.length > 0) warnings.push(phrase("warning.alreadyOff"));

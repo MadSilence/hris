@@ -21,8 +21,7 @@ import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leave
 
 /**
  * The compact card a leave pill opens: the policy and its status, ↗ to the request in full, the dates, the length and
- * the day back, the note, and **Decline** · **Approve** for the person it waits on. The length says "working days" by
- * the request's counting method.
+ * the day back, the note, and **Decline** · **Approve** for the person it waits on.
  */
 export const TimeOffRequestCard: FC<{
   request: TimeOffRequest;

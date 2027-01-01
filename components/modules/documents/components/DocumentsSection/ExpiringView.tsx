@@ -11,7 +11,8 @@ import { DataTable, stickyColumn } from "@/components/ui/DataTable";
 import { useFittedTable, type TableColumn } from "@/components/ui/FittedColumns";
 import { useShortDates } from "@/lib/date";
 import { type SectionFilters, useSectionExpiring } from "../../hooks/useDocumentsSection";
-import { DocumentName, FileTypeTile, isRowClick, onRowEnter } from "../DocumentPieces";
+import { DocumentName, FileTypeTile } from "../DocumentPieces";
+import { isRowClick, onRowEnter } from "@/components/ui/rowOpens";
 import { ExpiryCell } from "../ExpiryPieces";
 import {
   CategoryCell,

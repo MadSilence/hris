@@ -9,7 +9,8 @@ import { Button } from "@/components/desact/button";
 import { Icon } from "@/components/desact/icon";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { cn } from "@/lib/cn";
-import { useShortDates, isoToday } from "@/lib/date";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
+import { useShortDates } from "@/lib/date";
 
 type Props = {
   note: TimeOffNoteDTO;
@@ -24,13 +25,14 @@ type Props = {
 export const LeaveNote: FC<Props> = ({ note, userId, own, firstName, policyName }) => {
   const t = useTranslations("leave.full.doctorsNote");
   const dates = useShortDates();
+  const today = useCompanyToday();
   const documents = `/organization/people/${userId}/documents`;
   const day = (note.fromDay ?? 0) > 1 ? note.fromDay! : 0;
   const on = (iso: string | null) => (iso ? dates.date(iso, { weekday: true, hideYear: true }) : "");
   const toUpload = own && note.state === "WAITING" && note.taskId !== null;
 
   const text = {
-    AHEAD: t("ahead", { day, soon: (note.askedOn ?? "") <= isoToday() ? "yes" : "no", date: on(note.askedOn) }),
+    AHEAD: t("ahead", { day, soon: (note.askedOn ?? "") <= today ? "yes" : "no", date: on(note.askedOn) }),
     WAITING: toUpload ? t("neededFrom", { day, policy: policyName }) : t("notYet", { name: firstName, date: on(note.askedOn) }),
     UPLOADED: t("uploadedOn", {
       date: note.uploadedAt ? dates.date(note.uploadedAt, { weekday: true, hideYear: true }) : "",

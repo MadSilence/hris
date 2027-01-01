@@ -83,12 +83,13 @@ export const useApproveLeave = () => {
         quietRefusal: true,
         onRefused: (refused) =>
           void (async () => {
-            const words = refused.code && ANSWERED_ELSEWHERE.has(refused.code) ? await answeredText() : null;
+            const behind = Boolean(refused.code && ANSWERED_ELSEWHERE.has(refused.code));
+            const words = behind ? await answeredText() : null;
             const said = words ? { ...refused, code: undefined, errorMessage: words } : refused;
             if (!quietRefusal) showActionError(said);
             onRefused?.(said);
-            // The answer given elsewhere is what the lists should show now.
-            if (words) void invalidate();
+            // The lists still hold what was refused: read again, the next press carries the new version.
+            if (behind) void invalidate();
           })(),
       });
     },

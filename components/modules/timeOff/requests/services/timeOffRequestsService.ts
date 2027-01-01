@@ -49,18 +49,8 @@ export class TimeOffRequestsService {
     return internalApiClient.get<TimeOffRequestPage>(`/time-off/requests?${qs}`);
   }
 
-  public async listByUserId(
-    userId: string,
-    filters?: { year?: number | null; status?: string | null },
-  ): Promise<TimeOffRequest[]> {
-    const qs = new URLSearchParams();
-    if (filters?.year) qs.set("year", String(filters.year));
-    if (filters?.status) qs.set("status", filters.status);
-    const suffix = qs.toString() ? `?${qs.toString()}` : "";
-
-    return internalApiClient.get<TimeOffRequest[]>(
-      `/users/${userId}/time-off-requests${suffix}`,
-    );
+  public async listByUserId(userId: string): Promise<TimeOffRequest[]> {
+    return internalApiClient.get<TimeOffRequest[]>(`/users/${userId}/time-off-requests`);
   }
 
   /** What is waiting for my decision. */

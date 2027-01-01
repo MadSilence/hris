@@ -25,6 +25,8 @@ type Props = {
   onDecline?: () => void;
   /** It breaks a rule of its policy: "Approve anyway" beside a mark that says so. */
   againstPolicy?: boolean;
+  /** The request itself is not read yet, so the answers wait. */
+  unread?: boolean;
 };
 
 /**
@@ -32,7 +34,7 @@ type Props = {
  * only to the person and a holder of `PEOPLE.TIME_OFF` over them; everybody else sees the policy — or "Away" — and
  * the dates. Content only; the caller places it.
  */
-export const LeaveCard: FC<Props> = ({ absence, alsoAway, openFull, onApprove, onDecline, againstPolicy }) => {
+export const LeaveCard: FC<Props> = ({ absence, alsoAway, openFull, onApprove, onDecline, againstPolicy, unread = false }) => {
   const t = useTranslations("calendar");
   const { format: formatDayAmount } = useDayAmount();
   const shortDates = useShortDates();
@@ -124,12 +126,12 @@ export const LeaveCard: FC<Props> = ({ absence, alsoAway, openFull, onApprove, o
       {onApprove || onDecline ? (
         <div className="flex justify-end gap-2 pt-1">
           {onDecline ? (
-            <Button type="button" variant="secondary" size="sm" onClick={onDecline}>
+            <Button type="button" variant="secondary" size="sm" disabled={unread} onClick={onDecline}>
               {t("card.decline")}
             </Button>
           ) : null}
           {onApprove ? (
-            <Button type="button" variant="approve" size="sm" onClick={onApprove}>
+            <Button type="button" variant="approve" size="sm" disabled={unread} onClick={onApprove}>
               {againstPolicy ? t("card.approveAnyway") : t("card.approve")}
             </Button>
           ) : null}

@@ -10,8 +10,7 @@ export const editTimeOffRequestAction = async (
   submission: EditTimeOffRequestActionInput
 ): Promise<EditTimeOffRequestActionOutput> => {
   try {
-    // userId only rides along so the calling hook knows which cache to invalidate.
-    const { requestId, userId: _userId, ...body } = submission;
+    const { requestId, ...body } = submission;
     const data = await hrisTimeOffRequestsService.edit(requestId, body);
 
     return {
@@ -25,7 +24,6 @@ export const editTimeOffRequestAction = async (
 
 export type EditTimeOffRequestActionInput = {
   requestId: string;
-  userId: string;
 } & EditTimeOffRequestRequest;
 
 export type EditTimeOffRequestActionOutput = {

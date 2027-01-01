@@ -33,7 +33,8 @@ import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { cn } from "@/lib/cn";
-import { useShortDates, isoToday } from "@/lib/date";
+import { useShortDates } from "@/lib/date";
+import { reasonOf as whyRefused } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
@@ -45,7 +46,8 @@ import { employeeTimeOffBalancesService } from "@/components/modules/timeOff/bal
 import { useAdjustEmployeeTimeOffBalance } from "@/components/modules/timeOff/balances/hooks/useAdjustEmployeeTimeOffBalance";
 import { balanceUnit, belowAllowed, lengthOf, signedLengthOf, unitOf } from "@/components/modules/timeOff/lib/leaveWords";
 import { spanOf, useLeaveSpanText } from "@/components/modules/timeOff/lib/leaveSpanText";
-import { leftOf } from "@/components/modules/timeOff/lib/balances";
+import { calendarYearOf, leftOf } from "@/components/modules/timeOff/lib/balances";
+import { useCompanyToday } from "@/components/hooks/useCompanyToday";
 
 const ICON: Record<TimeOffBalanceTransactionType, IconSvgElement> = {
   [TimeOffBalanceTransactionType.Usage]: Calendar03Icon,
@@ -79,7 +81,6 @@ type Period = { balance: EmployeeTimeOffBalance; rows: Row[] };
  * column, no Adjust.
  */
 export const BalanceHistoryDialog: FC<{
-  userId: string;
   policy: TimeOffPolicy | undefined;
   /** Every period of this policy the person has. */
   balances: EmployeeTimeOffBalance[];
@@ -93,7 +94,7 @@ export const BalanceHistoryDialog: FC<{
   hiredOn?: string | null;
   lastDay?: string | null;
   onClose: () => void;
-}> = ({ userId, policy, balances, current, requests, canAdjust, firstName, hiredOn = null, lastDay = null, onClose }) => {
+}> = ({ policy, balances, current, requests, canAdjust, firstName, hiredOn = null, lastDay = null, onClose }) => {
   const t = useTranslations("leave");
   const { format: formatDayAmount } = useDayAmount();
   const tCalendar = useTranslations("calendar");
@@ -132,8 +133,8 @@ export const BalanceHistoryDialog: FC<{
   const reasonOf = (raw: string | null | undefined): string | null | undefined =>
     raw && (LEDGER_REASONS as readonly string[]).includes(raw) ? t(`history.reasons.${raw as LedgerReason}`) : raw;
 
-  const periodName = ({ periodStart, periodEnd, year }: EmployeeTimeOffBalance): string =>
-    !periodEnd || (periodStart === `${year}-01-01` && periodEnd === `${year}-12-31`) ? String(year) : shortDates.range(periodStart, periodEnd);
+  const periodName = (period: EmployeeTimeOffBalance): string =>
+    calendarYearOf(period) ?? shortDates.range(period.periodStart, period.periodEnd);
 
   /** "20 of 25 days, because Emma started on 15 Mar"; null for a whole period. */
   const partOf = ({ tx, left }: Row): string | null => {
@@ -233,7 +234,7 @@ export const BalanceHistoryDialog: FC<{
           </div>
 
           {adjusting && current ? (
-            <AdjustForm userId={userId} balance={current} unit={unit} onDone={() => setAdjusting(false)} />
+            <AdjustForm balance={current} unit={unit} onDone={() => setAdjusting(false)} />
           ) : null}
 
           {waiting.map((r) => (
@@ -315,11 +316,10 @@ export const BalanceHistoryDialog: FC<{
 
 /** Adjusting by hand: + or −, the days, the reason; "Balance after" follows as one types. */
 const AdjustForm: FC<{
-  userId: string;
   balance: EmployeeTimeOffBalance;
   unit: "hours" | "days";
   onDone: () => void;
-}> = ({ userId, balance, unit, onDone }) => {
+}> = ({ balance, unit, onDone }) => {
   const t = useTranslations("leave");
   const tCalendar = useTranslations("calendar");
   const tCommon = useTranslations("common");
@@ -329,7 +329,9 @@ const AdjustForm: FC<{
   const [amount, setAmount] = useState("");
   const [reason, setReason] = useState("");
   // Today by default, past or future: a past date takes its place in the history, a future one waits there.
-  const [effectiveDate, setEffectiveDate] = useState(() => isoToday());
+  const today = useCompanyToday();
+  const [pickedDate, setPickedDate] = useState<string | null>(null);
+  const effectiveDate = pickedDate ?? today;
   const [tried, setTried] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [dateError, setDateError] = useState<string | null>(null);
@@ -349,7 +351,6 @@ const AdjustForm: FC<{
     try {
       await adjust.mutateAsync({
         balanceId: balance.id,
-        userId,
         adjustmentAmount: delta,
         reason: reason.trim(),
         effectiveDate,
@@ -358,7 +359,7 @@ const AdjustForm: FC<{
       showSuccess(t("history.adjusted"));
       onDone();
     } catch (e) {
-      const message = e instanceof Error ? e.message : tCalendar("adjustment.failed");
+      const message = whyRefused(e) ?? tCalendar("adjustment.failed");
       // A date outside the balance's period is the date's own fault: said under it (ETOBB00010).
       if (codeOf(e) === errorCodes.employeeTimeOffBalance.ADJUSTMENT_DATE_OUTSIDE_PERIOD) setDateError(message);
       else setError(message);
@@ -394,7 +395,7 @@ const AdjustForm: FC<{
           <DatePicker
             id="adjust-date"
             value={effectiveDate}
-            onChange={(v) => { setEffectiveDate(v); setDateError(null); }}
+            onChange={(v) => { setPickedDate(v); setDateError(null); }}
             disabled={adjust.isPending}
             clearable={false}
             withWeekday

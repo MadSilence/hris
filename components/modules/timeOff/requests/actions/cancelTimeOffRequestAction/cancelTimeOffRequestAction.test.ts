@@ -14,7 +14,7 @@ describe("cancelTimeOffRequestAction", () => {
 
   afterEach(() => { jest.restoreAllMocks(); });
 
-  const submission = { requestId: "request-id", userId: "user-id", cancellationReason: "Plans changed" };
+  const submission = { requestId: "request-id", cancellationReason: "Plans changed" };
 
   it("cancels time off request", async () => {
     const response = { id: "request-id" };

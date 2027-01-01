@@ -10,8 +10,7 @@ export const cancelTimeOffRequestAction = async (
   submission: CancelTimeOffRequestActionInput
 ): Promise<CancelTimeOffRequestActionOutput> => {
   try {
-    // userId only rides along so the calling hook knows which cache to invalidate.
-    const { requestId, userId: _userId, ...body } = submission;
+    const { requestId, ...body } = submission;
     const data = await hrisTimeOffRequestsService.cancel(requestId, body);
 
     return {
@@ -25,7 +24,6 @@ export const cancelTimeOffRequestAction = async (
 
 export type CancelTimeOffRequestActionInput = {
   requestId: string;
-  userId: string;
 } & CancelTimeOffRequestRequest;
 
 export type CancelTimeOffRequestActionOutput = {

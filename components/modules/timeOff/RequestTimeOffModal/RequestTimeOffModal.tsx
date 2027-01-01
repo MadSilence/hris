@@ -1,6 +1,6 @@
 "use client";
 
-import { dateToISO, isoToDate, useDateFormatter, localToday, daysOfSpan } from "@/lib/date";
+import { dateToISO, isoToDate, useDateFormatter, daysOfSpan } from "@/lib/date";
 import { useDayAmount } from "@/models/timeOff/formatDayAmount";
 import { useShortDates } from "@/lib/date";
 import { FC, useMemo, useState } from "react";
@@ -22,6 +22,7 @@ import { PolicyMarker } from "@/components/ui/PolicyMarker";
 import { SearchableSelect } from "@/components/ui/SearchableSelect";
 import { leftOf, requestPeriods } from "@/components/modules/timeOff/lib/balances";
 import { LEAVE_TEXT_MAX } from "@/components/modules/timeOff/lib/leaveText";
+import { reasonOf } from "@/lib/errors/errorMessages";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { PayLine } from "@/components/modules/timeOff/PayLine";
 import { useCompanyToday } from "@/components/hooks/useCompanyToday";
@@ -36,7 +37,7 @@ import { useTimeOffRequestDuration } from "@/components/modules/timeOff/requests
 import { useTimeOffRequestsByUser } from "@/components/modules/timeOff/requests/hooks/useTimeOffRequestsByUser";
 import { useTimeOffApproverPreview } from "@/components/modules/timeOff/requests/hooks/useTimeOffApproverPreview";
 import { TimeOffPolicyCountingMode, TimeOffPolicyStatus, TimeOffPolicyUnit } from "@/api/modules/timeOff/timeOffPolicies/dto";
-import { asTimeOffDayPart, TimeOffDayPart, TimeOffOverlapChoice, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
+import { asTimeOffDayPart, LIVE_STATUSES, TimeOffDayPart, TimeOffOverlapChoice, TimeOffRequestStatus } from "@/api/modules/timeOff/timeOffRequests/dto";
 import { LeaveTypeCategory } from "@/api/modules/timeOff/leaveTypes/dto";
 import type { EmployeeTimeOffBalance, TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { useUserPublicHolidays } from "@/components/modules/publicHolidays/data";
@@ -85,10 +86,6 @@ type Props = {
 };
 
 const TAKES_NO_REQUESTS: readonly (string | undefined)[] = [TimeOffPolicyStatus.Off, TimeOffPolicyStatus.Archived];
-
-const HOLDS_DAYS: readonly string[] = [
-  TimeOffRequestStatus.Pending, TimeOffRequestStatus.Approved, TimeOffRequestStatus.CancellationPending,
-];
 
 /**
  * The request window. The submit button is never disabled — pressing it with nothing picked says so. The count is the
@@ -172,7 +169,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const [hovered, setHovered] = useState<string | null>(null);
   const [cursor, setCursor] = useState(() => {
     const first = editing?.startDate ?? initialStartDate;
-    const d = first ? isoToDate(first) : localToday();
+    const d = isoToDate(first ?? today);
     return { year: d.getFullYear(), month: d.getMonth() };
   });
   const [reason, setReason] = useState(editing?.reason ?? draft?.reason ?? "");
@@ -198,7 +195,7 @@ export const RequestTimeOffModal: FC<Props> = ({
   const taken = useMemo(
     () =>
       (requests ?? [])
-        .filter((r) => HOLDS_DAYS.includes(r.status) && r.id !== editing?.id)
+        .filter((r) => LIVE_STATUSES.has(r.status) && r.id !== editing?.id)
         .map((r) => {
           const leave = policyMap.get(r.policyId);
           const leaveName = leave?.name ?? tCalendar("balances.fallbackName");
@@ -386,13 +383,12 @@ export const RequestTimeOffModal: FC<Props> = ({
     const refused = async (e: unknown) => {
       // Sent before the count came, or the rules changed since: the box says it, not a line at the bottom.
       if (isRuleRefusal(e) && (await recount()).data?.brokenRules?.length) return;
-      setError(e instanceof Error ? e.message : t("request.failed"));
+      setError(reasonOf(e) ?? t("request.failed"));
     };
     if (editing) {
       try {
         await editMutation.mutateAsync({
           requestId: editing.id,
-          userId,
           startDate,
           endDate: pickedEnd,
           ...sent,

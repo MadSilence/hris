@@ -1,9 +1,11 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { useAppDataContext } from "@/components/providers/AppDataProvider";
+import { useInView } from "@/components/hooks/useInView";
+import { useReachedEnd } from "@/components/hooks/useReachedEnd";
 import { ErrorState } from "@/components/feedback/ErrorState";
 import { GroupBandLabel, GROUPING_FIELD_ID, bandTitle, type PeopleGrouping } from "@/components/ui/Grouping";
 import type { FilterDTO, ReferenceValueSource, UsersSearchRequest } from "@/models/user/fields";
@@ -12,6 +14,7 @@ import type { FieldMeta } from "@/components/modules/organization/components/Peo
 import { usePeopleSearchInfinite } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearchInfinite";
 import { PEOPLE_SEARCH_QK } from "@/components/modules/organization/hooks/usePeopleSearch/usePeopleSearch";
 import {
+  PEOPLE_SCROLL_SELECTOR,
   PeopleRow,
   PeopleSkeletonRow,
   type PeopleColumn,
@@ -143,25 +146,9 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
 }) => {
   const tCommon = useTranslations("common");
   const isCollapsed = collapsed.has(group.key);
-  const sectionRef = useRef<HTMLDivElement | null>(null);
-  const [nearScreen, setNearScreen] = useState(false);
-
   // A group loads once it comes within a screen of the viewport, and stays loaded: forty open groups would otherwise
   // fire forty searches the moment the list is grouped.
-  useEffect(() => {
-    if (nearScreen) return;
-    const node = sectionRef.current;
-    if (!node || typeof IntersectionObserver === "undefined") {
-      setNearScreen(true);
-      return;
-    }
-    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNearScreen(true), {
-      root: node.closest(".people-grid"),
-      rootMargin: "400px 0px",
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [nearScreen]);
+  const { ref: sectionRef, seen: nearScreen } = useInView<HTMLDivElement>({ margin: "400px 0px", root: PEOPLE_SCROLL_SELECTOR });
 
   const groupParams = useMemo<SearchParams>(
     () => {
@@ -182,17 +169,13 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
   }, [onRows, group.key, ids, isCollapsed]);
 
   // The next page of this group follows the scroll.
-  const sentinelRef = useRef<HTMLDivElement | null>(null);
-  useEffect(() => {
-    const node = sentinelRef.current;
-    if (isCollapsed || !node || !hasNextPage || isFetchingNextPage || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && void fetchNextPage(), {
-      root: node.closest(".people-grid"),
-      rootMargin: "200px 0px",
-    });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [isCollapsed, hasNextPage, isFetchingNextPage, fetchNextPage, error]);
+  const end = useReachedEnd({
+    hasMore: !isCollapsed && hasNextPage,
+    busy: isFetchingNextPage,
+    onReach: fetchNextPage,
+    margin: "200px 0px",
+    root: PEOPLE_SCROLL_SELECTOR,
+  });
 
   const metaById = useMemo(() => new Map((fieldsMeta ?? []).map((f) => [f.id, f])), [fieldsMeta]);
   const title = bandTitle(tCommon, grouping, group.id, group.name);
@@ -234,7 +217,7 @@ const PeopleGroupSection: React.FC<Omit<Props, "groups"> & { group: PeopleGroup 
               <ErrorState compact error={error} onRetry={() => void (isFetchNextPageError ? fetchNextPage() : refetch())} />
             </div>
           ) : hasNextPage ? (
-            <div ref={sentinelRef}>
+            <div ref={end}>
               {isFetchingNextPage ? <PeopleSkeletonRow index={1} visibleColumns={visibleColumns} /> : <div className="h-px" />}
             </div>
           ) : null}

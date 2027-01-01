@@ -23,7 +23,7 @@ import { audienceOf, findingOf, useFindingWords, type CardSharing, type ReportCa
 import { ReportShareDialog } from "../components/ReportShare";
 import { useReportWindow } from "../window";
 import { ReportCardContainer } from "./ReportCardContainer";
-import { useInView } from "./useInView";
+import { useInView } from "@/components/hooks/useInView";
 
 export { useReadyReports, useSeesPay } from "../ready";
 
