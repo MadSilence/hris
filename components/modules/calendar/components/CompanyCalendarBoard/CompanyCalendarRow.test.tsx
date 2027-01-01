@@ -14,8 +14,9 @@ import type { CompanyCalendarAbsence, CompanyCalendarMark, CompanyCalendarUser }
 import { TimeOffDayPart } from "@/api/modules/timeOff/timeOffRequests/dto";
 
 // Whoever decides reads the request itself: its version, and that it takes the balance below zero.
+let mockRead = true;
 jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
-  useLeaveRequestContext: (id: string | null) => ({ data: id ? { shortBalance: true, request: { version: 4 } } : undefined }),
+  useLeaveRequestContext: (id: string | null) => ({ data: id && mockRead ? { shortBalance: true, request: { version: 4 } } : undefined }),
 }));
 
 const rangeStart = new Date(2026, 10, 2); // Mon 2 Nov 2026
@@ -185,6 +186,28 @@ describe("the leave card", () => {
 
     fireEvent.click(within(card).getByRole("button", { name: "Approve anyway" }));
     expect(decisions.approve).toHaveBeenCalledWith({ requestId: "r1", version: 4, acceptShortBalance: true, acceptRuleBreaks: true });
+  });
+
+  it("declines the version that was read, and answers nothing before it is", () => {
+    const decisions = decisionsWith({ canDecide: () => true });
+    const mine = leave({ status: "PENDING", policyName: "Annual leave", requestId: "r1" });
+    const row = <CompanyCalendarRow user={user} marks={[]} absences={[mine]} />;
+    const press = (name: RegExp) => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }));
+
+    mockRead = false;
+    try {
+      const { unmount } = renderInBoard(row, { decisions });
+      fireEvent.click(screen.getByRole("button", { name: /Annual leave/ }));
+      for (const name of [/^Approve/, "Decline"]) expect(within(screen.getByRole("dialog")).getByRole("button", { name })).toBeDisabled();
+      unmount();
+    } finally {
+      mockRead = true;
+    }
+
+    renderInBoard(row, { decisions });
+    fireEvent.click(screen.getByRole("button", { name: /Annual leave/ }));
+    press(/^Decline/);
+    expect(decisions.decline).toHaveBeenCalledWith(mine, 4, undefined);
   });
 });
 

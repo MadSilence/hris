@@ -6,6 +6,8 @@ import { internalApiClient } from "@/components/clients/apiClient";
 import { showActionError } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { timeOffDecisionQueryKey } from "./requestQuery";
+import { errorCodes } from "@/lib/errors/codes";
+import { TIME_OFF_QUERY_KEY } from "@/components/modules/timeOff/utils";
 import { useApproveLeave } from "./useApproveLeave";
 
 jest.mock("@/components/clients/apiClient", () => ({ internalApiClient: { get: jest.fn() } }));
@@ -60,6 +62,16 @@ describe("useApproveLeave", () => {
     const { approve } = setup();
     await act(async () => void (await approve(approval)));
     await waitFor(() => expect(showActionError).toHaveBeenCalledWith(expect.objectContaining({ code: "TORQ00057" })));
+  });
+
+  it("reads the lists again after a refusal over a changed request, so the next press carries its version", async () => {
+    refuse(errorCodes.timeOffRequest.REQUEST_CHANGED);
+    jest.mocked(internalApiClient.get).mockResolvedValue({ requesterGivenName: "Min-jun", request: { status: "PENDING" } });
+    const { client, approve } = setup();
+    const list = [TIME_OFF_QUERY_KEY, "requests", "u1"];
+    client.setQueryData(list, {});
+    await act(async () => void (await approve(approval)));
+    await waitFor(() => expect(client.getQueryState(list)?.isInvalidated).toBe(true));
   });
 
   it("leaves the words to a caller with a line of its own", async () => {

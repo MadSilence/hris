@@ -4,6 +4,10 @@ import { partialMock } from "@/test/types";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffMonth } from "./TimeOffMonth";
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({
+  useCompanyToday: () => jest.requireActual("@/lib/date").dateToISO(new Date()),
+}));
+
 const month = (backOn?: string) =>
   render(
     <TimeOffMonth

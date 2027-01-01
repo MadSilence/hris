@@ -249,7 +249,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     open();
     expect(screen.getByText("Approved by Meryem Alaoui, Tomas Petrauskas")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Ask to cancel" }));
-    await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", cancellationReason: null }));
+    await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", cancellationReason: null }));
   });
 
   it("offers during the leave what the server allows, and nothing it does not", () => {
@@ -273,7 +273,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     open();
     fireEvent.click(screen.getByRole("button", { name: "Keep this time off" }));
     await waitFor(() =>
-      expect(mockDecideCancellation).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", decision: "WITHDRAW" }));
+      expect(mockDecideCancellation).toHaveBeenCalledWith({ requestId: "r1", decision: "WITHDRAW" }));
   });
 
   it("stays open with the server's words when an approval is refused", async () => {
@@ -297,7 +297,7 @@ describe("LeaveRequestDialog — the request in full", () => {
     open();
     expect(screen.queryByRole("button", { name: "Ask to cancel" })).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Cancel time off" }));
-    await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", userId: "ruta", cancellationReason: null }));
+    await waitFor(() => expect(mockCancel).toHaveBeenCalledWith({ requestId: "r1", cancellationReason: null }));
   });
 
   it("hands the halves of the first and last day to the decline window", () => {

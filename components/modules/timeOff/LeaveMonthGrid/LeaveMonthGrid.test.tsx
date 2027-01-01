@@ -3,6 +3,8 @@ import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { LeaveDays, LeaveMonthGrid } from "./LeaveMonthGrid";
 
+jest.mock("@/components/hooks/useCompanyToday", () => ({ useCompanyToday: () => "2027-01-15" }));
+
 const weekend = (d: Date) => d.getDay() === 0 || d.getDay() === 6;
 const capsule = (container: HTMLElement, iso: string) =>
   container.querySelector(`[data-day="${iso}"]`)!.parentElement!.querySelector("[data-capsule]")!;
@@ -20,6 +22,12 @@ describe("LeaveMonthGrid", () => {
     expect(end).toContain("right-[calc(50%-21px)]");
     expect(capsule(container, "2027-01-27").className).not.toMatch(/rounded/);
     for (const c of [start, end]) expect(c).toContain("inset-y-0");
+  });
+
+  it("marks the company's today, whatever the reader's day is", () => {
+    const { container } = render(<LeaveMonthGrid year={2027} month={0} range={null} isNonWorking={weekend} onDayClick={jest.fn()} />);
+    const marked = [...container.querySelectorAll('[aria-current="date"]')].map((day) => day.getAttribute("data-day"));
+    expect(marked).toEqual(["2027-01-15"]);
   });
 
   it("keeps the ends just outside the smaller circles of the two-month grid", () => {

@@ -5,6 +5,11 @@ import { partialMock } from "@/test/types";
 import type { TimeOffPolicy, TimeOffRequest } from "@/models/timeOff";
 import { TimeOffMonth } from "./TimeOffMonth";
 
+let mockToday: string | null = null;
+jest.mock("@/components/hooks/useCompanyToday", () => ({
+  useCompanyToday: () => mockToday ?? jest.requireActual("@/lib/date").dateToISO(new Date()),
+}));
+
 const cell = (iso: string) => document.querySelector<HTMLElement>(`[data-day="${iso}"]`)!;
 const month = (onPick?: (start: string, end: string) => void) =>
   render(
@@ -45,6 +50,20 @@ describe("TimeOffMonth — the keyboard", () => {
     expect(onPick).not.toHaveBeenCalled();
     await user.keyboard("{Enter}");
     expect(onPick).toHaveBeenCalledWith("2026-10-15", "2026-10-17");
+  });
+
+  it("opens on the company's month, also when its zone arrives after the first render", () => {
+    const shown = month(jest.fn());
+    mockToday = "2026-11-01";
+    try {
+      shown.rerender(
+        <TimeOffMonth requests={[]} policyMap={new Map()} holidays={new Map()} isNonWorking={() => false} awaitingIds={new Set()}
+          onPick={jest.fn()} onOpenRequest={jest.fn()} />,
+      );
+      expect(screen.getByRole("grid", { name: "November 2026" })).toBeInTheDocument();
+    } finally {
+      mockToday = null;
+    }
   });
 
   it("extends with Shift, and Escape drops the pick", async () => {

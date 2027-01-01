@@ -60,9 +60,14 @@ jest.mock("@/components/modules/calendar/hooks/useCalendarViews", () => ({
   useCalendarViewMutations: jest.fn(),
 }));
 jest.mock("@/lib/feedback/holdWithUndo", () => ({ holdWithUndo: jest.fn() }));
+let mockRequest: object | undefined;
+jest.mock("@/components/modules/timeOff/lib/requestQuery", () => ({
+  ...jest.requireActual("@/components/modules/timeOff/lib/requestQuery"),
+  useLeaveRequestContext: (id: string | null) => ({ data: id && mockRequest ? { request: mockRequest } : undefined }),
+}));
 jest.mock("@/components/modules/timeOff", () => ({
-  DeclineLeaveDialog: ({ target }: { target: { requestId: string; firstName?: string | null } | null }) =>
-    target ? <div data-test="decline-dialog">{`${target.requestId} ${target.firstName ?? ""}`}</div> : null,
+  DeclineLeaveDialog: ({ target }: { target: { requestId: string; version?: number | null; startDate: string; firstName?: string | null } | null }) =>
+    target ? <div data-test="decline-dialog">{`${target.requestId} ${target.firstName ?? ""} v${target.version} ${target.startDate}`}</div> : null,
 }));
 jest.mock("@/components/modules/calendar/components/CompanyRequestsDialog", () => ({
   CompanyRequestsDialog: ({ waitingOn, onClose }: { waitingOn?: string | null; onClose: () => void }) => (
@@ -175,6 +180,7 @@ describe("CompanyCalendarBoardContainer", () => {
     search = new URLSearchParams();
     mockSeesOthers = false;
     board = null;
+    mockRequest = undefined;
     (useUserFields as jest.Mock).mockReturnValue({
       data: [
         { id: "sys:department", viewScopes: ["COMPANY"] },
@@ -454,7 +460,15 @@ describe("CompanyCalendarBoardContainer", () => {
     it("declines in its own small window, with the person's name", () => {
       render(<CompanyCalendarBoardContainer />);
       act(() => board!.decisions.decline(pending(), 4, "Rūta Jankauskienė"));
-      expect(screen.getByTestId("decline-dialog")).toHaveTextContent("r1 Rūta");
+      expect(screen.getByTestId("decline-dialog")).toHaveTextContent("r1 Rūta Jankauskienė v4 2026-12-14");
+    });
+
+    it("takes the new dates and version into the open window once the request is read again", () => {
+      const { rerender } = render(<CompanyCalendarBoardContainer />);
+      act(() => board!.decisions.decline(pending(), 4, "Rūta Jankauskienė"));
+      mockRequest = { version: 5, startDate: "2026-12-15", endDate: "2026-12-18" };
+      rerender(<CompanyCalendarBoardContainer />);
+      expect(screen.getByTestId("decline-dialog")).toHaveTextContent("v5 2026-12-15");
     });
 
     it("opens the request in full over the board through the address", () => {
