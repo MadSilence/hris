@@ -12,8 +12,8 @@ import { ApiError, ForbiddenError } from "@/components/clients/exceptions";
 import { showSuccess } from "@/lib/errors/errorToast";
 import { holdWithUndo } from "@/lib/feedback/holdWithUndo";
 import { useCurrentUser } from "@/components/providers/CurrentUserProvider/CurrentUserProvider";
-import { useDisplayLocale, useShortDates, isoToDate, clockOfMinutes } from "@/lib/date";
-import { formatMinutes, WEEKDAY_FIELDS, type AttendanceEntry, type AttendanceLogDay, type WorkSchedule } from "@/models/attendance";
+import { useDisplayLocale, useShortDates, isCalendarDay, isoToDate, clockOfMinutes, WEEKDAYS } from "@/lib/date";
+import { formatMinutes, WEEKDAY_FIELDS, type AttendanceEntry, type AttendanceLogDay, type AttendancePayPeriod, type WorkSchedule } from "@/models/attendance";
 import {
   useAmendAttendance,
   useAttendanceCapabilities,
@@ -23,7 +23,7 @@ import {
   usePayPeriod,
   useWorkSchedules,
 } from "@/components/modules/attendance/hooks";
-import { minutesOfDay, withoutEntries, workingDaysIn } from "@/components/modules/attendance/lib";
+import { minutesOfDay, payWindowOf, withoutEntries, workingDaysIn } from "@/components/modules/attendance/lib";
 import { CancelScheduleModal, ChangeScheduleDialog, scheduleAfter, scheduleInForce } from "@/components/modules/attendance/schedule";
 import { AttendanceStrip } from "./AttendanceStrip";
 import { LoggedDays } from "./LoggedDays";
@@ -42,6 +42,7 @@ import {
 } from "./AttendanceSideCard";
 import { rangesMinutes, type TimeRange } from "./TimeRanges";
 import { ConfirmCancelModal, submitFormIn } from "@/components/ui/ConfirmCancelModal";
+import { givenName } from "@/models/user/personName";
 import { useProfileEditGuard } from "@/components/hooks/ProfileEditGuard";
 import { ActionError } from "@/lib/errors/ActionError";
 
@@ -66,8 +67,6 @@ type Face =
 
 /** The form's times and note as one value, for telling whether anything was typed. */
 const typed = (ranges: TimeRange[], note: string) => JSON.stringify([ranges.map((r) => [r.from, r.to]), note.trim()]);
-
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * What the form says before time is logged beyond a day's norm: a day with no norm (weekend, holiday, leave, outside
@@ -138,7 +137,7 @@ const weekLine = (working: (readonly [number, number])[], locale: string | undef
     : t("tab.summary.scheduleWeekly", { days: label, time: formatMinutes(working.reduce((n, [, m]) => n + m, 0)) });
 };
 
-/** The week a period's days describe — for a person with no schedule of their own, whose norm is the company's week. */
+/** The week a period's days describe — for a reader who may not see schedules, and so not whose week it is. */
 const scheduleLine = (days: AttendanceLogDay[], locale: string | undefined, t: AttendanceTranslator): string | null => {
   const byWeekday = new Map<number, number>();
   for (const day of days) {
@@ -148,6 +147,18 @@ const scheduleLine = (days: AttendanceLogDay[], locale: string | undefined, t: A
   }
   return weekLine([...byWeekday.entries()].filter(([, m]) => m > 0).sort(([a], [b]) => a - b), locale, t);
 };
+
+/** The company's own week, which a person without a schedule works. */
+const companyLine = (
+  { workingDays, dailyNormMinutes }: Pick<AttendancePayPeriod, "workingDays" | "dailyNormMinutes">,
+  locale: string | undefined,
+  t: AttendanceTranslator,
+): string | null =>
+  weekLine(
+    workingDays.map((day) => [(WEEKDAYS.indexOf(day) + 6) % 7, dailyNormMinutes] as const).sort(([a], [b]) => a - b),
+    locale,
+    t,
+  );
 
 const describeSchedule = (schedule: WorkSchedule, locale: string | undefined, t: AttendanceTranslator): string | null =>
   weekLine(WEEKDAY_FIELDS.map((f, i) => [i, Math.round(Number(schedule[f.key]) * 60)] as const).filter(([, m]) => m > 0), locale, t);
@@ -161,12 +172,10 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   const t = useTranslations("attendance");
   const locale = useDisplayLocale();
   const { user: me } = useCurrentUser();
-  const [periodDate, setPeriodDate] = useState<string | null>(initialDay && ISO.test(initialDay) ? initialDay : null);
+  const [periodDate, setPeriodDate] = useState<string | null>(initialDay && isCalendarDay(initialDay) ? initialDay : null);
   const period = usePayPeriod(periodDate);
   const today = period.data?.today ?? null;
-  const periodWindow = period.data
-    ? { from: period.data.from, to: period.data.to, expectedUntil: today && today >= period.data.from && today <= period.data.to ? today : null }
-    : null;
+  const periodWindow = period.data ? payWindowOf(period.data) : null;
   const log = useAttendanceLog(userId, periodWindow);
   const capabilities = useAttendanceCapabilities(userId);
   const logTime = useLogAttendance();
@@ -361,6 +370,9 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       runsOf(list).map(([from, to]) => t("tab.form.leftOut", { what, days: shortDates.range(from, to) })));
   };
 
+  const pickedDays = picked.map((d) => byDate.get(d)).filter((d): d is AttendanceLogDay => Boolean(d));
+  const writtenDays = daysTheLogWrites(pickedDays, replace);
+
   // ── Writes ─────────────────────────────────────────────────────────────────────────────────────────────────────
   const pieces = (rows: TimeRange[]) => rows.map((r) => ({ startTime: r.from, endTime: r.to }));
 
@@ -400,14 +412,13 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
   };
 
   const submitLog = () => {
-    const perDay = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
-    const written = replace ? picked.length : picked.filter((d) => !byDate.get(d)?.loggedMinutes).length;
-    return write(picked, { description: note, pieces: pieces(ranges) }, t("tab.toast.logged", { hours: hoursWords(perDay * written, t) }));
+    const minutes = (rangesMinutes(ranges) ?? 0) * writtenDays.length;
+    return write(picked, { description: note, pieces: pieces(ranges) }, t("tab.toast.logged", { hours: hoursWords(minutes, t) }));
   };
 
   const submitAdd = async (date: string): Promise<boolean> => {
     setError(null);
-    const minutes = ranges.reduce((n, r) => n + ((minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0);
+    const minutes = rangesMinutes(ranges) ?? 0;
     try {
       await logTime.mutateAsync({ userId, body: { dates: [date], description: note, pieces: pieces(ranges) } });
       showSuccess(t("tab.toast.logged", { hours: hoursWords(minutes, t) }));
@@ -454,8 +465,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
 
   /** Save from the leave question; times that do not make a span go back to the form, which says what is wrong. */
   const saveDraft = async (): Promise<boolean> => {
-    const written = replace ? picked.length : picked.filter((d) => !byDate.get(d)?.loggedMinutes).length;
-    if (rangesMinutes(ranges) === null || ranges.length === 0 || (face.kind === "log" && written === 0)) {
+    if (rangesMinutes(ranges) === null || ranges.length === 0 || (face.kind === "log" && writtenDays.length === 0)) {
       submitFormIn(cardRef);
       return false;
     }
@@ -497,13 +507,12 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
 
   const inForce = today && schedules.data ? scheduleInForce(schedules.data, today) : null;
   const next = today && schedules.data ? scheduleAfter(schedules.data, today) : null;
+  const scheduleText = inForce
+    ? describeSchedule(inForce, locale, t)
+    : schedules.data && period.data ? companyLine(period.data, locale, t) : scheduleLine(days, locale, t);
 
   // ── The left card ──────────────────────────────────────────────────────────────────────────────────────────────
-  const perDayMinutes = ranges.every((r) => minutesOfDay(r.from) !== null && minutesOfDay(r.to) !== null)
-    ? ranges.reduce((n, r) => n + Math.max(0, (minutesOfDay(r.to) ?? 0) - (minutesOfDay(r.from) ?? 0)), 0)
-    : null;
-  const pickedDays = picked.map((d) => byDate.get(d)).filter((d): d is AttendanceLogDay => Boolean(d));
-  const writtenDays = daysTheLogWrites(pickedDays, replace);
+  const perDayMinutes = rangesMinutes(ranges);
 
   let card;
   if (face.kind === "log") {
@@ -610,7 +619,7 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
         expectedMinutes={totals?.expectedMinutes ?? 0}
         missingDays={totals?.missingDays ?? 0}
         overtimeMinutes={totals?.overtimeMinutes ?? 0}
-        schedule={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
+        schedule={scheduleText}
         nextSchedule={next ? {
           from: next.effectiveFrom,
           line: describeSchedule(next, locale, t),
@@ -687,10 +696,10 @@ export const PersonAttendanceTab: FC<Props> = ({ userId, initialDay, openLog = f
       {canChangeSchedule && period.data && (
         <ChangeScheduleDialog
           userId={userId}
-          firstName={log.data?.person.preferredName || log.data?.person.firstName || ""}
+          firstName={log.data ? givenName(log.data.person) : ""}
           current={inForce}
           editing={changingNext ? next : null}
-          currentLine={inForce ? describeSchedule(inForce, locale, t) : scheduleLine(days, locale, t)}
+          currentLine={scheduleText}
           company={period.data}
           open={scheduleOpen}
           onOpenChange={setScheduleOpen}

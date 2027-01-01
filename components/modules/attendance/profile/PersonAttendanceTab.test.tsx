@@ -20,18 +20,20 @@ const days = [
 ];
 
 let mockLog: { data?: AttendanceLog; error: unknown };
+let mockSchedules: [] | undefined;
 const mockMutation = { mutateAsync: jest.fn(), isPending: false };
 jest.mock("@/components/modules/attendance/hooks", () => ({
   usePayPeriod: () => ({
-    data: { from: "2026-12-01", to: "2026-12-03", previousFrom: "2026-11-01", nextFrom: "2027-01-01", today: "2026-12-03" },
+    data: { from: "2026-12-01", to: "2026-12-03", previousFrom: "2026-11-01", nextFrom: "2027-01-01", today: "2026-12-03",
+      workingDays: ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY"], dailyNormMinutes: 480 },
     error: null, refetch: jest.fn(),
   }),
   useAttendanceLog: () => ({ ...mockLog, isLoading: false, refetch: jest.fn() }),
-  useAttendanceCapabilities: () => ({ data: { canLog: true, canViewSchedule: false, canEditSchedule: false } }),
+  useAttendanceCapabilities: () => ({ data: { canLog: true, canViewSchedule: mockSchedules !== undefined, canEditSchedule: false } }),
   useLogAttendance: () => mockMutation,
   useAmendAttendance: () => mockMutation,
   useInvalidateAttendance: () => jest.fn(),
-  useWorkSchedules: () => ({ data: undefined }),
+  useWorkSchedules: () => ({ data: mockSchedules }),
 }));
 jest.mock("@/components/modules/attendance/schedule", () => ({
   ChangeScheduleDialog: () => null, CancelScheduleModal: () => null, scheduleAfter: () => null, scheduleInForce: () => null,
@@ -155,6 +157,29 @@ describe("a day of the strip", () => {
     fireEvent(window, new Event("pointercancel"));
     fireEvent.pointerUp(window);
     expect(summary()).toBeInTheDocument();
+  });
+});
+
+describe("the schedule in the summary", () => {
+  afterEach(() => { mockSchedules = undefined; });
+  const everyMondayOff = () => {
+    mockLog.data!.days = [
+      day("2026-12-07", { holiday: "Founders Day", normMinutes: 0 } as Partial<AttendanceLogDay>),
+      ...["08", "09", "10", "11"].map((d) => day(`2026-12-${d}`)),
+    ];
+  };
+
+  it("is the company's whole week for a person with none of their own, whatever days the period has off", () => {
+    everyMondayOff();
+    mockSchedules = [];
+    render(<PersonAttendanceTab userId="kate" />);
+    expect(screen.getByText("Mon–Fri · 8:00 a day")).toBeInTheDocument();
+  });
+
+  it("is read from the days for a reader who may not see schedules", () => {
+    everyMondayOff();
+    render(<PersonAttendanceTab userId="kate" />);
+    expect(screen.getByText("Tue–Fri · 8:00 a day")).toBeInTheDocument();
   });
 });
 
