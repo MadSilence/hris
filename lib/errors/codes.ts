@@ -44,9 +44,6 @@ export const errorCodes = {
     FORM_NOT_READY: "AU00030",
     UNSUPPORTED_TARGET: "AU00015",
   },
-  forms: {
-    FORM_NOT_FOUND: "FO00001",
-  },
   common: {
     UNSPECIFIED_ERROR: "E00000",
     GENERAL: "E00001",
@@ -84,6 +81,7 @@ export const errorCodes = {
     ADJUSTMENT_DATE_OUTSIDE_PERIOD: "ETOBB00010",
   },
   form: {
+    FORM_NOT_FOUND: "FO00001",
     SEND_NOBODY: "FO00011",
     SENDING_CLOSED: "FO00013",
     ANSWERED_ALREADY: "FO00021",
