@@ -1,12 +1,19 @@
+import { randomBytes } from "node:crypto";
 import type { NextResponse } from "next/server";
 
 import type { SessionTokens } from "@/api/modules/auth/services/sessionTokens";
 import {
   ACCESS_COOKIE,
   EMAIL_CODE_COOKIE,
+  LOGIN_NEXT_COOKIE,
   MFA_CHALLENGE_COOKIE,
+  PROVIDER_BACK_COOKIE,
+  PROVIDER_ORIGIN_COOKIE,
   REFRESH_COOKIE,
   SESSION_MARKER_COOKIE,
+  SIGNUP_DRAFT_COOKIE,
+  SIGNUP_PROVIDER_COOKIE,
+  SSO_STATE_COOKIE,
   TRUSTED_DEVICE_COOKIE,
 } from "@/config/security/sessionCookieNames";
 
@@ -120,6 +127,61 @@ export const setEmailCodeCookie = (res: CookieTarget, browserToken: string, { sa
 
 export const clearEmailCodeCookie = (res: CookieTarget, { sameSite = "lax" }: EmailCodeCookieOptions = {}): void => {
   res.cookies.set({ name: EMAIL_CODE_COOKIE, value: "", httpOnly: true, secure: true, sameSite, path: "/", maxAge: 0 });
+};
+
+/** The value an emailed code is bound to: the browser's own, or a new one the first time it asks. */
+export const emailCodeBrowserToken = (store: { get: (name: string) => { value: string } | undefined }): string =>
+  store.get(EMAIL_CODE_COOKIE)?.value ?? randomBytes(32).toString("base64url");
+
+/** Out of reach of the page's script, for this host alone. Cleared by the same attributes with no time left. */
+const HOST_COOKIE = { httpOnly: true, secure: true, path: "/" } as const;
+
+const TEN_MINUTES = 10 * 60;
+
+/** The page the emailed link will go to. `Lax`: the link comes from a mail. */
+export const setLoginNextCookie = (res: CookieTarget, next: string): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: LOGIN_NEXT_COOKIE, value: next, sameSite: "lax", maxAge: TEN_MINUTES });
+};
+
+export const clearLoginNextCookie = (res: CookieTarget): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: LOGIN_NEXT_COOKIE, value: "", sameSite: "lax", maxAge: 0 });
+};
+
+export const setSignupDraftCookie = (res: CookieTarget, draftToken: string): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: SIGNUP_DRAFT_COOKIE, value: draftToken, sameSite: "strict", maxAge: 30 * 60 });
+};
+
+export const clearSignupDraftCookie = (res: CookieTarget): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: SIGNUP_DRAFT_COOKIE, value: "", sameSite: "strict", maxAge: 0 });
+};
+
+/** `Lax`: it is set on the way back from the provider, and read by the page that navigation opens. */
+export const setSignupProviderCookie = (res: CookieTarget, draft: string): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: SIGNUP_PROVIDER_COOKIE, value: draft, sameSite: "lax", maxAge: TEN_MINUTES });
+};
+
+export const clearSignupProviderCookie = (res: CookieTarget): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: SIGNUP_PROVIDER_COOKIE, value: "", sameSite: "lax", maxAge: 0 });
+};
+
+/** `answeredByPost`: a SAML answer is a cross-site POST, which only a `None` cookie rides back with. */
+export const setSsoStateCookie = (res: CookieTarget, stateHash: string, { answeredByPost = false }: { answeredByPost?: boolean } = {}): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: SSO_STATE_COOKIE, value: stateHash, sameSite: answeredByPost ? "none" : "lax", maxAge: TEN_MINUTES });
+};
+
+export const clearSsoStateCookie = (res: CookieTarget): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: SSO_STATE_COOKIE, value: "", sameSite: "lax", maxAge: 0 });
+};
+
+/** What a provider's round trip leaves on the host it began on: its binding to this browser, and the button's page. */
+export const setProviderRoundTripCookies = (res: CookieTarget, { originBinding, back }: { originBinding: string; back: string }): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: PROVIDER_ORIGIN_COOKIE, value: originBinding, sameSite: "lax", maxAge: TEN_MINUTES });
+  res.cookies.set({ ...HOST_COOKIE, name: PROVIDER_BACK_COOKIE, value: back, sameSite: "lax", maxAge: TEN_MINUTES });
+};
+
+export const clearProviderRoundTripCookies = (res: CookieTarget): void => {
+  res.cookies.set({ ...HOST_COOKIE, name: PROVIDER_ORIGIN_COOKIE, value: "", sameSite: "lax", maxAge: 0 });
+  res.cookies.set({ ...HOST_COOKIE, name: PROVIDER_BACK_COOKIE, value: "", sameSite: "lax", maxAge: 0 });
 };
 
 /** Removes all three, with the same attributes they were set with — a `__Host-` cookie is not cleared otherwise. */

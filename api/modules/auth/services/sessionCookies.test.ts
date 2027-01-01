@@ -1,6 +1,21 @@
 import type { NextResponse } from "next/server";
 
-import { clearEmailCodeCookie, setEmailCodeCookie, setSessionCookies } from "@/api/modules/auth/services/sessionCookies";
+import {
+  clearEmailCodeCookie,
+  clearLoginNextCookie,
+  clearProviderRoundTripCookies,
+  clearSignupDraftCookie,
+  clearSignupProviderCookie,
+  clearSsoStateCookie,
+  emailCodeBrowserToken,
+  setEmailCodeCookie,
+  setLoginNextCookie,
+  setProviderRoundTripCookies,
+  setSessionCookies,
+  setSignupDraftCookie,
+  setSignupProviderCookie,
+  setSsoStateCookie,
+} from "@/api/modules/auth/services/sessionCookies";
 import { readRememberedCompany, rememberCompany } from "@/api/modules/companyAddress";
 
 type CookieOptions = {
@@ -67,6 +82,48 @@ describe("session cookies", () => {
       { ...code, value: "", sameSite: "lax", maxAge: 0 },
       { ...code, value: "", sameSite: "strict", maxAge: 0 },
     ]);
+  });
+
+  it("hold each step of signing in or up to this host, out of the page's reach, for as long as the step lives", () => {
+    const { res, written } = responseCapturingCookies();
+
+    setLoginNextCookie(res, "/tasks");
+    setSignupDraftCookie(res, "draft");
+    setSignupProviderCookie(res, "draft");
+    setSsoStateCookie(res, "hash");
+    setSsoStateCookie(res, "hash", { answeredByPost: true });
+    setProviderRoundTripCookies(res, { originBinding: "binding", back: "/login" });
+
+    const host = { httpOnly: true, secure: true, path: "/" };
+    expect(written).toEqual([
+      { ...host, name: "__Host-login-next", value: "/tasks", sameSite: "lax", maxAge: 600 },
+      { ...host, name: "__Host-signup", value: "draft", sameSite: "strict", maxAge: 1800 },
+      { ...host, name: "__Host-signup-provider", value: "draft", sameSite: "lax", maxAge: 600 },
+      { ...host, name: "__Host-sso", value: "hash", sameSite: "lax", maxAge: 600 },
+      { ...host, name: "__Host-sso", value: "hash", sameSite: "none", maxAge: 600 },
+      { ...host, name: "__Host-provider-origin", value: "binding", sameSite: "lax", maxAge: 600 },
+      { ...host, name: "__Host-provider-back", value: "/login", sameSite: "lax", maxAge: 600 },
+    ]);
+  });
+
+  it("go when their step is over", () => {
+    const { res, written } = responseCapturingCookies();
+
+    clearLoginNextCookie(res);
+    clearSignupDraftCookie(res);
+    clearSignupProviderCookie(res);
+    clearSsoStateCookie(res);
+    clearProviderRoundTripCookies(res);
+
+    expect(written).toHaveLength(6);
+    written.forEach((cookie) => expect(cookie).toMatchObject({ value: "", maxAge: 0, httpOnly: true, secure: true, path: "/" }));
+  });
+
+  it("bind an emailed code to the value the browser already has, or to a new one nobody could guess", () => {
+    expect(emailCodeBrowserToken({ get: () => ({ value: "mine" }) })).toBe("mine");
+    const fresh = [1, 2].map(() => emailCodeBrowserToken({ get: () => undefined }));
+    expect(fresh[0]).toHaveLength(43);
+    expect(fresh[0]).not.toBe(fresh[1]);
   });
 
   it("remember the company on the parent domain, because the root is the one that reads it", () => {

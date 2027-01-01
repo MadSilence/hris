@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { failedPage, keepCookie, providerService } from "@/api/modules/provider";
+import { failedPage, providerService } from "@/api/modules/provider";
 import { isSharedProvider } from "@/models/identity";
 import publicConfig from "@/config/publicConfig";
-import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/sessionCookieNames";
+import { setProviderRoundTripCookies } from "@/api/modules/auth/services/sessionCookies";
 import { companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
 /**
@@ -34,8 +34,7 @@ export const GET = async (req: NextRequest) => {
       inviteToken: purpose === "INVITE" ? invite : null,
     });
     const res = NextResponse.redirect(started.beginUrl, 303);
-    keepCookie(res, PROVIDER_ORIGIN_COOKIE, started.originBinding);
-    keepCookie(res, PROVIDER_BACK_COOKIE, back);
+    setProviderRoundTripCookies(res, { originBinding: started.originBinding, back });
     return res;
   } catch {
     return failed();

@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
-import { isPersonPurpose, keepCookie, providerService } from "@/api/modules/provider";
+import { isPersonPurpose, providerService } from "@/api/modules/provider";
 import { isSharedProvider } from "@/models/identity";
-import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE } from "@/config/security/sessionCookieNames";
+import { setProviderRoundTripCookies } from "@/api/modules/auth/services/sessionCookies";
 import { safeReturnPath } from "@/lib/companyAddress";
 
 /**
@@ -18,7 +18,9 @@ export const POST = withErrorMiddleware(async (req: NextRequest) => {
   const returnTo = safeReturnPath(body.returnTo ?? "/preferences");
   const started = await providerService.startForPerson({ purpose: body.purpose, provider: body.provider, returnTo });
   const res = NextResponse.json({ redirectUrl: started.beginUrl });
-  keepCookie(res, PROVIDER_ORIGIN_COOKIE, started.originBinding);
-  keepCookie(res, PROVIDER_BACK_COOKIE, body.backTo ? safeReturnPath(body.backTo) : returnTo);
+  setProviderRoundTripCookies(res, {
+    originBinding: started.originBinding,
+    back: body.backTo ? safeReturnPath(body.backTo) : returnTo,
+  });
   return res;
 });

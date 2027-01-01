@@ -1,10 +1,8 @@
-import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { withErrorMiddleware } from "@/api/middleware/errorMiddleware";
 import { hrisAuthSessionService } from "@/api/modules/auth/services/hrisAuthSessionService";
-import { setEmailCodeCookie } from "@/api/modules/auth/services/sessionCookies";
-import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
+import { emailCodeBrowserToken, setEmailCodeCookie } from "@/api/modules/auth/services/sessionCookies";
 
 /**
  * Registration's code and its *resend*: a six-digit code to the address. The browser gets a `__Host-code`
@@ -12,8 +10,7 @@ import { EMAIL_CODE_COOKIE } from "@/config/security/sessionCookieNames";
  */
 export const POST = withErrorMiddleware(async (req) => {
   const payload = await req.json();
-  const store = await cookies();
-  const browserToken = store.get(EMAIL_CODE_COOKIE)?.value ?? randomBytes(32).toString("base64url");
+  const browserToken = emailCodeBrowserToken(await cookies());
   await hrisAuthSessionService.registrationCode(String(payload?.email ?? ""), browserToken);
   const res = NextResponse.json({ ok: true }, { status: 200 });
   setEmailCodeCookie(res, browserToken, { sameSite: "strict" });

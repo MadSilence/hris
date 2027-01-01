@@ -1,11 +1,12 @@
 import { errorCodes } from "@/lib/errors/codes";
 import { NextResponse, type NextRequest } from "next/server";
 import { cookies } from "next/headers";
-import { backPage, dropCookie, failedPage, providerService } from "@/api/modules/provider";
+import { backPage, failedPage, providerService } from "@/api/modules/provider";
 import { endSignIn } from "@/api/modules/auth/services/endSignIn";
+import { clearProviderRoundTripCookies, setSignupProviderCookie } from "@/api/modules/auth/services/sessionCookies";
 import { ApiError } from "@/components/clients/exceptions";
 import publicConfig from "@/config/publicConfig";
-import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, SIGNUP_PROVIDER_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
+import { PROVIDER_BACK_COOKIE, PROVIDER_ORIGIN_COOKIE, TRUSTED_DEVICE_COOKIE } from "@/config/security/sessionCookieNames";
 import { APP_HOME, companyOfRequest, safeReturnPath, requestOrigin } from "@/lib/companyAddress";
 
 
@@ -22,8 +23,7 @@ export const GET = async (req: NextRequest) => {
   const store = await cookies();
   const to = (path: string) => {
     const res = NextResponse.redirect(new URL(path, origin), 303);
-    dropCookie(res, PROVIDER_ORIGIN_COOKIE);
-    dropCookie(res, PROVIDER_BACK_COOKIE);
+    clearProviderRoundTripCookies(res);
     return res;
   };
   const failed = (inUse: boolean) => to(failedPage(backPage(store.get(PROVIDER_BACK_COOKIE)?.value), params.get("p"), inUse));
@@ -40,7 +40,7 @@ export const GET = async (req: NextRequest) => {
     if (result.kind === "signup") {
       // A registration asks for the company; the draft waits in a cookie of the root's own, never in the address bar.
       const res = to("/signup/company");
-      res.cookies.set({ name: SIGNUP_PROVIDER_COOKIE, value: result.draft, httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 10 * 60 });
+      setSignupProviderCookie(res, result.draft);
       return res;
     }
     if (result.kind === "linked") {
